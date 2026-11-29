@@ -3236,7 +3236,6 @@ body.btl-open{overflow:hidden}
 .pubcard.menu { position: relative; }
 .pubcard.menu.favc { border: 2px solid #ffd34a; background: linear-gradient(180deg, rgba(255, 211, 74, .16), rgba(20, 14, 8, .6)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 0 16px rgba(255, 211, 74, .25); }
 .pubcard .pc-fav { justify-self: start; display: inline-block; font-size: 12px; font-weight: 900; color: #1c160a; background: #ffd34a; border-radius: 999px; padding: 1px 9px; letter-spacing: .03em; }
-.pubcard .pc-fx i.pc-kn { font-style: normal; color: var(--muted, #a99f8c); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 600; }   /* No.395 灯り亭で覚えた皿 */
 .pubcard .pc-face { position: absolute; right: -6px; top: -10px; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid #ffd34a; background: #2a2019; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); z-index: 1; }
 .pubcard .pc-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .pub-book .pb-g.pb-fav { color: #ffd34a; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
@@ -3894,6 +3893,48 @@ body.btl-open{overflow:hidden}
 .skbig-side{position:absolute;top:18px;left:18px;z-index:2;display:flex;flex-direction:column;gap:6px;padding:14px 16px;min-width:170px;border-radius:14px;background:rgba(15,19,26,.82);border:1px solid var(--hair)}
 .skbig-side .t1{font-weight:800;font-size:18px}
 .skbig-ov .skboard svg{max-height:100vh;width:auto;height:auto}   /* 画面が低い時だけ、足りない分を縮める */
+.pubcard .pc-fx i.pc-kn { font-style: normal; color: var(--muted, #a99f8c); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 600; }   /* No.395 灯り亭で覚えた皿 */
+/* No.397: 初めての品の窓 */
+.fc-list{display:grid;gap:8px;margin-top:10px}
+.fc-it{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:8px 12px}
+.fc-it b{flex:1;font-size:15px}.fc-it small{opacity:.8}
+/* No.397: PC で作れないレシピのカードが暗すぎて、材料の数・値段が読めなかった。絵だけ薄く、字は読める明るさに */
+@media (min-width: 900px) {
+  .rec.no { opacity: 1; }
+  .rec.no .ic { opacity: .45; filter: grayscale(.7); }
+  .rec.no .t { opacity: .75; }
+}
+/* No.397: PC の街の見出しが明るい絵の上で読めなかった。見出しの後ろに暗い帯 */
+@media (min-width: 900px) {
+  .phead > div:first-child { background: linear-gradient(90deg, rgba(10, 12, 20, .78), rgba(10, 12, 20, .55) 70%, rgba(10, 12, 20, 0)); padding: 8px 28px 8px 12px; border-radius: 10px; }
+  .phead h1, .phead p { text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+}
+/* No.397: PC のギルド「冒険」の札は、エマの絵を低くして行き先の一覧を広く(前は2〜3行しか見えなかった) */
+@media (min-width: 1100px) {
+  .gpage .counter-market:has(.gbody) > .cbox.facc { height: 200px; min-height: 0; flex: none; }
+  .gpage .counter-market:has(.gbody) > .market-bottom { flex: 1; min-height: 0; }
+}
+/* No.397: PC でパズルの「ヒント/逃げる」の後ろに下の札が透けて重なって見えた。戦闘の間は後ろを隠す */
+@media (min-width: 900px) { .btl { background: rgba(6, 8, 12, .97); } .btl .btn:not(.pri) { background-color: rgba(28, 31, 42, .96); } }
+/* No.397: スマホで釣り場の一覧の「行く」・餌の「10匹(50G)」、倉庫・図鑑の種類の札が右端で切れていた */
+@media (max-width: 560px) {
+  .fsh-spot > .btn { flex: none; white-space: nowrap; }
+  .ri:has(> .row [data-act=fshbait]) { flex-wrap: wrap; }
+  .ri > .row:has([data-act=fshbait]) { width: 100%; justify-content: flex-end; }
+  #panel[data-v^=inv] .chips { flex-wrap: wrap; overflow-x: visible; }
+}
+@media (max-width: 560px) {
+  .fsh-spot > .btn { min-width: max-content; }
+  /* No.397: スマホの工房・図鑑で 11px 未満の字が多かった(工房88・図鑑66か所) */
+  #panel[data-v=main-work] :is(.price, .good, .tb, .cl, .n, .lb, .sub, small, i) { font-size: 11px; }
+  #panel[data-v=inv-dex] :is(.lb, .rtier, .fsh-last, .grd, small) { font-size: 11px; }
+}
+@media (max-width: 560px) { .ri.fsh-spot { grid-template-columns: minmax(0, 1fr) max-content; } }
+/* No.397 作って売る: 続けて買う客のお買い上げ・持ち込み依頼 */
+.chain-got { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; padding: 4px 8px; border-radius: 8px; background: rgba(232, 192, 106, .08); }
+.chain-got .price { margin-left: auto; }
+.com-want .qtag { margin-left: 6px; vertical-align: middle; }
+.com-want .ins { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 
 </style>
 <div id="app">
@@ -9540,10 +9581,14 @@ function counterRecipe(c) {
   if (!r || r.repair || r.appraise || !recUnlocked(r) || !(G.made[r.id] > 0)) return null;
   return r;
 }
+// No.397 作って売る(作者 2026-11-29): 昼の製作は夜の体力を使わない。作った分だけ店の時計が進む(体力1につき30分・閉店まで)
+const DAY_CRAFT_MIN = 30;
+const dayCraftMin = r => DAY_CRAFT_MIN * craftTime(r);
+const dayTimeLeft = () => CLOSE_AT - (G.clock || OPEN_AT);
 function counterCraftWhy(c) {
   const r = counterRecipe(c); if (!r) return 'norec';
   if (!hasInputs(r)) return 'mats';
-  if (nightLeft() < craftTime(r)) return 'tired';
+  if (dayTimeLeft() < dayCraftMin(r)) return 'late';
   return '';
 }
 function counterCraft(c) {
@@ -9552,8 +9597,7 @@ function counterCraft(c) {
   G.work = t;
   let res; try { res = doCraft(r, autoQuality(r), true); } finally { G.work = keep; G.focus = focus; }
   if (!res) return null;
-  G.owe = (G.owe || 0) + t;
-  G.clock = (G.clock || OPEN_AT) + 30;
+  G.clock = (G.clock || OPEN_AT) + dayCraftMin(r);
   c.made = res;
   playerTurn();
   return res;
@@ -9816,10 +9860,10 @@ function buyerOffer(it, q, c) { return Math.max(1, Math.round(fairPrice(it, q) *
 
 // ---------- day: customers ----------
 function custCount() {
-  let n = 5 + G.stage + G.shop + (G.built.inn ? 1 : 0) + (G.built.knights ? 1 : 0) + (G.built.dragon ? 1 : 0);
+  let n = 8 + G.stage + G.shop + (G.built.inn ? 1 : 0) + (G.built.knights ? 1 : 0) + (G.built.dragon ? 1 : 0);   // No.397: 土台 5→8
   if (G.event && G.event.k === 'storm') n = Math.max(3, n - 3);
   const dc = typeof dispCustBonus === 'function' ? dispCustBonus() : 0;   // No.360 ディスプレイ: 3体ごとに +1人(上限も同じだけ上げる)
-  return Math.min(14 + dc, n + dc);
+  return Math.min(20 + dc, n + dc);   // No.397: 上限 14→20
 }
 function applyPersona(c) {
   const P = PERSONA[c.cls] || PERSONA.villager;
@@ -9856,6 +9900,7 @@ function makeCustomer(allowStory) {
   const c = applyPersona({ cls: cls.k, sex, name: pick(sex === 'f' ? NAMES_F : NAMES_M), look, done: false });
   // the mix follows the shop: thin shelves bring more people selling materials or placing orders
   const stock = Object.keys(G.inv).reduce((t, id) => t + (IT[id] && IT[id].cat !== 'mat' && !IT[id].junk && !IT[id].keep ? invCount(id) : 0), 0);
+  if (G.tut < 0 && G.day >= 2 && Math.random() < COM_P && makeComCust(c, cls)) return c;   // No.397 持ち込み依頼
   const sellP = Math.min(0.75, cls.sell * 0.75 * (stock < 4 ? 1.5 : stock < 10 ? 1.15 : 0.9) * (G.gold < 40 ? 0.5 : 1) * B.sell);
   const ordP = stock < 4 ? 0.26 : 0.14;   // v53g: 元の割合に戻した(棚の空きで依頼を増やすのはやめた)
   const roll = Math.random();
@@ -9865,6 +9910,59 @@ function makeCustomer(allowStory) {
   if (!c.type && normalOrders() < orderCap()) makeOrderCust(c, cls);
   if (!c.type) makeSeller(c, cls);
   return c;
+}
+// ---------- No.397 作って売る: 素材を持ってきて「作ってほしい」と頼む客(持ち込み依頼) ----------
+// 今の章までで店主が作り方を知っている品。材料一式は客持ち。昼の製作なので夜の体力は使わない(時計が進む)。
+// 手間賃 =(品の相場 − 材料の相場)× 数 × 品質の倍率。失敗はやり直しなし(品は普通・手間賃は半分)。強気にも売れる。
+const COM_P = 0.14, COM_MIN = 20;   // 客のうち持ち込み依頼の割合・1回作るのにかかる分(体力1あたり)
+const COM_LINES = ['素材は持ってきた。{item}を{qty}個、作ってもらえないか。', 'この材料で{item}を{qty}個、頼めるかい? 手間賃は払うよ。', '集めた素材なんだ。{item}にしてくれないか。{qty}個ぶんある。', '自分じゃどうにもならなくてね。この素材で{item}を{qty}個、お願いできる?'];
+function makeComCust(c, cls) {
+  const pool = makeablePool().filter(it => { const r = RC_BY_OUT[it.id]; return r && !r.rare && r.ins.length && !it.legend && !String(it.id).startsWith('lg_') && !it.fromRare; });
+  const it = wpick(pool, x => (catWeight(cls, x) || 0.3) * (x.st === G.stage ? 2 : 1) * genrePull(x));
+  if (!it) return false;
+  const r = RC_BY_OUT[it.id];
+  c.type = 'com'; c.want = it.id; c.rid = r.id; c.k = ri(2, it.v < 60 ? 5 : 3); c.com = null;
+  c.line = pick(COM_LINES).replace('{item}', it.name).replace('{qty}', r.n * c.k);
+  return true;
+}
+const comN = c => RC[c.rid].n * c.k;
+const comMats = c => RC[c.rid].ins.map(([id, n]) => [id, n * c.k]);
+function comFeeBase(c) {
+  const r = RC[c.rid], mat = r.ins.reduce((t, [id, n]) => t + fairPrice(IT[id], 0) * n, 0);
+  return Math.max(2, fairPrice(IT[r.out], 0) * r.n - mat) * c.k;
+}
+const comFee = (c, q, fail) => Math.max(1, Math.round(comFeeBase(c) * QUAL[q].mult * (fail ? 0.5 : 1)));
+const comBoldFee = (c, q) => Math.max(1, Math.round(comFee(c, q) * (BOLD[q] + pk('boldx'))));
+const comMin = c => COM_MIN * craftTime(RC[c.rid]) * c.k;
+const comWhy = c => !c || c.type !== 'com' || c.done ? 'x' : c.com ? 'made' : dayTimeLeft() < comMin(c) ? 'late' : '';
+// 作った(ミニゲームの結果 hit: 'fail'/'ok'/'crit'、おまかせは auto)
+function comMake(c, hit, auto) {
+  if (comWhy(c)) return null;
+  const r = RC[c.rid], fail = hit === 'fail';
+  const q = fail ? 0 : auto ? autoQuality(r) : noQual(r.out) ? 0 : rollQuality(r, hit === 'crit', false);
+  c.com = { q, fail, crit: hit === 'crit', auto: !!auto };
+  G.clock = (G.clock || OPEN_AT) + comMin(c);
+  gainXp(craftXp(r, q) * 0.4 * c.k);
+  playerTurn();
+  return c.com;
+}
+function comPay(c, bold) {
+  if (!c || c.done || !c.com) return null;
+  const { q, fail } = c.com;
+  if (bold) {
+    if (fail || q < 1 || (c.boldTried || []).includes(q)) return null;
+    c.boldTried = (c.boldTried || []).concat(q);
+    if (Math.random() >= boldOdds(c, q)) { G.combo = 0; c.emote = 'hmm'; return { kind: 'refused', q }; }
+    boldPump();
+  }
+  const price = bold ? comBoldFee(c, q) : comFee(c, q, fail);
+  G.gold += price; G.stats.earned += price; if (G.today) G.today.earned += price;
+  let bonus = 0; if (bold) { G.combo = (G.combo || 0) + 1; bonus = Math.min(4, G.combo); }
+  gainXp(2 + price / 30);
+  gainFame(1 + (q >= 2 ? 1 : 0) + (q >= 3 ? 2 : 0) + bonus);
+  c.done = true; c.emote = fail ? 'ok' : q >= 3 ? 'wow' : q >= 2 ? 'joy' : 'ok';
+  c.result = { kind: 'com', price, q, n: comN(c), bold: !!bold, fail, combo: G.combo, bonus };
+  return c.result;
 }
 // v54s: 倉庫から売れる品(作った品だけ。棚にない物・取っておく分を除く)
 function wareSellable() {
@@ -9885,6 +9983,12 @@ function makeBuyer(c, cls) {
   if (!it) return;
   c.type = 'buy'; c.want = it.id; c.shelf = fromShelf || onShelf(it.id);
   c.qty = it.v < 25 && Math.random() < 0.35 ? 2 : 1;
+  // No.397 作って売る: 1〜3点買う。違う品を選ぶ(色々持っているほど売れる)。安い品ほど多く買う
+  const pool = shelf.concat(ware).filter((x, i, A) => x.id !== it.id && A.findIndex(y => y.id === x.id) === i);
+  const p2 = it.v < 25 ? 0.6 : it.v < 80 ? 0.45 : 0.3, p3 = it.v < 25 ? 0.3 : it.v < 80 ? 0.18 : 0.08;
+  const extra = Math.random() < p3 ? 2 : Math.random() < p2 ? 1 : 0;
+  c.more = [];
+  for (let i = 0; i < extra && pool.length; i++) { const x = wpick(pool, y => catWeight(cls, y) * bandMult(y) * genrePull(y) * (y.v < 25 ? 1.6 : y.v < 80 ? 1.2 : 1) * (onShelf(y.id) ? 2 : 1)); if (!x) break; c.more.push(x.id); pool.splice(pool.indexOf(x), 1); }
   const rich = cls.tier >= 3 && Math.random() < 0.5;
   c.line = pick(fromShelf ? SHELF_LINES : rich ? LINES.buyRich : LINES.buy).replace('{item}', it.name);
   if (hotNow(it.id)) { c.hot = true; c.line = pick(HOT_LINES).replace('{item}', it.name); }
@@ -10043,7 +10147,7 @@ function nextCust() {
   const c = G.cust[G.ci];
   if (c) {
     const r = c.result || {};
-    G.clock = (G.clock || OPEN_AT) + (c.hotx ? 20 : r.kind === 'sold' ? 55 : r.kind === 'bought' ? 60 : r.kind === 'order' ? 60 : r.kind === 'story' ? 65 : 40) + ri(0, 10) - pk('clock') - (pk('arfame') && G.arena && G.arena.fameDay === G.day ? 10 : 0);   // No.351 闘技場の評判
+    G.clock = (G.clock || OPEN_AT) + (c.hotx ? 20 : r.kind === 'sold' ? 55 + 12 * Math.max(0, (r.items || 1) - 1) : r.kind === 'com' ? 30 : r.kind === 'bought' ? 60 : r.kind === 'order' ? 60 : r.kind === 'story' ? 65 : 40) + ri(0, 10) - pk('clock') - (pk('arfame') && G.arena && G.arena.fameDay === G.day ? 10 : 0);   // No.351 闘技場の評判
     const was = G.phase; G.phase = G.clock >= 18 * 60 ? 'night' : G.clock >= 15 * 60 ? 'evening' : 'day';
     if (was !== G.phase) FX.push({ t: 'band', band: shopBand() });
     playerTurn();
@@ -10099,7 +10203,31 @@ function completeSale(c, q, unit, emote, bold) {
   shelfClean();
   if (G.shelfAutoOn !== false) shelfAuto();
   c.done = true; c.emote = emote; c.result = { kind: 'sold', price, q, n, bold: !!bold, combo: G.combo, bonus };
-  return c.result;
+  const res = c.result;
+  buyerChain(c);
+  return res;
+}
+// No.397 作って売る: 買い客の「それと、○○も」。次の品が倉庫にあれば、同じ客が続けて買う(なければ帰る)
+function buyerChain(c) {
+  if (!c || c.type !== 'buy' || !c.result || c.result.kind !== 'sold') return false;
+  c.got = (c.got || []).concat([{ id: c.want, price: c.result.price, q: c.result.q, n: c.result.n }]);
+  const tot = c.got.reduce((t, x) => t + x.price, 0);
+  c.result.total = tot; c.result.items = c.got.length;
+  while (c.more && c.more.length) {
+    const id = c.more.shift(), it = IT[id];
+    if (!it || invCount(id) - (reservedNeeds()[id] || 0) <= 0) continue;
+    c.want = id; c.qty = it.v < 25 && Math.random() < 0.35 ? 2 : 1; c.shelf = onShelf(id); c.hot = hotNow(id); c.boldTried = [];
+    c.done = false; c.result.chain = true; c.last = c.result; c.result = null;
+    return true;
+  }
+  return false;
+}
+// 続きの品を断ったら、そこまでの買い物で帰る
+function buyerStop(c) {
+  if (!c || !c.got || !c.got.length || c.done) return false;
+  const last = c.got[c.got.length - 1], tot = c.got.reduce((t, x) => t + x.price, 0);
+  c.done = true; c.emote = 'ok'; c.result = { kind: 'sold', price: last.price, q: last.q, n: last.n, total: tot, items: c.got.length };
+  return true;
 }
 function sellTo(c, q) { if (!c || c.done || sellQty(c, q) <= 0) return null; return completeSale(c, q, sellPrice(c, q), q >= 3 ? 'wow' : q >= 2 ? 'joy' : 'ok', false); }
 function sellBold(c, q) {
@@ -15745,7 +15873,7 @@ function render() {
   if (fishOn()) { const op = fishOpenSpots().map(s => s.id), seen = G.fshOpen || []; const nw = op.filter(id => !seen.includes(id)); if (nw.length) { G.fshOpen = op; const first = !seen.length;
     setTimeout(() => toast(first ? `<div><div class="t1">「釣り」のタブが増えた</div>${nw.map(id => SPOT[id].place).join('・')}で釣りができる。いつでも行けて、時間は進まない</div>` : `<div><div class="t1">新しい釣り場</div>${nw.map(id => SPOT[id].place + '(' + SPOT[id].n + ')').join('・')}に行けるようになった</div>`, 'lv', 5200), G.advSeen ? 600 : 5000); } }
   if (guildOpen() && !G.advSeen) { G.advSeen = 1; if (G.tut < 0) setTimeout(() => toast('<div><div class="t1">「ギルド」のタブが増えた</div>冒険者ギルドで、ダンジョンへの探索を依頼できる</div>', 'lv', 4200), 400); }
-  const p = $('#panel'); const st = p.scrollTop, colS = [...p.querySelectorAll('.wcols > *, .gbody > .gcol, .gcol-adv > .gadvs')].map(e => e.scrollTop); const wkS = [...p.querySelectorAll('.wk-todo,.wk-recs')].map(e => e.scrollTop), wkCat = render._wkc; const key = UI.tab + G.day + (G.act || '') + (UI.tab === 'main' ? shopView() : UI.tab === 'inv' ? UI.invView : UI.tab === 'fac' ? UI.facId + (UI.facTab || '') : UI.tab === 'adv' ? (UI.gTab || 'adv') : '');
+  const p = $('#panel'); const st = p.scrollTop, colS = [...p.querySelectorAll('.wcols > *, .gbody > .gcol, .gcol-adv > .gadvs')].map(e => e.scrollTop); const wkS = [...p.querySelectorAll('.wk-todo,.wk-recs')].map(e => e.scrollTop), wkCat = render._wkc; const key = UI.tab + G.day + (G.act || '') + (UI.tab === 'main' ? shopView() : UI.tab === 'inv' ? UI.invView : UI.tab === 'fac' ? UI.facId + (UI.facTab || '') : UI.tab === 'adv' ? (UI.gTab || 'adv') : UI.tab === 'town' ? (UI.townView || '') : '');   // No.397: 街の札(建設・施設・住人)を替えたら上から
   const mbS = (p.querySelector('.market-bottom') || {}).scrollTop || 0;   // No.233 (作者): 施設・ギルド・灯り亭の下の枠(PC)も、売ったり品を開いて閉じたりしても同じ位置のまま(工房と同じ)
   if (UI.tab === 'inv' && UI.invView === 'dex' && G.dexNew && G.dexNew.length) { UI.dexNewShown = G.dexNew.slice(); G.dexNew = []; }
   if (UI.tab === 'owner' && UI.jumpSec && innerWidth <= 560) UI.ownView = /スキル|肩書/.test(UI.jumpSec) ? 'skill' : 'shop';
@@ -16092,7 +16220,7 @@ const tabDotWhy = (k, n) => !n ? '' : k === 'main' ? `納品できる注文 ${n}
 function tutWarn() {
   if (!G || G.tut < 0 || typeof TUT === 'undefined' || !TUT[G.tut]) return '';
   const s = TUT[G.tut], sel = typeof s.sel === 'function' ? s.sel() : s.sel;
-  if (sel === '#fab .btn' || s.any || s.at !== G.act) return '';
+  if ((sel && sel.includes('#fab')) || s.any || s.at !== G.act) return '';
   return `<p class="note" style="color:var(--brass-hi)">エマ「まだ、この時間の案内の途中ですよ。進むと、この時間の案内は飛ばして次へ行きます」</p>`;
 }
 function recipeBookURL(id) { const b=BK[id]; return PX_IMG['recipe_'+id] || iconURL({sh:'book',m:b?b.m:'paper',s:'paper',a:'gold'}); }
@@ -16434,7 +16562,7 @@ function custCard(c) {
   const reg = c.type === 'regular';
   let goods = '';
   if (c.type === 'sell') goods = c.lot.slice(0, 4).map(l => goodsTag(l.id, '', { cnt: l.n, isNew: G.found[l.id] === undefined })).join('');
-  else if (c.want) goods = `<span class="ss-note"><span class="ss-note-k">${c.type === 'buy' ? 'ご所望' : reg ? '依頼' : c.type === 'story' ? '品' : '注文'}</span>${linkIco(c.want, c.minQ || null, { size: 'sm', cnt: c.qty > 1 ? c.qty : undefined, sil: G.found[c.want] === undefined })}</span>`;
+  else if (c.want) goods = `<span class="ss-note"><span class="ss-note-k">${c.type === 'buy' ? (c.got && c.got.length ? 'それと' : 'ご所望') : c.type === 'com' ? '作って' : reg ? '依頼' : c.type === 'story' ? '品' : '注文'}</span>${linkIco(c.want, c.minQ || null, { size: 'sm', cnt: c.type === 'com' ? comN(c) : c.qty > 1 ? c.qty : undefined, sil: G.found[c.want] === undefined })}</span>`;
   const say = c.say || c.line;
   const tag = reg ? `<span class="qtag reg">常連・${c.title}</span>` : c.tag ? `<span class="ptag">${c.tag}</span>` : '';
   const sp = chibiFor(c);
@@ -16446,13 +16574,16 @@ function custCard(c) {
     `<div class="msgwin${anim ? ' enter' : ''}"><div class="nameplate"><b>${c.name}</b><span>${c.clsName || cl.n}</span>${tag}</div>${goods ? `<div class="mw-goods">${goods}</div>` : ''}<p class="speech">${say}</p></div><div class="offer ss-front">`;
   if (c.done) {
     const r = c.result || {};
-    if (r.kind === 'sold') h += `<div class="deal ok"><b>${r.bold ? (hotNow(c.want) ? '特需の値で売れた' : '強気で売れた') : '売れた'}</b><span class="price">+${fmt(r.price)}G</span>${qtag(r.q)}${r.bonus ? `<span class="combo">目利きコンボ ×${r.combo} 名声+${r.bonus}</span>` : ''}</div>`;
+    if (r.kind === 'sold') h += `<div class="deal ok"><b>${r.items > 1 ? `${r.items}品 売れた` : r.bold ? (hotNow(c.want) ? '特需の値で売れた' : '強気で売れた') : '売れた'}</b><span class="price">+${fmt(r.total || r.price)}G</span>${qtag(r.q)}${r.bonus ? `<span class="combo">目利きコンボ ×${r.combo} 名声+${r.bonus}</span>` : ''}</div>`;
     else if (r.kind === 'bought') h += `<div class="deal ok"><b>${r.f && r.f < 0.999 ? '値切って買い取った' : '買い取った'}</b><span class="price">-${fmt(r.price)}G</span>${r.f >= 1.05 ? '<span class="combo">色をつけた・名声アップ</span>' : r.f && r.f < 0.999 ? `<span class="sub">提示額より${fmt(c.ask - r.price)}G安く</span>` : ''}</div>`;
+    else if (r.kind === 'com') h += `<div class="deal ok"><b>${r.fail ? '手間賃(半分)を受け取った' : r.bold ? '強気の手間賃で受け取った' : '手間賃を受け取った'}</b><span class="price">+${fmt(r.price)}G</span>${r.fail ? '' : qtag(r.q)}${r.bonus ? `<span class="combo">目利きコンボ ×${r.combo} 名声+${r.bonus}</span>` : ''}</div>`;
     else if (r.kind === 'story') h += `<div class="deal">${r.extra ? `<span>${r.extra}</span>` : ''}</div>`;
     else if (r.sour) h += `<div class="deal bad"><b>${r.hot ? '値段が折り合わず、帰ってしまった' : '怒って帰ってしまった'}</b></div>`;
     h += `<div class="btns"><button class="btn pri" data-act="nextc" data-focus>次のお客さんへ</button></div>`;
     return h + `</div></div>`;
   }
+  if (c.type === 'buy' && c.got && c.got.length) h += `<div class="chain-got"><span class="sub">お買い上げ</span>${c.got.map(x => `<span class="in">${ico(x.id, x.q, { size: 'xs', cnt: x.n > 1 ? x.n : 0 })}</span>`).join('')}<b class="price">${fmt(c.got.reduce((t, x) => t + x.price, 0))}G</b></div>`;
+  if (c.type === 'com') h += comCard(c);
   if (c.type === 'buy') {
     const it = IT[c.want];
     const owned = [3, 2, 1, 0].filter(q => invCount(c.want, q) > 0);
@@ -16479,10 +16610,10 @@ function custCard(c) {
       let quick = '';
       if (cr) {
         const t = craftTime(cr), lack = cr.ins.filter(([id, q]) => invCount(id) < q);
-        quick = `<button class="btn${why ? '' : ' gold'} stacked" data-act="ccraft"${why ? ' disabled' : ''}><span>その場で作る</span><span class="s2">30分・体力${t}(今夜の体力から)</span></button>`;
+        quick = `<button class="btn${why ? '' : ' gold'} stacked" data-act="ccraft"${why ? ' disabled' : ''}><span>その場で作る</span><span class="s2">${dayCraftMin(cr)}分・体力は使わない</span></button>`;
         if (why === 'mats') quick += `<p class="note bad" style="width:100%">素材が足りない: ${lack.map(([id, q]) => `${IT[id].name} ${invCount(id)}/${q}`).join('、')}</p>`;
-        else if (why === 'tired') quick += `<p class="note bad" style="width:100%">今夜の体力が足りない(残り${Math.max(0, nightLeft())})</p>`;
-        else quick += `<p class="note" style="width:100%">今夜の体力 残り${nightLeft()} → ${nightLeft() - t}。一度作った品なので、おまかせと同じ(普通の品)で作れる。</p>`;
+        else if (why === 'late') quick += `<p class="note bad" style="width:100%">閉店までに作る時間がない</p>`;
+        else quick += `<p class="note" style="width:100%">店の時計が${dayCraftMin(cr)}分進む。一度作った品なので、おまかせと同じ(普通の品)で作れる。</p>`;
       } else if (r && recUnlocked(r) && !r.repair && !r.appraise && G.tut < 0) quick = `<p class="note" style="width:100%">一度作った品なら、素材があればその場で作れる(普通の品)。</p>`;
       h += `<p class="note">在庫がない。${can ? '注文として受ければ、後日届けられる。' : r && !recUnlocked(r) ? 'まだ作り方を知らない品だ。' : ''}</p><div class="btns">` + quick +
         (can ? `<button class="btn${cr && !why ? '' : ' pri'}" data-act="toorder">注文として受ける</button>` : '') + `<button class="btn ghost" data-act="decline">お断りする</button></div>`;
@@ -16504,6 +16635,24 @@ function custCard(c) {
       (full ? `<p class="note">注文は${orderCap()}件まで(章が進むと増える)。常連さんの依頼は別枠で受けられる。</p>` : '');
   }
   return h + `</div></div>`;
+}
+// No.397 作って売る: 買い客の「それと」・持ち込み依頼の窓
+const CHAIN_LINES = ['どうも。それと、{item}もあるかい?', 'ついでに{item}も見せてもらえる?', 'あ、そうだ。{item}も欲しかったんだ。', 'いい品だ。{item}も一緒にもらえるかな。'];
+function comCard(c) {
+  const r = RC[c.rid], it = IT[r.out], n = comN(c), why = comWhy(c);
+  if (!c.com) {
+    const dis = why ? ' disabled' : '';
+    return `<div class="want com-want">${linkIco(c.want, null, { cnt: n, sil: G.found[c.want] === undefined })}<div style="min-width:0"><div class="t">${it.name} ×${n}<span class="qtag ord">持ち込み</span></div>` +
+      `<div class="sub">手間賃 普通 <span class="price">${fmt(comFee(c, 0))}G</span> 〜 傑作 <span class="price">${fmt(comFee(c, 3))}G</span></div>` +
+      `<div class="ins" style="margin-top:6px"><span class="sub">預かる素材</span>${comMats(c).map(([id, k]) => `<span class="in">${ico(id, null, { size: 'xs', sil: G.found[id] === undefined })}×${k}</span>`).join('')}</div></div></div>` +
+      `<div class="btns"><button class="btn pri stacked" data-act="commg"${dis}><span>ミニゲームで作る</span><span class="s2">出来が良いほど手間賃が上がる</span></button><button class="btn stacked" data-act="comauto"${dis}><span>おまかせで作る</span><span class="s2">普通の品</span></button><button class="btn ghost" data-act="decline">お断りする</button></div>` +
+      `<p class="note">${why === 'late' ? '<b class="bad">閉店までに作る時間がない。</b>' : `店の時計が${comMin(c)}分進む・体力は使わない。`}失敗はやり直せない(品は普通で渡し、手間賃は半分)。</p>`;
+  }
+  const { q, fail } = c.com, tried = (c.boldTried || []).includes(q);
+  const pay = `<button class="btn pri sellbtn" data-act="compay">${fail ? '<span class="qtag">失敗</span>' : noQual(r.out) ? '' : qtag(q)}<span>手間賃${fail ? '(半分)' : ''}</span><b class="price">${fmt(comFee(c, q, fail))}G</b></button>`;
+  const bold = !fail && q >= 1 ? `<button class="btn bold" data-act="combold"${tried ? ' disabled' : ''}><span>強気 +${Math.round((BOLD[q] - 1) * 100)}%</span><b class="price">${fmt(comBoldFee(c, q))}G</b><span class="odds">${tried ? '断られた' : '成功' + Math.round(boldOdds(c, q) * 100) + '%'}</span></button>` : '';
+  return `<div class="want com-want">${linkIco(c.want, fail ? 0 : q, { cnt: n })}<div style="min-width:0"><div class="t">${it.name} ×${n}</div><div class="sub">${fail ? '失敗…普通の品で渡す' : noQual(r.out) ? 'できあがった' : QUAL[q].n + 'ができた'}</div></div></div>` +
+    `<div class="sellrows"><div class="sellrow">${pay}${bold}</div></div>`;
 }
 // ---------- display shelf (v27: one slot = one item; qualities are folded inside) ----------
 const QSHORT = ['普', '良', '上', '傑'];
@@ -17426,7 +17575,7 @@ function recipeSheet(rid, nav) {
 const GSPEED = { smith: 0.98, alch: 0.7, cook: 0.5, scribe: 0.48 }; // 1.2x of v24
 function gaugeMult() { return G.tut >= 0 ? 0.6 : G.gspeed === 'normal' ? 1 : 0.72; }
 function startGauge(rid) {
-  const r = RC[rid]; if (!r || !hasInputs(r) || !workOk(craftTime(r))) return;
+  const r = RC[rid]; if (!r || (!UI.com && (!hasInputs(r) || !workOk(craftTime(r))))) return;
   closeSheet(true);
   UI.gauge = { r, z: zones(r), pos: 0, dir: 1, started: false, stopped: false, base: recCenter(r), center: recCenter(r), raf: 0 };
   const v = document.createElement('div'); v.className = 'veil'; v.id = 'gveil';
@@ -17512,8 +17661,8 @@ function showGaugeResult(res, why) {
   const g = UI.gauge; if (!g) return;
   const r = g.r, foot = $('#gfoot'); if (!foot || !res) { closeGauge(); return; }
   const lbl = res.fail ? '失敗…' : res.plain ? '完成!' : QUAL[res.q].n + (res.q === 3 ? '!!' : res.q >= 1 ? '!' : '');
-  const again = hasInputs(r) && workOk(craftTime(r));
-  const failMsg = res.fail ? (res.lost ? `<div class="bad">素材がだめになってしまった…</div><div>${IT[res.id].name}${res.first ? ' <span class="qtag q3">新発見</span>' : ''}</div>` : `<div>体力-1。素材は無事だ。もう一度挑もう。</div>`) : '';
+  const again = !UI.com && hasInputs(r) && workOk(craftTime(r));
+  const failMsg = res.fail && UI.com ? `<div>やり直しはできない。普通の品で渡し、手間賃は半分。</div>` : res.fail ? (res.lost ? `<div class="bad">素材がだめになってしまった…</div><div>${IT[res.id].name}${res.first ? ' <span class="qtag q3">新発見</span>' : ''}</div>` : `<div>体力-1。素材は無事だ。もう一度挑もう。</div>`) : '';
   const whyL = res.fail && why ? `<div class="sub">${why}</div>` : '';
   foot.innerHTML = `<div class="gres"><div class="pop">${ico(res.id, res.fail ? null : res.q, { size: 'xl', sil: res.fail && !res.lost })}</div>${res.crit ? '<div class="gcrit">会心!</div>' : ''}<div class="qbig ${res.fail ? 'fail' : 'q' + res.q}">${lbl}</div>${whyL}${failMsg}${res.fail ? '' : `<div>${IT[res.id].name}${res.n > 1 ? ' ×' + res.n : ''}${res.first ? ' <span class="qtag q3">新発見</span>' : ''}</div>${res.inherit ? '<div class="okc" style="font-size:12.5px">材料の品質を引き継いだ</div>' : ''}`}${res.fail ? '' : `<div class="gval">1個 約<span class="price">${fmt(Math.round(fairPrice(IT[res.id], res.q)))}G</span>${res.q ? `(普通の${QUAL[res.q].mult}倍)` : res.plain ? '(素材なので品質はない)' : ''}${hotNow(res.id) || (G.hot && G.hot.id === res.id && G.hot.day === G.day + 1) ? '・明日は特需で4割高' : ''}</div>`}${res.refill ? '<div class="grefill">集中!体力+1</div>' : ''}<div class="sub">残りの体力 ${G.work}</div>` +
     `<div class="btns" style="justify-content:center;margin-top:6px">${again ? `<button class="btn pri" data-act="gagain" data-focus>もう一度作る</button>` : ''}<button class="btn" data-act="gclose"${again ? '' : ' data-focus'}>閉じる</button></div></div>`;
@@ -17524,6 +17673,8 @@ function showGaugeResult(res, why) {
 }
 function closeGauge() {
   const g = UI.gauge; if (g) cancelAnimationFrame(g.raf);
+  UI.com = null;   // No.397 持ち込み依頼
+
   UI.gauge = null;
   const v = $('#gveil'); if (v) v.remove();
   render();
@@ -17740,6 +17891,7 @@ function act0(a, d) {
       UI.scrollAdv = true; UI.typeOnce = true;
       if (res.kind === 'refused') { c.say = custSay(c, 'refuse', NEG_LINES.refuse); sfx('hit'); break; }
       c.say = res.bold ? custSay(c, 'good', NEG_LINES.bold) : res.q >= 2 ? custSay(c, 'good', LINES.thanksGood) : custSay(c, 'thanks', LINES.thanks);
+      if (res.chain) c.say = pick(CHAIN_LINES).replace('{item}', IT[c.want].name);
       sfx('coin'); sceneCoin('+' + fmt(res.price) + 'G'); flyCoins(1); if (res.bold) setTimeout(() => sfx('good'), 200);
       autoNext(c);
       break;
@@ -17751,6 +17903,7 @@ function act0(a, d) {
       UI.scrollAdv = true; UI.typeOnce = true;
       if (res.kind === 'walked') { c.say = custSay(c, 'sour', NEG_LINES.sour); sfx('fail'); autoNext(c); break; }
       c.say = res.bold ? custSay(c, 'good', NEG_LINES.bold) : custSay(c, 'thanks', LINES.thanks);
+      if (res.chain) c.say = pick(CHAIN_LINES).replace('{item}', IT[c.want].name);
       sfx('coin'); sceneCoin('+' + fmt(res.price) + 'G'); flyCoins(1); if (res.bold) setTimeout(() => sfx('good'), 200);
       autoNext(c); break;
     }
@@ -17764,10 +17917,21 @@ function act0(a, d) {
     case 'buylot': if (c && buyFrom(c)) { UI.scrollAdv = true; UI.typeOnce = true; c.say = custSay(c, 'bjoy', LINES.thanks); sfx('buy'); sceneCoin('-' + fmt(c.result.price) + 'G', 'minus'); autoNext(c); } break;
     case 'haggle': if (c) { const ok = haggle(c); UI.scrollAdv = true; UI.typeOnce = true; if (ok) { c.say = pick(LINES.haggleOk) + ' ' + fmt(c.ask) + 'Gでどうだ。'; sfx('good'); } else if (ok === false) { c.say = custSay(c, 'bsour', LINES.angry); sfx('fail'); autoNext(c); } } break;
     case 'hagclose': case 'hagopen': { UI.hagOpen = a === 'hagopen'; const hg = document.querySelector('.hag'); if (hg) hg.classList.toggle('open', UI.hagOpen); return; }
+    case 'commg': if (c && c.type === 'com' && !comWhy(c)) { UI.com = c; startCraftGame(c.rid); return; } break;   // No.397 持ち込み依頼
+    case 'comauto': if (c && c.type === 'com' && comMake(c, 'ok', true)) { c.say = pick(['おお、もうできたのか。', '手際がいいね。']); sfx('craft_' + RC[c.rid].craft); } break;
+    case 'compay': case 'combold': {
+      if (!c) break; clearTimeout(UI.autoT);
+      const res = comPay(c, a === 'combold'); if (!res) break;
+      UI.scrollAdv = true; UI.typeOnce = true;
+      if (res.kind === 'refused') { c.say = custSay(c, 'refuse', NEG_LINES.refuse); sfx('hit'); break; }
+      c.say = res.fail ? pick(['……まあ、仕方ないさ。半分で勘弁してくれ。', '素材は無駄にならなかった。それで良しとするよ。']) : res.bold ? custSay(c, 'good', NEG_LINES.bold) : res.q >= 2 ? custSay(c, 'good', LINES.thanksGood) : custSay(c, 'thanks', LINES.thanks);
+      sfx('coin'); sceneCoin('+' + fmt(res.price) + 'G'); flyCoins(1); autoNext(c); break;
+    }
     case 'nextc': clearTimeout(UI.autoT); if (c && c.done) { nextCust(); UI.custAnim = true; } break;
     case 'story': if (c) { const r = storyChoose(c, +d.i); if (r) { UI.scrollAdv = true; c.say = r.reply; UI.typeOnce = true; sfx(c.emote ? 'good' : 'tap'); } } break;
-    case 'decline': if (c) { c.done = true; c.result = { kind: 'left' }; custLeave(c, custSay(c, 'sad', LINES.sad), ''); } break;
-    case 'ccraft': if (c) { const res = counterCraft(c); if (res) { sfx('good'); toast(`<div><div class="t1">${IT[res.id].name}${res.n > 1 ? ' ×' + res.n : ''}を作った</div>${noQual(res.id) ? '' : QUAL[res.q].n + '・'}今夜の体力 残り${nightLeft()}</div>`); flushFX(); } } break;
+    case 'decline': if (c && buyerStop(c)) { c.say = custSay(c, 'thanks', ['じゃあ、これだけもらっていくよ。', 'それは無いか。また今度にするよ。', '今日はこれで十分だ。ありがとう。']); autoNext(c); break; }
+      if (c) { c.done = true; c.result = { kind: 'left' }; custLeave(c, custSay(c, 'sad', LINES.sad), ''); } break;
+    case 'ccraft': if (c) { const res = counterCraft(c); if (res) { sfx('good'); toast(`<div><div class="t1">${IT[res.id].name}${res.n > 1 ? ' ×' + res.n : ''}を作った</div>${noQual(res.id) ? '' : QUAL[res.q].n + '・'}いま ${clockText()}</div>`); flushFX(); } } break;
     case 'toorder': if (c) { convertToOrder(c); custLeave(c, `じゃあ${c.days}日後までに頼むよ。`, '<span class="sub">注文を受けた</span>'); sfx('good'); } break;
     case 'accorder': if (c) { acceptOrder(c); custLeave(c, c.type === 'regular' ? 'よろしくね!' : custSay(c, 'accept', ['頼んだよ!']), '<span class="sub">注文を受けた</span>'); sfx('good'); } break;
     case 'regnow': if (c) { acceptOrder(c); const o = G.orders[G.orders.length - 1]; nextCust(); UI.custAnim = true; render(); regPriceSheet(o.id); save(); return; } break;
@@ -17845,7 +18009,9 @@ function act0(a, d) {
     case 'autoneeds': {
       const res = autoNeeds();
       if (res.length) { const sum = {}; res.forEach(x => sum[x.id] = (sum[x.id] || 0) + x.n); toast(`<div><div class="t1">おまかせで作った</div><span class="ins">${Object.entries(sum).map(([id, n]) => `<span class="in">${ico(id, null, { size: 'xs' })}×${n}</span>`).join('')}</span>${res.stopped ? '<div class="bad">冒険者が判断を待っているので、ここで止めた</div>' : ''}</div>`, 'lv', res.stopped ? 3800 : 3200); sfx('good'); }
-      else { const fc = firstCraftHints().filter(id => hasInputs(RC_BY_OUT[id])); toast(`<div>${fc.length ? `<div class="t1">初めての品は、まずミニゲームで1つ作ろう</div>${fc.slice(0, 4).map(id => IT[id].name).join('、')}` : '素材が足りない。朝市でまとめて仕入れよう。'}</div>`, '', 3600); }
+      else { const fc = firstCraftHints().filter(id => hasInputs(RC_BY_OUT[id]));   // No.397: 初めての品は窓で知らせる(隅の小さな知らせでは気付かない)
+        if (fc.length) { openSheet(`${xBtn}<h2>初めての品は、まず1つ作る</h2><p class="note">「まとめて作る」は、一度作ったことのある品だけ。下の品は、ミニゲームで1つ作ると、次からまとめて作れる。</p><div class="fc-list">${fc.slice(0, 6).map(id => `<button class="btn fc-it" data-act="rec" data-id="${RC_BY_OUT[id].id}">${ico(id, null, { size: 'md' })}<b>${IT[id].name}</b><small>作る</small></button>`).join('')}</div>`); sfx('tap'); return; }
+        toast('<div>素材が足りない。朝市でまとめて仕入れよう。</div>', '', 3600); }
       break;
     }
     case 'gotab': UI.tab = d.v; if (d.v === 'main') UI.shopView = null; break;
@@ -19742,7 +19908,7 @@ const mgRand = r => !r.appraise && G.mgMode !== 'craft' && !(G.mgMode == null &&
 function startCraftGame(rid) {
   const r = RC[rid]; if (!r) return;
   if (!mgOn(r)) { if (r.appraise) return appraiseNow(rid); return startGauge(rid); }   // v54k: 修理もミニゲームで(鍛冶)
-  if (!hasInputs(r) || !workOk(r.appraise ? 1 : craftTime(r))) return;
+  if (!UI.com && (!hasInputs(r) || !workOk(r.appraise ? 1 : craftTime(r)))) return;   // No.397 持ち込み依頼は客の素材・体力は使わない
   if (mgRand(r)) return startRandGame(r);
   closeSheet(true);
   const P = mgParams(r), M = MG[r.craft], first = !(G.mgSeen || {})[r.craft];
@@ -19976,6 +20142,7 @@ function jobEnd(g, hit) {
 // the shared end of every craft game (and of the old gauge): the craft itself, the light, the sound, the result
 function craftResolve(g, hit, pos, top) {
   if (PRACTICE) return practiceResult(g, hit);
+  if (UI.com) return comResolve(g, hit, pos, top);   // No.397 持ち込み依頼
   // v36: 一度の余裕 — a miss becomes a success once (or twice) a night
   if (hit === 'fail' && G.tut < 0 && graceUse()) { hit = 'ok'; g.why = '余裕で持ち直した(一度の余裕)'; }
   const res = hit === 'fail' ? failCraft(g.r) : doCraft(g.r, rollQuality(g.r, hit === 'crit', false), false, hit === 'crit');
@@ -19988,6 +20155,18 @@ function craftResolve(g, hit, pos, top) {
   showGaugeResult(res, g.why);
   if (typeof diveNotify === 'function') diveNotify(G.dive); // 14.3: the party's call waits until the game ends
   const gf = $('#gfocus'); if (gf) gf.outerHTML = focusPips();
+  save();
+}
+// No.397 持ち込み依頼: 客の素材で作る。倉庫と体力は動かさない。失敗はやり直しなし
+function comResolve(g, hit, pos, top) {
+  const c = UI.com, m = comMake(c, hit, false);
+  const res = m ? { id: g.r.out, q: m.q, n: comN(c), fail: m.fail, crit: m.crit, plain: noQual(g.r.out) } : null;
+  if (g.mg !== 'mg2') gaugeBurst(hit, pos, noQual(g.r.out), top);
+  if (hit === 'crit') sfx('crit'); else sfx(g.mg === 'beat' ? 'anvil' : 'craft_' + g.r.craft);
+  setTimeout(() => sfx(!res || res.fail ? 'fail' : res.q === 3 ? 'great' : res.q >= 1 ? 'good' : 'hit'), hit === 'crit' ? 420 : 160);
+  if (res && !res.fail) c.say = res.q >= 2 ? pick(['おお……!', 'これは、思った以上だ。']) : pick(['うん、ちゃんとしてる。', 'ありがとう、助かる。']);
+  else if (res) c.say = pick(['……あ。', 'うまくいかなかったか……。']);
+  showGaugeResult(res, '');
   save();
 }
 function mgPop(txt, cls, x, y) {
@@ -21470,7 +21649,8 @@ const UP_MARK = '<i class="gup" aria-label="倉庫にもっと良い品がある
 function advRow(m, gq) {
   const a = gqArea(gq), out = advOut(m), hurt = advHurt(m), sel = (gq.party || []).includes(m.id), open = gq.open === m.id && !out, ml = mealOf(m.id);
   const st = !out && !hurt && gq.area && AR[gq.area] && !diveRankOk(AR[gq.area], m) ? `<span class="tag hurt">ランク不足</span>` : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
-  const gearS = ['wpn', 'arm'].map(k => { const gs = gearsOf(m, k), up = !out && gearBetter(m, k, a) ? UP_MARK : '';
+  const gm = (out && G.dive && (G.dive.party || []).find(p => p.id === m.id)) || m;   // No.397: 探索中は武具が隊の側にあるので、そちらを見せる(「武器なし」と出ていた)
+  const gearS = ['wpn', 'arm'].map(k => { const gs = gearsOf(gm, k), up = !out && gearBetter(m, k, a) ? UP_MARK : '';
     return gs.length ? gs.map((g, i) => `<span class="in gsm">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}${i === gs.length - 1 ? up : ''}</span>`).join('') : `<span class="in gsm none">${k === 'wpn' ? '武器なし' : '防具なし'}${up}</span>`; }).join('');
   const bag = advBag(m).filter(b => b.qs.length), bagS = bag.length ? bag.map(b => `<span class="in gsm">${ico(b.id, b.qs[0], { size: 'xs', cnt: b.qs.length > 1 ? b.qs.length : 0 })}</span>`).join('') : '<span class="sub gsm-e">袋は空</span>';
   const mealS = ml ? `<span class="tag ok">${MEAL_B[ml.buff].n}</span>` : '';
@@ -22656,6 +22836,8 @@ function tutUpdate() {
   // the guide waits while a celebration or other dialog is up, unless it points into it
   let sel = resolve(s.sel), el = visibleEl(sel), text = resolve(s.text);
   let ex = resolve(s.ex) || 'normal';
+  // No.397: 製作ごとのミニゲーム(槌・注ぐ など)は、中にエマの説明がある。ゲージの説明はしない
+  if (UI.gauge && UI.gauge.mg && UI.gauge.mg !== 'mg2' && s.at === 'work' && !UI.gauge.stopped) text = UI.gauge.started ? 'その調子です! 上の説明のとおりに。' : 'これが製作のミニゲームです。遊び方は、上に書いてあるとおり。「スタート」で始めましょう。';
   // wandered off to another tab during a main-screen step: guide back first
   if (!el && UI.tab !== 'main' && !UI.sheet && !UI.gauge && !s.any) {
     sel = tabSel('main'); el = visibleEl(sel);
@@ -22700,8 +22882,10 @@ function tutBestSpot(r, bw, bh, vw, vh) {
     const q = e.getBoundingClientRect();
     if (q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < vh) hot.push(q);
   }
+  // No.397: ミニゲームの説明の行・見出しは隠さない
+  for (const e of document.querySelectorAll('#gveil .mghow, #gveil .mgintro, #gveil .mgready, #gveil .ghead, #gveil .mgtip')) { const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0) for (let i = 0; i < 6; i++) hot.push(q); }
   // No.238: 下のタブと下のボタン(開店など)は、ふだんの画面の行き先なので、できるだけ隠さない
-  for (const sel of ['#tabs', '#fab']) { const e = $(sel); if (!e) continue; const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < vh) for (let i = 0; i < 4; i++) hot.push(q); }
+  for (const sel of vw >= 900 ? ['#tabs', '#fab', '#hud', '#daytag'] : ['#tabs', '#fab']) { const e = $(sel); if (!e) continue; const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < vh) for (let i = 0; i < 4; i++) hot.push(q); }
   // on wide screens prefer resting over the quieter side column rather than the main panel
   const soft = [];
   if (vw >= 900) { const pn = $('#panel'), stg = $('#stage'); if (pn) soft.push([pn.getBoundingClientRect(), 0.3]); if (stg) soft.push([stg.getBoundingClientRect(), 0.25]); }
@@ -22713,7 +22897,7 @@ function tutBestSpot(r, bw, bh, vw, vh) {
     let s = rectOverlap(b, tgt) * 60;
     for (const q of hot) s += rectOverlap(b, q);
     for (const [q, w] of soft) s += rectOverlap(b, q) * w;
-    s += Math.hypot(c.left + bw / 2 - tcx, c.top + bh / 2 - tcy) * 4;
+    s += Math.hypot(c.left + bw / 2 - tcx, c.top + bh / 2 - tcy) * (vw >= 900 ? 40 : 4);   // No.397: PC は指す所のそばに(隅へ逃げて遠かった)
     if (s < bestS) { bestS = s; best = c; }
   }
   return best;
@@ -22738,7 +22922,7 @@ function tutPlace(el, blocked) {
     const pr = panel && panel.contains(el) ? panel.getBoundingClientRect() : { top: 0, bottom: vh };
     const strip = el.closest('.shops, .chips');
     if (strip) { const sr = strip.getBoundingClientRect(); if (r0.left < sr.left || r0.right > sr.right) strip.scrollBy({ left: r0.left + r0.width / 2 - (sr.left + sr.width / 2), behavior: 'smooth' }); }
-    if (r0.top < pr.top + 16 || r0.bottom > pr.bottom - 16) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if ((G.tut >= 0 || vw < 900) && (r0.top < pr.top + 16 || r0.bottom > pr.bottom - 16)) el.scrollIntoView({ block: vw >= 900 ? 'nearest' : 'center', behavior: 'smooth' });   // No.397: 見えるだけ動かす(真ん中まで動かすと一覧の頭が隠れた)
   }
   const r = el.getBoundingClientRect(), pad = 6;
   UI.tutEl = el;   // v52q: the ring follows its target every frame (tutRingFollow)
@@ -23323,10 +23507,10 @@ luca smile 「やった! 待ってる。オレ、ちゃんと待ってるから!
 // No.389: ルカの最初の剣を渡す。お金を出そうとするが、店主は受け取らない(理由は言わない・出世払いとも言わない)
 S('new_c1_luca_pay', { ch: 0 }, `
 @bg bg_shop_day
-(できあがった剣をカウンターに置くと、少年は、握りしめていた小袋を差し出した。)
-luca normal 「これ、ずっと貯めてたんだ。足りるかな……」
+(できあがった剣をカウンターに置くと、少年は小袋の口をほどき、銅貨を一枚ずつ並べはじめた。)
+luca normal 「ひい、ふう、みい……。ゆうべ、もう一回数えたんだ。だいじょうぶ、ちゃんとある」
 owner normal 「・・・」
-(店主は小袋をルカの手に押し戻し、剣を渡した。)
+(店主は並んだ銅貨を小袋に戻し、ルカの手に押し戻して、剣を渡した。)
 luca surprise 「え……いいの!?」
 luca smile 「……ありがとう! この剣で、いつか竜だって倒してみせるよ!」
 `);
@@ -28393,7 +28577,7 @@ const clDone = () => clSt().day === G.day;
 function clTabBody() {
   const done = clDone();
   return `<div class="fo-card on-entry"><div class="fo-in"><div class="t"><b>${storySeen('c5_queen') ? '女王クララ' : G.stage >= 4 || storySeen('c4_square') ? '王女クララ' : 'シスター・クララ'}</b> <span class="sub">${done ? '今日はもう話した' : '1日に一度'}</span></div>` +
-    `<div class="sub">${done ? 'また明日、顔を出すといい。' : clPre() ? '司祭さまは留守のようだ。教会には、ほかに誰もいない。' : '教会には、ほかに誰もいない。'}</div>` +
+    `<div class="sub">${done ? 'また明日、顔を出すといい。' : clPre() ? '司祭さまは奥の部屋で書きものをしている。礼拝堂には、ほかに誰もいない。' : '礼拝堂には、ほかに誰もいない。'}</div>` +
     `<div class="fo-bs"><button class="btn pri" data-act="cltalk"${done || G.gold < CL_GIFT ? ' disabled' : ''}><b>献金して話す</b><small>${done ? 'また明日' : G.gold < CL_GIFT ? '献金するお金がない' : CL_GIFT + 'G'}</small></button></div></div></div>`;
 }
 // 場面(背景は教会の今の時間。台本の背景の行で出かけた先へ)
@@ -29197,7 +29381,7 @@ function casWinRecord(n) { const c = casSt(); if (n > c.best) c.best = n; if (c.
 
 function casHallView() {
   const c = casSt();
-  const lines = c.coins ? ['今夜はどの卓に?', '顔に出さないのは、血筋かね', `スロットの積立、${fmt(casPot())}枚。そろそろ誰かが持っていく頃だよ`, '景品の棚、見ていくかい', 'ジルの卓は手ごわいよ。……あたしが仕込んだからね'] : ['まずはコインを。一枚20Gだよ'];
+  const lines = c.coins ? ['今夜はどの卓に?', '顔に出さないのは、血筋かね', `スロットの積立、${fmt(casPot())}枚。そろそろ誰かが持っていく頃だよ`, '景品の棚、見ていくかい', 'ジルの卓は手ごわいよ。……あたしが仕込んだからね'] : ['まずはコインを。一枚5Gだよ'];
   const t = lines[(G.day + c.nights) % lines.length];
   const B = (v, n, sub, icon, cls) => `<button class="cas-mb ${cls || ''}" data-act="cs_go" data-v="${v}"><img src="${icon}" alt=""><span><b>${n}</b><small>${sub}</small></span></button>`;
   return `<div class="cas-hall"><div class="cas-host"><img src="${chURL('madame', c.coins ? 'smile' : 'normal')}" alt="ロザリンド"></div>` +
@@ -29878,7 +30062,8 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- 紹介状(港ができた後の朝、川のゼンじい) ----------
-S('cas_invite', { when: 'morning', cond: () => !!(G.built && G.built.port) && !casOpenOK() && fishRiverReady(), end: () => { casSt().invite = 1; save(); } }, `
+// No.397: 紹介状は、ゼンじいに会ってから(お誘いの場面を見ただけでは来ない)
+S('cas_invite', { when: 'morning', cond: () => !!(G.built && G.built.port) && !casOpenOK() && (storyOff() || ((G.fsh || {}).met || {}).river || Object.keys((G.fsh || {}).dex || {}).length > 0), end: () => { casSt().invite = 1; save(); } }, `
 @bg bg_fish_hut_river
 (朝の川べり。ゼンじいが、浮きと一緒に古い札をよこした。)
 zen normal 「……港ができたな。あそこの倉庫の奥で、夜な夜な札を配っとる連中がおる」
@@ -30653,7 +30838,7 @@ function onTabBody() {
   return `<div class="fo-card on-entry"><div class="fo-in"><div class="t"><b>今夜の湯</b> <span class="sub">${onDone() ? '今夜はもう入った' : !onNight() ? '湯は夜だけ(夜の工房の時間)' : '夜に一度'}</span></div>` +
     `<div class="sub">湯に入ると、体力が全部戻る。工房の前でも後でもいい。湯けむりの向こうから、町の人たちの話し声が聞こえてくる。</div>` +
     `<div class="sub">入湯料 <span class="price">${fmt(onPrice())}G</span>・所持金 <span class="price">${fmt(G.gold)}G</span></div>` +
-    `<div class="fo-bs"><button class="btn pri" data-act="onbath"${why ? ' disabled' : ''}><b>湯に入る</b><small>${why || '体力が全部戻る'}</small></button></div></div></div>`;
+    `<div class="fo-bs"><button class="btn pri" data-act="onbath"${why ? ' disabled' : ''}><b>湯に入る</b><small>${why || (G.work >= workMax() ? '体力は満タン(話を聞くだけ)' : '体力が全部戻る')}</small></button></div></div></div>`;
 }
 // 一段目: 宿屋のページの場面の枠(facility.js の facScene から)。湯に入った夜だけ。null なら宿のいつもの場面
 function onScene() {
@@ -33798,6 +33983,7 @@ function boot(local, fresh) {
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
   window.__game = {
+    makeComCust, comMake, comPay, comFee, comN, buyerChain, buyerStop, counterCraftWhy, dayCraftMin, custCount, makeBuyer, CLASSES, clockText,
     skMigrate6, casSt, skSheet, workOk, isSnack, snackOf, bagUseB, fishPrice, arCap, casTableGrace, casXchg, casPrizeCost, onAfterglow, focusN, boldPump, skBoard, skList, SKM,
     get G() { return G; },
     jobResolve, fishRiverReady, SYNC, syncAll, syncOne, act, render, sceneDraw, sceneWalkers, SCENE, IT, RC, RC_BY_OUT, RECIPES, ITEMS, BUILDINGS, STAGES, METALS, SHOP_LV, FX, UI,
