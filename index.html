@@ -3928,6 +3928,20 @@ body.btl-open{overflow:hidden}
 .fsh-gimg { width: 52px; height: 52px; object-fit: contain; flex: none; margin-right: 8px; }
 .fsh-gri { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; }
 .fsh-gri > .row, .fsh-gri > .btn, .fsh-gri > span.sub { grid-column: 1 / -1; justify-self: end; }
+/* No.403: デバフ */
+.tag.ailtag { background: rgba(176, 110, 230, .22); color: #e0c4ff; font-weight: 700; } .tag.ailtag.hv { background: rgba(224, 70, 90, .28); color: #ffb6c0; }
+.ailrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; padding: 6px 8px; border-radius: 8px; background: rgba(176, 110, 230, .10); font-size: 12px; }
+.ailrow .ail-h { font-weight: 700; color: #e0c4ff; } .ailrow .ail-f { color: var(--sub, #bbb); } .ailrow .btn .in, .ailrow .btn img { vertical-align: middle; margin-right: 3px; }
+.ailfac { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+.ailcard { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.ailcard .ail-b { flex: 1; min-width: 0; } .ailcard .ail-go { display: flex; flex-direction: column; align-items: center; min-width: 96px; } .ailcard .ail-go small { font-size: 11px; opacity: .9; }
+.ailrow { display: block; } .ail-sy { line-height: 1.5; } .ail-sy b { color: #e0c4ff; margin-right: 6px; } .ail-t { display: block; font-size: 11px; color: #cdb8e8; }
+.ail-how { margin-top: 5px; display: flex; flex-direction: column; gap: 4px; } .ail-l { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ail-k { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); }
+.ail-i { font-size: 11.5px; display: inline-flex; align-items: center; gap: 2px; } .ail-i.none { opacity: .55; } .ail-i.have { color: #f3e2b0; }
+.ailcard .ail-sy { font-size: 12px; margin-top: 2px; } .ailcard .ail-how { font-size: 12px; }
+.ailcure { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(176, 110, 230, .12); font-size: 12.5px; line-height: 1.6; } .ailcure > b { color: #e0c4ff; margin-right: 6px; } .ailcure .tag { margin: 0 2px; }
+.usechips i.u-cure { color: #e0c4ff; border-color: rgba(176, 110, 230, .5); }
 
 </style>
 <div id="app">
@@ -11361,7 +11375,7 @@ function advUnbench(id) {
 }
 const advOut = m => !!(G.dive && G.dive.party.some(p => p.id === m.id));
 const advHurt = m => Math.max(0, (m.hurt || 0) - G.day);   // days left in bed
-const advReady = m => !advOut(m) && advHurt(m) === 0;
+const advReady = m => !advOut(m) && advHurt(m) === 0 && !m.ail;   // No.403: デバフは治すまで出られない
 const partyFee = (a, ms) => Math.round(ms.reduce((t, m) => t + questFee(a, m.rk), 0) * FEE_K);
 // party size: damage is shared out, the haul grows a little
 const SPREAD = [1, 1, 0.56, 0.42], HAULX = [1, 1, 1.5, 1.85];
@@ -11548,7 +11562,7 @@ const isBreath = p => !!(p && BREATH.includes(p.k));
 function autoResolve(d) { let k = 0; while (d.pending && minorPending(d.pending) && k++ < 4) diveChoose(diveAuto(d)); }
 function enterRoom(d) {
   const a = AR[d.area], dg = DG[a.id];
-  d.i++;
+  d.i++; ailTick(d);   // No.403
   if (d.i >= d.N) {
     const boss = MON[dg.boss];
     d.last = { k: 'boss', foe: boss.k, pre: true };
@@ -11577,7 +11591,7 @@ function enterRoom(d) {
   }
   if (k === 'trap') {
     const nv = bagHas(d, it => it.id === 'p_night');
-    const seen = nv || Math.random() < 0.45 + 0.08 * (d.party.length - 1) + 0.03 * d.prk + mfx(d, 'eye');
+    const seen = nv || Math.random() < -0.15 * ailCount(d, 'blind') + 0.45 + 0.08 * (d.party.length - 1) + 0.03 * d.prk + mfx(d, 'eye');
     if (seen) {
       if (nv) { bagUse(d, 'p_night'); d.eff.avoid.push('p_night'); showItem(d, 'p_night', AVOID_SAY.p_night); }
       const tr = trapPick(d.area); d.pending = { k: 'trap', kind: 0, tr }; d.last = { k: 'trap', pre: true, avoid: true, tr };
@@ -11773,7 +11787,9 @@ function trapRoom(d, fromChest, mul = 1, tr) {
     else { dmg += 8; note = '毒が回った'; }
   }
   d.hp -= dmg; wear(d, 'arm', 1);
+  { const ai = T && TRAP_AIL[tr]; if (ai && (ai === 'poison' ? note === '毒が回った' : Math.random() < AIL_P)) d.ailQ = { ids: [ai], why: T.n }; }   // No.403
   dlog(d, `${fromChest ? '宝箱の罠が作動した' : T ? T.hit : pick(['床の仕掛けから矢が飛んできた', '落とし穴に足をとられた', '天井から石が落ちてきた'])}。${af > 0.08 ? '防具が守ってくれた。' : ''}${note ? note + '。' : ''}元気 −${dmg}`, 'hurt');
+  if (d.ailQ) { const q = d.ailQ; d.ailQ = null; ailGive(d, q.ids, q.why); }
   d.last = { k: 'trap', dmg, chest: fromChest, post: true, tr };
 }
 // ---------- chests ----------
@@ -11821,6 +11837,7 @@ function forkRoom(d) {
 function resolveFork(d, i) {
   const p = d.pending, w = p.ways[i]; d.pending = null; d.eff.cmd.fork = (d.eff.cmd.fork || 0) + 1;
   const side = FORK_SIDE[i];
+  if (ailCount(d, 'conf') && Math.random() < 0.5) { d.wait = 1; dlog(d, `${d.party.find(p => p.ail === 'conf').n}が混乱して道を取り違え、引き返した。(1ターン余計にかかる)`, 'warn'); }   // No.403
   if (w.k === 'deep') { d.dl++; dlog(d, `${side}の道を選び、奥へと進んだ。(深さ ${d.dl + 1})`, 'deep'); d.last = { k: 'deeper' }; return; }
   if (w.k === 'spring') { d.next = 'spring'; dlog(d, `${side}の道を選んだ。水の音が近づいてくる。`); }
   else if (w.k === 'treasure') { d.next = 'chest'; d.lure = true; dlog(d, `${side}の道を選んだ。何かが光っている。`); }
@@ -11910,6 +11927,8 @@ function diveSettle() {
     if (p.guest) { for (const g of GSL.map(s => p[s])) if (g) invAdd(g.id, g.q, 1, true); continue; }
     const m = advById(p.id); if (!m) continue;
     for (const s of GSL) m[s] = p[s] || null; m.trips = (m.trips || 0) + 1;
+    if (!p.ail && d.done !== 'home' && ailOn('fear')) p.ail = 'fear';   // No.403: 全滅・ぬしに負けた時
+    if (p.ail) { m.ail = p.ail; (rep.ail = rep.ail || []).push({ n: m.n, ail: p.ail }); }
     if (d.done === 'home') {
       if (d.beat) m.wins = (m.wins || 0) + 1;
       m.xp = (m.xp || 0) + 1 + (d.beat ? 1 : 0) + Math.max(0, a.rk - m.rk) + d.dl;
@@ -11938,6 +11957,7 @@ const restHeal = d => 10 + (hasTool(d, 'rx_pillow') ? 10 : 0) + pk('rest') + mfx
 function restNow(d) {
   const p = d.restPend; d.restPend = null;
   const h0 = d.hp; d.hp = Math.min(DIVE_HP, d.hp + restHeal(d));
+  for (const q of d.party) if (q.ailOn) { q.ailOn = false; dlog(d, `${q.n}の${AIL[q.ail].n}は、ひと休みで落ち着いた(帰ったら治す)。`); }   // No.403
   if (hasTool(d, 'rx_pillow')) toolDid(d, 'rx_pillow');
   const b = bagHas(d, isSnack); let food = '';
   if (b && d.hp < DIVE_HP) { const q = bagUse(d, b.id), h = Math.min(DIVE_HP - d.hp, snackOf(b.id, q)); d.hp += h; d.eff.snack += h; d.eff.snackId = b.id; food = `${IT[b.id].name}を食べて、`; }
@@ -12246,19 +12266,80 @@ function itemGrade(it) {
   return GRADES[g];
 }
 // 使い道の印: 消耗品 (used up out there or eaten) / 道具 (works while carried) / 調合素材 / 売り物 / コレクション / 鑑定
-const USE_N = { use: '消耗品', tool: '道具', mat: '調合素材', sell: '売り物', coll: 'コレクション', appr: '鑑定する' };
-const USE_ORDER = ['appr', 'use', 'tool', 'mat', 'sell', 'coll'];
+const USE_N = { cure: '治す', use: '消耗品', tool: '道具', mat: '調合素材', sell: '売り物', coll: 'コレクション', appr: '鑑定する' };
+const USE_ORDER = ['appr', 'cure', 'use', 'tool', 'mat', 'sell', 'coll'];
 function itemUses(id) {
   const it = IT[id]; if (!it) return [];
   if (RARE[id]) return RARE[id].u.slice().sort((x, y) => USE_ORDER.indexOf(x) - USE_ORDER.indexOf(y));
   if (it.mystery) return ['appr'];
   const u = [], fx = diveFx(id);
+  if (ailCures(id).length) u.push('cure');   // No.403: 帰った冒険者のデバフを治す品
   if (fx) u.push(fx.keep ? 'tool' : 'use'); else if (staminaOf(it) > 0) u.push('use');
   if (RECIPES.some(r => !r.appraise && (!r.hidden || (G && G.hidden && G.hidden[r.id])) && r.ins.some(([x]) => x === id))) u.push('mat');
   if (!it.junk && !it.keep && !it.broken && it.cat !== 'mat') u.push('sell');
   if (it.keep || it.hidden || it.cat === 'relic') u.push('coll');
   return u;
 }
+// ---------- No.403: 冒険者のデバフ(claude/00_デバフ_決まったこと) ----------
+// 治す施設が建つまで付かない・日にちでは治らない・1回の探索で1人に1つ。治すまでその人は探索に出られない
+// hv=重い(施設だけ)・fac=治す施設(pub=灯り亭)・it=治す品(どれか1つ)・tick=部屋ごとに元気が減る(次の一息まで)
+const AIL_WARM = ['mush_soup', 'stew', 'fish_soup'];
+const AIL = {
+  poison: { sy: '毒が体に回り、顔色が悪い', n: '毒', fac: ['clinic'], it: ['p_anti'], tick: 2, t: '部屋ごとに元気 −2(次の一息まで)' },
+  bleed: { sy: '深い傷から血が止まらない', n: '出血', fac: ['clinic'], it: ['p_heal'], tick: 2, t: '部屋ごとに元気 −2(次の一息まで)' },
+  para: { sy: '手足が痺れて、思うように動かない', n: '麻痺', fac: ['clinic'], it: [], t: '戦いで番がときどき飛ぶ' },
+  blind: { sy: '目がかすんで、よく見えない', n: '盲目', fac: ['clinic'], it: ['p_night'], t: '罠に気づきにくい' },
+  conf: { sy: '頭がぼんやりして、道や物を取り違える', n: '混乱', fac: ['clinic'], it: [], t: '分かれ道で迷う(1ターン余計)' },
+  cold: { sy: '冷えて熱が出て、咳が止まらない', n: '風邪', fac: ['clinic'], it: AIL_WARM, t: '' },
+  chill: { sy: '体の芯まで冷えきって、震えが止まらない', n: '凍え', fac: ['inn'], it: AIL_WARM, t: '' },
+  drain: { sy: '魔力を吸い尽くされ、力が湧かない', n: '枯渇', fac: ['inn'], it: ['p_mana'], t: 'スキルが使えない' },
+  silence: { sy: '呪いの言葉で声を封じられ、技の掛け声が出ない', n: '沈黙', fac: ['church'], it: ['@光のスクロール'], t: 'スキルが使えない' },
+  fear: { sy: '魔物の姿が目に焼きついて、足がすくむ', n: '恐怖', fac: ['pub', 'knights'], it: ['ch_luck'], t: '' },
+  venom: { sy: '強い毒が回り、高い熱でうなされている', n: '猛毒', hv: 1, fac: ['clinic'], it: [], tick: 4, t: '部屋ごとに元気 −4(次の一息まで)' },
+  bone: { sy: '骨が折れて、歩くのもやっと', n: '骨折', hv: 1, fac: ['clinic'], it: [], t: '' },
+  curse: { sy: '黒い呪いがまとわりつき、不運が続く', n: '呪い', hv: 1, fac: ['church'], it: [], t: '' },
+  stone: { sy: '体の一部が石になり、動かない', n: '石化', hv: 1, fac: ['church'], it: [], t: '' },
+};
+const AIL_FAC_N = { clinic: '診療所', inn: '宿屋', church: '教会', pub: '灯り亭', knights: '騎士団詰所' };
+const AIL_FAC_DO = { clinic: '診てもらう', inn: 'ひと晩休ませる', church: '祓ってもらう', pub: 'ゴズの一杯', knights: '騎士に鍛えてもらう' };
+const TRAP_AIL = { spore: 'poison', thornroot: 'poison', snare: 'bleed', spikeplate: 'bleed', ghostlight: 'conf', tide: 'cold', mud: 'cold', thinice: 'chill', pit: 'bone', rockfall: 'bone', rotdeck: 'bone', cursedseal: 'curse', bonepile: 'curse' };
+const MON_AIL = { toadstool: ['poison'], leech: ['poison'], wolf: ['bleed'], frostWolf: ['bleed'], alphaWolf: ['bleed'], goblinArcher: ['bleed'], boneArcher: ['bleed'],
+  jelly: ['para'], mistFly: ['para'], eel: ['para'], crow: ['blind'], bat: ['blind'], bigbat: ['blind'], krakenSpawn: ['blind'], shroom: ['conf'], glowShroom: ['conf'], moonSpirit: ['conf'],
+  drowned: ['cold'], sahuagin: ['cold'], iceSprite: ['chill'], snowRam: ['chill'], yeti: ['chill', 'bone'], wisp: ['drain'], moonWisp: ['drain'], lightWisp: ['drain'], starSprite: ['drain'], skyWisp: ['drain'],
+  curseScribe: ['silence'], oldSoldier: ['silence'], headless: ['fear'], chainGhost: ['fear'], oldKing: ['fear'], marshSerpent: ['venom'], vampBat: ['venom'], goldBeetle: ['venom'],
+  rockGolem: ['bone'], jailer: ['bone'], miner: ['curse'], tombGuard: ['curse'], gargoyle: ['stone'], ancientGolem: ['stone'], rockLizard: ['stone'] };
+const AIL_P = 0.3;   // 罠・敵で付く確率(毒の罠は今の毒の確率のまま)
+const ailFacOn = f => f === 'pub' || !!(G.built || {})[f];
+const ailOn = id => !!AIL[id] && AIL[id].fac.some(ailFacOn);
+const ailItems = id => (AIL[id] ? AIL[id].it : []).map(x => x[0] === '@' ? Object.keys(IT).find(k => IT[k].name === x.slice(1)) : x).filter(x => x && IT[x]);
+const ailFee = id => Math.round((AIL[id] && AIL[id].hv ? 30 : 12) * (1 + (G.stage || 0)));
+function ailGive(d, ids, why) {
+  ids = (ids || []).filter(ailOn); if (!ids.length) return null;
+  const cs = d.party.filter(p => !p.guest && !p.ail); if (!cs.length) return null;
+  const p = pick(cs), id = pick(ids); p.ail = id; p.ailOn = !!AIL[id].tick;
+  dlog(d, `${p.n}は${AIL[id].n}になった${why ? `(${why})` : ''}。${AIL[id].t ? AIL[id].t + '。' : ''}帰ったら治すまで探索に出られない。`, 'warn');
+  return p;
+}
+function ailTick(d) {
+  let t = 0; const who = [];
+  for (const p of d.party) if (p.ail && p.ailOn && AIL[p.ail] && AIL[p.ail].tick) { t += AIL[p.ail].tick; who.push(`${p.n}の${AIL[p.ail].n}`); }
+  if (!t) return; d.hp = Math.max(1, d.hp - t); dlog(d, `${who.join('・')}で、元気 −${t}`, 'warn');
+}
+const ailCount = (d, id) => d.party.filter(p => p.ail === id).length;
+// 帰ってから: 品で治す(倉庫の品を1つ)・施設で治す(G)
+function ailCureItem(mid, id) {
+  const m = advById(mid); if (!m || !m.ail || advOut(m)) return null;
+  const ok = ailItems(m.ail); id = id && ok.includes(id) ? id : ok.find(x => spareCount(x) > 0);
+  if (!id || spareCount(id) <= 0) return null;
+  takeBest(id, 1); const was = m.ail; m.ail = null; return { id, was };
+}
+function ailCureFac(mid, fac) {
+  const m = advById(mid); if (!m || !m.ail || advOut(m) || !AIL[m.ail].fac.includes(fac) || !ailFacOn(fac)) return null;
+  const fee = ailFee(m.ail); if (G.gold < fee) return null;
+  G.gold -= fee; const was = m.ail; m.ail = null; return { fee, was };
+}
+const ailSick = fac => ensureRoster().filter(m => m.ail && AIL[m.ail] && AIL[m.ail].fac.includes(fac) && !advOut(m));
+const ailCures = id => Object.keys(AIL).filter(k => ailItems(k).includes(id));   // その品で治せるデバフ
 
 // ---- battle.js ----
 // ===== 戦闘(手動)の中身 — No.262(2026-11-06・連絡帳 No.261 の決定) =====
@@ -12291,7 +12372,7 @@ const BTL_ARMORED = ['miner', 'oldSoldier', 'goblin', 'goblinArcher', 'goblinChi
 const BTL_HARD = ['rockGolem', 'crystGolem', 'lavaGolem', 'ancientGolem', 'guardian', 'salamander', 'fireLizard', 'rockLizard', 'drake', 'wyvern', 'wyvernLord', 'elderDragon', 'alphaWolf', 'wolf', 'shadowWolf'];
 const BTL_BMETAL = ['iron', 'copper', 'silver', 'gold', 'mithril', 'adamant'];
 function btlSkMax(m) { if (m.cls === 'hero') return 1; const sk = BTL_SK[m.cls]; if (!sk) return 0; return m.rk <= 2 ? 1 : m.rk <= 4 ? 2 : sk.lim; }
-const btlSkLeft = m => Math.max(0, btlSkMax(m) - (m.sku || 0));
+const btlSkLeft = m => m.ail === 'drain' || m.ail === 'silence' ? 0 : Math.max(0, btlSkMax(m) - (m.sku || 0));   // No.403: 枯渇・沈黙
 // 竜騎士(No.261): 単独なら竜と2人分の手数(被害 ×0.85)、パーティなら竜だけが戦い本人の分の被害を受けない
 function dragoonK(d) { if (!d.party.some(m => m.cls === 'dragoon')) return 1; const n = d.party.length; return n > 1 ? (n - 1) / n : 0.85; }
 const btlGrade = s => s >= 1 ? 2 : s >= 0.5 ? 1 : 0;   // 2 大成功 / 1 成功 / 0 失敗
@@ -12698,8 +12779,10 @@ function fUseBuff(d, id) {
 function fHand(d, o) {
   o = o || {}; const p = d.pending, F = fBegin(d), foe = MON[p.foe], a = AR[d.area], big = F.kind !== 'norm';
   if (o.who !== undefined) F.who = o.who;
-  const m = d.party[F.who % d.party.length]; F.who++; F.hands++;
+  let m = d.party[F.who % d.party.length]; F.who++; F.hands++;
+  const para = m.ail === 'para' && d.party.length > 1 && Math.random() < 0.35 ? m : null; if (para) { m = d.party[F.who % d.party.length]; F.who++; }   // No.403: 麻痺で番が飛ぶ
   const g = o.g ?? 1, say = []; let sk = null, s = null;
+  if (para) say.push(`${para.n}は痺れて動けない`);
   if (o.sk && BTL_SK[m.cls] && btlSkLeft(m) > 0) {
     m.sku = (m.sku || 0) + 1; sk = BTL_SK[m.cls];
     s = ftSkill(m.cls, g, { big, dragon: foe.k === 'elderDragon', rk: m.rk || 0, t: a.rk, n: d.party.length });
@@ -12784,6 +12867,7 @@ function fEnd(d) {
   if (F.aim && drops.length) { const top = drops.slice().sort((x, y) => IT[y].v - IT[x].v)[0]; addHaul(d, top, F.aim >= 2 ? 1 : 0); if (F.aim < 2) addHaul(d, pick(drops), 1); }
   const extra = F.great + F.loot; if (extra > 0 && drops.length) for (let k = 0; k < extra; k++) addHaul(d, pick(drops), 1);
   d.pending = null;
+  if (MON_AIL[foe.k] && F.taken > 0 && Math.random() < AIL_P) ailGive(d, MON_AIL[foe.k], foe.n);   // No.403
   if (F.kind === 'boss') { bossWin(d, F.taken, F.notes, ''); }
   else {
     const val = roomVal(d) * (F.kind === 'mid' ? 3 : 1), drop = pick(drops); let n = 0;
@@ -17312,13 +17396,14 @@ function vPubPage() {
   // No.200b (作者): 札は右上へ(店の「市場・店先・工房」と同じ形)。下を広く使う。「ほかの客」もここに並べる予定
   const tabs = `<div class="subtabs pubswitch" role="tablist" aria-label="灯り亭の中"><button class="stab${tab === 'goz' ? ' on' : ''}" data-act="pubtab" data-v="goz" role="tab" aria-selected="${tab === 'goz'}"><b>品書き</b><small>ゴズの料理</small></button><button class="stab${tab === 'job' ? ' on' : ''}" data-act="pubtab" data-v="job" role="tab" aria-selected="${tab === 'job'}"><b>バイト</b><small>体力1</small></button><button class="stab${tab === 'guest' ? ' on' : ''}" data-act="pubtab" data-v="guest" role="tab" aria-selected="${tab === 'guest'}"><b>ほかの客</b><small>${!pgOpen() ? 'ギルドの後' : night ? pgSeats().ks.length + '人' + (pgTieTonight() >= 0 && !pgS().night.tie ? '・話し声' : '') : '夜に来る'}</small></button></div>`;
   let body = '';
+  if (tab === 'goz' && ailSick('pub').length) body += `<div class="pub-book"><div class="pb-h"><b>怖がっている冒険者にゴズの一杯</b><span class="sub">恐怖を治す</span></div>${night ? ailFacBody('pub') : '<p class="note">夜になったら連れておいで。</p>'}</div>`;   // No.403
   if (tab === 'guest') body = vPgBody();
   else if (tab === 'goz') {
     const favL = tonight.filter(x => x.k === 'food' && favK(x.id)), recL = rec.map(id => PUB_BY[id]).filter(Boolean).filter(x => !favL.includes(x)), rest = tonight.filter(x => !rec.includes(x.id) && !favL.includes(x));
     const drinks = rest.filter(x => x.k !== 'food'), foods = rest.filter(x => x.k === 'food'), byCat = L => PUB_CATS.flatMap(([k]) => L.filter(x => pubCat(x) === k));
     const grp = (h, list) => list.length ? `<div class="pb-g">${h}</div><div class="pubmenu book">${list.map(card).join('')}</div>` : '';
     const gh = (h, sub, done) => `<div class="pb-g pb-g2"><b>${h}</b><span class="pb-n${done ? ' done' : ''}">${sub}${done ? '・今夜は済' : ''}</span></div>`;
-    body = `<div class="pub-book"><div class="pb-h"><b>今夜の品書き</b><span class="sub">料理と飲み物は別に頼める・所持金 <span class="price">${fmt(G.gold)}G</span></span></div>` +
+    body += `<div class="pub-book"><div class="pb-h"><b>今夜の品書き</b><span class="sub">料理と飲み物は別に頼める・所持金 <span class="price">${fmt(G.gold)}G</span></span></div>` +
       (favL.length ? `<div class="pb-g pb-fav">今夜の客の好物<span>御馳走すると、話が聞けるかもしれない</span></div><div class="pubmenu book">${favL.map(card).join('')}</div>` : '') +
       (recL.length ? `<div class="pb-g">今日のおすすめ</div><div class="pubmenu book">${recL.map(card).join('')}</div>` : '') + (false && pgDishGuest() && pgDish(pgDishGuest()) ? `<div class="pb-g">今夜の一皿(ほかの客)</div><div class="pubmenu book"><button class="pubcard menu rec" data-act="pubtab" data-v="guest">${pubIcon(pgDish(pgDishGuest()))}<span class="pc-b"><span class="pc-rec">${pgS().fav[pgDishGuest().k] ? esc(pgName(pgDishGuest())) + 'の好物' : '誰かの好物らしい'}</span><b>${pgDish(pgDishGuest()).n}</b><span class="pc-d">「ほかの客」で、隣の人に御馳走できる</span></span><span class="price pc-p">${fmt(pubPrice(pgDish(pgDishGuest())))}G</span></button></div>` : '') +
       (drinks.length ? gh('飲み物', 'ひと晩に一杯', drank) + `<div class="pubmenu book">${byCat(drinks).map(card).join('')}</div>` : '') +
@@ -17612,7 +17697,7 @@ function itemSheet(id, nav) {
   UI.sheetCur = { t: 'item', id };
   if (f === undefined) { openSheet(`${xBtn}<div class="lead">${ico(id, null, { sil: true, size: 'lg' })}<div><div class="sub">${catName(it.cat)}</div><h2>？？？</h2></div></div><p class="note">${dexHint(it)}</p>${it.hidden ? `<div class="gochips"><span class="go-k">ここから</span><button class="gochip" data-act="paper" data-id="${id}">秘伝のレシピの紙</button></div>` : ''}${G.orders.some(o => o.item === id) ? itemWanted(id) : ''}${invCount(id) ? where(id) : ''}`, { nav, cur: UI.sheetCur, crumb: '？？？' }); return; }
   let h = `${xBtn}<div class="lead">${ico(id, f, { size: 'lg' })}<div style="min-width:0"><div class="sub">${catName(it.cat)}${it.sub ? '・' + it.sub : ''}</div><h2>${it.name}</h2><div class="sub">${it.seal ? `中身の相場 平均 <span class="price">${fmt(it.v)}G</span>` : `相場 <span class="price">${fmt(it.v * mktMult(it))}G</span>${mkTag(it)}${noQual(id) ? '' : '・最高品質 ' + qtag(f)}`}</div></div></div>` +
-    `<div class="itags">${gradeTag(id)}${tierTag(id)}${useChips(id)}</div><p>${it.desc}</p>` + itemWanted(id) + itemGo(id) + rareSec(id) + diveUseSec(id);
+    `<div class="itags">${gradeTag(id)}${tierTag(id)}${useChips(id)}</div><p>${it.desc}</p>` + ailCureLine(id) + itemWanted(id) + itemGo(id) + rareSec(id) + diveUseSec(id);
   const a = G.inv[id];
   if (a) {
     h += `<div class="rows">` + [0, 1, 2, 3].filter(q => a[q]).map(q => {
@@ -18344,6 +18429,10 @@ const DEV_ACTS = {
     for (const id of ['river', 'lake', 'sea']) storyState().seen['fish_inv_' + id] = 0;
     closeSheet(true); if (G.act === 'fish') { fishSceneClose(); fishLeave(); } fishGo(d.v); UI.tab = 'main'; UI.shopView = null; },
 };
+
+// No.403: 品の説明に、治せるデバフと使い方
+function ailCureLine(id) { const ks = typeof ailCures === 'function' ? ailCures(id) : []; if (!ks.length) return '';
+  return `<p class="ailcure"><b>治す</b>探索から帰った冒険者の${ks.map(k => `<span class="tag ailtag">${AIL[k].n}</span>`).join('')}を治す。ギルドの冒険者の札で「${IT[id].name}で治す」を押す。</p>`; }
 
 // ---- pub.js ----
 // ===== クラウド(2026-10-10): 灯り亭 — 日替わりのメニューとゴズの頼みごと =====
@@ -21796,18 +21885,19 @@ function gearBetter(m, slot, a) {   // No.346: その種類(武器/防具)の一
 const UP_MARK = '<i class="gup" aria-label="倉庫にもっと良い品がある" title="倉庫にもっと良い品がある">▲</i>';
 function advRow(m, gq) {
   const a = gqArea(gq), out = advOut(m), hurt = advHurt(m), sel = (gq.party || []).includes(m.id), open = gq.open === m.id && !out, ml = mealOf(m.id);
-  const st = !out && !hurt && gq.area && AR[gq.area] && !diveRankOk(AR[gq.area], m) ? `<span class="tag hurt">ランク不足</span>` : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
+  const ail = !out && m.ail && AIL[m.ail];
+  const st = ail ? ailTag(m) : !out && !hurt && gq.area && AR[gq.area] && !diveRankOk(AR[gq.area], m) ? `<span class="tag hurt">ランク不足</span>` : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
   const gm = (out && G.dive && (G.dive.party || []).find(p => p.id === m.id)) || m;   // No.397: 探索中は武具が隊の側にあるので、そちらを見せる(「武器なし」と出ていた)
   const gearS = ['wpn', 'arm'].map(k => { const gs = gearsOf(gm, k), up = !out && gearBetter(m, k, a) ? UP_MARK : '';
     return gs.length ? gs.map((g, i) => `<span class="in gsm">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}${i === gs.length - 1 ? up : ''}</span>`).join('') : `<span class="in gsm none">${k === 'wpn' ? '武器なし' : '防具なし'}${up}</span>`; }).join('');
   const bag = advBag(m).filter(b => b.qs.length), bagS = bag.length ? bag.map(b => `<span class="in gsm">${ico(b.id, b.qs[0], { size: 'xs', cnt: b.qs.length > 1 ? b.qs.length : 0 })}</span>`).join('') : '<span class="sub gsm-e">袋は空</span>';
   const mealS = ml ? `<span class="tag ok">${MEAL_B[ml.buff].n}</span>` : '';
-  const pick = !out && !hurt ? `<button class="btn sm${sel ? ' pri' : ''}" data-act="dvmem" data-v="${m.id}" aria-pressed="${sel}">${sel ? '同行' : '選ぶ'}</button>` : '';
-  const fee = gq.area && !out && !hurt ? `<span class="sub" style="font-size:11px">${fmt(questFee(AR[gq.area], m.rk))}G</span>` : '';
-  let h = `<div class="gmem gm2${sel ? ' sel' : ''}${open ? ' open' : ''}${out || hurt ? ' off' : ''}" data-mem="${m.id}">` +
+  const pick = ail ? '' : !out && !hurt ? `<button class="btn sm${sel ? ' pri' : ''}" data-act="dvmem" data-v="${m.id}" aria-pressed="${sel}">${sel ? '同行' : '選ぶ'}</button>` : '';
+  const fee = gq.area && !out && !hurt && !ail ? `<span class="sub" style="font-size:11px">${fmt(questFee(AR[gq.area], m.rk))}G</span>` : '';
+  let h = `<div class="gmem gm2${sel ? ' sel' : ''}${open ? ' open' : ''}${out || hurt || ail ? ' off' : ''}" data-mem="${m.id}">` +
     `<button class="gm2-h" data-act="gopen" data-v="${m.id}"${out ? ' disabled' : ''} aria-expanded="${open}">${advFace(m, 'sm')}<span class="gmem-b"><span class="row" style="gap:6px;flex-wrap:wrap"><b>${m.n}</b>${rankTag(m.rk)}${st}${mealS}${fee}</span>${advJob(m)}` +
     (open ? '' : `<span class="row gsum-r">${gearS}<span class="gsep"></span>${bagS}</span>`) + `</span><span class="gm2-chev" aria-hidden="true">${out ? '' : open ? '▴' : '▾'}</span></button>` +
-    `<div class="gmem-a">${pick}</div>`;
+    `<div class="gmem-a">${pick}</div>` + (ail ? ailRow(m) : '');
   if (open) h += advEditor(m, gq, a);
   return h + `</div>`;
 }
@@ -21871,7 +21961,7 @@ function mealEditor(m) {
 }
 // the 冒険者 column: ready ones first, then those in bed, then those out in the field
 function rosterSec(gq) {
-  const ros = ensureRoster(), ord = m => advOut(m) ? 2 : advHurt(m) ? 1 : 0;
+  const ros = ensureRoster(), ord = m => advOut(m) ? 3 : m.ail ? 2 : advHurt(m) ? 1 : 0;   // No.403: デバフの人は療養の後
   const list = ros.slice().sort((x, y) => ord(x) - ord(y));
   return `<div class="sec gadvs" data-sec="冒険者"><h2>冒険者<span class="aside">${ros.length}人・押すと武具・道具袋・食事を整えられる(帰ってきても外れない)</span></h2><div class="roster">${list.map(m => advRow(m, gq)).join('')}</div></div>`;
 }
@@ -22032,7 +22122,7 @@ function advChibi(m) {
 const clsName = k => (CLASSES.find(x => x.k === k) || {}).n || '';
 function rosRow(m, benched) {
   const out = advOut(m), hurt = advHurt(m);
-  const st = benched ? '<span class="tag">預けている</span>' : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
+  const st = benched ? '<span class="tag">預けている</span>' : !out && m.ail && AIL[m.ail] ? ailTag(m) : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
   const gear = benched ? '' : gearsOf(m).map(g => `<span class="in">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}</span>`).join('') || '<span class="sub">装備なし</span>';
   const can = WPN_OF[m.cls] ? `<div class="sub" style="font-size:11.5px">持てる武器: ${wpnListOf(m.cls)}・防具はどれでも</div>` : '';
   const full = rosterCount() >= ROSTER_CAP();
@@ -22113,6 +22203,32 @@ function advBody() {
   if (ph) return h + `<button class="btn" data-act="gqros" style="width:100%;margin-top:6px">冒険者を整える・手当て<span class="sub" style="margin-left:6px;font-size:11px">${rosterCount()}人</span></button></div></div>`;   // No.243
   h += `</div><div class="gcol gcol-adv">` + rosterSec(gq) + gqSendBar(gq);
   return h + `</div></div>`;
+}
+
+// ---------- No.403: デバフの印と治し方(名簿の札) ----------
+function ailTag(m) { const A = AIL[m.ail]; return `<span class="tag ailtag${A.hv ? ' hv' : ''}">${A.n}${A.hv ? '・重' : ''}</span>`; }
+// 症状と治し方(作者「症状と、回復するための手段もちゃんと書いておく」)
+function ailSy(m) { const A = AIL[m.ail]; return `<div class="ail-sy"><b>${A.n}</b>${A.sy}。${A.t ? `<span class="ail-t">探索中: ${A.t}</span>` : ''}<span class="ail-t">治すまで探索に出られない(日にちでは治らない)</span></div>`; }
+function ailHow(m, btn) {
+  const A = AIL[m.ail], its = ailItems(m.ail), fee = ailFee(m.ail);
+  const itL = its.length ? its.map(id => { const n = spareCount(id); return `<span class="ail-i${n ? ' have' : ''}">${ico(id, 0, { size: 'xs' })}${IT[id].name}${n ? `(${n}個)` : '(なし)'}</span>`; }).join('') : '<span class="ail-i none">効く品はない</span>';
+  const fL = A.fac.map(f => ailFacOn(f) ? `<span class="ail-i have"><b>${AIL_FAC_N[f]}</b>で${AIL_FAC_DO[f]}・${fmt(fee)}G${f === 'pub' ? '(夜)' : ''}</span>` : `<span class="ail-i none">${AIL_FAC_N[f]}(建てれば)</span>`).join('');
+  const ib = btn ? its.filter(id => spareCount(id) > 0).slice(0, 2).map(id => `<button class="btn sm pri" data-act="ailitem" data-v="${m.id}" data-id="${id}">${IT[id].name}で治す</button>`).join('') : '';
+  return `<div class="ail-how"><div class="ail-l"><span class="ail-k">品で治す</span>${itL}</div><div class="ail-l"><span class="ail-k">施設で治す</span>${fL}</div>${ib ? `<div class="ail-l">${ib}</div>` : ''}</div>`;
+}
+function ailRow(m) { return `<div class="ailrow">${ailSy(m)}${ailHow(m, true)}</div>`; }
+Object.assign(DIVE_ACTS, {
+  ailitem(d) { const r = ailCureItem(d.v, d.id); if (r) { sfx('good'); toast(`<div>${IT[r.id].name}で${AIL[r.was].n}を治した</div>`); } else toast('<div>治す品がない</div>'); if (typeof gqDraw === 'function') gqDraw(); save(); return true; },
+  ailfac(d) { const m = advById(d.v), r = ailCureFac(d.v, d.id); if (r) { sfx('buy'); toast(`<div>${m.n}の${AIL[r.was].n}が治った(${fmt(r.fee)}G)</div>`); } else toast('<div>お金が足りない</div>'); save(); return true; },
+});
+// 施設の「治す」の中身(診療所・宿屋・教会・騎士団詰所・灯り亭)
+function ailFacBody(fac) {
+  const ms = ailSick(fac);
+  if (!ms.length) return `<p class="note">いま${AIL_FAC_N[fac]}で治す冒険者はいない。</p>`;
+  return `<div class="ailfac">${ms.map(m => { const A = AIL[m.ail], fee = ailFee(m.ail), its = ailItems(m.ail);
+    return `<div class="ailcard">${advFace(m, 'sm')}<div class="ail-b"><div class="row" style="gap:6px;flex-wrap:wrap"><b>${m.n}</b>${ailTag(m)}</div>${ailSy(m)}${ailHow(m, false)}</div>` +
+      `<button class="btn pri ail-go" data-act="ailfac" data-v="${m.id}" data-id="${fac}"${G.gold < fee ? ' disabled' : ''}><b>${AIL_FAC_DO[fac]}</b><small>${fmt(fee)}G</small></button></div>`; }).join('')}</div>` +
+    `<p class="note" style="font-size:12px">体力も時間も使わない。所持金 <span class="price">${fmt(G.gold)}G</span></p>`;
 }
 
 // ---- battle-sprites.js ----
@@ -27918,11 +28034,11 @@ function vFacPage() {
   if (!f || !facOpen(f.id)) { UI.tab = 'town'; return vTown(); }
   if (f.id === 'guild') { UI.tab = 'adv'; return vAdv(); }   // No.233
   const fc = FC[f.id], o = fc ? foGet(f.id) : null;   // No.213 (作者): 朝市は仕入れ、施設は売る(「分けてもらう」はなくした)
-  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen()))) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
+  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
   if (f.id === 'arena') tab = 'bout';   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  const tabs = f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const body = tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, `${f.who}・得意: ${f.fav}`);
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
