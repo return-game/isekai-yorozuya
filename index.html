@@ -8491,8 +8491,9 @@ const FISH_D = [26, 36, 48, 58, 70, 82];   // how hard each tier is to follow in
 const FISH_W = [10, 8, 5, 3, 1.5, 0.45];  // how often each tier bites
 const FISH_PTS = [1, 2, 3, 5, 8, 20];     // points for landing one
 const FISH_CASTS = 10, BAIT_N = 10, BAIT_G = 50, BAIT_MAX = 3, BAIT_ONE = 5, BAIT_PACKS = [1, 5, 10], FISH_DECAY = 0.04;
-const RODS = [{ n: '竹の竿', cap: 2 }, { n: '樫の竿', cap: 4, g: 800 }, { n: '竜骨の竿', cap: 5, g: 3000 }];
-const REELS = [{ n: '手巻き', bar: 0 }, { n: '真鍮のリール', bar: 12, g: 600 }, { n: '銀のリール', bar: 24, g: 2500 }];
+// No.399 (作者「一章を長く」): 釣りポイントを戻した。基本の餌だけG、竿とリールはポイントで交換(p)。作者「あまり手に入れにくい設定で無ければよい」
+const RODS = [{ n: '竹の竿', cap: 2 }, { n: '樫の竿', cap: 4, p: 100 }, { n: '竜骨の竿', cap: 5, p: 350 }];
+const REELS = [{ n: '手巻き', bar: 0 }, { n: '真鍮のリール', bar: 12, p: 80 }, { n: '銀のリール', bar: 24, p: 280 }];
 // the keeper of each spot speaks only for a new kind or a new record
 const FISH_LINES = {
   river: { neu: ['ほう、{f}か。そいつは初めて見るのう。川もまだまだ底が知れん。', '{f}じゃな。わしも久しぶりに見たわい。'], rec: ['こりゃあ立派な{f}じゃ。わしの若いころよりでかいわい。', '{cm}もある{f}か。今日はええ日じゃのう。'], lord: '……苔の鎧。本当におったんじゃな、あの淵の主は。わしは一度も掛けられなんだ。' },
@@ -8510,7 +8511,8 @@ const fishWhen = f => (f.sea === -1 ? '' : seaName(f) + 'の') + (f.times ? f.ti
 function fishState() {
   const s = G.fsh || (G.fsh = { pts: 0, dex: {}, rod: 0, reel: 0, sold: {}, soldDay: 0, earned: 0 });
   // No.343: 釣りポイントはなくした。たまっていた分は1ポイント2Gで1回だけGに替える
-  if (s.pts > 0) { const g = Math.round(s.pts * 2); G.gold += g; s.ptsG = (s.ptsG || 0) + g; s.pts = 0; setTimeout(() => { try { toast(`<div>釣りポイントをなくしました。たまっていた分を ${fmt(g)}G に替えました</div>`); } catch (e) { } }, 800); }
+  if (s.pts > 0 && !s.pts399) { const g = Math.round(s.pts * 2); G.gold += g; s.ptsG = (s.ptsG || 0) + g; s.pts = 0; setTimeout(() => { try { toast(`<div>釣りポイントをなくしました。たまっていた分を ${fmt(g)}G に替えました</div>`); } catch (e) { } }, 800); }
+  if (!s.pts399) { s.pts399 = 1; s.pts = s.pts || 0; }   // No.399: ここから先のポイントは替えない
   if (s.soldDay !== G.day) { s.sold = {}; s.soldDay = G.day; }
   if (s.bait == null) s.bait = 0;   // No.345: 餌は持ち越し。買うのは作者の意志で(釣り場の「道具」から)
   return s;
@@ -8621,8 +8623,8 @@ function fishSell(mode, i) {
 }
 function fishGear(kind) {
   const s = fishState(), list = kind === 'rod' ? RODS : REELS, nx = list[s[kind] + 1];
-  if (!nx || G.gold < nx.g) return false;
-  G.gold -= nx.g; s[kind]++; return true;
+  if (!nx || s.pts < nx.p) return false;
+  s.pts -= nx.p; s[kind]++; return true;
 }
 // a fish landed (hit = 'ok' | 'crit'): size, the creel, the encyclopedia, points; returns what to show
 function fishCatch(id, hit) {
@@ -8632,6 +8634,7 @@ function fishCatch(id, hit) {
   s.dex[id] = { n: (d ? d.n : 0) + 1, max: Math.max(cm, d ? d.max : 0) };
   discover(id, q);
   let pts = (fishX(f).pts || FISH_PTS[f.tier]) + (isNew ? 5 : 0);
+  s.pts = (s.pts || 0) + pts;   // No.399: 釣るたびにポイント(売るGはそのまま)
   if (fs) { fs.bag.push({ id, q, cm }); fs.streak++; fs.n++; }
   const L = FISH_LINES[f.spot], fill = t => t.replace(/\{f\}/g, f.n).replace(/\{cm\}/g, cm + 'cm').replace(/\{when\}/g, fishWhen(f));
   const say = f.lord && isNew ? L.lord : isNew && FISH_FIRST[id] ? FISH_FIRST[id] : isNew ? fill(pick(L.neu)) : rec ? fill(pick(L.rec)) : '';
@@ -8685,10 +8688,10 @@ function fishDexHtml() {
 function fishGearHtml() {
   const s = fishState();
   const row = (kind, list, what) => { const cur = list[s[kind]], nx = list[s[kind] + 1];
-    return `<div class="ri"><div style="min-width:0;flex:1"><b>${cur.n}</b><div class="sub">${what(cur)}</div></div>${nx ? `<button class="btn sm" data-act="fshgear" data-v="${kind}"${G.gold >= nx.g ? '' : ' disabled'}>${nx.n}を買う<small>(${fmt(nx.g)}G)</small></button>` : '<span class="sub">いちばん良い物</span>'}</div>`; };
+    return `<div class="ri"><div style="min-width:0;flex:1"><b>${cur.n}</b><div class="sub">${what(cur)}</div></div>${nx ? `<button class="btn sm" data-act="fshgear" data-v="${kind}"${s.pts >= nx.p ? '' : ' disabled'}>${nx.n}と交換<small>(${fmt(nx.p)}pt)</small></button>` : '<span class="sub">いちばん良い物</span>'}</div>`; };
   const bait = `<div class="ri"><div style="min-width:0;flex:1"><b>餌</b><div class="sub">持っている餌 ${fishBaitHave()}匹(1匹${BAIT_ONE}G)</div></div><div class="row" style="gap:6px">` + BAIT_PACKS.map(n => `<button class="btn sm" data-act="fshbait" data-v="${n}"${G.gold >= n * BAIT_ONE ? '' : ' disabled'}>${n}匹<small>(${n * BAIT_ONE}G)</small></button>`).join('') + `</div></div>` +
     (pk('baitcoin') ? `<div class="ri"><div style="min-width:0;flex:1"><b>餌(コインで)</b><div class="sub">餌のつけ・1匹コイン1枚・持っているコイン ${fmt(casSt().coins || 0)}枚</div></div><div class="row" style="gap:6px">` + BAIT_PACKS.map(n => `<button class="btn sm" data-act="fshbait" data-v="${-n}"${(casSt().coins || 0) >= n ? '' : ' disabled'}>${n}匹<small>(${n}枚)</small></button>`).join('') + `</div></div>` : '');
-  return `<h3 style="margin-top:10px">道具(Gで買う)</h3><div class="rows">` + bait +
+  return `<h3 style="margin-top:10px">餌(Gで買う)</h3><div class="rows">` + bait + `</div><h3 style="margin-top:10px">竿・リール(釣りポイントで交換)<span class="aside">いま ${fmt(s.pts || 0)}pt・魚を1匹釣るごとにたまる</span></h3><div class="rows">` +
     row('rod', RODS, r => `掛かる魚の格 ${r.cap}まで`) + row('reel', REELS, r => r.bar ? `追うバーが太い(+${r.bar})` : 'ふつうのバー') + `</div>`;
 }
 function fishConfirm(spot) {
@@ -9377,7 +9380,7 @@ function edibles() { return ITEMS.filter(it => G.inv[it.id] && staminaOf(it) > 0
 const spareCount = id => invCount(id) - (reservedNeeds()[id] || 0);
 // v34 (14.4): the same food or potion once a day (a different one is fine; tomorrow it is fine again)
 // v49: up to 3 different kinds a day (food and potions together; skill adds more). The same one stays once a day.
-const EAT_KINDS = 3;
+const EAT_KINDS = 1; // No.399 一章を長く: 自分で食べるのは1日1回(スキル「もう一皿」で増える)
 const eatKinds = () => EAT_KINDS + pk('kinds');
 const ateToday = id => { if (window.__eatAny || G.ateDay !== G.day) return false; const a = G.ate || []; return a.includes(id) || new Set(a).size >= eatKinds(); };
 // what eating gives back in the workshop (the dive's healing still uses staminaOf as before)
@@ -10396,12 +10399,14 @@ function deliverToBuilding(bid, itemId) {
   d[itemId] = (d[itemId] || 0) + n;
   gainXp(n * 3);
   if (b.needs.every(([id, q]) => (d[id] || 0) >= q)) {
+    const was = guildOpen() || bid === 'guild' ? AREAS.filter(areaOpen) : null;
     G.built[bid] = G.day;
     gainXp(40 + 25 * b.st);
     if (bid === 'clinic') storyPlay('new_c1_irma_visit');   // v52c: イルマの初来店がまだなら、診療所の完成の前に
     storyPlay('bld_' + bid);   // v42: the building's scene comes before the 建設完了
     FX.push({ t: 'built', id: bid });
     gainFame(12 + 6 * b.st);
+    if (was && guildOpen()) { const nw = AREAS.filter(a => areaOpen(a) && !was.includes(a)); if (nw.length) FX.push({ t: 'toast', msg: `<div><b>新しい行き先が開いた</b><br>冒険者ギルドの行き先に「${nw.map(a => a.n).join('」「')}」が加わった。</div>` }); }   // No.399: 建てた数で行き先が開く
     checkStage('built');
   }
   return n;
@@ -10855,7 +10860,12 @@ const GUILD_LINES = ['いらっしゃいませ。今日はどちらへの依頼�
 
 const guildOpen = () => !!(G.built && G.built.guild);
 const rankMax = () => RANK_MAX[Math.min(G.stage, RANK_MAX.length - 1)];
-const areaOpen = a => a.st <= G.stage && (a.id !== 'dragon' || lairOpen());   // v44: 竜の巣 waits for the hero's sword
+// No.399 (作者「一章を長く」): 行き先は、その章の建物を建てた数で開く(順は自由)。前の章の行き先は開いたまま。
+// 第1章=1つ目 森・2つ目 坑道・3つ目 ゴブリンの巣。第2〜5章=採集は始めから・ぬしの所は3つ目(第5章は凱旋門が古竜の後なので、ほかの2つ)
+const AREA_NEED = { forest: 1, mine: 2, goblin: 3, spring: 0, wolf: 3, volcano: 0, ruins: 3, moon: 0, wyvern: 3, worldtree: 0, dragon: 2 };
+const chBuiltN = st => BUILDINGS.filter(b => b.st === st && b.id !== 'gate' && G.built && G.built[b.id]).length;
+const areaNeed = a => AREA_NEED[a.id] || 0;
+const areaOpen = a => a.st <= G.stage && (a.id !== 'dragon' || lairOpen()) && (a.st < G.stage || chBuiltN(a.st) >= areaNeed(a));   // v44: 竜の巣 waits for the hero's sword
 function areaBonus(a) { return a.bonus.flatMap(id => id === '@season' ? ITEMS.filter(it => it.season === season() && it.raw).map(it => it.id) : [id]).filter(id => IT[id]); }
 function questFee(a, rk) {
   const base = (14 + 10 * a.days) * (1 + 0.7 * a.st) * (a.kind === 'hunt' ? 1.15 : 1);
@@ -12787,7 +12797,7 @@ const SKN = [
   ['bg2', 'body', '好調 II', 2, ['bg1'], { streak: 1 }, '4回続くと、体力が2戻る。', 4, -0.5],
   ['b_ks', 'body', '最後のひと踏ん張り', 3, ['b4', 'bg2'], { gasp: 1 }, '体力が足りない作業も、一晩に1回だけ作れる(体力は0になる)。', 5, -1, null, 1],
   ['b3', 'body', '舌が肥える', 1, ['b1'], { tongue: 0.5 }, '良品以上の料理・薬を食べると、体力の戻りが1.5倍。', 2, 0.2],
-  ['b5', 'body', 'もう一皿', 2, ['b3'], { kinds: 1 }, '1日に食べられる品が1種類増える(3→4種類)。', 3, 0.5],
+  ['b5', 'body', 'もう一皿', 2, ['b3'], { kinds: 1 }, '1日に自分で食べられる回数が1回増える(1→2回)。', 3, 0.5],
   ['b_key', 'body', '湯上がりの冴え', 2, ['b5'], { glow: 1 }, '泉の雫を湯に落とす。温泉に入った次の日、体力の最大が3割増える。', 4, 0.5, 'r_springdrop'],
   ['bf1', 'body', '踏ん張り I', 1, ['b2'], { grit: 0.4 }, 'ミニゲームで失敗しても、ときどき(4割)体力が減らない。', 2, 1.3],
   ['bf2', 'body', '踏ん張り II', 2, ['bf1'], { grit: 0.6 }, '失敗しても、体力が減らない。', 3, 1.5],
@@ -16843,7 +16853,7 @@ function phoneWork() {
 // food, potions and dinner keep the night going; the wholesaler covers basic materials
 function vStamina() {
   const wm = workMax(), full = G.work >= wm, ed = edibles().sort((a, b) => staminaOf(a) - staminaOf(b));
-  let h = `<div class="sec eat"><h2>体力の回復<span class="aside">作った料理や薬で、もう少し作業できる。1日3種類まで・同じ品は1日1回(灯り亭の夕食は別)</span></h2>`;
+  let h = `<div class="sec eat"><h2>体力の回復<span class="aside">作った料理や薬で、もう少し作業できる。1日${eatKinds()}回まで(灯り亭の夕食は別)</span></h2>`;
   h += eatsHtml();
   const dined = G.dined === G.day;
   // クラウド: the row is the way into 灯り亭 (tonight's menu, Goz's request) instead of a fixed 20G button
@@ -16860,7 +16870,7 @@ function eatsHtml() {
 function ownMealSheet() {
   const night = G.act === 'work', wm = workMax();
   let h = `${xBtn}<div class="sec eat" style="margin-top:0"><h2>食事<span class="aside">${night ? `今夜の体力 ${G.work}/${wm}` : '夜の工房で食べると、体力が戻る'}</span></h2>` +
-    `<p class="note" style="margin-top:0">持っている料理や薬を食べて、夜の工房の体力を戻す。1日3種類まで・同じ品は1日1回。灯り亭の夕食は別。</p>`;
+    `<p class="note" style="margin-top:0">持っている料理や薬を食べて、夜の工房の体力を戻す。1日${eatKinds()}回まで。灯り亭の夕食は別。</p>`;
   h += night ? eatsHtml() : `<p class="note">食べられるのは夜(工房の時間)だけ。いまの持ち物:</p><div class="eats">${edibles().sort((a, b) => staminaOf(a) - staminaOf(b)).map(it => `<button class="eatbtn" disabled title="${it.name}">${ico(it.id, null, { cnt: invCount(it.id), size: 'sm' })}<span class="lb">${it.name}</span><b>+${eatGain(it, 0) >= 99 ? '全快' : eatGain(it, 0)}</b></button>`).join('') || '<p class="note" style="font-size:12.5px">食べられる物がない。料理(調理)や回復薬(錬金)を作っておこう。</p>'}</div>`;
   openSheet(h + `</div>`, { nav: false, crumb: ['食事'], ownmeal: true });
 }
@@ -16887,7 +16897,7 @@ function vGoals() {
   }
   // v39: the chapter's boss is the other half of the goal
   if (!G.ended && (sp.next || bs.last)) h += `<button class="goal" data-act="gotab" data-v="${guildOpen() ? 'adv' : 'town'}"><span class="row between"><b>${bs.last ? '古竜との戦い' : 'ぬしの討伐'}</b><span class="num sub">${bs.done ? '済み' : 'まだ'}</span></span>` +
-    `<span class="sub">${bs.area.n}の「${bs.n}」${bs.done ? '' : (bs.last ? 'に挑むと凱旋門を建てられる' : '')}</span></button>`;
+    `<span class="sub">${bs.area.n}の「${bs.n}」${bs.done ? '' : !areaOpen(bs.area) && chBuiltN(G.stage) < areaNeed(bs.area) ? `(この章の建物をあと${areaNeed(bs.area) - chBuiltN(G.stage)}つ建てると行ける)` : (bs.last ? 'に挑むと凱旋門を建てられる' : '')}</span></button>`;
   if (sp.next && sp.allBuilt && !bs.done) h += `<p class="note">建物はそろった。${bs.area.n}の「${bs.n}」を倒すと「${sp.next.n}」へ進めるようになる。</p>`;
   else if (sp.next && !sp.allBuilt && bs.done) h += `<p class="note">ぬしは倒した。建物がそろうと「${sp.next.n}」へ進めるようになる。</p>`;
   h += (isWide() && UI.tab === 'main' && shopView() === 'work' ? '' : vSideOrders()) + vSideGuild();
@@ -16998,7 +17008,7 @@ function dexRares() {
   const all = Object.keys(RARE), f = all.filter(id => G.found[id] !== undefined).length;
   return `<div class="sec dexrares" data-sec="探索のレア"><h2>探索のレア<span class="aside">${f}/${all.length}・ぬしの奥の封印された箱から</span></h2><div class="rows">` + AREAS.map(a => {
     const open = areaOpen(a);
-    return `<div class="ri rarerow${open ? '' : ' off'}"><div class="rr-a"><b>${open ? a.n : '？？？'}</b><span class="sub" style="font-size:11px">${open ? `攻略 ${(G.clears || {})[a.id] || 0}回` : STAGES[a.st].short + 'で行ける'}</span></div><div class="rr-i">` +
+    return `<div class="ri rarerow${open ? '' : ' off'}"><div class="rr-a"><b>${open ? a.n : '？？？'}</b><span class="sub" style="font-size:11px">${open ? `攻略 ${(G.clears || {})[a.id] || 0}回` : a.st === G.stage ? `この章の建物を${areaNeed(a)}つ建てると行ける` : STAGES[a.st].short + 'で行ける'}</span></div><div class="rr-i">` +
       RARES_OF[a.id].map(id => { const k = G.found[id] !== undefined; return `<button class="cell sm" data-act="dex" data-id="${id}">${ico(id, null, { size: 'sm', sil: !k, grade: k ? itemGrade(IT[id]) : null })}${tierTag(id)}</button>`; }).join('') + `</div></div>`;
   }).join('') + `</div></div>`;
 }
@@ -17233,7 +17243,7 @@ function vTown() {
     h += `<div class="sec nextch"><h2>次の章へ<span class="aside">第${G.stage + 2}章 ${sp.next.n}</span></h2><div class="cols2">` +
       `<div class="stat2"><div class="row between"><span class="sub">建物</span><span class="num">${sp.built} / ${sp.blds.length}</span></div><div class="meter"><i style="width:${sp.built / sp.blds.length * 100}%"></i></div></div>` +
       `<div class="stat2"><div class="row between"><span class="sub">ぬし</span><span class="num">${bs.done ? (bs.last ? '盟約を結び直した' : '討伐済み') : 'まだ'}</span></div><div class="meter brass"><i style="width:${bs.done ? 100 : 0}%"></i></div><div class="sub">${bs.area.n}の「${bs.n}」</div></div></div>` +
-      `<p class="note">必要な品を納品して建物を建て、冒険者に${bs.area.n}の「${bs.n}」を倒してもらうと、次の章へ進めるようになる(進むのは、ここか「いまの目標」のボタンを押した時)。ぬしは強いので、武具と回復薬を持たせて挑もう。</p>${chReady() ? `<div class="btns"><button class="btn pri big" data-act="stagego">次の章へ進む(「${esc(sp.next.n)}」へ)</button></div>` : ''}</div>`;
+      `<p class="note">必要な品を納品して建物を建て(建てた数で探索の行き先が開く)、冒険者に${bs.area.n}の「${bs.n}」を倒してもらうと、次の章へ進めるようになる(進むのは、ここか「いまの目標」のボタンを押した時)。ぬしは強いので、武具と回復薬を持たせて挑もう。</p>${chReady() ? `<div class="btns"><button class="btn pri big" data-act="stagego">次の章へ進む(「${esc(sp.next.n)}」へ)</button></div>` : ''}</div>`;
   } else if (!G.ended) h += `<p class="note">王都の建物をすべて完成させよう。勇者の凱旋門は、${bs.area.n}の「${bs.n}」との戦いを終えてから建てられる(${bs.done ? '戦いは終わった' : 'まだ'})。</p>`;
   if (G.ended) h += `<div class="card brass"><div class="sec"><h2 style="color:var(--brass-hi)">伝説の万事屋</h2><p class="note">王都の建物がすべて完成し、この店は伝説になった。図鑑のコンプリートを目指して、商売はまだまだ続く。</p></div></div>`;
   const hChap = h; h = hKeep;
@@ -17970,7 +17980,8 @@ function act0(a, d) {
     case 'pubback': closeSheet(true); pubSheet(); return;
     case 'pubtab': UI.pubTab = d.v; sfx('tap'); if (d.v === 'guest') setTimeout(() => { try { pgGozCheck(); } catch (e) { console.error(e); } }, 0); break;
     case 'pgtalk': sfx('tap'); pgTalk(d.v); return;
-    case 'pgbuy': sfx('coin'); pgBuy(d.v); return;
+    case 'pgbuy': sfx('tap'); pgBuySheet(d.v); return;
+    case 'pgbuyd': closeSheet(true); sfx('coin'); pgBuy(d.v, d.id); return;   // No.399: 飲み物を選んでおごる
     case 'pgtreat': closeSheet(true); sfx('coin'); pgTreat(d.v, d.id); return;
     case 'pgnext': sfx('tap'); pgLineNext(); return;
     case 'pgback': sfx('tap'); pgBack(); return;
@@ -18522,7 +18533,9 @@ const mealOf = id => (G.meals || {})[id] || null;
 // ---------- the 食事 sheet ----------
 // 2026-10-26 (決定_釣りの土台 の2): no more fishing for a chest here. Hand Goz a fish you caught and took home;
 // the fish's 格 (0..5, = the old chest tier) decides the dish. 上質・傑作 count as a perfect catch.
-const mealFish = () => Object.keys(G.inv || {}).filter(id => FISH_BY[id]).flatMap(id => [0, 1, 2, 3].filter(q => G.inv[id][q] > 0).map(q => ({ id, q, n: G.inv[id][q], f: FISH_BY[id] })))
+// No.399 (作者「一章を長く」): 魚を渡す形はやめた。冒険者の食事は、工房で作った料理を渡すだけ(mealFish は空を返す)
+const mealFish = () => [];
+const mealFishOld = () => Object.keys(G.inv || {}).filter(id => FISH_BY[id]).flatMap(id => [0, 1, 2, 3].filter(q => G.inv[id][q] > 0).map(q => ({ id, q, n: G.inv[id][q], f: FISH_BY[id] })))
   .sort((a, b) => b.f.tier - a.f.tier || b.q - a.q || a.f.v - b.f.v);
 const MEAL_TIER_N = ['軽い', '普段の', 'しっかりした', '良い', 'ごちそうの', '特別な'];
 function mealSheet() {
@@ -18532,11 +18545,11 @@ function mealSheet() {
     const ml = mealOf(m.id), out = advOut(m), hurt = advHurt(m);
     const st = ml ? `<div class="meal-got">${dishIcon(ml.dish)}<span><b>${dishName(ml.dish)}</b>を食べた<br><span class="sub">${mealLine(ml)}</span></span></div>` : out ? '<span class="sub">探索中</span>' : hurt ? `<span class="sub">療養中(あと${hurt}日)</span>` : '<span class="sub">おなかがすいている</span>';
     const can = !ml && !out && !hurt;
-    return `<div class="ri gxli">${advFace(m, 'sm')}<div style="min-width:0;flex:1"><div class="row" style="gap:6px"><b>${m.n}</b>${rankTag(m.rk)}</div>${st}</div>${can ? `<button class="btn sm gold" data-act="mealpick" data-v="${m.id}"${fish.length || mealDishes().length ? '' : ' disabled'}>魚を渡す</button>` : ''}</div>`;
+    return `<div class="ri gxli">${advFace(m, 'sm')}<div style="min-width:0;flex:1"><div class="row" style="gap:6px"><b>${m.n}</b>${rankTag(m.rk)}</div>${st}</div>${can ? `<button class="btn sm gold" data-act="mealpick" data-v="${m.id}"${fish.length || mealDishes().length ? '' : ' disabled'}>料理を渡す</button>` : ''}</div>`;
   }).join('');
   const h = `${xBtn}<div class="lead"><div style="min-width:0"><div class="sub">冒険者ギルド</div><h2>食事</h2></div></div>` +
-    `<p class="note">釣った魚をゴズに渡すと、料理を1品作って冒険者に食べさせます。良い魚ほど良い料理が出ます(何が出るかは出てくるまで分かりません)。食べた冒険者は、次に出発する冒険の間だけ料理のバフがつきます。</p>` +
-    (fish.length ? `<p class="note" style="margin-top:4px">倉庫の魚 ${fish.reduce((a, c) => a + c.n, 0)}匹</p>` : `<p class="note" style="margin-top:4px"><b>倉庫に魚がありません。</b>釣り場で釣った魚を、売らずに持ち帰ると渡せます。</p>`) +
+    `<p class="note">工房で作った料理を冒険者に食べさせます。効き目は皿で決まっていて、上質以上だと上振れします。食べた冒険者は、次に出発する冒険の間だけ料理のバフがつきます。</p>` +
+    (mealDishes().length ? '' : `<p class="note" style="margin-top:4px"><b>渡せる料理がありません。</b>夜の工房で料理を作ると渡せます(灯り亭で食べた皿は、作り方を覚えます)。</p>`) +
     `<div class="rows">${rows}</div>`;
   openSheet(h, { cur: 'meal' });
 }
@@ -18549,6 +18562,7 @@ function mealPickSheet(advId) {
 }
 function mealGive(advId, id, q) {
   if (!FISH_BY[id]) return mealGiveDish(advId, id, q);   // No.355: 作った料理を渡す
+  return null;   // No.399: 魚を渡す形はやめた(下は前の形の控え)
   const m = advById(advId), f = FISH_BY[id];
   if (!m || !f || mealOf(advId) || !advReady(m) || !invTake(id, 1, q)) return null;
   const hit = q >= 2 ? 'crit' : 'ok', r = mealRoll(f.tier, hit);
@@ -20836,7 +20850,7 @@ function fsLand(hit) {
   const it = IT[r.id], fx = FISH_BY[r.id];
   setTimeout(() => { if (!FS.on) return; FS.leap = null; fsSplash(FS.W / 2, FS.H * 0.86, 24); sfx(hit === 'crit' || (o.f && o.f.lord) ? 'fs_big' : 'fs_card');   // No.289: 「釣れた!」が出る時=決定ボタン37 / 大物・ぬし=決定ボタン30
   fsCard(`<div class="fs-cardt ${hit === 'crit' ? 'q3' : ''}">${hit === 'crit' ? '大物だ!' : '釣れた!'}</div><img class="fs-fish" src="${itemIconURL(r.id)}" alt=""><div class="fs-name">${fishRankTag(fx)}<b>${it.name}</b> <span>${r.cm}cm</span></div>` +
-    `<div class="sub">${QUAL[r.q].n}${r.isNew ? '・図鑑に登録' : r.rec ? '・大きさの記録を更新' : ''}</div>` + (r.say ? `<div class="fs-sayrow">${CH_FILES.has(`ch_${r.ch}_normal`) ? `<img class="fs-face" src="${chURL(r.ch, r.ex)}" alt="">` : ''}<p class="fs-say"><b>${r.who}</b>「${r.say}」</p></div>` : '') + `<div class="sub" style="margin-top:8px">押してつづける</div>`); }, 950);
+    `<div class="sub">${QUAL[r.q].n}${r.isNew ? '・図鑑に登録' : r.rec ? '・大きさの記録を更新' : ''}・釣りポイント+${r.pts}</div>` + (r.say ? `<div class="fs-sayrow">${CH_FILES.has(`ch_${r.ch}_normal`) ? `<img class="fs-face" src="${chURL(r.ch, r.ex)}" alt="">` : ''}<p class="fs-say"><b>${r.who}</b>「${r.say}」</p></div>` : '') + `<div class="sub" style="margin-top:8px">押してつづける</div>`); }, 950);
   setTimeout(() => fsSpawn(false), fsRnd(1500, 4000));
   fsStat(); fsTurn();
 }
@@ -21064,6 +21078,15 @@ function fsRodDraw() {
   else if (FS.st === 'card') FS.rodA += (-1.9 - FS.rodA) * 0.06;
   if (FS.st !== 'fight') FS.bend = (FS.bend || 0) * 0.9;
   fsRodTip();
+  // No.399 (作者「投げる先が見える→押して投げる(線が消える)」): 構えている間は、竿の向きに点線を出す。押したら消す(届く距離は出さない)
+  if (FS.st === 'idle' && FS.y0 != null) {
+    const ga = FS.rodA, sn = Math.sin(ga) || -1, at = y => FS.butt.x + Math.cos(ga) * (y - FS.butt.y) / sn;
+    const yN = FS.H - 0.04 * (FS.H - FS.y0), yF = FS.H - 0.96 * (FS.H - FS.y0), c0 = FS.cx;
+    c0.save(); c0.setLineDash([7, 9]); c0.lineDashOffset = -(FS.t / 40) % 16; c0.lineCap = 'round';
+    const ln = () => { c0.beginPath(); c0.moveTo(at(yN), yN); c0.lineTo(at(yF), yF); c0.stroke(); }, on = false;
+    c0.strokeStyle = on ? 'rgba(20,40,60,.35)' : 'rgba(20,40,60,.22)'; c0.lineWidth = 5; ln();   // 明るい水の上でも見えるように、下に薄い影
+    c0.strokeStyle = on ? 'rgba(255,255,255,.8)' : 'rgba(255,255,255,.55)'; c0.lineWidth = 2.5; ln(); c0.restore();
+  }
   const c = FS.cx, b = FS.butt, tp = FS.tip, a = FS.rodA, bend = (FS.bend || 0) * FS.rodL * 0.18;
   // bend: the middle of the rod sags toward the line
   const mx = (b.x + tp.x) / 2 + Math.cos(a + Math.PI / 2) * -bend * Math.sign(Math.cos(a) || 1), my = (b.y + tp.y) / 2 + Math.abs(bend) * 0.6;
@@ -21268,15 +21291,15 @@ const DICT = [
   { k: 'craft', n: '作る(ミニゲーム)', t: ['作るたびに、短いミニゲームがどれかひとつ出る(13種類)。最初に大きく出る一言(「叩け!」「注げ!」など)が合図。結果は失敗・成功・会心の3つ。成功なら完成、失敗は体力-1(素材は残るが、まれにだめになる)。会心なら良品以上が確定する。', '難しい品ほど判定が狭く速い。会心を3回ためると「集中」で体力が1戻る。', '設定で「製作ごと(前の形)」や「かんたん(前のゲージ)」にもできる。'] },
   { k: 'auto', n: 'おまかせ・まとめて作る・その場で作る', t: ['おまかせ:一度ミニゲームで作ったレシピは、ミニゲームなしで作れる(普通の品・失敗なし)。体力と時間はミニゲームと同じだけ使う。', 'まとめて作る:工房の「建設と注文に足りない品」から、一度作ったレシピを、途中の材料も含めて自動で作る。', 'その場で作る:店先で、在庫がない品を欲しがる客に、素材があればその場で作って渡せる(今夜の体力を前借りする・時計が30分進む)。'] },
   { k: 'quality', n: '品質と熟練', t: ['品質は 普通・良品・上質・傑作 の4つ。良い品ほど高く売れる。良品以上を求める注文もある。', '品質はくじ引きで、スキル・工房の設備・熟練で良い品が出やすくなる。インゴットなどの素材には品質がなく、完成品を材料にすると、その品質が引き継がれる。', '熟練:同じレシピを作るほど上がる(3・10・25・50回で★が増える)。レシピを開くと見られる。'] },
-  { k: 'stamina', n: '体力と食事・灯り亭', t: ['工房の作業で体力が減り、毎晩工房に入ると満タンに戻る。はじめは8で、店の増築・村長の増築許可・スキル(体の道)で増える。', '作った料理や薬を食べると回復する(料理と薬を合わせて1日3種類まで。同じ品は1日1回)。', '灯り亭の夕食は別枠で1晩に1回(お金がかかる)。体力が戻り、流行の噂も聞ける。品書きから好きな一皿を選べて、皿ごとに値段と回復がちがう。今日のおすすめは2割引きで、たまに「今夜は出来がいい」と体力がたっぷり戻る。冒険者ギルドができると、ほかの客も座るようになり、品書きの皿を隣の人に御馳走できる。バイトもできる。'] },
+  { k: 'stamina', n: '体力と食事・灯り亭', t: ['工房の作業で体力が減り、毎晩工房に入ると満タンに戻る。はじめは8で、店の増築・村長の増築許可・スキル(体の道)で増える。', '作った料理や薬を食べると回復する(料理と薬を合わせて1日1回まで。スキル「もう一皿」で増える)。', '灯り亭の夕食は別枠で1晩に1回(お金がかかる)。体力が戻り、流行の噂も聞ける。品書きから好きな一皿を選べて、皿ごとに値段と回復がちがう。今日のおすすめは2割引きで、たまに「今夜は出来がいい」と体力がたっぷり戻る。冒険者ギルドができると、ほかの客も座るようになり、品書きの皿を隣の人に御馳走できる。バイトもできる。'] },
   { k: 'appraise', n: '鑑定', t: ['封印された箱や謎の品は、夜の工房の「鑑定」で開ける。箱を開けると中身の影が一瞬だけ映るので、覚えた形の品を選ぶ(影合わせ)。外すと作業1を使い、箱はそのまま残る。2秒以内に当てると会心。', '壊れた武具は、工房の鍛冶で直せる(壊れた武具+インゴット)。街の鍛冶通りでも少し高く引き取ってもらえる。'] },
   { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 職人・商い・目利き・冒険・体 の五つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す、⬢要の節は遊び方が変わる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
   { k: 'upgrade', n: '工房の設備と店の増築', t: ['工房の設備(店主の画面):鍛冶・錬金・調理・筆写の道具をお金で良くする。判定が広がり、良い品が出やすくなる。', '店の増築(街の「わが店」):作業力が増え、朝市の入荷(1段ごとに1割)とお客さんも増える。章が進むと、次の増築ができる。'] },
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒すと、次の章へ進む。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
   { k: 'fac', n: '施設で売る', t: ['建った鍛冶通り・診療所・宿屋・教会・冒険者ギルドでは、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。札は「売る・頼み事」の1つで、頼み事があれば上に出る。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '冒険者ギルド・診療所・宿屋は、頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
   { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなる。賭けの上限は章で上がる(300G→600G→1000G)。'] },
-  { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の広場・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
-  { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。竿(掛かる魚の格)・リール(緑の幅)は小屋でGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、冒険者ギルドの「食事」でゴズに渡すと、料理になって次の冒険にバフがつく(良い魚ほど良い料理)。'] },
+  { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の広場・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
+  { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。魚を1匹釣るごとに釣りポイントがたまる(格が上の魚・初めての魚ほど多い)。竿(掛かる魚の格)・リール(緑の幅)は、小屋の「道具・餌」でポイントと交換する。餌はGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、売るか、工房で料理の材料にする。'] },
   { k: 'loan', n: '出世払い', t: ['開店資金3000Gは村長の出世払い。利子も期限もない。返すのは街の「村長の家」から。返すたびに、節目のごほうび(増築の許可・新しい仕入れ先など)がある。'] },
   { k: 'collect', n: '集める・図鑑・レシピの紙', t: ['図鑑には見つけた品が載る。影絵の品は、まだ見つけていない物(タップすると手がかり)。節目ごとにスキルポイントが入る。', '品にはレア度(E〜S)と使い道の印がつく。倉庫では使い道で絞りこめる。', '秘伝のレシピの紙は、常連さん・建物・ぬしの寝床などで手に入る。破れた所は、探索のレアで読めるようになる。工房の「秘伝」で作る。', '季節限定の素材、常連さんの物語、探索のレア、謎の品の鑑定。図鑑をすべて埋めるのが最終目標。'] },
 ];
@@ -21716,8 +21739,8 @@ function mealEditor(m) {
   if (!advReady(m)) return `<div class="gedit"><p class="note" style="margin:0;font-size:12px">療養中は食事ができない。手当てをして、治ってから。</p></div>`;
   const fish = mealFish(), dishes = mealDishes();   // No.355: 作った料理も渡せる
   const dh = dishes.length ? `<div class="sub" style="margin:2px 0 4px">作った料理を渡す(効き目は皿で決まっている)</div><div class="fxlist">` + dishes.map(c => `<button class="fxrow pick" data-act="gmeal" data-v="${m.id}" data-id="${c.id}" data-q="${c.q}">${ico(c.id, c.q, { size: 'sm', cnt: c.n })}<div class="fxb"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${dishBuffLine(c.id)}${c.q >= 2 ? '・上振れ' : ''}</span></div></button>`).join('') + `</div>` : '';
-  let h = `<div class="gedit">${dh}<span class="sub">釣った魚をゴズに渡すと、料理を1品作って${m.n}に食べさせる。良い魚ほど良い料理(何が出るかは出てくるまで分からない)。バフは次に出発する冒険の間だけ。</span>`;
-  if (!fish.length) return h + `<p class="note" style="margin:4px 0 0;font-size:12px"><b>倉庫に魚がない。</b>釣り場で釣った魚を、売らずに持ち帰ると渡せる。</p></div>`;
+  let h = `<div class="gedit">${dh}<span class="sub">工房で作った料理を${m.n}に食べさせる。バフは次に出発する冒険の間だけ。</span>`;   // No.399: 魚を渡す形はやめた
+  if (!fish.length) return h + (dishes.length ? '' : `<p class="note" style="margin:4px 0 0;font-size:12px"><b>渡せる料理がない。</b>夜の工房で料理を作ると渡せる(灯り亭で食べた皿は、作り方を覚える)。</p>`) + `</div>`;
   h += `<div class="fxlist">` + fish.map(c => `<button class="fxrow pick" data-act="gmeal" data-v="${m.id}" data-id="${c.id}" data-q="${c.q}">${ico(c.id, c.q, { size: 'sm', cnt: c.n })}<div class="fxb"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${MEAL_TIER_N[c.f.tier]}料理${c.q >= 2 ? '・上振れ' : ''}</span></div></button>`).join('') + `</div>`;
   return h + `</div>`;
 }
@@ -21955,8 +21978,10 @@ function advBody() {
       (on ? '' : `<div class="row" style="gap:6px"><span class="sub" style="font-size:11px">レア</span>${areaRares(a)}</div>`) + `${rm && rm.area === a.id ? `<span class="rumortag">噂: ${rumorShort(rm)}</span>` : ''}</div>` +
       `<span class="sub" style="font-size:12px;white-space:nowrap">${on ? '選んでいる' : best ? (best >= dg.rooms ? '踏破' : `最高 ${best}/${dg.rooms}`) : '未踏'}</span></button>` +
       (on ? `<div class="gxdet"><p class="note" style="margin:0">${a.d} 最奥には${MON[dg.boss].n}がいる。推奨は${RANKS[a.rk].n}ランク・${TIER_N[reqTier(a)]}以上の武具。</p>${aimPicker(gq, a)}<p class="note" style="margin:4px 0 0;font-size:11.5px">右の冒険者を選ぶと、下にエマの見立てが出る(慎重に指示を出した場合)。全滅すると道具袋の品を失い、冒険者は療養が必要になる。</p></div>` : '');
-  }).join('') + (() => { const lk = AREAS.filter(a => !areaOpen(a)); if (!lk.length) return ''; const hero = lk.some(a => a.st <= G.stage), nx = lk.filter(a => a.st > G.stage).map(a => a.st).sort((x, y) => x - y)[0];
-    return `<div class="gxmore">？？？ あと${lk.length}か所。${nx !== undefined ? `${STAGES[nx].short}になると、新しい行き先が増える` : ''}${hero ? `${nx !== undefined ? '。' : ''}勇者が聖剣を手にすると行ける所もある` : ''}</div>`; })() + `</div></div>`;
+  }).join('') + (() => { const lk = AREAS.filter(a => !areaOpen(a)); if (!lk.length) return ''; const bl = lk.filter(a => a.st === G.stage && chBuiltN(a.st) < areaNeed(a)), bn = bl.length ? Math.min(...bl.map(a => areaNeed(a) - chBuiltN(a.st))) : 0;   // No.399: 建てた数で開く
+    const hero = lk.some(a => a.st <= G.stage && !bl.includes(a)), nx = lk.filter(a => a.st > G.stage).map(a => a.st).sort((x, y) => x - y)[0];
+    const parts = [bn ? `この章の建物をあと${bn}つ建てると、新しい行き先が開く` : '', nx !== undefined ? `${STAGES[nx].short}になると、新しい行き先が増える` : '', hero ? '勇者が聖剣を手にすると行ける所もある' : ''].filter(Boolean);
+    return `<div class="gxmore">？？？ あと${lk.length}か所。${parts.join('。')}</div>`; })() + `</div></div>`;
   h += vGuildReport() + `<p class="note" style="font-size:12px">${esc(FAC.guild.who)}を押すと話ができる。店で1ターン動くたびに、冒険者も1部屋進む。</p>`;
   if (ph) return h + `<button class="btn" data-act="gqros" style="width:100%;margin-top:6px">冒険者を整える・手当て<span class="sub" style="margin-left:6px;font-size:11px">${rosterCount()}人</span></button></div></div>`;   // No.243
   h += `</div><div class="gcol gcol-adv">` + rosterSec(gq) + gqSendBar(gq);
@@ -22774,7 +22799,7 @@ const TUT = [
   { day: 1, at: 'work', sel: '#daytag', next: 'なるほど',
     text: '作業をすると体力が減ります。体力ははじめ8で、毎晩ここに来ると満タンに戻ります。' },
   { day: 1, at: 'work', sel: '#daytag', next: 'なるほど',
-    text: '料理や回復薬を食べたり、灯り亭で夕食をとったりすれば、夜のうちに体力が戻って、もっと作れます。食べられるのは、料理と薬を合わせて1日3種類までです。' },
+    text: '料理や回復薬を食べたり、灯り亭で夕食をとったりすれば、夜のうちに体力が戻って、もっと作れます。自分で食べられるのは、料理と薬を合わせて1日1回までです。' },
   { day: 1, at: 'work', sel: '#daytag', next: 'なるほど',
     text: '体力の最大は、スキルポイントを使ってスキル盤で上げられます。素材が足りなければ、夜でも問屋で買えますよ。' },
   // v53f: スキル盤の案内(ポイントがある時だけ)
@@ -22798,7 +22823,7 @@ const TUT = [
     text: '建物や注文に要る素材は、「まとめて買う」で一度に仕入れられます。' },
   { day: 2, any: true, sel: () => tabSel('town'), text: () => isPhone() ? '次は「街」を見てみましょう。下のバーの「街」から行けます。' : '次は「街」を見てみましょう。', done: () => UI.tab === 'town' },
   { day: 2, any: true, sel: () => G.built.guild ? '.bld' : '.bld[data-bld=guild]', next: 'がんばる', ex: 'smile',
-    text: '村の人たちが建物を建てようとしています。最初の目標は「冒険者ギルド」! 必要な品を「納品」すると建ちます。ギルドが建ったら、冒険者さんを探索に送り出せるようになりますよ。この章の建物3つがそろって、ゴブリンの巣の「ゴブリンの頭」を冒険者さんが倒すと、村は町へ育ちます。' },
+    text: '村の人たちが建物を建てようとしています。最初の目標は「冒険者ギルド」! 必要な品を「納品」すると建ちます。ギルドが建ったら、冒険者さんを探索に送り出せるようになりますよ。行き先は、この章の建物を1つ建てるごとに1か所ずつ開きます。この章の建物3つがそろって、ゴブリンの巣の「ゴブリンの頭」を冒険者さんが倒すと、村は町へ育ちます。' },
   { day: 2, any: true, sel: '.loan', next: 'わかった',
     text: () => (innerWidth <= 560 ? '村長さんへの返済は、ホームの「店主」からできます。' : '村長さんへの返済は、街の「村長の家」からできます。') + '返すたびに、店の増築や新しい仕入れ先など、ごほうびを用意してくださっているそうです。' },
   // v54b: 最後はエマに聞くを教える
@@ -23002,7 +23027,7 @@ const HINTS = [
   { id: 'g4', k: 'adv', sel: '.gm2-ed .gslot.bslot', when: () => UI.tab === 'adv' && hintSeen('g3'),
     text: 'ここは道具袋。薬や食べ物を入れておくと、探索の途中で、冒険者さんが自分で使います。' },
   { id: 'g5', k: 'fish', sel: '.gm2-ed .gmealslot', when: () => UI.tab === 'adv' && hintSeen('g4'),
-    text: 'ここは食事です。釣った魚を売らずに持ち帰ると、ゴズさんが料理にして、出発前に食べさせてくれます。良い魚ほど良い料理。力もりは戦い、気合いはぬし戦、あったかは罠の被害が減ります。効くのは、次の探索の間だけです。' },
+    text: 'ここは食事です。工房で作った料理を、出発前に食べさせられます。力もりは戦い、気合いはぬし戦、あったかは罠の被害が減ります。効くのは、次の探索の間だけです。' },
   { id: 'g6', k: 'adv', sel: '[data-sec=探索の様子] h2', when: () => UI.tab === 'adv' && hintSeen('g1') && !!G.dive,
     text: '出発しましたね! 冒険者さんが進むのは、店主さんがお店で動いた時だけ。接客や工房の作業をするたびに、1部屋ずつ進みます。' },
   { id: 'g7', k: 'adv', sel: '#veil .dvdec .dvopts', when: () => !!(UI.sheet && UI.sheet.dive && G.dive && G.dive.pending && isBreath(G.dive.pending) && G.dive.pending.k !== 'boss'),
@@ -23070,7 +23095,7 @@ const HINTS = [
   { id: 'good', k: 'quality', sel: '.recs', when: () => view() === 'work' && Object.values(G.found || {}).some(v => v >= 1),
     text: '良品ができましたね! 同じ品を作るほど熟練が上がって、良い品が出やすくなります。レシピを開くと、熟練の★が見られますよ。' },
   { id: 'eat', k: 'stamina', sel: '#daytag', when: () => G.ateDay === G.day && (G.ate || []).length > 0,
-    text: '料理と薬は、合わせて1日3種類まで。同じ品は1日1回です。いろいろ作っておくと、夜にもっと作業できますよ。' },
+    text: '料理と薬は、合わせて1日1回まで。回復の大きい品を選ぶのがコツです。灯り亭の夕食とドリンクは別ですよ。' },
   { id: 'dex', k: 'collect', sel: '.grid', when: () => UI.tab === 'inv' && UI.invView === 'dex',
     text: '図鑑は、見つけた品の記録です。節目ごとにスキルポイントがもらえます。影絵の品は、まだ見つけていない物。タップすると手がかりが分かりますよ。' },
   { id: 'season', k: 'market', sel: '[data-act=merch][data-v=season]', when: () => season() !== 0,
@@ -26998,7 +27023,9 @@ function pgSeats() {
 const pgSeatOf = k => pgSeats().ks.includes(k);
 const pgDishGuest = () => { const s = pgSeats(); return s.dish ? PG[s.dish] : null; };
 // 値段
-const pgBuyPrice = g => { const d = pgDrink(g); return d ? pubPrice(d) : Math.max(5, Math.round(dinnerCost() * 0.35 / 5) * 5); };
+// No.399 (作者「一章を長く」): 一杯おごるは、ゴズの棚の飲み物から選ぶ。いつもの一杯なら喜び方が変わる(好物を教えるのはそのまま)
+const pgShelf = g => { const fv = !g.adv ? pgDrink(g) : null, L = PUB_MENU.filter(x => x.k === 'drink' && x.st <= G.stage && x !== fv).sort((a, b) => pubPrice(a) - pubPrice(b)); return fv ? [fv].concat(L) : L; };
+const pgBuyPrice = (g, d) => d ? pubPrice(d) : Math.min(...pgShelf(g).map(pubPrice));
 // No.208 (作者): 御馳走は品書きから選ぶ。相手の分だけ払う(店主は同じ物を食べなくていい)
 const pgTreatPrice = x => x ? pubPrice(x) : dinnerCost();
 const pgIsFavDish = (g, x) => !!x && !g.adv && g.fav === x.id;
@@ -27006,7 +27033,7 @@ const pgIsFavDish = (g, x) => !!x && !g.adv && g.fav === x.id;
 function pgWhy(g, what, x) {
   const p = pgS(); if (G.act !== 'work') return '夜に開く';
   if (what === 'talk') return p.night.talk[g.k] ? '今夜は話した' : '';
-  if (what === 'buy') return p.night.buy[g.k] ? '今夜はおごった' : Object.keys(p.night.buy).length ? '一杯はひと晩に一人' : G.gold < pgBuyPrice(g) ? 'お金が足りない' : '';   // No.208 (作者): 一杯もひと晩に一人
+  if (what === 'buy') return p.night.buy[g.k] ? '今夜はおごった' : Object.keys(p.night.buy).length ? '一杯はひと晩に一人' : G.gold < pgBuyPrice(g, x) ? 'お金が足りない' : '';   // No.208 (作者): 一杯もひと晩に一人
   if (what === 'treat') return p.night.treat ? (p.night.treat === g.k ? '今夜は御馳走した' : '御馳走はひと晩に一人') : G.gold < pgTreatPrice(x) ? 'お金が足りない' : '';
   return '';
 }
@@ -27078,13 +27105,22 @@ function pgBack() {
   pgPlay((b.hurt ? pick(PG_ADV.hurt) : `adv smile 「${cl || '今日も、なんとか帰ってきたぜ'}」`), PG.adv, null, true);
 }
 // 一杯おごる: ゴズが好物を教える(初めての時)・小さなお返し
-function pgBuy(k) {
-  const g = PG[k], p = pgS(); if (!g || pgWhy(g, 'buy')) return;
-  const cost = pgBuyPrice(g); G.gold -= cost; p.night.buy[k] = 1; p.met[k] = 1;
-  let t = g.adv ? PG_ADV.buy : (g.buys.filter(x => pgSafe(x.c)).map(x => x.t)[0] || '');
+function pgBuySheet(k) {
+  const g = PG[k]; if (!g || pgWhy(g, 'buy')) return;
+  const fv = !g.adv ? pgDrink(g) : null, pic = pgPic(g, 'normal');
+  const row = d => { const pr = pubPrice(d), off = G.gold < pr, me = d === fv;
+    return `<button class="pubcard menu${me ? ' favc' : ''}" data-act="pgbuyd" data-v="${k}" data-id="${d.id}"${off ? ' disabled' : ''}>${me && pic ? `<span class="pc-face"><img src="${pic}" alt=""></span>` : ''}${pubIcon(d)}<span class="pc-b">${me ? `<span class="pc-fav">${esc(pgName(g))}のいつもの</span>` : '<span class="pc-cat">飲み物</span>'}<b>${d.n}</b><small>${d.d}</small><span class="price">${fmt(pr)}G</span>${off ? '<small class="pg-why">お金が足りない</small>' : ''}</span></button>`; };
+  openSheet(`${xBtn}<div class="lead">${pic ? `<span class="pt md"><img class="ch" src="${pic}" alt=""></span>` : ''}<div style="min-width:0"><h2>一杯おごる</h2><div class="sub">所持金 <span class="price">${fmt(G.gold)}G</span></div></div></div>` +
+    `<div class="pubmenu book">${pgShelf(g).map(row).join('')}</div>` +
+    `<p class="note" style="font-size:12px">一杯はひと晩に一人。いつもの一杯だと、とても喜ぶ。</p>`, { crumb: ['灯り亭', '一杯おごる'] });
+}
+function pgBuy(k, id) {
+  const g = PG[k], p = pgS(), d = PUB_BY[id]; if (!g || !d || !pgShelf(g).includes(d) || pgWhy(g, 'buy', d)) return;
+  const cost = pgBuyPrice(g, d), fav = !g.adv && d === pgDrink(g); G.gold -= cost; p.night.buy[k] = 1; p.met[k] = 1;
+  let t = `(${pgName(g)}の前に、${d.n}を一杯。${fav ? 'いつもの一杯だ。顔が、ぱっとほころんだ。' : ''})\n` + (g.adv ? PG_ADV.buy : (g.buys.filter(x => pgSafe(x.c)).map(x => x.t)[0] || ''));
   const teach = !g.adv && g.fav && !p.fav[k];
   if (teach) { p.fav[k] = 1; t += `\ngozu smile 「……ああ、そうだ。${g.teach}」`; }
-  const msg = pgGift(g, Math.round(cost * 1.5), 'buy');
+  const msg = pgGift(g, Math.round(cost * (fav ? 2.2 : 1.5)), 'buy');
   save();
   pgPlay(t, g, () => { FX.push({ t: 'toast', msg: (teach ? `客の帳面に、${pgName(g)}の好物「${pgDish(g) ? pgDish(g).n : ''}」を書いた。` : '') + msg }); }, true);   // No.209 (作者): 一杯おごる・御馳走は場面を切り替える
 }
@@ -27203,13 +27239,13 @@ function vPgBody() {
     const pic = pgPic(g, 'normal');
     return `<div class="pg-card${isF && p.fav[k] ? ' fav' : ''}">${pic ? `<span class="pt md"><img class="ch" src="${pic}" alt=""></span>` : ''}<div class="pg-in"><div class="pg-h"><b>${esc(pgName(g))}</b><span class="sub">${esc(pgSub(g))}</span>${ep ? '<span class="pg-ep">話がありそう</span>' : ''}</div>` +
       `<div class="sub pg-meta">いつもの: ${dr ? dr.n : '—'}${g.adv ? '' : `・好物: ${p.fav[k] && fv ? fv.n : '?'}`}${p.night.treat === k ? '・今夜は御馳走した' : ''}</div>` +
-      `<div class="pg-bs">${btn(g, 'talk', '話す', 0)}${btn(g, 'buy', '一杯おごる', pgBuyPrice(g))}</div></div></div>`;
+      `<div class="pg-bs">${btn(g, 'talk', '話す', 0)}${btn(g, 'buy', '一杯おごる', 0, '飲み物を選ぶ')}</div></div></div>`;
   };
   const back = night && pgBackToday() && !s.ks.includes('adv') ? (() => { const b = G.pgBack, a = b.party[0] || {}, more = b.party.length > 1 ? 'たち' : '';
     return `<button class="btn pg-backt" data-act="pgback"${p.night.back ? ' disabled' : ''}><b>奥のテーブル</b><small>${esc(a.n || '冒険者')}${more}が、${esc(b.place || '探索')}から帰って杯を上げている${p.night.back ? '' : '・声をかける'}</small></button>`; })() : '';
   return `<div class="pg-top"><button class="btn pg-bookb" data-act="pgbook">客の帳面</button><span class="sub pg-booknote">会った客の、いつもの一杯・好物・夜の話・縁を、ゴズが書きとめている(街の「住人」でも見られる)</span></div>` + back +
     (night && s.ks.length ? `<div class="pg-list">${s.ks.map(card).join('')}</div>` : '') +
-    `<p class="note" style="font-size:12px">一杯おごると(ひと晩に一人)、ゴズがその人の好物を教えてくれる。御馳走は「品書き」で料理を選ぶと、隣の人に出せる(相手の分だけ払う)。お返しは、品は翌朝の戸口に・来店は次に店を開けた日に・割引は次の朝市で。</p>`;
+    `<p class="note" style="font-size:12px">一杯おごると(ひと晩に一人・飲み物は選べる。いつもの一杯だと、とても喜ぶ)、ゴズがその人の好物を教えてくれる。御馳走は「品書き」で料理を選ぶと、隣の人に出せる(相手の分だけ払う)。お返しは、品は翌朝の戸口に・来店は次に店を開けた日に・割引は次の朝市で。</p>`;
 }
 // ゴズの一言(ほかの客の札の時)
 function pgGozLine() {
