@@ -11342,6 +11342,8 @@ function ensureRoster() {
   if (!G.roster.length && !G.bench.length) { G.roster.push(makeAdv(0, 'rookie')); G.roster.push(makeAdv(0, 'warrior')); G.roster.push(makeAdv(Math.min(1, rankMax()), 'hunter')); }
   // No.352: まだ開いていない枠に持っている武具は倉庫へ(前のセーブ)
   for (const m of G.roster) if (!advOut(m)) for (const s of GSL) if (m[s] && !slotsOf('all', m).includes(s)) unequipAdv(m.id, s);
+  // No.404: 治す施設がまだ建っていない状態異常は外す(前のセーブ・宿屋と灯り亭で治していた分)
+  for (const m of G.roster) if (m.ail && !ailOn(m.ail)) m.ail = null;
   return G.roster;
 }
 const advById = id => (G.roster || []).find(m => m.id === id);
@@ -12291,10 +12293,10 @@ const AIL = {
   blind: { sy: '目がかすんで、よく見えない', n: '盲目', fac: ['clinic'], it: ['p_night'], t: '罠に気づきにくい' },
   conf: { sy: '頭がぼんやりして、道や物を取り違える', n: '混乱', fac: ['clinic'], it: [], t: '分かれ道で迷う(1ターン余計)' },
   cold: { sy: '冷えて熱が出て、咳が止まらない', n: '風邪', fac: ['clinic'], it: AIL_WARM, t: '' },
-  chill: { sy: '体の芯まで冷えきって、震えが止まらない', n: '凍え', fac: ['inn'], it: AIL_WARM, t: '' },
-  drain: { sy: '魔力を吸い尽くされ、力が湧かない', n: '枯渇', fac: ['inn'], it: ['p_mana'], t: 'スキルが使えない' },
+  chill: { sy: '体の芯まで冷えきって、震えが止まらない', n: '凍え', fac: ['clinic'], it: AIL_WARM, t: '' },
+  drain: { sy: '魔力を吸い尽くされ、力が湧かない', n: '枯渇', fac: ['church'], it: ['p_mana'], t: 'スキルが使えない' },
   silence: { sy: '呪いの言葉で声を封じられ、技の掛け声が出ない', n: '沈黙', fac: ['church'], it: ['@光のスクロール'], t: 'スキルが使えない' },
-  fear: { sy: '魔物の姿が目に焼きついて、足がすくむ', n: '恐怖', fac: ['pub', 'knights'], it: ['ch_luck'], t: '' },
+  fear: { sy: '魔物の姿が目に焼きついて、足がすくむ', n: '恐怖', fac: ['knights'], it: ['ch_luck'], t: '' },
   venom: { sy: '強い毒が回り、高い熱でうなされている', n: '猛毒', hv: 1, fac: ['clinic'], it: [], tick: 4, t: '部屋ごとに元気 −4(次の一息まで)' },
   bone: { sy: '骨が折れて、歩くのもやっと', n: '骨折', hv: 1, fac: ['clinic'], it: [], t: '' },
   curse: { sy: '黒い呪いがまとわりつき、不運が続く', n: '呪い', hv: 1, fac: ['church'], it: [], t: '' },
@@ -12309,7 +12311,7 @@ const MON_AIL = { toadstool: ['poison'], leech: ['poison'], wolf: ['bleed'], fro
   curseScribe: ['silence'], oldSoldier: ['silence'], headless: ['fear'], chainGhost: ['fear'], oldKing: ['fear'], marshSerpent: ['venom'], vampBat: ['venom'], goldBeetle: ['venom'],
   rockGolem: ['bone'], jailer: ['bone'], miner: ['curse'], tombGuard: ['curse'], gargoyle: ['stone'], ancientGolem: ['stone'], rockLizard: ['stone'] };
 const AIL_P = 0.3;   // 罠・敵で付く確率(毒の罠は今の毒の確率のまま)
-const ailFacOn = f => f === 'pub' || !!(G.built || {})[f];
+const ailFacOn = f => !!(G.built || {})[f];   // No.404: 宿屋・灯り亭では治さない
 const ailOn = id => !!AIL[id] && AIL[id].fac.some(ailFacOn);
 const ailItems = id => (AIL[id] ? AIL[id].it : []).map(x => x[0] === '@' ? Object.keys(IT).find(k => IT[k].name === x.slice(1)) : x).filter(x => x && IT[x]);
 const ailFee = id => Math.round((AIL[id] && AIL[id].hv ? 30 : 12) * (1 + (G.stage || 0)));
@@ -17396,7 +17398,6 @@ function vPubPage() {
   // No.200b (作者): 札は右上へ(店の「市場・店先・工房」と同じ形)。下を広く使う。「ほかの客」もここに並べる予定
   const tabs = `<div class="subtabs pubswitch" role="tablist" aria-label="灯り亭の中"><button class="stab${tab === 'goz' ? ' on' : ''}" data-act="pubtab" data-v="goz" role="tab" aria-selected="${tab === 'goz'}"><b>品書き</b><small>ゴズの料理</small></button><button class="stab${tab === 'job' ? ' on' : ''}" data-act="pubtab" data-v="job" role="tab" aria-selected="${tab === 'job'}"><b>バイト</b><small>体力1</small></button><button class="stab${tab === 'guest' ? ' on' : ''}" data-act="pubtab" data-v="guest" role="tab" aria-selected="${tab === 'guest'}"><b>ほかの客</b><small>${!pgOpen() ? 'ギルドの後' : night ? pgSeats().ks.length + '人' + (pgTieTonight() >= 0 && !pgS().night.tie ? '・話し声' : '') : '夜に来る'}</small></button></div>`;
   let body = '';
-  if (tab === 'goz' && ailSick('pub').length) body += `<div class="pub-book"><div class="pb-h"><b>怖がっている冒険者にゴズの一杯</b><span class="sub">恐怖を治す</span></div>${night ? ailFacBody('pub') : '<p class="note">夜になったら連れておいで。</p>'}</div>`;   // No.403
   if (tab === 'guest') body = vPgBody();
   else if (tab === 'goz') {
     const favL = tonight.filter(x => x.k === 'food' && favK(x.id)), recL = rec.map(id => PUB_BY[id]).filter(Boolean).filter(x => !favL.includes(x)), rest = tonight.filter(x => !rec.includes(x.id) && !favL.includes(x));
