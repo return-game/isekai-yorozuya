@@ -23171,6 +23171,13 @@ function tutBestSpot(r, bw, bh, vw, vh) {
   }
   return best;
 }
+// No.405: 今の場所のままでよいか(指す所・下の札・所持金・ミニゲームの説明に重ならない)
+function tutStayBad(p, r, bw, bh, vh) {
+  const b = { left: p.left, top: p.top, right: p.left + bw, bottom: p.top + bh };
+  if (rectOverlap(b, { left: r.left - 12, top: r.top - 12, right: r.right + 12, bottom: r.bottom + 12 }) > 0) return true;
+  for (const e of document.querySelectorAll('#tabs, #fab, #hud, #daytag, #gveil .mghow, #gveil .mgintro, #gveil .mgready, #gveil .ghead, #gveil .mgtip')) { const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < vh && rectOverlap(b, q) > 0) return true; }
+  return false;
+}
 function tutPlace(el, blocked) {
   const ring = $('#cring'), bub = $('#cbub'); if (!ring || !bub) return;
   bub.style.visibility = blocked ? 'hidden' : 'visible';
@@ -23180,6 +23187,7 @@ function tutPlace(el, blocked) {
   if (!el || blocked) {
     ring.hidden = true;
     if (dragged()) return;
+    if (vw >= 900 && !UI.tutMin && UI.tutStay && UI.tutStay.vw === vw && UI.tutStay.vh === vh) { bub.style.left = Math.max(10, Math.min(vw - bw - 10, UI.tutStay.left)) + 'px'; bub.style.top = Math.max(10, Math.min(vh - bh - 10, UI.tutStay.top)) + 'px'; return; }   // No.405: PC は指す所がない時もその場に
     if (UI.tutMin) { bub.style.left = '10px'; bub.style.top = (vh - bh - 10) + 'px'; }
     else { bub.style.left = Math.max(12, (vw - bw) / 2) + 'px'; bub.style.top = Math.max(12, vh - bh - 110) + 'px'; }
     return;
@@ -23197,6 +23205,18 @@ function tutPlace(el, blocked) {
   UI.tutEl = el;   // v52q: the ring follows its target every frame (tutRingFollow)
   ring.hidden = false;
   Object.assign(ring.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
+  // No.405: PC は吹き出しをその場に留める。指す所・下の札・所持金に重なる時だけ、近くの空いた所へ動く。スクロール中(指す所が動いている間)は選び直さない
+  if (vw >= 900 && !UI.tutMin) {
+    const now = Date.now(), rr = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+    if (UI.tutLastR !== rr) { UI.tutLastR = rr; UI.tutMoveT = now; }
+    const st = UI.tutStay, m = 10;
+    let p = st && st.vw === vw && st.vh === vh ? { left: Math.max(m, Math.min(vw - bw - m, st.left)), top: Math.max(m, Math.min(vh - bh - m, st.top)) } : null;
+    if (!p || (now - (UI.tutMoveT || 0) > 350 && tutStayBad(p, r, bw, bh, vh))) p = tutBestSpot(r, bw, bh, vw, vh);
+    UI.tutStay = Object.assign({ vw, vh }, p);
+    if (dragged()) return;
+    bub.style.left = p.left + 'px'; bub.style.top = p.top + 'px';
+    return;
+  }
   // re-pick the spot only when the target actually moves (avoids jitter)
   const rk = [r.left, r.top, r.width, r.height, vw, vh, bw, bh].map(v => Math.round(v / 8)).join(',');
   if (!UI.tutPos || UI.tutPos.k !== rk) UI.tutPos = Object.assign({ k: rk }, tutBestSpot(r, bw, bh, vw, vh));
