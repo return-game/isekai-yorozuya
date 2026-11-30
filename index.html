@@ -33921,6 +33921,18 @@ const NEWS40 = `<p><b>肩書</b>名声が貯まると、店主の肩書が変わ
   `<p><b>折れた剣</b>工房にしまってある「折れた剣」(村長からもらった出世払いの剣)が倉庫に入った。聖剣は、竜の心臓ではなく、この折れた剣を芯に打ち直して作る。聖剣は一振りしか作れないので、凱旋門が建つまでは売れない(失敗しても折れた剣はなくならない)。</p>`;
 const NEWS45 = `<p><b>出世払いの完済と工房</b>村長への出世払い(3000G)を返し終えた夜、村の皆が工房に手を入れてくれる。工房の絵が新しくなり、鍛冶・錬金・調理・筆写の設備がそれぞれ一段上がる(もう返し終えていた店は、すでに新しくなっている)。</p><p><b>肩書でスキルポイント</b>肩書が変わるたびに、スキルポイントが1増える(これまでになった肩書の分も入る)。</p>`;
 const NEWS42 = `<p><b>物語の場面</b>店の物語が、絵と会話の場面で見られるようになった(タップで次へ。「絵を見る」で窓を隠し、「場面を飛ばす」で飛ばせる)。建物の完成・章の始まりと終わり・ぬしの討伐・村長の昔話などで出る。すでに通り過ぎた場面は出ない。</p>`;
+// No.400: 作って売る・一章を長く(端末ごとに一度だけ)
+function news399Sheet() {
+  openSheet(`<div class="celebrate"><div class="pop">${portrait({ cls: 'villager', ch: 'guild' }, '', 'smile')}</div><div class="kicker">お知らせ</div><h2>お店と探索が<br>新しくなりました</h2><div class="howto" style="text-align:left">` +
+    `<p><b>店でその場で作る</b>欲しい品が棚になくても、一度作った品なら、倉庫の素材でその場で作って売れます。体力は使わず、店の時計が進みます。</p>` +
+    `<p><b>まとめて買うお客</b>1つ売ると「それと、○○も」と、同じお客が2つ目・3つ目を買うことがあります。</p>` +
+    `<p><b>持ち込み依頼</b>素材を持ってきて「作ってほしい」と頼むお客が来ます。倉庫の素材も体力も使わずに、手間賃が入ります。</p>` +
+    `<p><b>食べて体力が戻るのは1日1回</b>料理と薬を合わせて1日1回です。スキル「もう一皿」で2回になります。</p>` +
+    `<p><b>探索の行き先</b>その章の建物を1つ建てるごとに、ギルドの行き先が開いていきます。</p>` +
+    `<p><b>釣りポイント</b>魚を釣るとポイントがたまり、竿とリールと交換できます(餌はGで買います)。</p>` +
+    `<p><b>灯り亭</b>一杯おごる時は、飲み物を選べます。その人のいつもの一杯なら、とても喜びます。御馳走した皿も作り方を覚え、品書きに札が付きます。</p>` +
+    `</div><button class="btn pri big" data-act="sclose" data-focus>わかった</button></div>`, { sticky: true });
+}
 // No.384: 章の進み方とセーブの写す・消す(端末ごとに一度だけ)
 function news384Sheet() {
   openSheet(`<div class="celebrate"><div class="pop">${portrait({ cls: 'villager', ch: 'guild' }, '', 'smile')}</div><div class="kicker">お知らせ</div><h2>章の進み方と、セーブの写し</h2><div class="howto" style="text-align:left">` +
@@ -34010,6 +34022,7 @@ function boot(local, fresh) {
   else if (G._ui40) { delete G._ui40; delete G._ui42; delete G._n45; news40Sheet(); }
   else if (G._ui42) { delete G._ui42; delete G._n45; news42Sheet(); }
   { let seen = true; try { seen = localStorage.getItem('manbanya_news384') === '1'; localStorage.setItem('manbanya_news384', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news384Sheet(); }   // No.384: 端末ごとに一度だけ
+  { let seen = true; try { seen = localStorage.getItem('manbanya_news399') === '1'; if (!UI.sheet) localStorage.setItem('manbanya_news399', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news399Sheet(); }   // No.400: 端末ごとに一度だけ(384 を出した時は次に開いた時)
   storyKick();
   connectCloud();
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
@@ -34028,7 +34041,7 @@ function boot(local, fresh) {
     hotNow, pickHot, ateToday, FACS, FAC, facGoods, facSell, facPrice, facOpen, WORK_BASE, eatGain, EAT_MULT, askCall, diveNotify, closeSheet, failCraft, rollQuality, qualOdds, gaugeHit, orderPick, orderQualMult, orderReward, returnQuests, AREAS, AR, rankMax, guildOpen, questFee, questOdds, expectQty, areaOpen, areaBonus, beginAct, endAct, workMax, custCount, sellBold, boldOdds, haggle, sellHot, hotOdds, hotPrice, HOT_MAX, buyAt, buyOdds, buyPrice, BUY_MIN, BUY_MAX, sellBase, sellQty, sellPrice, fairPrice, mktMult, eat, edibles, staminaOf, dine, buyTonya, tonyaList, shopBand, shopClosed, CLOSE_AT,
     save, invAdd, invTake, advOut, REQ_TIER, GSL, slotsOf, slotN, WPN_OF, gearKey, gearTier, fightOdds, fightLoss, partyHP, FT, wpnVal, armVal, memSpec, pzNew, pzPlay, pzMoves, pzHint, diveSheet, renderDive, diveStatus, beastSprite, BEAST, dvAttach, dvFrame, DV, DTH, sendDive, advRecruit, bagAdd, bagsClean, autoBags, bagPut, bagPull, bagEmpty, advBag, gqState, diveFx, bagSlots, TOOL_FX, diveTurn, diveChoose, diveAuto, diveOptions, diveSettle, diveEstimate, diveCamp, newDive, packList, gearFrac, DG, MON, DIVE_CAP, playerTurn, estWord, ensureRoster, advById, advReady, advHurt, autoEquip, equipAdv, unequipAdv, treatAdv, partyFee, reqTier, partyTier, tierGap, dgRumor, minorPending, bestOwnedQ,
     shelfAuto, shelfPut, shelfClean, makeCustomer, shelfGenre, counterCraft, counterCraftWhy, nightLeft, hotShelfId, onShelf, repay, loanLeft, storyChoose, shoppingList, buyList, reservedNeeds, migrate, fixLoaded, TREND, LOAN_MS,
-    CH_BOSS, bossCleared, chBoss, chReady, stageGo, slotCopy, slotDelete, slotGen, slotInfo, news384Sheet, gateLocked, checkStage, stageProgress, news39Sheet, news40Sheet, TITLES, titleNow, titleCheck, holdHoly, shelfOk, sellToStall, catWeight, gainFame,
+    CH_BOSS, bossCleared, chBoss, chReady, stageGo, slotCopy, slotDelete, slotGen, slotInfo, news384Sheet, news399Sheet, gateLocked, checkStage, stageProgress, news39Sheet, news40Sheet, TITLES, titleNow, titleCheck, holdHoly, shelfOk, sellToStall, catWeight, gainFame,
     FISH, FISH_BY, FISH_SPOTS, mg2End, FS, fishSceneOpen, fsTurn, fsLand, fsHook, ensureRoster, AR, fishGo, fishLeave, fishCatch, fishPool, fishRoll, fishState, fishSell, fishBuyBait, fishGear, completion,
     shopView, openDecision, settingsSheet, pubSheet, TUT, tutUpdate, questLine, guildOpen,
     MG, MGK, mgParams, mgOn, mgStep, mgDown, mgUp, mgEnd, mgJudgeBeat, mgMarkBeat, mgJudgeLevel, mgMarkRing, mgJudgeRing, firePos, startCraftGame, shadowOpts, failAppraise, appraiseNow, helpTips, helpNow, helpOpen, helpGo, helpClose, sellableStock, diveAsks, craftResolve, MG2, mgRand, promoHtml, PUB_MENU, pubToday, pubPrice, pubHeal,
