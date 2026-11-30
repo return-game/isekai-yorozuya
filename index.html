@@ -3113,14 +3113,9 @@ body.practice #app { display: none; }
 .gsend { padding: 8px 12px; border-radius: 12px; background: rgba(20, 22, 30, .96); border: 1px solid rgba(232, 192, 106, .45); box-shadow: 0 -6px 18px rgba(0, 0, 0, .35); }
 .gsend-est { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
 .gsend-est b { margin-left: 2px; }
+/* No.402(作者「行き先をスクロールに戻して」): PC の冒険の札も、名簿・売る と同じくページ全体で巻く(No.242 の列ごとのスクロールはやめた)。記録だけ枠の中で巻き、送り出す帯は下に貼る */
 @media (min-width: 1100px) {
-  .gpage .market-bottom:has(.gbody) { overflow: hidden; display: flex; flex-direction: column; }
-  .gpage .market-bottom > .pub-body:has(> .gbody) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .gpage .gbody { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-  .gpage .gbody > .gcol { overflow-y: auto; min-height: 0; max-height: 100%; scrollbar-width: thin; padding-right: 4px; }
-  .gpage .gbody > .gcol-adv { overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding-right: 0; }
-  .gpage .gcol-adv > .gadvs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
-  .gpage .gcol-adv > .gsend { flex: none; }
+  .gpage .gcol-adv > .gsend { position: sticky; bottom: 8px; z-index: 3; }
 }
 .gm2-sp { width: 6px; }
 .gsend-row { display: flex; gap: 8px 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -3908,11 +3903,6 @@ body.btl-open{overflow:hidden}
 @media (min-width: 900px) {
   .phead > div:first-child { background: linear-gradient(90deg, rgba(10, 12, 20, .78), rgba(10, 12, 20, .55) 70%, rgba(10, 12, 20, 0)); padding: 8px 28px 8px 12px; border-radius: 10px; }
   .phead h1, .phead p { text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
-}
-/* No.397: PC のギルド「冒険」の札は、エマの絵を低くして行き先の一覧を広く(前は2〜3行しか見えなかった) */
-@media (min-width: 1100px) {
-  .gpage .counter-market:has(.gbody) > .cbox.facc { height: 200px; min-height: 0; flex: none; }
-  .gpage .counter-market:has(.gbody) > .market-bottom { flex: 1; min-height: 0; }
 }
 /* No.397: PC でパズルの「ヒント/逃げる」の後ろに下の札が透けて重なって見えた。戦闘の間は後ろを隠す */
 @media (min-width: 900px) { .btl { background: rgba(6, 8, 12, .97); } .btl .btn:not(.pri) { background-color: rgba(28, 31, 42, .96); } }
@@ -21535,7 +21525,8 @@ function renderDive() {
   const d = G.dive, last = G.diveLast;
   const showLast = !d && last && last.day === G.day && DIVE_WINDOW_PHASE.get(last) === diveWindowPhase();
   const wait = !!(d && d.pending && !d.done);
-  if (UI.tab === 'adv') { el.hidden = true; if (!diveSettleCheck(d)) diveNotify(d); attachPanelCv(); return; }
+  // No.402(作者): 広い PC では、ギルドの札でも左の探索の窓をそのまま出す(札の中には出さない)
+  if (UI.tab === 'adv' && !isWide()) { el.hidden = true; if (!diveSettleCheck(d)) diveNotify(d); attachPanelCv(); return; }
   // v54b: 出していない時は、ギルドの中で休んでいる絵(ひと目で「探索していない」と分かる)
   if (!d && !showLast) {
     if (!(typeof guildOpen === 'function' && guildOpen())) { el.hidden = true; return; }
@@ -21660,7 +21651,7 @@ function attachPanelCv() { const c = document.querySelector('#panel canvas.dvbig
 function openDecision() {
   const d = G.dive; if (!d || !d.pending) return false;
   UI.dvAsked = d.seq + ':' + d.pending.k; UI.dvRung = UI.dvAsked; askCallClear();
-  if (typeof isWide === 'function' && isWide() && UI.tab !== 'adv') { if (UI.sheet && UI.sheet.dive) closeSheet(); renderDive(); const w = $('#divewin'); if (w) w.scrollIntoView({ block: 'nearest' }); return true; }
+  if (typeof isWide === 'function' && isWide()) { if (UI.sheet && UI.sheet.dive) closeSheet(); renderDive(); const w = $('#divewin'); if (w) w.scrollIntoView({ block: 'nearest' }); return true; }
   openSheet(diveDecisionHtml(d), { dive: true, crumb: ['冒険', DEC_HEAD[d.pending.k] ? DEC_HEAD[d.pending.k][0] : '判断'] }); attachSheetCv(); return true;
 }
 function attachSheetCv() { const c = document.querySelector('#veil canvas.dvbig'); if (c) dvAttach(c); }
@@ -21697,7 +21688,7 @@ function diveViewHtml() {
   return `${xBtn}<div class="dvview"><canvas class="dvbig" width="384" height="216"></canvas>` +
     `<div class="dw-h"><b style="font-size:17px">${a.n}</b><span class="dw-st">${diveStatus(d)}</span></div>` +
     `<div class="dw-hp big">${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span><span class="dw-turn">今日 ${d.day === G.day ? d.today : 0}/${diveCap()}ターン</span></div>` +
-    routeBar(d) + showRow(d, 'big') +
+    routeBar(d) + (d.aim ? `<div class="sub" style="margin-top:4px">狙い: ${ico(d.aim, null, { size: 'xs', sil: G.found[d.aim] === undefined })} ${G.found[d.aim] !== undefined ? IT[d.aim].name : '？？？'}(ぬしの奥の封印された箱)</div>` : '') + showRow(d, 'big') +
     `<p class="note" style="font-size:12px">接客1人・工房の作業1回・灯り亭の夕食で、冒険者も1ターン進む(1日${diveCap()}ターンまで)。道のりは自動で進み、魔物や宝箱に<b>遭遇</b>するとあなたの指示を待つ。分かれ道とぬしの部屋の前では<b>一息</b>ついて、進むか・休むか・引き返すかを決める。最奥の${MON[dg.boss].n}の奥に、封印された箱が眠っている。</p>` +
     `<label class="dvauto"><input type="checkbox" data-act="dvauto"${G.diveMinorAuto ? ' checked' : ''}><span>${AUTO_TXT}</span></label>` +
     `<div class="dvgrid"><div><div class="sub">パーティー</div>${d.party.map(m => `<div class="pmem">${advFace(m, 'sm')}<div><b>${m.n}</b>${rankTag(m.rk)}<div class="ins">${gearsOf(m).map(g => `<span class="in">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}</span>`).join('') || '<span class="sub">武具なし</span>'}${d.bag.filter(b => b.who === m.id && b.qs.length).map(b => `<span class="in bagin">${ico(b.id, b.qs[0], { size: 'xs', cnt: b.qs.length > 1 ? b.qs.length : 0 })}</span>`).join('')}</div></div></div>`).join('')}</div>` +
@@ -22086,11 +22077,13 @@ const rcKeepName = () => { const e = document.querySelector('#rcname'); if (e &&
 function advBody() {
   const d = G.dive, last = G.diveLast, gq = gqState();
   let h = `<div class="gbody"><div class="gcol">`;
-  if (d && d.pending && !d.done) {
+  const side = isWide();   // No.402: 広い PC は左の窓に任せる
+  if (!side && d && d.pending && !d.done) {
     const p = d.pending, [k1] = DEC_HEAD[p.k] || ['判断'];
     h += `<button class="dvwait gtop" data-act="dvask" data-sec="判断を待っている"><span class="dvw-k">判断を待っている</span><b>${k1}${p.foe && MON[p.foe] ? `・${MON[p.foe].n}` : ''}</b><span class="sub">${AR[d.area].n}・${d.party.map(m => m.n).join('・')}がその場で待っている</span><span class="btn pri sm">指示を出す</span></button>`;
   }
-  if (d) {
+  if (side) { }
+  else if (d) {
     const a = AR[d.area], dg = DG[a.id];
     const bag = d.bag.filter(b => b.qs.length).map(b => `<span class="in">${ico(b.id, b.qs[0], { size: 'xs' })}${IT[b.id].name}×${b.qs.length}</span>`).join('') || '<span class="sub">空っぽ</span>';
     h += `<div class="sec gxnow gtop" data-sec="探索の様子"><h2>${a.n}<span class="aside">${diveStatus(d)}</span></h2><div class="gxview"><button class="dw-view big" data-act="${d.pending ? 'dvask' : 'dvview'}" aria-label="探索を大きく見る"><canvas class="dvbig" width="384" height="216"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button>` +
