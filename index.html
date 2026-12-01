@@ -3942,6 +3942,15 @@ body.btl-open{overflow:hidden}
 .ailcard .ail-sy { font-size: 12px; margin-top: 2px; } .ailcard .ail-how { font-size: 12px; }
 .ailcure { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(176, 110, 230, .12); font-size: 12.5px; line-height: 1.6; } .ailcure > b { color: #e0c4ff; margin-right: 6px; } .ailcure .tag { margin: 0 2px; }
 .usechips i.u-cure { color: #e0c4ff; border-color: rgba(176, 110, 230, .5); }
+/* No.406: PC は案内を左の列(いまの目標の場所)に座らせる */
+body.tutdock #side { visibility: hidden; }
+#cbub.dock { overflow: auto; transition: none; cursor: default; padding: 18px 20px; gap: 6px 16px; border: 2px solid var(--brass-hi); box-shadow: 0 0 0 4px rgba(241, 217, 158, .12), 0 18px 40px -12px rgba(0, 0, 0, .7); }
+#cbub.dock::after { display: none; }
+#cbub.dock .pt { width: 84px; height: 84px; } #cbub.dock .pt img { width: 78px; height: 78px; }
+#cbub.dock .who { font-size: 15px; }
+#cbub.dock p { font-size: 16px; line-height: 1.75; }
+@media (max-width: 1599px) { #cbub.dock { padding: 12px 14px; } #cbub.dock .pt { width: 60px; height: 60px; } #cbub.dock .pt img { width: 56px; height: 56px; } #cbub.dock p { font-size: 14.5px; line-height: 1.65; } }
+#cbub.dock .coach-acts { position: sticky; bottom: -18px; background: rgba(32, 39, 53, .98); padding: 6px 0 2px; }
 
 </style>
 <div id="app">
@@ -23089,6 +23098,7 @@ function visibleEl(sel) {
   return null;
 }
 function tutUpdate() {
+  document.body.classList.remove('tutdock');
   const box = $('#coach'); if (!box) return;
   if (UI.story) { box.hidden = true; return; }
   if (!G || G.tut === undefined) { box.hidden = true; box.innerHTML = ''; return; }
@@ -23178,14 +23188,30 @@ function tutStayBad(p, r, bw, bh, vh) {
   for (const e of document.querySelectorAll('#tabs, #fab, #hud, #daytag, #gveil .mghow, #gveil .mgintro, #gveil .mgready, #gveil .ghead, #gveil .mgtip')) { const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < vh && rectOverlap(b, q) > 0) return true; }
   return false;
 }
+// No.406: PC は案内を左の列(いまの目標の場所)に座らせる。案内の間、いまの目標は隠す
+function tutDock(bub, vh, el) {
+  const off = () => { bub.classList.remove('dock'); bub.style.width = ''; bub.style.maxHeight = ''; document.body.classList.remove('tutdock'); return false; };
+  const sd = $('#side'); if (!sd || window.innerWidth < 900 || UI.tutMin || (el && sd.contains(el))) return off();
+  const r = sd.getBoundingClientRect(); if (r.width < 200) return off();
+  bub.classList.add('dock'); bub.style.width = r.width + 'px'; bub.style.maxHeight = 'none';
+  // 文が長くて下に収まらない時は、上(札の並び)へ伸ばす。いまやることの帯より上には出ない
+  const q = $('#quest'), qb = q ? q.getBoundingClientRect().bottom + 8 : 8, bh = bub.offsetHeight;
+  const top = Math.max(qb, Math.min(r.top, vh - 12 - bh));
+  if (el) { const e = el.getBoundingClientRect(); if (e.right > r.left && e.left < r.right && e.bottom > top && e.top < top + bh) return off(); }   // 指す所に重なるなら座らない
+  document.body.classList.add('tutdock');
+  bub.style.left = r.left + 'px'; bub.style.top = top + 'px'; bub.style.maxHeight = (vh - 12 - top) + 'px';
+  return true;
+}
 function tutPlace(el, blocked) {
   const ring = $('#cring'), bub = $('#cbub'); if (!ring || !bub) return;
+  const docked = tutDock(bub, window.innerHeight, el);   // 指す所が左の列(注文など)の中なら、座らずにそばへ出る
   bub.style.visibility = blocked ? 'hidden' : 'visible';
   const vw = window.innerWidth, vh = window.innerHeight, bw = bub.offsetWidth, bh = bub.offsetHeight;
   // v52r: the player dragged the bubble somewhere; keep it there for this step
   const dragged = () => { if (!UI.tutDrag) return false; bub.style.left = Math.max(4, Math.min(vw - bw - 4, UI.tutDrag.left)) + 'px'; bub.style.top = Math.max(4, Math.min(vh - bh - 4, UI.tutDrag.top)) + 'px'; return true; };
   if (!el || blocked) {
     ring.hidden = true;
+    if (docked) return;
     if (dragged()) return;
     if (vw >= 900 && !UI.tutMin && UI.tutStay && UI.tutStay.vw === vw && UI.tutStay.vh === vh) { bub.style.left = Math.max(10, Math.min(vw - bw - 10, UI.tutStay.left)) + 'px'; bub.style.top = Math.max(10, Math.min(vh - bh - 10, UI.tutStay.top)) + 'px'; return; }   // No.405: PC は指す所がない時もその場に
     if (UI.tutMin) { bub.style.left = '10px'; bub.style.top = (vh - bh - 10) + 'px'; }
@@ -23206,6 +23232,7 @@ function tutPlace(el, blocked) {
   ring.hidden = false;
   Object.assign(ring.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
   // No.405: PC は吹き出しをその場に留める。指す所・下の札・所持金に重なる時だけ、近くの空いた所へ動く。スクロール中(指す所が動いている間)は選び直さない
+  if (docked) return;
   if (vw >= 900 && !UI.tutMin) {
     const now = Date.now(), rr = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
     if (UI.tutLastR !== rr) { UI.tutLastR = rr; UI.tutMoveT = now; }
@@ -23227,7 +23254,7 @@ function tutPlace(el, blocked) {
 (function tutDragSetup() {
   let d = null, justDragged = 0;
   document.addEventListener('pointerdown', e => {
-    const bub = e.target.closest && e.target.closest('#cbub'); if (!bub) return;
+    const bub = e.target.closest && e.target.closest('#cbub'); if (!bub || bub.classList.contains('dock')) return;
     if (!bub.classList.contains('mini') && e.target.closest('button')) return;
     const r = bub.getBoundingClientRect();
     d = { id: e.pointerId, x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false, bub };
@@ -23385,6 +23412,7 @@ function hintPick() {
   return null;
 }
 function hintUpdate(box) {
+  document.body.classList.remove('tutdock');
   const cur = UI.hintCur && HINTS.find(h => h.id === UI.hintCur && !hintSeen(h.id));
   let p = null;
   if (cur && !G.hintsOff && !UI.story && !UI.gauge && !!UI.sheet === cur.sel.startsWith('#veil')) { const el = visibleEl(cur.sel); if (el) p = { h: cur, el }; }
