@@ -8147,7 +8147,7 @@ const REGULARS = [
     { st: 4, cls: '鍛冶の親方', title: '最後の合作', item: 'ingot_adamant', qty: 4, reward: 2600, line: 'アダマンタイトを打てる鍛冶屋は、大陸でもわしとお前くらいだ。合作といこうじゃないか。', thanks: 'これはわしの金槌だ。お前に持っていてほしい。…礼などいらん。' },
   ] },
   { k: 'colette', n: 'コレット', p: 'p_long', look: { m: 'hairY', s: 'clothR', a: 'ruby', k: 'skin0' }, keep: 'k_colette', steps: [
-    { st: 0, cls: '宿屋の娘', title: '朝ごはんのパン', item: 'bread', qty: 4, reward: 30, line: '宿のパン窯が壊れちゃって…お客さんの朝ごはん、パンを四つお願いできますか?', thanks: '助かりました!お客さん、おいしいって言ってましたよ。' },
+    { st: 0, cls: '宿屋の娘', title: '朝ごはんのパン', item: 'bread', qty: 4, reward: 30, get line() { return G.built && G.built.inn ? '宿のパン窯が壊れちゃって…お客さんの朝ごはん、パンを四つお願いできますか?' : '宿を直しに職人さんが来てくれてるんですけど、パン窯が壊れちゃって…。お昼のパン、四つお願いできますか?'; }, get thanks() { return G.built && G.built.inn ? '助かりました!お客さん、おいしいって言ってましたよ。' : '助かりました! 職人さんたち、おいしいって言ってましたよ'; } },   // No.411 (作者): 宿屋の前は職人のお昼
     { st: 1, cls: '宿屋の看板娘', title: '旅人のシチュー', item: 'stew', qty: 3, reward: 140, line: '宿場町になってお客さんが増えたんです。名物のシチュー、手伝ってもらえませんか?', thanks: '「あの宿のシチューはうまい」って評判なんです。半分はあなたの手柄ですね。' },
     { st: 2, cls: '宿屋の若女将', title: '港のお祭り', item: 'apple_pie', qty: 4, reward: 300, line: '港のお祭りで屋台を出すんです。アップルパイ、作ってくれませんか?', thanks: '一番に売り切れました!来年も一緒にやりましょうね。' },
     { st: 3, cls: '宿屋の女将', title: '婚礼の宴', item: 'feast', qty: 2, reward: 1000, line: 'うちの宿で婚礼の宴を開くことになって。…宴会料理、お願いできますか?', thanks: '素敵なお式になりました。花嫁さんが、料理の作り手に会いたがってましたよ。' },
@@ -15911,7 +15911,7 @@ function sfx(k, opt) {
     tap: () => { vNoise(d, t, 0.12, 0.03, 'bandpass', 1900, 2.5, 0); sine(820, 0, 0.04, 0.05); },
     tab: () => { vNoise(d, t, 0.05, 0.12, 'bandpass', 3200, 0.8, 0.05); },
     coin: () => { [[2093, 0], [2637, 0.06]].forEach(([f, s]) => { sine(f, s, 0.35, 0.09); sine(f * 2.76, s, 0.12, 0.03); sine(f * 5.4, s, 0.05, 0.015); }); },
-    buy: () => { vNoise(d, t, 0.14, 0.06, 'lowpass', 900, 1, 0); sine(1568, 0.04, 0.18, 0.05); sine(1568 * 2.76, 0.04, 0.06, 0.015); },
+    buy: () => { [[N('E6'), 0], [N('B6'), 0.06]].forEach(([m, s]) => { vBox(d, hz(m), t + s, 0.08); sine(hz(m), s, 0.15, 0.09); sine(hz(m) * 2.76, s, 0.08, 0.03); }); },   // No.411 (作者): 買う音をオルゴール E6→B6+鐘(coin と同じ 0.09)
     door: () => { [[1318.5, 0], [1760, 0.12], [1318.5, 0.3]].forEach(([f, s], i) => { sine(f, s, 1.6 - i * 0.3, 0.08); sine(f * 2.4, s, 0.4, 0.02); }); },
     craft_smith: () => { [[880, 0.12], [2112, 0.05], [3520, 0.03], [4488, 0.02]].forEach(([f, v]) => sine(f, 0, 0.9, v, 'sine', 0.35)); vNoise(d, t, 0.25, 0.04, 'highpass', 2000, 0.7, 0); },
     craft_alch: () => { [0, 0.07, 0.13, 0.2].forEach((s, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(400 + i * 120, t + s); o.frequency.exponentialRampToValueAtTime(900 + i * 200, t + s + 0.06); o.connect(g); env(g, t + s, 0.003, 0.06, 0.07); out(g, d, 0.3); o.start(t + s); o.stop(t + s + 0.1); }); },
@@ -16149,7 +16149,7 @@ function render() {
   // 2026-10-26 釣り: tell when fishing (and each new spot) opens, after the 冒険 note
   if (fishOn()) { const op = fishOpenSpots().map(s => s.id), seen = G.fshOpen || []; const nw = op.filter(id => !seen.includes(id)); if (nw.length) { G.fshOpen = op; const first = !seen.length;
     setTimeout(() => toast(first ? `<div><div class="t1">「釣り」のタブが増えた</div>${nw.map(id => SPOT[id].place).join('・')}で釣りができる。いつでも行けて、時間は進まない</div>` : `<div><div class="t1">新しい釣り場</div>${nw.map(id => SPOT[id].place + '(' + SPOT[id].n + ')').join('・')}に行けるようになった</div>`, 'lv', 5200), G.advSeen ? 600 : 5000); } }
-  if (guildOpen() && !G.advSeen) { G.advSeen = 1; if (G.tut < 0) setTimeout(() => toast('<div><div class="t1">「ギルド」のタブが増えた</div>冒険者ギルドで、ダンジョンへの探索を依頼できる</div>', 'lv', 4200), 400); }
+  if (guildOpen() && !G.advSeen) { G.advSeen = 1; if (G.tut < 0) setTimeout(() => toast('<div><div class="t1">「ギルド」のタブが増えた</div>冒険者ギルドで、ダンジョンへの探索を依頼できる。灯り亭にも客が来るようになった</div>', 'lv', 4200), 400); }
   const p = $('#panel'); const st = p.scrollTop, colS = [...p.querySelectorAll('.wcols > *, .gbody > .gcol, .gcol-adv > .gadvs')].map(e => e.scrollTop); const wkS = [...p.querySelectorAll('.wk-todo,.wk-recs')].map(e => e.scrollTop), wkCat = render._wkc; const key = UI.tab + G.day + (G.act || '') + (UI.tab === 'main' ? shopView() : UI.tab === 'inv' ? UI.invView : UI.tab === 'fac' ? UI.facId + (UI.facTab || '') : UI.tab === 'adv' ? (UI.gTab || 'adv') : UI.tab === 'town' ? (UI.townView || '') : '');   // No.397: 街の札(建設・施設・住人)を替えたら上から
   const mpS = [...p.querySelectorAll('[class]')].filter(e => e.scrollTop > 0).map(e => [e.classList[0], e.scrollTop]);   // No.408 (作者): 朝市・問屋・施設で売っても、中で巻いた一覧が先頭に戻らない
   const mbS = (p.querySelector('.market-bottom') || {}).scrollTop || 0;   // No.233 (作者): 施設・ギルド・灯り亭の下の枠(PC)も、売ったり品を開いて閉じたりしても同じ位置のまま(工房と同じ)
@@ -21513,7 +21513,7 @@ function helpScreen() {
     work: { t: '夜の工房です。作る時はミニゲーム。一度作ったレシピは「おまかせ」や「まとめて作る」で、ミニゲームなしで作れます(普通の品)。良品以上が欲しい時はミニゲームで。', k: 'auto' },
     adv: { t: 'ギルドのタブです。冒険者に武具と道具袋を持たせて送り出します。分かれ道とぬしの前では一息ついて、進むか休むか引き返すかを決めます。最後まで行くと封印された箱が手に入りますよ。', k: 'adv' },
     inv: { t: '倉庫です。持ち物と図鑑を切り替えられます。品をタップすると、レア度と使い道、どこで使えるかが分かります。', k: 'collect' },
-    town: { t: '街の広場です。建物に品を納品すると建物が建って、村が育ちます。建った施設では品物を売れます。灯り亭の夕食では体力が戻って、噂も聞けます。', k: 'town' },
+    town: { t: '街の広場です。建物に品を納品すると建物が建って、村が育ちます。建った施設では、品物を売るほか、頼みごとや治療など、施設ごとにできることがあります。灯り亭の夕食では体力が戻って、噂も聞けます。', k: 'town' },
     owner: { t: '店主の画面です。肩書とスキル盤、工房の設備があります。スキル盤では五つの道(職人・商い・目利き・冒険・体)の節を習得できます。ポイントはレベル・肩書・探索のレア・常連さんの物語などで増えます。', k: 'skill' },
   }[v] || null;
 }
@@ -23440,6 +23440,9 @@ const HINTS = [
     text: '品書きだ。料理と飲み物は別だ。皿をひとつ、杯をひとつ、どっちも頼める。食えば体力が戻る。「明日のおまけ」や「噂」がつく皿もあるぞ。' },
   { id: 'p2', who: 'goz', k: 'stamina', sel: '.pubmenu.jobs', when: () => UI.tab === 'pub' && G.act === 'work',
     text: '手が空いてるなら、厨房を手伝っていけ。体力を1使うが、駄賃は出す。完璧にやれたら、まかないも付けてやる。' },
+  // No.411 (作者): ギルドが建って灯り亭に客が座るようになったことを、品書きの札の時に知らせる
+  { id: 'p3a', who: 'goz', k: 'stamina', sel: '[data-act=pubtab][data-v=guest]', when: () => UI.tab === 'pub' && G.act === 'work' && !UI.story && typeof pgOpen === 'function' && pgOpen() && UI.pubTab !== 'guest' && UI.pubTab !== 'job',
+    text: 'ギルドができてから、冒険者だの町の連中だのが飲みに来るようになってな。今夜から客が座ってる。右の『ほかの客』から顔を見てやれ。' },
   { id: 'p3', who: 'goz', k: 'stamina', sel: '.pg-list', when: () => UI.tab === 'pub' && G.act === 'work' && !UI.story,
     text: 'カウンターの客だ。「話す」はただ。一杯おごれば、そいつの好物を教えてやる。好物が分かったら、品書きの一番上に出しとく。客のことは帳面に書いてある。街の「住人」からも見られるぞ。' },
   // No.271b (作者): 好物の皿の枠(前の p4)はなくした。好物の皿は品書きの一番上に出ているので要らない
@@ -23476,7 +23479,7 @@ const HINTS = [
   { id: 'skill', k: 'skill', sel: '[data-sec=スキル盤] h2', when: () => UI.tab === 'owner',
     text: 'スキルポイントは、ここで覚えたい技に使えます。レベルが上がったり、図鑑を埋めたりすると、もらえますよ。' },
   { id: 'fac', k: 'fac', sel: '[data-sec=施設]', when: () => UI.tab === 'town' && typeof FACS !== 'undefined' && FACS.some(f => facOpen(f.id)),
-    text: '建った施設では、昼も夜も品物を売れます。自分で作った得意の品は、少し高く買ってもらえますよ。売れ残りや、探索で持ち帰った素材にどうぞ。' },
+    text: '施設が建つと、そこで品物を売れます。毎朝ひとつ、高く買ってもらえる『お目当て』の品も出ますよ。頼みごとを受けたり、けがや不調を治してもらったり、施設ごとにできることも違うんです。のぞいてみてくださいね。' },
   { id: 'seal', k: 'appraise', sel: '[data-act=ccat][data-v=appraise]', when: () => ownAny(it => it.seal || it.mystery),
     text: '封印された箱や謎の品は、ここの「鑑定」で開けられます。開ける時に、中身の影が一瞬だけ映ります。その形を覚えて選んでくださいね。' },
   { id: 'broken', k: 'appraise', sel: '[data-act=ccat][data-v=smith]', when: () => G.act === 'work' && ownAny(it => it.broken),
@@ -23891,12 +23894,12 @@ irma smile 「さ、湿っぽいのはおしまいだ。薬が揃えば、あた
 `);
 S('new_c1_colette_bread', { ch: 0, past: () => (G.reg.colette || 0) >= 1 }, `
 @bg bg_inn
-(パンを届けに行くと、宿の食堂には、客が一人きりだった。)
+(パンを届けに行くと、宿の食堂は椅子が机に上げられたままで、奥から金づちの音がしていた。)
 colette smile 「助かりました! 窯が壊れて、もうどうしようかと」
-colette trouble 「父が腰を痛めてから、宿はほとんど閉めてたんです。でも、今週は珍しく旅のお客さんが一人いて」
-colette normal 「……せっかく泊まってくれた人に、朝ごはんも出せない宿なんて、嫌じゃないですか」
+colette trouble 「父が腰を痛めてから、宿はほとんど閉めてたんです。でも、そろそろ開け直そうと思って」
+colette normal 「直しに来てくれてる人に、お昼も出せない宿なんて、嫌じゃないですか」
 owner normal 「・・・」
-colette smile 「宿、ちゃんと開け直したいんです。客室を直して、看板も塗り直して」
+colette smile 「客室も直して、看板も塗り直して。やることだらけです」
 colette smile 「そのときは、また店主さんに頼りますからね。覚悟しておいてください!」
 owner normal 「・・・ああ」(小さく、うなずいた)
 `);
@@ -34000,7 +34003,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.1.3';
+const GAME_VER = '2.1.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
