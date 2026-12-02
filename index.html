@@ -3954,13 +3954,25 @@ body.tutdock #side { visibility: hidden; }
 #cbub.dock .coach-acts { position: sticky; bottom: -18px; background: rgba(32, 39, 53, .98); padding: 6px 0 2px; }
 
 /* No.408 タイトルの版の番号 */
-#title .tt-ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.55);text-shadow:0 1px 2px #000;pointer-events:none;z-index:5}
+#title .tt-ver{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));font-size:14px;color:rgba(255,255,255,.9);text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;z-index:5}
 /* No.408 広げた盤の左の列: スキル盤の窓 → (案内の間は)エマ → 節の説明と「習得する」。盤を暗くしない */
 .skbig-left{position:absolute;top:18px;left:18px;z-index:2;width:360px;max-height:calc(100vh - 36px);display:flex;flex-direction:column;gap:12px}
 .skbig-left .skbig-side{position:static;align-self:flex-start}
 .skbig-emma{display:none;flex:0 0 auto}
 .skbig-info{flex:0 1 auto;min-height:0;overflow:auto;padding:16px 18px;border-radius:14px;background:rgba(15,19,26,.88);border:1px solid var(--hair);display:flex;flex-direction:column;gap:8px}
 .skbig-info .btn.big{width:100%}
+
+/* No.409 灯り亭のバイト: ゴズの段 */
+.gozjob{display:flex;gap:12px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,210,140,.25)}
+.gozjob .pt{flex:0 0 auto}
+.gj-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.gj-say{font-size:13px;opacity:.85}
+.gj-rank{display:flex;align-items:baseline;gap:10px}.gj-rank b{font-size:20px;color:#ffd58a}.gj-rank span{font-size:12.5px;opacity:.8}
+.gj-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.gj-bar i{display:block;height:100%;background:linear-gradient(90deg,#e0a040,#ffd58a);border-radius:6px}
+.gj-next{font-size:12.5px;opacity:.85}
+.gj-pay{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:2px}
+.gozjob .pt{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:none}.gozjob .pt img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+@media (max-width:560px){.gozjob .pt{width:68px;height:68px}.gj-rank b{font-size:18px}}
 
 </style>
 <div id="app">
@@ -16112,6 +16124,22 @@ const linkIco = (id, q, o = {}) => (G.found[id] !== undefined || invCount(id)) ?
 const sellableStock = () => { const ids = new Set((G.shelf || []).filter(s => s && IT[s.id]).map(s => s.id)), h = hotShelfId(); if (h) ids.add(h); for (const it of wareSellable()) ids.add(it.id); let t = 0; for (const id of ids) t += invCount(id); return t; };   // v54s: 棚と、倉庫の売れる品
 
 // ---------- render root ----------
+// No.409: 朝市・問屋・施設で買う/売る時、行の並び・必要の札が変わらなければ、その行の中だけ入れ替える(巻いた位置が動かない)
+const SOFT_ROWS = '.ri, .facrow, .fc-want, .shelf-item';
+function softSig(r) { const b = r.matches('[data-act]') ? r : r.querySelector('[data-act]'); if (!b) return r.className; const o = Object.assign({}, b.dataset); delete o.n; return r.className.replace(/\b(selected|eye|on)\b/g, '') + JSON.stringify(o); }
+function softPatch(p, html) {
+  const fresh = document.createElement('div'); fresh.innerHTML = html;
+  const nr = [...fresh.querySelectorAll(SOFT_ROWS)], or = [...p.querySelectorAll(SOFT_ROWS)];
+  if (!nr.length || nr.length !== or.length) return false;
+  if (fresh.querySelectorAll('.qtag.need, b.need').length !== p.querySelectorAll('.qtag.need, b.need').length) return false;
+  const map = new Map(); for (const r of nr) { const k = softSig(r); if (map.has(k)) return false; map.set(k, r); }
+  const pairs = or.map(r => [r, map.get(softSig(r))]); if (pairs.some(x => !x[1])) return false;
+  for (const [o, n] of pairs) { if (o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; if (o.className !== n.className) o.className = n.className; }
+  for (const c of ['market-summary']) { const o = p.querySelector('.' + c), n = fresh.querySelector('.' + c); if (o && n && o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; }
+  return true;
+}
+// No.409: ゴズの段が上がった場面は、バイトの窓を閉じた後に流す
+function gozScene() { const sc = UI.gozSc; if (!sc) return; UI.gozSc = null; setTimeout(() => storyPlay(sc), 250); }
 function render() {
   if (typeof fgMark === 'function') fgMark();
   paperCheck(); achCheck(); skSync(); skNotice(); storyHook('any');
@@ -16131,11 +16159,13 @@ function render() {
   if (UI.tab === 'inv' && UI.invView === 'dex' && G.dexNew && G.dexNew.length) { UI.dexNewShown = G.dexNew.slice(); G.dexNew = []; }
   if (UI.tab === 'owner' && UI.jumpSec && innerWidth <= 560) UI.ownView = /スキル|肩書/.test(UI.jumpSec) ? 'skill' : 'shop';
   if (UI.tab === 'town' && UI.jumpSec) UI.townView = ['施設', '灯り亭'].includes(UI.jumpSec) ? 'fac' : /常連/.test(UI.jumpSec) ? 'reg' : 'build';
-  p.innerHTML = UI.tab === 'home' ? vHome() : UI.tab === 'pub' ? vPubPage() : UI.tab === 'fac' ? vFacPage() : UI.tab === 'main' ? vMain() : UI.tab === 'adv' ? vAdv() : UI.tab === 'inv' ? (UI.invView === 'dex' ? vDex() : UI.invView === 'tonya' ? vTonya() : vInv()) : UI.tab === 'town' ? vTown() : vOwner();
+  const _html = UI.tab === 'home' ? vHome() : UI.tab === 'pub' ? vPubPage() : UI.tab === 'fac' ? vFacPage() : UI.tab === 'main' ? vMain() : UI.tab === 'adv' ? vAdv() : UI.tab === 'inv' ? (UI.invView === 'dex' ? vDex() : UI.invView === 'tonya' ? vTonya() : vInv()) : UI.tab === 'town' ? vTown() : vOwner();
+  const soft = !!UI.soft && render._k === key && G.tut < 0 && softPatch(p, _html); UI.soft = false;   // No.409 (作者): 買う・売るで一覧が跳ねないように、変わった行だけ書き換える
+  if (!soft) p.innerHTML = _html;
   const sameK = render._k === key;
   if (sameK) p.scrollTop = st; else p.scrollTop = 0;
   render._k = key;
-  tagSections();
+  if (!soft) tagSections();
   p.dataset.v = UI.tab === 'fac' || UI.tab === 'adv' ? 'pub' : UI.tab === 'main' ? 'main-' + shopView() : UI.tab === 'inv' ? 'inv-' + (UI.invView || 'inv') : UI.tab === 'town' ? 'town-' + (UI.townView || (innerWidth <= 560 ? 'map' : 'build')) : UI.tab === 'owner' && innerWidth <= 560 && G.tut < 0 ? 'owner-' + (UI.ownView || 'skill') : UI.tab;
   { const landing = innerWidth <= 560 && UI.tab === 'town' && (UI.townView || 'map') === 'map';   // phone: the 街 landing shows the live town window
     $('#app').classList.toggle('scene-open', !!G.sceneOpen || landing); $('#app').classList.toggle('town-win', landing); }
@@ -17410,6 +17440,16 @@ function pubRow() {
 // No.198 (2026-11-01 作者): 灯り亭をカウンターの場面に。ゴズがカウンターの向こうに立ち、話しかけてくる。
 // 札で「ゴズ(品書き)」「バイト」を切り替える。品書きは本のように、絵・名前・味の一言・値段・回復で選ぶ。
 // 今日のおすすめ(2皿・2割引き)と、本日のゴズの気まぐれ(何が出るか分からない一皿)。ゴズの頼みごとはなくした(作者 10-29)
+// No.409 (作者): バイトの札の頭。ゴズの絵・いまの段と次の段まで・お礼とまかない
+function gozJobHead() {
+  const n = jobCount(), ri = gozRank(), R = GOZ_RANKS[ri], N = GOZ_RANKS[ri + 1];
+  const pct = N ? Math.min(100, Math.round((n - R.at) / (N.at - R.at) * 100)) : 100;
+  const nextT = N ? `次の「${N.n}」まで あと${Math.max(0, N.at - n)}回・お礼 +${N.b}G と「${IT[N.dish] ? IT[N.dish].name : ''}」の作り方` : 'ゴズの右腕。これより上の段はない';
+  return `<div class="gozjob">${portrait({ cls: 'villager', ch: PUB.master.ch, img: PUB.master.img }, 'lg', 'smile')}<div class="gj-b">` +
+    `<div class="gj-say">「手が空いてるなら、ちょいと手伝ってくれ」</div>` +
+    `<div class="gj-rank"><b>${R.n}</b><span>バイト ${n}回</span></div><div class="gj-bar"><i style="width:${pct}%"></i></div><div class="gj-next">${nextT}</div>` +
+    `<div class="gj-pay"><span>お礼 <b class="price">約${fmt(jobBase())}G</b></span><span class="okc">まかない 必ず1品</span></div></div></div>`;
+}
 function vPubPage() {
   const night = G.act === 'work', dined = G.dined === G.day, drank = G.drank === G.day, full = night && G.work >= workMax();
   const tab = UI.pubTab === 'job' ? 'job' : UI.pubTab === 'guest' ? 'guest' : 'goz', rec = pubRecIds(), tonight = pubTonightAll();
@@ -17445,7 +17485,7 @@ function vPubPage() {
       gh('料理', 'ひと晩に一皿', dined) + `<div class="pubmenu book">${byCat(foods).map(card).join('')}</div>` + `</div>` +
       `<p class="note" style="font-size:12px">品書きは毎晩かわる。料理を食べると、流行と明日の特需の噂が聞けて、冒険者も1歩進む。</p>`;
   } else {
-    body = `<div class="sub" style="margin-top:6px">「手が空いてるなら、ちょいと手伝ってくれ」・体力1・材料いらず・お礼 約${fmt(jobBase())}G・<b class="okc">完璧ならまかない付き</b></div><div class="pubmenu jobs">${jobsToday().map(j => { const done = jobDone(j.k), off = !night || done || G.work < 1;
+    body = gozJobHead() + `<div class="sub" style="margin-top:6px">体力1・材料いらず・失敗はお礼が半分・完璧なら1.5倍</div><div class="pubmenu jobs">${jobsToday().map(j => { const done = jobDone(j.k), off = !night || done || G.work < 1;
       return `<button class="pubcard job" data-act="pubjob" data-v="${j.k}"${off ? ' disabled' : ''}>${ico(j.dish, 0, { size: 'md' })}<span class="pc-b"><b>${j.n}</b><span class="pc-d">${j.d}</span><span class="pc-fx"><i class="bn">${done ? '今夜は済' : 'ミニゲーム'}</i></span></span><span class="pc-p">体力1</span></button>`; }).join('')}</div>`;
   }
   return `<div class="stack pubpage"><div class="phead"><div><h1>灯り亭</h1><p class="sub" style="margin:0">${PUB.master.n}の酒場${night ? '' : '・夜に開く'}</p></div>${tabs}</div><div class="sec pubdesk" data-sec="カウンター">` + scene + `<div class="pub-body">` + body + `</div></div></div>`;
@@ -18085,7 +18125,7 @@ function act0(a, d) {
     case 'focraft': foStart(d.v); return;
     case 'fodone': foDeliver(d.v); return;
     case 'polish': polStart(d.v); return;
-    case 'facsell': { const r = d.q === 'w' ? fcWantSell(d.v, +d.n || 1) : facSell(d.v, d.id, +d.q, +d.n || 1); if (r) { sfx('coin'); { const f = FAC[d.v]; const eyeNow = r.eye && FC[d.v] && (G.fcEye || {})[d.v] !== G.day; if (eyeNow) { G.fcEye = G.fcEye || {}; G.fcEye[d.v] = G.day; } toast(`<div>${IT[d.id].name}${r.sold > 1 ? ' ×' + r.sold : ''} を売った +${fmt(r.got)}G<div class="sub">${r.eye ? f.who + 'の目の色が変わった!' : f.who + '「' + f.ty[Math.floor(Math.random() * f.ty.length)] + '」'}</div></div>`); save(); if (eyeNow) { render(); fcScene(d.v, FC[d.v].eye); return; } } } if (UI.tab !== 'fac') facSheet(d.v, 'sell', true); render(); return; }
+    case 'facsell': { const r = d.q === 'w' ? fcWantSell(d.v, +d.n || 1) : facSell(d.v, d.id, +d.q, +d.n || 1); if (r) { sfx('coin'); { const f = FAC[d.v]; const eyeNow = r.eye && FC[d.v] && (G.fcEye || {})[d.v] !== G.day; if (eyeNow) { G.fcEye = G.fcEye || {}; G.fcEye[d.v] = G.day; } toast(`<div>${IT[d.id].name}${r.sold > 1 ? ' ×' + r.sold : ''} を売った +${fmt(r.got)}G<div class="sub">${r.eye ? f.who + 'の目の色が変わった!' : f.who + '「' + f.ty[Math.floor(Math.random() * f.ty.length)] + '」'}</div></div>`); save(); if (eyeNow) { render(); fcScene(d.v, FC[d.v].eye); return; } } } if (UI.tab !== 'fac') facSheet(d.v, 'sell', true); else UI.soft = true; render(); return; }
     case 'chief': chiefSheet(); sfx('door'); return;
     case 'myshop': myShopSheet(); sfx('door'); return;
     case 'marketpick': UI.marketPick = d.v; sfx('tap'); break;
@@ -18129,7 +18169,7 @@ function act0(a, d) {
     case 'icarry': { closeSheet(true); gqCarry(d.id); diveSheet('ros'); save(); sfx('tap'); return; }
     case 'sback': { const p = (UI.sheetHist || []).pop(); if (!p) { closeSheet(); return; } if (p.t === 'rec') recipeSheet(p.id, true); else if (p.t === 'paper') paperSheet(p.id, true); else itemSheet(p.id, true); return; }
     case 'quest': if (UI.quest && UI.quest.v) { if (innerWidth <= 560 && UI.quest.v === 'town' && !UI.quest.sec) UI.quest.sec = 'いまの建物'; if (innerWidth <= 560 && UI.quest.v === 'owner' && !UI.quest.sec) UI.quest.sec = 'スキル盤'; if (UI.quest.v === 'main') UI.shopView = null; if (UI.quest.cat) { UI.craftCat = UI.quest.cat; UI.craftOpen = true; } UI.tab = UI.quest.v; if (UI.quest.sec) UI.jumpSec = UI.quest.sec; if (UI.quest.v === 'adv' && G.dive && G.dive.pending) { render(); openDecision(); return; } } break;
-    case 'sbuy': if (buyStall(+d.i, +d.n)) { sfx('buy'); flyCoins(-1); } if (d.stay && UI.sheetCur) { const cur = UI.sheetCur; render(); save(); if (cur.t === 'rec') recipeSheet(cur.id); else itemSheet(cur.id, (UI.sheetHist || []).length > 0); return; } break;
+    case 'sbuy': if (buyStall(+d.i, +d.n)) { sfx('buy'); flyCoins(-1); UI.soft = true; } if (d.stay && UI.sheetCur) { const cur = UI.sheetCur; render(); save(); if (cur.t === 'rec') recipeSheet(cur.id); else itemSheet(cur.id, (UI.sheetHist || []).length > 0); return; } break;
     case 'book': if (buyBook()) sfx('level'); break;
     case 'open': if (!d.ok) { openSheet(`<div class="celebrate"><div class="kicker">${G.day}日目の朝</div><h2>朝の仕入れは終わりましたか？</h2>${tutWarn()}<button class="btn pri big" data-act="open" data-ok="1" data-focus>お店を開ける</button><button class="btn ghost big" data-act="sleepno">まだ準備中</button></div>`, { crumb: ['開店'] }); sfx('tap'); return; }
       if (UI.sheet) closeSheet(true); endAct(); UI.tab = 'main'; UI.shopView = null; sfx('door'); sceneWalkers(); UI.custAnim = true; phaseCard('開店', `${G.day}日目・${clockText()}`, 'day'); break;
@@ -18238,7 +18278,7 @@ function act0(a, d) {
     case 'mealback': mealLeave(); render(); mealSheet(); return;
     case 'mealretry': { const g0 = UI.gauge; if (!g0 || !g0.meal || G.gold < MEAL_RETRY_GOLD || G.work < 1) return; const id = g0.meal.id, c = g0.meal.casts + 1; G.gold -= MEAL_RETRY_GOLD; G.work = Math.max(0, G.work - 1); save(); mealLeave(); render(); startMeal(id, c); return; }
     case 'mealeat': { const g0 = UI.gauge; if (!g0 || !g0.meal || !g0.res) return; const m = advById(g0.meal.id), r = g0.res; if (!m || mealOf(m.id)) return; G.meals = G.meals || {}; G.meals[m.id] = { dish: r.dish, buff: r.buff, s: r.s, day: G.day }; save(); sfx('good'); mealLeave(); render(); mealSheet(); toast(`<div><div class="t1">${m.n}が${PUB_BY[r.dish].n}を食べた</div>${mealLine(r)}</div>`); return; }
-    case 'jobback': { const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; render(); pubSheet(); return; }
+    case 'jobback': { const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; render(); pubSheet(); gozScene(); return; }
     case 'pubgive': { const q = pubDeliver(); if (!q) return; sfx('coin'); toast(`<div>ゴズに${IT[q.id].name}を${q.qty}皿 納めた <b class="price">+${fmt(q.pay)}G</b></div>`, 'good'); pubSheet(); break; }
     case 'tonyaopen': UI.tonyaOpen = !UI.tonyaOpen; return;
     case 'ocxopen': UI.ocxOpen = !UI.ocxOpen; return;
@@ -18254,7 +18294,7 @@ function act0(a, d) {
       if (d.item) { render(); itemSheet(d.item, (UI.sheetHist || []).length > 0); return; }
       break;
     }
-    case 'tonya': { const n = buyTonya(d.id, +d.n); if (n) { sfx('buy'); flyCoins(-1); } break; }
+    case 'tonya': { const n = buyTonya(d.id, +d.n); if (n) { sfx('buy'); flyCoins(-1); UI.soft = true; } break; }
     case 'repay': { const v = d.v === 'all' ? loanLeft() : d.v === 'next' ? (LOAN_MS[G.loan.ms] ? LOAN_MS[G.loan.ms].at - G.loan.paid : 0) : +d.v; const n = repay(v); if (n) { sfx('coin'); flyCoins(-1); } break; }
     case 'shop': { const n = buyList(shoppingList().list); if (n) { sfx('buy'); toast(`<div>必要な素材を${n}個まとめて仕入れた</div>`); } break; }
     case 'tool': if (buyTool(d.v)) sfx('level'); break;
@@ -18292,7 +18332,7 @@ function act0(a, d) {
     case 'mgpick': if (UI.gauge && UI.gauge.mg === 'shadow') MGK.shadow.pick(UI.gauge, +d.i, mgNow()); return;
     case 'craftmode': G.craftEasy = !G.craftEasy; sfx('tap'); break;
     case 'gagain': { const r = UI.gauge && UI.gauge.r; const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; if (r) startCraftGame(r.id); render(); return; }
-    case 'gclose': closeGauge(); return;
+    case 'gclose': closeGauge(); gozScene(); return;
     case 'icat': UI.invCat = d.v; break;
     case 'dcat': UI.dexCat = d.v; break;
     case 'item': case 'dex': if (!UI.sheet) UI.sheetHist = []; itemSheet(d.id); return;
@@ -18702,12 +18742,29 @@ const PUB_JOBS = [
   { k: 'deliver', n: '配達', sk: 'お客の注文', d: '近所から頼まれた品を、まちがえずに届ける', dish: 'bento' },
   { k: 'fire', n: 'かまどの火の番', sk: '炉の温度計', d: 'パンを焼くかまどの火加減を見る', dish: 'bread' },
   { k: 'song', n: '一曲披露', sk: '吟遊詩人', d: '吟遊詩人の代わりに、客の前で一曲弾く', dish: 'apple_pie' },
+  { k: 'barrel', n: '樽運び', sk: '祭り太鼓', d: '地下の蔵から、エールの樽を調子よく転がして運ぶ', dish: 'd_ale', st: 1 },   // No.409
+  { k: 'dish', n: '皿洗い', sk: '品磨き', d: '山になった皿とジョッキを、ぴかぴかに洗う', dish: 'fish_soup', st: 2 },   // No.409
 ];
-const JOB_MULT = { fail: 0.35, ok: 1, crit: 1.6 };
-const jobBase = () => Math.round(10 * (1 + 0.8 * G.stage));
+// No.409 (作者): お礼 = 25G + 章ごとに5G + ゴズの段の上乗せ。失敗は半分・完璧は1.5倍
+const JOB_MULT = { fail: 0.5, ok: 1, crit: 1.5 };
+// ゴズの段(バイトの回数)。段が上がると、お礼の上乗せと、ゴズの皿の作り方(覚えていたら50G)と短い場面
+const GOZ_RANKS = [
+  { n: '見習い', at: 0, b: 0 },
+  { n: '手伝い', at: 6, b: 3, dish: 'p_wanderersoup', sc: 'goz_rank1' },
+  { n: '板場', at: 18, b: 6, dish: 'p_riverfish', sc: 'goz_rank2' },
+  { n: '右腕', at: 36, b: 10, dish: 'p_gozspecial', sc: 'goz_rank3' },
+];
+const jobCount = () => G.jobN !== undefined ? G.jobN : PUB_JOBS.reduce((a, j) => a + (typeof achC === 'function' ? (achC('job_' + j.k) || 0) : 0), 0);
+const gozRankOf = n => GOZ_RANKS.reduce((r, x, i) => n >= x.at ? i : r, 0);
+const gozRank = () => G.gozRank || 0;
+const jobBase = () => 25 + 5 * G.stage + GOZ_RANKS[gozRank()].b;
+// まかない(作者): 仕事に関係なく、章ごとの表から1品。表にない皿は出ない(上のランクの皿を出さない)
+const MAKANAI = [['grilled_meat', 'grilled_fish', 'bread', 'mush_soup'], ['stew', 'apple_pie'], ['fish_soup']];
+const makanaiList = () => MAKANAI.slice(0, Math.min(G.stage, 2) + 1).flat().filter(id => IT[id]);
+const jobPool = () => PUB_JOBS.filter(j => (j.st || 0) <= G.stage);
 function jobsToday() {
   let s = (G.day * 69069 + 13) >>> 0; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const a = PUB_JOBS.slice(), out = []; while (out.length < 3) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out;
+  const a = jobPool(), out = []; while (out.length < 3 && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out;
 }
 const jobDone = k => !!(G.jobs && G.jobs.day === G.day && G.jobs.ks.includes(k));
 const jobOk = j => G.act === 'work' && G.work >= 1 && !jobDone(j.k) && jobsToday().includes(j);
@@ -18718,14 +18775,20 @@ function jobResolve(j, hit) {
   if (typeof achInc === 'function') { achInc('job_' + j.k); const h3 = G.jobs.hs; if (h3 && h3.length === 3 && !h3.includes('fail')) achInc('job_all'); }   // No.376 実績
   const pay = Math.max(1, Math.round(jobBase() * JOB_MULT[hit]));
   G.gold += pay; G.jobPaid = (G.jobPaid || 0) + pay;
-  let meal = null;
-  // 2026-10-29 作者: まかないは完璧の時だけ。完璧が1つもなくても、その夜の3つを失敗なしでやり通したら最後に1品
-  // (= 完璧の数と「3つとも失敗なしなら1」の多い方)。hs の無い古いデータの夜は、やり通しの1品は出さない
-  const hs = G.jobs.hs, all = !!hs && hs.length >= 3 && !hs.includes('fail') && !hs.includes('crit');
-  if (hit === 'crit' || all) { meal = pick(['bread', 'grilled_fish', 'grilled_meat', 'mush_soup', 'stew', 'apple_pie'].filter(id => IT[id])); if (meal) invAdd(meal, 0, 1); }
+  // No.409 (作者): まかないは成功・失敗にかかわらず必ず1品
+  const meal = pick(makanaiList()); if (meal) invAdd(meal, 0, 1);
+  // ゴズの段: 回数が足りていれば、1回のバイトで1段ずつ上がる(前のセーブで回数が多い店も、順に場面を見る)
+  G.jobN = jobCount() + (G.jobN === undefined ? 0 : 1);
+  let up = null;
+  if (gozRankOf(G.jobN) > gozRank()) {
+    G.gozRank = gozRank() + 1; const R = GOZ_RANKS[G.gozRank];
+    const learned = !(typeof pubKnown === 'function' && pubKnown(R.dish)) && typeof pubLearn === 'function' && pubLearn(R.dish);
+    if (!learned) { G.gold += 50; G.jobPaid += 50; }
+    up = { r: R, learned };
+  }
   playerTurn();
   save();
-  return { pay, meal, hit, all };
+  return { pay, meal, hit, up };
 }
 
 // ---- meal.js ----
@@ -20392,10 +20455,10 @@ function mg2End(g, hit, why) {
   craftResolve(g, hit, 50, 50);
 }
 function jobEnd(g, hit) {
-  const res = jobResolve(g.job, hit), foot = $('#gfoot'); if (!foot) return;
+  const res = jobResolve(g.job, hit), foot = $('#gfoot'); if (res.up) UI.gozSc = res.up.r.sc; if (!foot) return;
   const left = jobsToday().filter(jobOk).length;
   foot.innerHTML = `<div class="gres"><div class="qbig ${hit === 'fail' ? 'fail' : hit === 'crit' ? 'q3' : 'q1'}">${hit === 'crit' ? '大好評!' : hit === 'ok' ? 'おつかれさん' : 'まあ、こんな日もある'}</div>` +
-    `<div>お礼 <b class="price">+${fmt(res.pay)}G</b></div>${res.meal ? `<div class="okc">${res.all ? '3つやり通した。' : ''}まかないに${IT[res.meal].name}をもらった ${ico(res.meal, 0, { size: 'xs' })}</div>` : ''}<div class="sub">残りの体力 ${G.work}${left ? `・今夜のバイトはあと${left}つ` : ''}</div>` +
+    `<div>お礼 <b class="price">+${fmt(res.pay)}G</b></div>${res.meal ? `<div class="okc">まかないに${IT[res.meal].name}をもらった ${ico(res.meal, 0, { size: 'xs' })}</div>` : ''}${res.up ? `<div class="okc goz-up">ゴズの${res.up.r.n}になった(お礼 +${res.up.r.b}G)・${res.up.learned ? `「${IT[res.up.r.dish].name}」の作り方を教わった` : `「${IT[res.up.r.dish].name}」は覚えていたので +50G`}</div>` : ''}<div class="sub">残りの体力 ${G.work}${left ? `・今夜のバイトはあと${left}つ` : ''}</div>` +
     `<div class="btns" style="justify-content:center;margin-top:6px"><button class="btn pri" data-act="jobback" data-focus>灯り亭に戻る</button><button class="btn" data-act="gclose">閉じる</button></div></div>`;
   if (g.job.long && hit !== 'fail') { mealReveal({ dish: res.meal || g.job.dish }, hit); }   // 川釣り: 釣れた料理を浮かび上がらせる
   g.doneAt = performance.now();
@@ -23091,7 +23154,7 @@ const TUT = [
     skip: () => !skOpen() || (spFree() < 1 && !skHas('b1')), done: () => skHas('b1') },
   { day: 1, at: 'work', any: true, skip: () => !tutBig() || !skOpen() || skHas('b1') || spFree() < 1, done: () => skHas('b1'),
     sel: () => UI.sheet ? '#veil [data-act=sklearn]' : UI.tab !== 'owner' ? tabSel('owner') : !UI.skBig ? '[data-act=skbig]' : UI.skInfo === 'b1' ? '.skbig-info [data-act=sklearn]' : '.skbig-ov [data-act=sknode][data-id=b1]',
-    text: () => UI.sheet || (UI.skBig && UI.skInfo === 'b1') ? '「習得する」を押しましょう。' : !UI.skBig ? '「盤を広げる」を押すと、画面いっぱいに盤が見られます。' : '「体の道」の「朝の体操」を押しましょう。説明が右に出ます。' },
+    text: () => UI.sheet || (UI.skBig && UI.skInfo === 'b1') ? '「習得する」を押しましょう。' : !UI.skBig ? '「盤を広げる」を押すと、画面いっぱいに盤が見られます。' : '「体の道」の「朝の体操」を押しましょう。説明が左に出ます。' },
   { day: 1, at: 'work', any: true, sel: () => UI.tab === 'owner' ? '[data-act=skpts]' : '#daytag', next: 'なるほど', ex: 'smile', skip: () => !skHas('b1'),
     text: '体力の最大が2増えました! スキルポイントは、レベルが上がる・肩書が変わる・探索で珍しい物を初めて見つける・常連さんの物語を見届ける、などで入ります。くわしくは「ポイントの入り方」で見られますよ。' },
   { day: 1, at: 'work', any: true, sel: () => UI.tab === 'owner' ? '.sec[data-sec=スキル盤] h2' : '#daytag', next: 'わかった', ex: 'smile', skip: () => !skHas('b1'),
@@ -23341,6 +23404,11 @@ window.addEventListener('resize', () => { try { tutUpdate(); } catch (e) { /* ig
 const view = () => UI.tab === 'main' ? shopView() : UI.tab;
 const ownAny = f => Object.keys(G.inv).some(id => IT[id] && invCount(id) > 0 && f(IT[id]));
 const HINTS = [
+  // No.409 (作者): マネキン。初めて札が見えた時と、初めて「納められる品がある」が出た時
+  { id: 'disp1', k: 'disp', sel: '.disp-card', when: () => true,
+    text: 'ディスプレイのマネキンに、一式の6部位を納めて飾れます。1体完成するごとにお店の売値が2%上がって、3・6・9体でお客さんも増えますよ。' },
+  { id: 'disp2', k: 'disp', sel: '.disp-card .disp-new', when: () => hintSeen('disp1'),
+    text: 'マネキンに納められる品があります。札を押して、部位を選んで納めてくださいね。納めた品は戻らないので、売りたい品は気をつけて。' },
   // v54o: 値段の付け方の説明は、ルカの最初の剣ではなく、次に常連さんへ渡す時に
   { id: 'regpay', k: 'order', sel: '#veil .regprice', when: () => !!document.querySelector('#veil .regprice [data-m=fair]'),
     text: '常連さんへの値段の付け方は、物語に影響します。安く譲れば絆が深まり、強気ならもうけは増えます。好きに選んでくださいね。' },
@@ -25168,6 +25236,37 @@ borg trouble 「俺の船を沈めたのも、こいつの年だった。……�
 borg smile 「はっ! 参った。今日から、この浜の一番の釣り師はお前だ」
 owner normal 「・・・」
 (店主は首を振ったが、ボルグはもう、港じゅうに聞こえる声で笑っていた。)
+`);
+
+// No.409 (作者): 灯り亭のバイトでゴズの段が上がった夜(pub.js GOZ_RANKS)
+S('goz_rank1', { when: 'never' }, `
+@bg bg_pub
+(店じまいの後。ゴズが、空いた鍋に湯を張った。)
+gozu normal 「万事屋。六晩も続けて来りゃ、もう客じゃねえな。今夜から手伝いだ」
+(豆と干し肉を湯に落として、塩をひとつまみ。それだけのスープだった。)
+gozu normal 「旅人の一杯スープ。隊商の料理番だった頃、旅の最初の晩に出してた」
+gozu smile 「何もねえ日でも、これだけは出せる。……覚えときな」
+owner2 normal 「・・・」(一口すする)
+gozu smile 「な。腹の底から、あったまるだろ」
+`);
+S('goz_rank2', { when: 'never' }, `
+@bg bg_pub
+(閉めた後の板場。ゴズが、まな板の前を一歩ゆずった。)
+gozu normal 「今夜から、そっち側に立ちな。板場だ」
+gozu normal 「爺さんが持ってくる川魚な。あれは葉っぱで包んで、蒸らすように焼く」
+(言われたとおりに包む。葉の端を、ゴズの指が一度だけ直した。)
+gozu smile 「……悪くねえ。爺さんの舌はうるせえからな。お前さんが焼いたとは、言わねえでおく」
+owner2 normal 「・・・」
+`);
+S('goz_rank3', { when: 'never' }, `
+@bg bg_pub
+(最後の客が帰った。ゴズが、カウンターに杯を二つ置いた。)
+gozu normal 「三十年、この店をひとりで回してきた。雨漏りしてもな」
+gozu normal 「右腕なんざ、要らねえと思ってたんだがな」
+(ゴズが、鍋の残りを皿に盛る。日によって中身が変わる、あの一皿だった。)
+gozu smile 「ゴズの気まぐれ一皿だ。作り方なんてねえ。その日の仕入れで、うまいと思った物を出す。……それが作り方だ」
+owner2 normal 「・・・」(杯を、軽く合わせた)
+gozu smile 「へっ。……閉めねえでおいた甲斐が、あったってもんだ」
 `);
 
 // ---- pubguests.js ----
@@ -33180,7 +33279,7 @@ function vDisplay() {
   const owned = DISP_SETS.some(s => DISP_PARTS.some(([p]) => dispCanPut(s.k, p)));
   const shown = DISP_SETS.find(s => s.k === st.cur && dispDone(s.k)) || DISP_SETS.find(s => dispDone(s.k));
   const pic = shown ? dispImg(shown.k) : dispImg('empty');
-  const eff = n ? `完成${n}体・店の売値 +${Math.round(n * DISP_SELL * 100)}%${dispCustBonus() ? `・客 +${dispCustBonus()}人` : ''}` : '一式の6部位を納めると、マネキンが装備をまとう';
+  const eff = n ? `完成${n}体・店の売値 +${Math.round(n * DISP_SELL * 100)}%${dispCustBonus() ? `・客 +${dispCustBonus()}人` : ''}` : `一式の6部位を納めると、マネキンが装備をまとう・1体ごとに売値 +${Math.round(DISP_SELL * 100)}%`;
   return `<div class="sec dispsec"><h2>ディスプレイ<span class="aside">${n}/${DISP_SETS.length}体</span></h2>` +
     `<button class="disp-card" data-act="dispopen" aria-label="ディスプレイを開く">` +
     (pic ? `<span class="disp-thumb"><img src="${pic}" alt="" loading="lazy"></span>` : '') +
@@ -33904,7 +34003,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.1.1';
+const GAME_VER = '2.1.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
