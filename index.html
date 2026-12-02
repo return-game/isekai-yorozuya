@@ -8147,7 +8147,7 @@ const REGULARS = [
     { st: 4, cls: '鍛冶の親方', title: '最後の合作', item: 'ingot_adamant', qty: 4, reward: 2600, line: 'アダマンタイトを打てる鍛冶屋は、大陸でもわしとお前くらいだ。合作といこうじゃないか。', thanks: 'これはわしの金槌だ。お前に持っていてほしい。…礼などいらん。' },
   ] },
   { k: 'colette', n: 'コレット', p: 'p_long', look: { m: 'hairY', s: 'clothR', a: 'ruby', k: 'skin0' }, keep: 'k_colette', steps: [
-    { st: 0, cls: '宿屋の娘', title: '朝ごはんのパン', item: 'bread', qty: 4, reward: 30, get line() { return G.built && G.built.inn ? '宿のパン窯が壊れちゃって…お客さんの朝ごはん、パンを四つお願いできますか?' : '宿を直しに職人さんが来てくれてるんですけど、パン窯が壊れちゃって…。お昼のパン、四つお願いできますか?'; }, get thanks() { return G.built && G.built.inn ? '助かりました!お客さん、おいしいって言ってましたよ。' : '助かりました! 職人さんたち、おいしいって言ってましたよ'; } },   // No.411 (作者): 宿屋の前は職人のお昼
+    { st: 0, cls: '宿屋の娘', title: '朝ごはんのパン', item: 'bread', qty: 4, reward: 30, get line() { return G.built && G.built.inn ? '宿のパン窯が壊れちゃって…お客さんの朝ごはん、パンを四つお願いできますか?' : '宿を直しに職人さんが来てくれてるんですけど、パン窯が壊れちゃって…。お昼のパン、四つお願いできますか?'; }, get thanks() { return ((G.reg && (G.reg.colette || 0) >= 1) ? !G.colBreadPre : (G.built && G.built.inn)) ? '助かりました!お客さん、おいしいって言ってましたよ。' : '助かりました! 職人さんたち、おいしいって言ってましたよ'; } },   // No.411 (作者): 宿屋の前は職人のお昼
     { st: 1, cls: '宿屋の看板娘', title: '旅人のシチュー', item: 'stew', qty: 3, reward: 140, line: '宿場町になってお客さんが増えたんです。名物のシチュー、手伝ってもらえませんか?', thanks: '「あの宿のシチューはうまい」って評判なんです。半分はあなたの手柄ですね。' },
     { st: 2, cls: '宿屋の若女将', title: '港のお祭り', item: 'apple_pie', qty: 4, reward: 300, line: '港のお祭りで屋台を出すんです。アップルパイ、作ってくれませんか?', thanks: '一番に売り切れました!来年も一緒にやりましょうね。' },
     { st: 3, cls: '宿屋の女将', title: '婚礼の宴', item: 'feast', qty: 2, reward: 1000, line: 'うちの宿で婚礼の宴を開くことになって。…宴会料理、お願いできますか?', thanks: '素敵なお式になりました。花嫁さんが、料理の作り手に会いたがってましたよ。' },
@@ -10420,6 +10420,7 @@ function deliverOrder(oid, mode) {
     const r = REG[o.reg];
     G.bond = G.bond || {}; G.bond[o.reg] = (G.bond[o.reg] || 0) + pm.bond;
     G.regLog = G.regLog || {}; (G.regLog[o.reg] = G.regLog[o.reg] || {})[o.step ?? (G.reg[o.reg] || 0)] = { q: pk[0][0], day: G.day, mode: mode || 'fair' };   // No.271: 住人の帳面に、渡した品と品質を残す
+    if (o.reg === 'colette' && !(G.reg.colette || 0) && !(G.built && G.built.inn)) G.colBreadPre = 1;   // No.412: 宿屋の前に届けたパンの頼みを覚える(済んだ頼みのお礼の文)
     G.reg[o.reg] = (G.reg[o.reg] || 0) + 1;
     gainFame(4 + 2 * G.stage);
     const last = G.reg[o.reg] >= r.steps.length;
@@ -34003,7 +34004,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.1.4';
+const GAME_VER = '2.1.5';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
