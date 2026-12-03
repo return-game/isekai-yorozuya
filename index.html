@@ -3990,6 +3990,12 @@ body.tutdock #side { visibility: hidden; }
 .fsh-fg.fg_shell,.fsh-fgd.fg_shell{background:#c0533a}
 .fsh-fg.fg_big,.fsh-fgd.fg_big{background:#a07a1e}
 
+/* 作者 2026-12-03: 施設の売る画面 1品1行(質は押して開く) */
+.facrow.fcgrp { cursor: pointer; }
+.facrow.fcgrp.open { border-color: var(--brass-hi, #d8b46a); }
+.fcqs .qtag { margin-left: 2px; transform: scale(.85); transform-origin: left center; }
+.fcqtree { margin: 2px 0 4px 18px; }
+
 </style>
 <div id="app">
   <div class="side-col">
@@ -9609,7 +9615,7 @@ const focusN = () => pk('streak') ? 4 : FOCUS_N;
 // crafted materials (ingots, charcoal, parchment, ink) have no quality; finished goods used as
 // ingredients pass their quality on, so a better input never makes the result worth less
 // No.415 (作者): 作る品なのに質を持たなかった9品(インゴット6種・炭・羊皮紙・魔法インク)は質を持つ
-const QMAT = new Set(['ingot_iron', 'ingot_copper', 'ingot_silver', 'ingot_gold', 'ingot_mithril', 'ingot_adamant', 'charcoal', 'parchment', 'ink']);
+const QMAT = new Set(['ingot_iron', 'ingot_copper', 'ingot_silver', 'ingot_gold', 'ingot_mithril', 'ingot_adamant', 'charcoal', 'parchment', 'ink', 'f_butter', 'f_cheese']);   // No.416: バター・チーズ(料理で作る素材)も
 const noQual = id => IT[id] && !QMAT.has(id) && (IT[id].cat === 'mat' || IT[id].raw);
 // No.415: 作る時だけ、質のある素材は良い質から使う。[[id, q, n]] を返す(質のない素材は q なし)
 function craftPick(r, fam) {
@@ -18160,6 +18166,7 @@ function act0(a, d) {
     case 'onbath': onBath(); return;   // No.287: 温泉
     case 'ontalk': onTalk(); return;
     case 'rfpick': case 'rfmode': case 'rfto': case 'kwpick': case 'rfgo2': case 'kwgo2': rfAct(a, d.v); return;   // No.379 鍛え直し
+    case 'facopen': UI.facOpen = UI.facOpen === d.id ? null : d.id; sfx('tap'); render(); return;
     case 'factab': UI.rfPick = null; UI.facTab = d.v; UI.fcLine = null; sfx('tap'); render(); return;
     case 'fctalk': sfx('tap'); fcTalk(d.v); return;
     case 'cltalk': sfx('tap'); clTalk(); return;   // No.385: 教会の「クララと話す」
@@ -28254,8 +28261,15 @@ function facSellBody(f) {
   const goods = facGoods(f);
   const row = g => { const p = facPrice(f, g.it, g.q), eye = facEyeNow(f, g.it, g.q), fav = facFavNow(f, g.it, g.q);
     return `<div class="facrow${eye ? ' eye' : ''}">${ico(g.it.id, g.q, { cnt: g.n, size: 'sm' })}<div style="min-width:0"><div class="t">${g.it.name}${noQual(g.it.id) ? '' : ' ' + qtag(g.q)}</div><div class="sub">${g.it.raw ? '素材(6割)' : g.it.broken ? '壊れた武具' : eye ? `<b class="fc-eye">お目当て ×${FAC_EYE}</b>` : fav ? '得意な品(相場どおり)' : '相場の9割'}${resvNote(g.it.id)}</div></div><span class="price">${fmt(p)}G</span><span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${g.it.id}" data-q="${g.q}" data-n="1">売る</button>${g.n > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${g.it.id}" data-q="${g.q}" data-n="${g.n}">全部</button>` : ''}</span></div>`; };
+  // 作者 2026-12-03: 1品を1行にまとめる(陳列棚と同じ形)。質が2つ以上ある品は、押すと質ごとの行が開く
+  const byId = new Map(); for (const g of goods) { if (facEyeNow(f, g.it, g.q)) continue; if (!byId.has(g.it.id)) byId.set(g.it.id, []); byId.get(g.it.id).push(g); }
+  const rowOne = g => { const gs = byId.get(g.it.id); if (gs.length < 2) return row(g);
+    const n = gs.reduce((t, x) => t + x.n, 0), ps = gs.map(x => facPrice(f, x.it, x.q)), lo = Math.min(...ps), hi = Math.max(...ps), eye = false, open = UI.facOpen === g.it.id;
+    return `<div class="facrow fcgrp${eye ? ' eye' : ''}${open ? ' open' : ''}" data-act="facopen" data-id="${g.it.id}">${ico(g.it.id, gs[0].q, { cnt: n, size: 'sm' })}<div style="min-width:0"><div class="t">${g.it.name} <span class="fcqs">${gs.map(x => qtag(x.q)).join('')}</span></div><div class="sub">${eye ? `<b class="fc-eye">お目当て ×${FAC_EYE}</b>・` : ''}${gs.length}つの出来${resvNote(g.it.id)}</div></div><span class="price">${fmt(lo)}〜${fmt(hi)}G</span><span class="facbtns"><span class="btn sm fcopen">${open ? '閉じる' : '出来を選ぶ'}</span></span></div>` +
+      (open ? `<div class="qtree fcqtree">${gs.map(row).join('')}</div>` : ''); };
+  const seen = new Set(); const one = a => a.filter(g => !seen.has(g.it.id) && seen.add(g.it.id));
   const eye = goods.filter(g => facEyeNow(f, g.it, g.q)), fav = goods.filter(g => !eye.includes(g) && !g.it.raw && !g.it.broken && f.isFav(g.it)), broken = goods.filter(g => g.it.broken), raw = goods.filter(g => g.it.raw), rest = goods.filter(g => !eye.includes(g) && !fav.includes(g) && !broken.includes(g) && !raw.includes(g));
-  const grp = (h, a) => a.length ? `<div class="sub" style="margin-top:8px">${h}</div><div class="facrows">${a.map(row).join('')}</div>` : '';
+  const grp = (h, a) => { a = one(a); return a.length ? `<div class="sub" style="margin-top:8px">${h}</div><div class="facrows">${a.map(rowOne).join('')}</div>` : ''; };
   const w = fcWant(f.id), wit = w && IT[w.id], wn = wit ? fcWantCan(f, wit) : 0, wsell = Math.min(wn, w ? w.left : 0);
   const wbtn = !wit ? '' : w.left <= 0 ? '' : wsell > 0 ? `<span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="1">売る</button>${wsell > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="${wsell}">${wsell}個売る</button>` : ''}</span>` : `<span class="sub">${invCount(wit.id) > 0 ? '買った品は対象外' : '持っていない'}</span>`;
   const want = wit ? `<div class="fc-want">${ico(wit.id, null, { size: 'sm', sil: G.found[wit.id] === undefined, cnt: invCount(wit.id) || undefined })}<div style="min-width:0;flex:1"><div class="t">今日の${esc(f.who)}のお目当て: <b>${wit.name}</b></div><div class="sub"><b class="fc-eye">お目当て ×${FAC_EYE}</b>・自分で作った物なら出来は問わない・${w.left > 0 ? '1日1個だけ' : '今日はもう買い取った'}${resvNote(wit.id)}</div></div>${wbtn}</div>` : '';
@@ -34056,7 +34070,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.2.0';
+const GAME_VER = '2.2.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
