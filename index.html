@@ -8894,7 +8894,7 @@ const FISH_ACTS = {
     if (G.fishing.intro && STORY['fish_meet_' + d.v]) storyPlay('fish_meet_' + d.v, { spot: d.v });
   },
   fshcast: d => { fishCast(d.v); return false; },
-  fshwater: d => { if (G.fishing && !G.fishing.casts) { UI.fshMode = 'gear'; fishMenu(); return false; }   // No.387: 餌0で出ようとしたら、餌の窓を開く
+  fshwater: d => {   // No.414(作者): 餌0でも水辺へ出られる(投げると「餌がない」と出る)。出るボタンで餌の窓を開くのはやめた
  if (G.fishing && d.v && SPOT[G.fishing.spot].subs.some(x => x[0] === d.v)) G.fishing.sub = d.v; fishSceneOpen(); return false; },
   fshup: () => { fishSceneClose(); render(); const f = G.fishing; if (f && f.lordPend) { const sp = f.lordPend; f.lordPend = null; save(); storyPlay('fish_lord_' + sp); } },
   fshagain: d => { const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; render(); fishCast(d.v); return false; },
@@ -34034,7 +34034,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.1.6';
+const GAME_VER = '2.1.7';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
