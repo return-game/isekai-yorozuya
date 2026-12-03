@@ -2615,8 +2615,6 @@ body.practice #app { display: none; }
 .fsh-hut{position:relative;height:clamp(220px,34vh,340px);border-radius:12px;background-size:cover;background-position:center;margin:4px 0 8px;overflow:hidden}
 .fsh-hut.nobg{background:linear-gradient(#3a5a6a,#1c2c38)}
 .fsh-keeper{position:absolute;bottom:0;left:4%;height:100%;max-width:none;object-fit:contain;object-position:bottom;transform-origin:bottom;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
-.fsh-bub{position:absolute;right:4%;bottom:8%;width:min(58%,420px);background:rgba(255,250,240,.94);color:#3a2a1a;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.fsh-bub b{display:block;font-size:12px;color:#8a5a2a;margin-bottom:2px}
 .fs-sayrow{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
 .fs-face{width:72px;height:96px;object-fit:cover;object-position:top;border-radius:10px;background:rgba(255,255,255,.06);flex:none}
 .fs-sayrow .fs-say{margin:0}
@@ -2644,7 +2642,6 @@ body.practice #app { display: none; }
 .fsh-scene.docked .fs-hint{bottom:150px}
 @media (min-width:900px){
   .fsh-hut{height:max(380px,calc(100vh - 420px))}
-  .fsh-bub{font-size:16px;width:min(46%,520px)}
   .fsh-lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 }
 
@@ -3973,6 +3970,25 @@ body.tutdock #side { visibility: hidden; }
 .gj-pay{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:2px}
 .gozjob .pt{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:none}.gozjob .pt img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 @media (max-width:560px){.gozjob .pt{width:68px;height:68px}.gj-rank b{font-size:18px}}
+
+/* No.413 釣りの小屋: 主の言葉は施設と同じ窓・道具の窓・びくの区分の札 */
+.fsh-win{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:0 12px 10px}
+.fsh-win .msgwin{margin:0;padding:14px 16px 10px;background:linear-gradient(180deg,rgba(28,22,18,.9),rgba(16,13,11,.94))}
+.fsh-win .msgwin .say{margin:2px 0 0;font-size:14.5px;line-height:1.65;color:#f4ecdc}
+@media (max-width:560px){.fsh-win .msgwin .say{font-size:13.5px}}
+.fsh-wallet{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:4px 0 6px}
+.fsh-ptro{color:var(--patina)}
+.fsh-gh{margin:12px 0 0}
+.fsh-ghs{margin:1px 0 6px;font-size:12px;color:var(--mute)}
+.fsh-x{color:var(--brass-hi)}
+.fsh-fgs{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.fsh-fg{font-size:10.5px;line-height:1;padding:3px 6px;border-radius:999px;color:#fff;font-weight:700}
+.fsh-fgd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:2px;flex:none}
+.fsh-fg.fg_river,.fsh-fgd.fg_river{background:#3f8f5a}
+.fsh-fg.fg_lake,.fsh-fgd.fg_lake{background:#3a78b8}
+.fsh-fg.fg_sea,.fsh-fgd.fg_sea{background:#1f5f8a}
+.fsh-fg.fg_shell,.fsh-fgd.fg_shell{background:#c0533a}
+.fsh-fg.fg_big,.fsh-fgd.fg_big{background:#a07a1e}
 
 </style>
 <div id="app">
@@ -8731,7 +8747,7 @@ function fishMenu() {
   }).join('');
   const got = Object.keys(s.dex).length;
   // No.387(作者): 小屋の「道具・餌」は買う所だけ、「釣り場・図鑑」は釣り場の一覧と図鑑だけ。ホームの「釣り」は全部入り
-  const gearH = `${xBtn}<div class="lead"><div style="min-width:0"><div class="sub">釣り</div><h2>道具・餌</h2></div></div><p class="note">餌は1匹${BAIT_ONE}G。残りは持ち越します。</p>` + fishGearHtml();
+  const gearH = `${xBtn}<div class="lead"><div style="min-width:0"><div class="sub">釣り</div><h2>道具・餌</h2></div></div>` + fishGearHtml();
   const h = `${xBtn}<div class="lead"><div style="min-width:0"><div class="sub">釣り</div><h2>釣り場</h2></div></div>` +
     (at ? `<p class="note">いまは${SPOT[at.spot].n}で釣りをしている。</p>` : `<p class="note">釣り場へはいつでも行けます。時間は進まず、冒険者の探索も進みません。体力は使いません。餌は1匹${BAIT_ONE}G。この画面の「道具」で買い、残りは持ち越します。</p>`) +
     `<div class="row" style="gap:12px;margin:6px 0"><span>図鑑 <b>${got}</b>/${FISH.length}</span><span>${RODS[s.rod].n}・${REELS[s.reel].n}</span></div>` +
@@ -8753,17 +8769,19 @@ function fishDexHtml() {
       `<small>${d ? `最大 ${d.max}cm・${d.n}匹` : open ? fishWhen(f) : SPOT[f.spot].lock}</small>${k === 'all' ? `<small class="mute">${SPOT[f.spot].n}・${SPOT[f.spot].subs.find(x => x[0] === f.sub)[1]}</small>` : ''}</div>`; }).join('');
   return chips + `<div class="fsh-rk">${ranks}</div><div class="fsh-dex">${cells}</div><p class="note">まだ釣っていない魚は、季節と時間帯だけが分かる。</p>`;
 }
+const fishPtNeed = p => { const h = fishState().pts || 0; return h >= p ? `(${fmt(p)}pt)` : `(あと${fmt(p - h)}pt)`; };   // No.413
 function fishGearHtml() {
   const s = fishState();
   const row = (kind, list, what) => { const cur = list[s[kind]], nx = list[s[kind] + 1];
-    return `<div class="ri fsh-gri">${fishGearImg(cur.px || 'rod_bamboo')}<div style="min-width:0;flex:1"><b>${cur.n}</b><div class="sub">${what(cur)}</div></div>${nx ? `<button class="btn sm" data-act="fshgear" data-v="${kind}"${s.pts >= nx.p ? '' : ' disabled'}>${nx.n}と交換<small>(${fmt(nx.p)}pt)</small></button>` : '<span class="sub">いちばん良い物</span>'}</div>`; };
+    return `<div class="ri fsh-gri">${fishGearImg(cur.px || 'rod_bamboo')}<div style="min-width:0;flex:1"><b>${cur.n}</b><div class="sub">${what(cur)}</div></div>${nx ? `<button class="btn sm" data-act="fshgear" data-v="${kind}"${s.pts >= nx.p ? '' : ' disabled'}>${nx.n}と交換<small>${fishPtNeed(nx.p)}</small></button>` : '<span class="sub">いちばん良い物</span>'}</div>`; };
   const bait = `<div class="ri fsh-gri">${fishGearImg('bait_worm')}<div style="min-width:0;flex:1"><b>餌(ミミズ)</b><div class="sub">持っている餌 ${fishBaitHave()}匹(1匹${BAIT_ONE}G)</div></div><div class="row" style="gap:6px">` + BAIT_PACKS.map(n => `<button class="btn sm" data-act="fshbait" data-v="${n}"${G.gold >= n * BAIT_ONE ? '' : ' disabled'}>${n}匹<small>(${n * BAIT_ONE}G)</small></button>`).join('') + `</div></div>` +
     (pk('baitcoin') ? `<div class="ri"><div style="min-width:0;flex:1"><b>餌(コインで)</b><div class="sub">餌のつけ・1匹コイン1枚・持っているコイン ${fmt(casSt().coins || 0)}枚</div></div><div class="row" style="gap:6px">` + BAIT_PACKS.map(n => `<button class="btn sm" data-act="fshbait" data-v="${-n}"${(casSt().coins || 0) >= n ? '' : ' disabled'}>${n}匹<small>(${n}枚)</small></button>`).join('') + `</div></div>` : '');
-  return `<h3 style="margin-top:10px">餌(Gで買う)</h3><div class="rows">` + bait + `</div><h3 style="margin-top:10px">竿・リール(釣りポイントで交換)<span class="aside">いま ${fmt(s.pts || 0)}pt・魚を1匹釣るごとにたまる</span></h3><div class="rows">` +
+  return `<div class="fsh-wallet"><span class="ro gold"><img src="${URL_COIN}" alt="">${fmt(G.gold)}G</span><span class="ro fsh-ptro">釣りポイント ${fmt(s.pts || 0)}pt</span></div>` +   // No.413: 所持金とポイントを大きく
+    `<h3 class="fsh-gh">餌</h3><p class="fsh-ghs">Gで買う・残りは持ち越す</p><div class="rows">` + bait + `</div><h3 class="fsh-gh">竿・リール</h3><p class="fsh-ghs">釣りポイントで交換・魚を1匹釣るごとにたまる</p><div class="rows">` +
     row('rod', RODS, r => `掛かる魚の格 ${r.cap}まで${r.big ? '・大物がよく掛かる' : ''}`) + row('reel', REELS, r => r.bar ? `追うバーが太い(+${r.bar})` : 'ふつうのバー') + `</div>` +
-    `<h3 style="margin-top:10px">上の餌(釣りポイントで交換)<span class="aside">ミミズに添えて、1回投げるごとに1つ使う</span></h3><div class="rows">` +
+    `<h3 class="fsh-gh">上の餌</h3><p class="fsh-ghs">釣りポイントで交換・ミミズに添えて、1回投げるごとに1つ使う</p><div class="rows">` +
     Object.entries(BAITS).map(([k, b]) => { const n = (s.baits || {})[k] || 0, on = s.useBait === k;
-      return `<div class="ri fsh-gri">${fishGearImg(b.px)}<div style="min-width:0;flex:1"><b>${b.n}</b> <span class="sub">${n}個</span><div class="sub">${b.t}</div></div><div class="row" style="gap:6px"><button class="btn sm${on ? ' pri' : ''}" data-act="fshbuse" data-v="${k}"${n ? '' : ' disabled'} aria-pressed="${on}">${on ? '使っている' : '使う'}</button><button class="btn sm" data-act="fshbpt" data-v="${k}"${(s.pts || 0) >= b.p ? '' : ' disabled'}>${b.k}個と交換<small>(${b.p}pt)</small></button></div></div>`; }).join('') + `</div>`;
+      return `<div class="ri fsh-gri">${fishGearImg(b.px)}<div style="min-width:0;flex:1"><b>${b.n}</b> <span class="sub">${n}個</span><div class="sub">${b.t}</div></div><div class="row" style="gap:6px"><button class="btn sm${on ? ' pri' : ''}" data-act="fshbuse" data-v="${k}"${n ? '' : ' disabled'} aria-pressed="${on}">${on ? '使っている' : '使う'}</button><button class="btn sm" data-act="fshbpt" data-v="${k}"${(s.pts || 0) >= b.p ? '' : ' disabled'}>${b.k}個と交換<small>${fishPtNeed(b.p)}</small></button></div></div>`; }).join('') + `</div>`;
 }
 function fishConfirm(spot) {
   const sp = SPOT[spot], nx = fishNext(); if (!sp || !nx) return;
@@ -8771,6 +8789,17 @@ function fishConfirm(spot) {
   openSheet(`<div class="celebrate"><div class="kicker">${G.day}日目の${fishSlotN(G.slot)}</div><h2>${fishSlotP(nx.slot)}の${sp.n}へ行きますか？</h2><p>持っている餌 ${fishState().bait}匹。時間は進まず、戻ればそのまま続きから。</p>${fishState().bait ? '' : '<p class="bad">餌がありません。釣り場の「道具」で買えます。</p>'}${G.act === 'work' && G.work ? `<p>体力があと${G.work}残っています。</p>` : ''}${G.act === 'shop' && sellableStock() ? `<p>売り物があと${sellableStock()}個あります。</p>` : ''}` +
     `<button class="btn pri big" data-act="fshgo" data-v="${spot}" data-ok="1" data-focus>釣りに行く</button><button class="btn ghost big" data-act="sleepno">やめておく</button></div>`, { crumb: [where, sp.n + 'の釣り場'] });
 }
+// No.413: びくのまとめ(同じ魚・同じ品質)と並び(ぬし→格→値段→図鑑の順)・料理の区分の札
+const FISH_ORD = Object.fromEntries(FISH.map((f, i) => [f.id, i]));
+function fishBagGroups(bag) {
+  const m = new Map();
+  bag.forEach((c, i) => { const k = c.id + '|' + c.q; let g = m.get(k); if (!g) m.set(k, g = { c, i, n: 0, cms: [] }); g.n++; g.cms.push(c.cm); });
+  return [...m.values()].sort((a, b) => { const A = FISH_BY[a.c.id], B = FISH_BY[b.c.id];
+    return (B.lord ? 1 : 0) - (A.lord ? 1 : 0) || B.tier - A.tier || fishPrice(b.c.id, b.c.q) - fishPrice(a.c.id, a.c.q) || FISH_ORD[a.c.id] - FISH_ORD[b.c.id] || b.c.q - a.c.q; });
+}
+const fishFgOf = id => { const f = FISH_BY[id]; return !f || f.lord || typeof FG === 'undefined' ? [] : Object.keys(FG).filter(k => FG[k].ok(f)); };
+const fishFgTags = id => { const l = fishFgOf(id); return l.length ? `<div class="fsh-fgs">${l.map(k => `<span class="fsh-fg ${k}">${FG[k].n}</span>`).join('')}</div>` : ''; };
+const fishFgDots = id => fishFgOf(id).map(k => `<span class="fsh-fgd ${k}" title="${FG[k].n}"></span>`).join('');
 // the main panel while fishing
 function vFishMain() {
   const f = G.fishing, sp = SPOT[f.spot], s = fishState(), slot = G.slot;
@@ -8778,13 +8807,14 @@ function vFishMain() {
   const hutBg = fishPic('bg_fish_hut_' + f.spot), hasBg = BG_FILES.has(hutBg);
   const subs = sp.subs.map(([k, n], i) => `<button class="btn${i ? '' : ' gold'} fsh-go" data-act="fshwater" data-v="${k}"${i ? '' : ' data-focus'}>${n}へ出る</button>`).join('');   // No.185: 場所ごとに出る
   const bagSum = f.bag.reduce((a, c) => a + fishPrice(c.id, c.q), 0), bagPts = f.bag.reduce((a, c) => a + fishPtsFor(c.id, c.q), 0);
-  const bag = f.bag.map((c, i) => `<div class="ri fsh-bagrow"><span>${ico(c.id, c.q, { size: 'sm' })}</span><div style="min-width:0;flex:1"><b>${IT[c.id].name}</b> <span class="sub">${c.cm}cm・${QUAL[c.q].n}</span></div><div class="fsh-sell"><button class="btn sm" data-act="fshsell" data-i="${i}">売る</button><span class="price">${fmt(fishPrice(c.id, c.q))}G</span></div></div>`).join('');
-  const shadows = pool.map(x => `<span class="fsh-sh${s.dex[x.id] ? ' got' : ''}">${s.dex[x.id] ? ico(x.id, 0, { size: 'xs' }) : '<i></i>'}<small>${s.dex[x.id] ? x.n : '影' + SHADOW_N[x.shadow]}</small>${fishLast(x.id) ? FISH_LAST_TAG : ''}</span>`).join('');
+  const bag = fishBagGroups(f.bag).map(g => { const c = g.c, lo = Math.min(...g.cms), hi = Math.max(...g.cms), cm = lo === hi ? `${lo}cm` : `${lo}〜${hi}cm`;   // No.413: 同じ魚・同じ品質は1行(値段は次の1匹・売るは1匹ずつ)
+    return `<div class="ri fsh-bagrow"><span>${ico(c.id, c.q, { size: 'sm' })}</span><div style="min-width:0;flex:1"><b>${IT[c.id].name}</b>${g.n > 1 ? ` <b class="fsh-x">×${g.n}</b>` : ''} <span class="sub">${cm}・${QUAL[c.q].n}</span>${fishFgTags(c.id)}</div><div class="fsh-sell"><button class="btn sm" data-act="fshsell" data-i="${g.i}">売る</button><span class="price">${fmt(fishPrice(c.id, c.q))}G</span></div></div>`; }).join('');
+  const shadows = pool.map(x => `<span class="fsh-sh${s.dex[x.id] ? ' got' : ''}">${s.dex[x.id] ? ico(x.id, 0, { size: 'xs' }) : '<i></i>'}<small>${s.dex[x.id] ? x.n : '影' + SHADOW_N[x.shadow]}</small>${s.dex[x.id] ? fishFgDots(x.id) : ''}${fishLast(x.id) ? FISH_LAST_TAG : ''}</span>`).join('');
   const nb = fishState(), canBait = true;
   return `<div class="stack"><div class="phead"><div><h1>${fishSlotP(slot)}の${sp.n}・小屋</h1><p>${sp.place}・${SEASONS[season()].n}。${sp.who}が小屋の前で網を繕っている。</p></div></div>` +
-    `<div class="fsh-hut${hasBg ? '' : ' nobg'}"${hasBg ? ` style="background-image:url('${IMG_BASE}${hutBg}.webp')"` : ''}>${CH_FILES.has(`ch_${sp.ch}_normal`) ? `<img class="fsh-keeper" src="${chURL(sp.ch, f.intro ? 'smile' : 'normal')}" alt="${sp.who}">` : ''}<div class="fsh-bub"><b>${sp.who}</b>${f.intro ? FISH_HELLO[f.spot].intro : FISH_HELLO[f.spot].hi[f.hello || 0]}</div></div>` +
+    `<div class="fsh-hut${hasBg ? '' : ' nobg'}"${hasBg ? ` style="background-image:url('${IMG_BASE}${hutBg}.webp')"` : ''}>${CH_FILES.has(`ch_${sp.ch}_normal`) ? `<img class="fsh-keeper" src="${chURL(sp.ch, f.intro ? 'smile' : 'normal')}" alt="${sp.who}">` : ''}<div class="fsh-win"><div class="msgwin"><div class="nameplate"><b>${sp.who}</b><span>${sp.n}の小屋</span></div><p class="say">「${(f.intro ? FISH_HELLO[f.spot].intro : FISH_HELLO[f.spot].hi[f.hello || 0]).replace(/「/g, '『').replace(/」/g, '』')}」</p></div></div></div>` +
     `<div class="card fsh-main"><div class="fsh-bar"><span class="fsh-st">餌 <b>${f.casts}</b>投</span>${f.streak >= fishJiaiN() ? `<span class="okc">時合い! ${f.streak}匹</span>` : ''}<span class="fsh-sp"></span><button class="btn sm${f.casts ? ' ghost' : ' gold fsh-need'}" data-act="fshmenu" data-v="gear">道具・餌</button><button class="btn sm ghost" data-act="fshmenu" data-v="spots">釣り場・図鑑</button>${subs}</div></div>` +
-    `<div class="fsh-lower"><div class="card"><h3>びく(${f.bag.length}匹)</h3>${f.bag.length ? `<div class="rows">${bag}</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn pri" data-act="fshsell">${sp.who}に全部売る(+${fmt(bagSum)}G)</button></div><p class="note">売らずに帰ると、倉庫に持ち帰る(冒険者の食事に使える)。同じ魚は売るほど少し安くなる(翌日に戻る)。</p>` : '<p class="note">まだ何も釣れていない。</p>'}</div>` +
+    `<div class="fsh-lower"><div class="card"><h3>びく(${f.bag.length}匹)</h3>${f.bag.length ? `<div class="rows">${bag}</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn pri" data-act="fshsell">${sp.who}に全部売る(+${fmt(bagSum)}G)</button></div><p class="note">売らずに帰ると、倉庫に持ち帰る(料理の材料に使える)。同じ魚は売るほど少し安くなる(翌日に戻る)。</p>` : '<p class="note">まだ何も釣れていない。</p>'}</div>` +
     `<div class="card"><h3>いま釣れる魚</h3><div class="fsh-shs">${shadows}</div></div></div></div>`;
 }
 // the cast: the river minigame (mg2 F3), with the fish chosen first
@@ -18917,7 +18947,7 @@ for (const [id, n, sh, m, v, st, d] of FOOD_NEW) if (foodArt(id) && !IT[id]) add
 const FOOD_PREP = [['f_butter', 'バター', 'cheese', 'honey', [['f_milk', 2]], 2, 'しぼった乳を練った、黄色いバター。'], ['f_cheese', 'チーズ', 'cheese', 'wheatc', [['f_milk', 2], ['f_salt', 1]], 4, '穴のあいた、熟成したチーズ。']];
 for (const [id, n, sh, m, ins, lv, d] of FOOD_PREP) if (foodArt(id) && !IT[id] && ins.every(([x]) => IT[x])) { addItem(id, n, 'mat', { sh, m, s: 'wood0', a: 'herb' }, { st: 0, sub: '食材', desc: d }); addRec(id, ins, 'cook', lv, 1); }
 // 魚の区分: 持ち帰った魚を、区分で料理の材料にする(ぬしは入れない)。invCount・invTake が中の魚に読み替える(engine.js)
-const FISH_SHELL = /エビ|ガニ|カニ|ザリガニ|タコ|イカ|シャコ/;
+const FISH_SHELL = /エビ|ガニ|カニ|タコ|シャコ|イカ$/;   // No.413: 「オイカワ」がイカに入っていた
 const FG = {
   fg_river: { n: '川の魚', v: 30, st: 0, ok: f => f.spot === 'river' && !FISH_SHELL.test(f.n), d: '川で釣った魚(ぬしを除く)。どれでも使える。安い魚から使う。' },
   fg_lake: { n: '湖の魚', v: 30, st: 1, ok: f => f.spot === 'lake' && !FISH_SHELL.test(f.n), d: '湖で釣った魚(ぬしを除く)。どれでも使える。安い魚から使う。' },
@@ -34004,7 +34034,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.1.5';
+const GAME_VER = '2.1.6';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
