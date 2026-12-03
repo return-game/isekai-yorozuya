@@ -7799,7 +7799,7 @@ METALS.forEach(mt => {
     addRec(base.id, [[id, 1], ['ingot_' + mt.k, 1]], 'smith', mt.lv, 1, { id: 'rep_' + k + '_' + mt.k, repair: true });
   });
 });
-addRec('ingot_iron', [['j_scrap', 3]], 'smith', 2, 1, { id: 'r_recycle', repair: true });
+addRec('ingot_iron', [['j_scrap', 1]], 'smith', 2, 1, { id: 'r_recycle', repair: true });
 
 // ---------- Alchemy ----------
 addRec('charcoal', [['wood0', 1]], 'smith', 1, 1, { n: 2 });
@@ -8098,7 +8098,7 @@ Object.keys(RARES_OF).forEach(area => {
   addRec(id, ins, cr, lv, time, { rare });
 });
 [
-  ['j_scrap', 'くず鉄', 'scrap', 'rust', '鍛冶に失敗した鉄くず。3つ集めれば溶かし直せる。'],
+  ['j_scrap', 'くず鉄', 'scrap', 'rust', '鍛冶に失敗した鉄くず。溶かし直せば鉄インゴットに戻る。'],
   ['j_murky', '濁った薬', 'flask', 'potM', '錬金に失敗した謎の液体。'],
   ['j_burnt', '焦げた料理', 'burnt', 'burnt', '真っ黒に焦げてしまった料理。'],
   ['j_torn', '破れた紙', 'torn', 'paper', '筆写に失敗した紙切れ。'],
@@ -9608,11 +9608,25 @@ const FOCUS_N = 3;
 const focusN = () => pk('streak') ? 4 : FOCUS_N;
 // crafted materials (ingots, charcoal, parchment, ink) have no quality; finished goods used as
 // ingredients pass their quality on, so a better input never makes the result worth less
-const noQual = id => IT[id] && (IT[id].cat === 'mat' || IT[id].raw);
-function inheritQ(r) {
-  let f = 3, any = false;
-  for (const [id] of r.ins) { if (noQual(id)) continue; any = true; const a = G.inv[id]; const lo = a ? a.findIndex(n => n > 0) : 0; f = Math.min(f, Math.max(0, lo)); }
-  return any ? f : 0;
+// No.415 (作者): 作る品なのに質を持たなかった9品(インゴット6種・炭・羊皮紙・魔法インク)は質を持つ
+const QMAT = new Set(['ingot_iron', 'ingot_copper', 'ingot_silver', 'ingot_gold', 'ingot_mithril', 'ingot_adamant', 'charcoal', 'parchment', 'ink']);
+const noQual = id => IT[id] && !QMAT.has(id) && (IT[id].cat === 'mat' || IT[id].raw);
+// No.415: 作る時だけ、質のある素材は良い質から使う。[[id, q, n]] を返す(質のない素材は q なし)
+function craftPick(r, fam) {
+  const out = [];
+  for (const [id, n0] of r.ins) {
+    let n = n0 * fam;
+    if (noQual(id) || (IT[id] && IT[id].grp)) { out.push([id, undefined, n]); continue; }
+    const a = G.inv[id] || [0, 0, 0, 0];
+    for (let q = 3; q >= 0 && n > 0; q--) { const t = Math.min(a[q], n); if (t) { out.push([id, q, t]); n -= t; } }
+  }
+  return out;
+}
+// No.415 (作者): 下限 = 使う素材の質の平均を四捨五入(0.5 は上へ)。質のない素材は数えない
+function inheritQ(r, fam) {
+  let t = 0, c = 0;
+  for (const [, q, n] of craftPick(r, fam || 1)) if (q !== undefined) { t += q * n; c += n; }
+  return c ? Math.min(3, Math.floor(t / c + 0.5)) : 0;
 }
 // No.361 手慣れ: 自分のレベルがレシピより10以上高いと、1回の作業で2回分できる(材料も2回分使う。足りなければ1回分)
 // No.379 手慣れ(作者 2026-11-24): 店主の Lv が作り方の Lv より5以上高いと1回で2つ、10以上で3つ。スキル(手慣れ I・II)で要る差が1・2縮む
@@ -9627,10 +9641,10 @@ const familiar = r => famRaw(r) > 1;
 function doCraft(r, q, auto, crit, pre) {
   const t = craftTime(r);
   if ((auto ? G.work < t : !workOk(t)) || !hasInputs(r)) return null;
-  const floorQ = r.appraise ? 0 : inheritQ(r), drawn = q;
-  q = noQual(r.out) ? 0 : Math.max(q, floorQ);
   const fam = famN(r);
-  for (const [id, n] of r.ins) invTake(id, n * fam);
+  const floorQ = r.appraise ? 0 : inheritQ(r, fam), drawn = q;
+  q = noQual(r.out) ? 0 : Math.max(q, floorQ);
+  for (const [id, qq, n] of craftPick(r, fam)) invTake(id, n, qq);
   let gasp = false; if (G.work < t) { G.gaspN = 1; G.work = 0; gasp = true; } else G.work -= t;
   G.made[r.id] = (G.made[r.id] || 0) + 1;
   G.stats.crafted++;
@@ -20161,7 +20175,7 @@ const MG2 = (() => {
       cx.save(); cx.globalAlpha = q; cx.translate(180, 92 + (1 - q) * 14);
       if (g.hit === 'crit') { glow(C.gold, 22); } if (g.hit === 'fail') cx.rotate(.18); cx.scale(b, b); (g.G.art ? g.G.art(g, 0, 0, 64, g.hit === 'fail' ? .35 : 1) : item(g.out, 0, 0, 64, g.hit === 'fail' ? .35 : 1)); noGlow(); cx.restore();
       cx.save(); cx.globalAlpha = q;
-      text(g.words ? g.words[g.hit] : g.hit === 'crit' ? `${g.out}・良品以上が確定` : g.hit === 'ok' ? `${g.out}ができた` : '材料は残った', 180, 386, 14, g.hit === 'crit' ? C.goldHi : 'rgba(255,255,255,.85)', 'ui', 700, 3);
+      text(g.words ? g.words[g.hit] : g.hit === 'crit' ? (g.r && noQual(g.r.out) ? `${g.out}ができた` : `${g.out}・良品以上が確定`) : g.hit === 'ok' ? `${g.out}ができた` : '材料は残った', 180, 386, 14, g.hit === 'crit' ? C.goldHi : 'rgba(255,255,255,.85)', 'ui', 700, 3);
       if (g.why) text(g.why, 180, 356, 15, 'rgba(255,255,255,.8)', 'ui', 700, 3);
       cx.restore();
       if (g.hit === 'crit') for (let i = 0; i < 5; i++) { const a = t / 900 + i * 1.256, tw = (Math.sin(t / 160 + i * 2) + 1) / 2; cx.save(); cx.globalAlpha = tw * q; cx.translate(180 + Math.cos(a) * 120, 230 + Math.sin(a) * 104); L(1.6, C.goldHi); cx.beginPath(); cx.moveTo(-6, 0); cx.lineTo(6, 0); cx.moveTo(0, -6); cx.lineTo(0, 6); cx.stroke(); cx.restore(); }
@@ -21948,6 +21962,8 @@ function diveReportBody(rep) {
   const notes = [];
   for (const p of rep.promo || []) notes.push(`<b>${p.n}</b>が${rankTag(p.rk)}ランクに上がった!${TIER_N[p.rk] ? `<b class="good">${TIER_N[p.rk]}の武具が持てるようになった!</b>` : ''}`);
   for (const p of rep.hurt || []) notes.push(`<b>${p.n}</b>は${p.days}日療養する(薬や料理で手当てすると早く治る)`);
+  // No.415: 帰った時のデバフ(作者「毎回1行」)。治すまで探索に出られない
+  for (const x of rep.ail || []) { const A = AIL[x.ail]; if (A) notes.push(`<span class="dvail"><b>${x.n}</b>は<b class="bad">${A.n}${A.hv ? '(重)' : ''}</b>にかかった(治すまで探索に出られない・${A.fac.map(f => AIL_FAC_N[f]).join('か')}で治す${ailItems(x.ail).length ? '・治せる品もある' : ''})</span>`); }
   for (const b of rep.broke || []) notes.push(`<b>${b.who}</b>の${IT[b.id].name}が壊れた${b.br ? '(壊れた品は倉庫へ。インゴットで修理できる)' : ''}`);
   if (rep.party && rep.party.length) h += `<div class="sub" style="margin-top:10px">パーティー</div><div class="pmems">${rep.party.map(m => `<span class="pmem sm">${advFace(m)}<b>${m.n}</b></span>`).join('')}</div>` + (notes.length ? `<div class="effs">${notes.map(t => `<div class="eff"><span>${t}</span></div>`).join('')}</div>` : '');
   const ef = effLines(rep);
@@ -23379,6 +23395,9 @@ function tutPlace(el, blocked) {
   }
   // re-pick the spot only when the target actually moves (avoids jitter)
   const rk = [r.left, r.top, r.width, r.height, vw, vh, bw, bh].map(v => Math.round(v / 8)).join(',');
+  // No.415: 窓の中の行を指す吹き出しは、スマホでは上に置く(行を隠さない)
+  const hTop = G.tut < 0 && UI.hintCur && (HINTS.find(h => h.id === UI.hintCur) || {}).top;
+  if (hTop && !UI.tutMin) { if (dragged()) return; bub.style.left = Math.max(12, (vw - bw) / 2) + 'px'; bub.style.top = '12px'; return; }
   if (!UI.tutPos || UI.tutPos.k !== rk) UI.tutPos = Object.assign({ k: rk }, tutBestSpot(r, bw, bh, vw, vh));
   if (dragged()) return;
   bub.style.left = UI.tutPos.left + 'px'; bub.style.top = UI.tutPos.top + 'px';
@@ -23464,6 +23483,9 @@ const HINTS = [
     text: '分かれ道や、ひと息つく所では、進む・休む・引き返すを、店主さんが決めます。元気が減ったまま進むと、けがをしますよ。' },
   { id: 'g8', k: 'adv', sel: '#veil .dvdec .dvopts', when: () => !!(UI.sheet && UI.sheet.dive && G.dive && G.dive.pending && G.dive.pending.k === 'boss'),
     text: 'いちばん奥の、ぬしの部屋の前です。「戦う」を選ぶと、店主さんのミニゲームで一緒に戦います。攻めが来れば素材が増えて、受けが来れば被害が減ります。危ないと思ったら、引き返しても大丈夫です。' },
+  // No.415 (作者): 初めてデバフで帰った時だけ。帰った報告の窓のその行を指す
+  { id: 'ail1', k: 'adv', top: 1, sel: '#veil .dvail', when: () => true,
+    text: () => { const x = ((G.diveLast || {}).ail || [])[0], A = x && AIL[x.ail]; const n = A ? A.n : '不調', f = A ? A.fac.map(k => AIL_FAC_N[k]).join('か') : '施設'; return `${n}にかかって帰ってきた人がいますね。不調は日にちでは治らなくて、治すまで探索に出せません。${f}で治してもらうか、治せる品を名簿から使ってくださいね。`; } },
   { id: 'g9', k: 'adv', sel: '[data-sec=前回の探索] h2', when: () => UI.tab === 'adv' && hintSeen('g1') && !G.dive && !!G.diveLast,
     text: 'おかえりなさい! 持ち帰った物は倉庫に入りました。売っても、作る材料にしてもいいですよ。' },
   // No.271: 灯り亭はゴズが案内する(自分の店なので)
@@ -34034,7 +34056,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.1.7';
+const GAME_VER = '2.2.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -34241,7 +34263,7 @@ function fixLoaded() {
   fixShelf();
   if (!Array.isArray(G.exp)) G.exp = [];
   // materials no longer carry quality: fold old stock into 普通
-  for (const id of Object.keys(G.inv)) { const it = IT[id]; if (it && (it.cat === 'mat' || it.raw)) { const a = G.inv[id], n = a[0] + a[1] + a[2] + a[3]; G.inv[id] = [n, 0, 0, 0]; } }
+  for (const id of Object.keys(G.inv)) { const it = IT[id]; if (it && noQual(id)) { const a = G.inv[id], n = a[0] + a[1] + a[2] + a[3]; G.inv[id] = [n, 0, 0, 0]; } }
   shelfClean();   // v27: old saves had one slot per item+quality; fold them into one slot per item
   if (G.guildDone === undefined) G.guildDone = 0;
   if (G.dive === undefined) G.dive = null;
