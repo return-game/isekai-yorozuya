@@ -205,7 +205,7 @@ h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 800; text-wr
 .recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 18px; }
 .rec { appearance: none; text-align: left; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 6px; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 0; }
 .rec:hover { background: rgba(255, 255, 255, .03); }
-.rec.no { opacity: .5; }
+.rec.no .ic { opacity: .55; } .rec.no .t { opacity: .7; }   /* No.417: 灰色をやめて色を残し薄く(未発見の影と見分ける) */
 .rec .t { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.35; }
 .rec .ins { margin-top: 4px; }
 .rec .tb { text-align: right; font-size: 11.5px; color: var(--mute); white-space: nowrap; }
@@ -1589,7 +1589,8 @@ button.fxrow:not(:disabled):active { border-color: var(--brass); }
 .paper .pp-t{font-family:var(--f-display);font-weight:700;font-size:16px;margin-bottom:8px;border-bottom:1px solid rgba(80,50,20,.3);padding-bottom:6px}
 .paper .pp-ins{display:grid;gap:6px}
 .paper .pp-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:2px 0;cursor:pointer}
-.paper .pp-i .sub{color:#6b5636}
+.paper .pp-i{font-weight:600;font-size:15px;color:#2a1e0e}
+.paper .pp-i .sub{color:#5a4426}
 .paper .pp-i.torn{cursor:default;clip-path:polygon(0 0,100% 0,96% 30%,100% 55%,94% 80%,100% 100%,0 100%);background:rgba(60,40,20,.12);padding:4px 6px;border-radius:3px}
 .paper .pp-i.torn span{color:#7a6340;font-style:italic}
 /* v36: スキル盤 */
@@ -3893,8 +3894,8 @@ body.btl-open{overflow:hidden}
 /* No.397: PC で作れないレシピのカードが暗すぎて、材料の数・値段が読めなかった。絵だけ薄く、字は読める明るさに */
 @media (min-width: 900px) {
   .rec.no { opacity: 1; }
-  .rec.no .ic { opacity: .45; filter: grayscale(.7); }
-  .rec.no .t { opacity: .75; }
+  .rec.no .ic { opacity: .55; }
+  .rec.no .t { opacity: .7; }
 }
 /* No.397: PC の街の見出しが明るい絵の上で読めなかった。見出しの後ろに暗い帯 */
 @media (min-width: 900px) {
@@ -3995,6 +3996,8 @@ body.tutdock #side { visibility: hidden; }
 .facrow.fcgrp.open { border-color: var(--brass-hi, #d8b46a); }
 .fcqs .qtag { margin-left: 2px; transform: scale(.85); transform-origin: left center; }
 .fcqtree { margin: 2px 0 4px 18px; }
+
+html.skbig-on #divewin{visibility:hidden}
 
 </style>
 <div id="app">
@@ -13374,6 +13377,9 @@ const perk = k => pk(k);   // for functions that have their own local pk
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.skBig && !UI.sheet && document.querySelector('.skbig-ov')) { UI.skBig = false; UI.skInfo = null; render(); } });
 
+// No.417: 広げた盤の上に左の窓(#divewin)の札が浮くので、広げている間は隠す
+function skBigMark() { document.documentElement.classList.toggle('skbig-on', !!(UI.skBig && document.querySelector('.skbig-ov'))); }
+
 // ---- dungeon.js ----
 // ===== 遠見の水晶: first-person view of the guild party (Wizardry-style corridor) =====
 // The corridor is ray-cast per pixel into a small canvas: two walls, floor, ceiling and the far
@@ -16248,6 +16254,7 @@ function render() {
   renderDive();
   renderBackdrop();
   if (AU.ctx && AU.track !== musicKey()) musicFor(musicKey());
+  if (typeof skBigMark === 'function') skBigMark();   // No.417
   if (typeof tutUpdate === 'function') tutUpdate();
 }
 // ---------- wide desktop (>=1600px): the body of a page is split into two columns so it fits one screen ----------
@@ -16445,7 +16452,7 @@ document.addEventListener('scroll', e => {
 // the trail at the top of a sheet: screen › earlier pages › this page (each step can be tapped)
 function sheetTrail(crumb, hist) {
   const labs = Array.isArray(crumb) ? crumb : [crumb];
-  const histLab = h => h.t === 'rec' ? (RC[h.id] ? recCrumb(RC[h.id]) : '') : IT[h.id] ? (G.found[h.id] !== undefined || invCount(h.id) ? IT[h.id].name : '？？？') : '';
+  const histLab = h => h.t === 'paper' ? '秘伝のレシピ' : h.t === 'rec' ? (RC[h.id] ? recCrumb(RC[h.id]) : '') : IT[h.id] ? (G.found[h.id] !== undefined || invCount(h.id) ? IT[h.id].name : '？？？') : '';
   return `<nav class="strail" aria-label="いまいる場所">` + (hist.length ? `<button class="st-back" data-act="sback" aria-label="ひとつ戻る">‹</button>` : '') +
     `<button class="st-c" data-act="sclose" title="閉じて${screenName()}へ">${screenName()}</button>` +
     hist.map((h, i) => `<span class="cr-sep" aria-hidden="true">›</span><button class="st-c" data-act="shist" data-i="${i}">${esc(histLab(h))}</button>`).join('') +
@@ -17090,7 +17097,8 @@ function recGroups(recs, k, nrank) {
   if (k === 'kind') { const KO = ['~料理', '~スープ', '~パン', '~お菓子・飲み物', '~携帯食・弁当', '~薬', '~道具']; return by(recKind, (g, rs) => g === '~repair' ? '修理' : g === 'appraise' ? '鑑定' : g[0] === '~' ? g.slice(1) : kindName(g, rs), g => g === '~repair' ? 2e9 : g === '~道具' ? 1.5e9 : KO.includes(g) ? -100 + KO.indexOf(g) : firstIdx('sh', g)); }
   if (k === 'series') return by(r => recSeries(r), g => SERIES_N[g] ? SERIES_N[g] + 'シリーズ' : g, g => { const i = Object.keys(RAMP).indexOf(g); return i >= 0 ? i : 1000 + GROUP_ORDER.indexOf(g); });
   if (k === 'todo') { const grp = r => nrank(r) === 1 ? 0 : isMend(r) ? 1 : nrank(r) === 2 ? 2 : nrank(r) === 1.5 ? 3 : 4;
-    return by(grp, g => ['注文の品', '修理', '建設に要る品', '明日の特需', 'そのほか'][g], g => g).map(([n, rs]) => [n, rs.sort((a, b) => a.lv - b.lv || (a.id < b.id ? -1 : 1))]); }
+    const pp = r => grp(r) === 4 && PAPER[r.out] ? 1 : 0;   // No.417: 「そのほか」では秘伝を後ろへ(四季の護符が先頭に来ていた)
+    return by(grp, g => ['注文の品', '修理', '建設に要る品', '明日の特需', 'そのほか'][g], g => g).map(([n, rs]) => [n, rs.sort((a, b) => pp(a) - pp(b) || a.lv - b.lv || (a.id < b.id ? -1 : 1))]); }
   if (k === 'price') recs.sort((a, b) => recPrice(b) - recPrice(a));
   return [['', recs]];
 }
@@ -22077,7 +22085,7 @@ function bagEditor(a, m) {
   const all = packList('bag', a), cand = all.filter(it => !has(it.id) && bagKind(it) === tab).sort((x, y) => x.v - y.v);
   const cnt = k => all.filter(it => !has(it.id) && bagKind(it) === k).length;
   let h = `<div class="gedit"><div class="row between"><span class="sub">${m.n}の道具袋(${bag.length}/${bagSlots(m)}枠)・薬や料理は1枠2個、道具は1個。入れた品は倉庫から出て、帰ってきても袋に残る</span>${bag.length ? `<button class="btn ghost sm" data-act="dvbagclear" data-v="${m.id}">全部外す</button>` : ''}</div>`;
-  if (bag.length) h += `<div class="fxlist">` + bag.map(b => `<div class="fxrow in-bag">${ico(b.id, b.qs[0], { size: 'sm', cnt: b.qs.length })}<div class="fxb">${fxLine(b.id, null, IT[b.id].name)}</div><span class="fxa">${b.qs.length < bagStack(b.id) && spareCount(b.id) > 0 ? `<button class="btn sm" data-act="dvbag" data-m="${m.id}" data-v="${b.id}" data-n="1" aria-label="${IT[b.id].name}をもう1つ">+</button>` : ''}<button class="btn ghost sm" data-act="dvbag" data-m="${m.id}" data-v="${b.id}" data-n="-1" aria-label="${IT[b.id].name}を1つ倉庫へ">−</button></span></div>`).join('') + `</div>`;
+  if (bag.length) h += `<div class="fxlist">` + bag.map(b => `<div class="fxrow in-bag">${ico(b.id, b.qs[0], { size: 'sm', cnt: b.qs.length })}<div class="fxb">${fxLine(b.id, null, IT[b.id].name)}</div><span class="fxa">${b.qs.length < bagStack(b.id) && spareCount(b.id) > 0 ? `<button class="btn sm" data-act="dvbag" data-m="${m.id}" data-v="${b.id}" data-n="1" aria-label="${IT[b.id].name}をもう1つ">+</button>` : ''}<button class="btn sm" data-act="dvbag" data-m="${m.id}" data-v="${b.id}" data-n="-1" aria-label="${IT[b.id].name}を1つ倉庫へ">−</button></span></div>`).join('') + `</div>`;
   h += `<div class="chips bagtabs" role="group" aria-label="品の種類" style="margin:8px 0 2px">${BAG_TABS.map(([k, n]) => `<button class="chip${k === tab ? ' on' : ''}" data-act="dvbagtab" data-v="${k}" aria-pressed="${k === tab}">${n}<span class="n">${cnt(k)}</span></button>`).join('')}</div>`;
   if (cand.length) h += `<div class="sub" style="margin:6px 0 4px;font-size:11.5px">${full ? '袋がいっぱい。入れ替えるなら、先に − で倉庫へ戻す' : '押すと袋に入れる(倉庫の数)'}</div><div class="fxlist">` + cand.map(it => `<button class="fxrow pick" data-act="dvbag" data-m="${m.id}" data-v="${it.id}" data-n="1"${full ? ' disabled' : ''}>${ico(it.id, bestOwnedQ(it.id), { size: 'sm', cnt: spareCount(it.id) })}<div class="fxb">${fxLine(it.id, null, it.name)}</div></button>`).join('') + `</div>`;
   else h += `<p class="note" style="margin:6px 0 0;font-size:12px">この種類で持たせられる品は、今は倉庫にない。</p>`;
@@ -34070,7 +34078,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.2.1';
+const GAME_VER = '2.2.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
