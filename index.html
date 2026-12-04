@@ -13507,8 +13507,8 @@ function dtex(tx, surf, a, b, side) {
 }
 function dvInit() {
   if (DV.cv) return;
-  DV.cv = document.createElement('canvas'); DV.cv.width = DV.W; DV.cv.height = DV.H;
-  DV.cx = DV.cv.getContext('2d'); DV.img = DV.cx.createImageData(DV.W, DV.H);
+  DV.cv = document.createElement('canvas'); DV.cv.width = DV.RW; DV.cv.height = DV.RH;
+  DV.cx = DV.cv.getContext('2d'); DV.img = DV.cx.createImageData(DV.RW, DV.RH);
   const loop = ts => {
     DV.raf = requestAnimationFrame(loop);
     if (document.hidden || !DV.outs.size) return;
@@ -13523,13 +13523,13 @@ function dvInit() {
 function dvAttach(cv) { dvInit(); DV.outs.add(cv); dvFrame(performance.now()); }
 function dvDetach(cv) { DV.outs.delete(cv); }
 // the corridor itself
-function dvCorridor(T, off, opts) {
-  const W = DV.W, H = DV.H, d = DV.img.data, f = 1.25, ceil = 1.15, cw = 1;
+function dvCorridorOld(T, off, opts) {
+  const W = DV.RW, H = DV.RH, d = DV.img.data, f = 1.25, ceil = 1.15, cw = 1;
   const zEnd = opts.zEnd, fork = opts.fork, home = opts.home, sky = T.tex === 'canyon';
   // the still corridor is drawn again only every few ticks (torch flicker, glowing cracks); walking redraws every frame
   const key = [T.tex, off.toFixed(3), opts.seed, fork, home, off ? DV.t : Math.floor(DV.t / 6)].join('|');
   if (key === DV.ck) { DV.cx.putImageData(DV.img, 0, 0); return; }
-  DV.ck = key;
+  DV.ck = key; DV.ckBase = null;
   const flick = 1 + Math.sin(DV.t * 0.9) * 0.03 + Math.sin(DV.t * 2.3) * 0.02;
   const fog = T.FOG;
   for (let py = 0; py < H; py++) {
@@ -13577,6 +13577,949 @@ function dvCorridor(T, off, opts) {
     }
   }
   DV.cx.putImageData(DV.img, 0, 0);
+}
+// ===== No.420: 行き先ごとの通路 =====
+// 前の通路(dvCorridorOld)は19か所とも同じ四角い石のトンネルで、色と模様だけが違っていた。
+// ここでは行き先ごとに形から描く: 森=間をあけた木の幹と葉の天井と空、坑道=支え木とレールと吊りランプ、…
+// 絵は DV.RW×DV.RH(288×162)で塗る(320×180 は1コマが重かった)。敵・宝箱などの重ね絵は前と同じ 192×108 の座標で描き、dvFrame が拡大する。
+DV.RW = 288; DV.RH = 162;
+const DSC = {
+  forest: { kind: 'forest', w: 1.45, path: 0.5, can: 2.5, sun: 0.62,
+    trunk: '#140c08,#2a1a10,#432c1a,#5e4226,#7c5c36,#a07c4c', birch: '#262622,#46463e,#74746a,#a4a496,#cecebe,#eeeee2', leaf: '#0a1a0c,#14301a,#1e4a20,#2e6a28,#4a8a34,#78b04a',
+    grass: '#0e1a0a,#1a3010,#2a4a18,#3e6a22,#5a8a2e,#86b048', sky: '#6fb0d8,#cfeaf0', haze: '#8ab894', deep: '#16301c', flower: '#ffe070', motes: 'leaf' },
+  // 狼の森: 夕暮れの暗い森。幹が密で、奥の闇に目が光る
+  wolf: { kind: 'forest', w: 1.3, shaft: 0, path: 0.42, can: 2.2, sun: 0.44, g0: 0.08, g1: 0.14, birchP: 0, hole: 0.8, fog0: 3, fogR: 13, eyes: 1, flowerR: 0.994,
+    trunk: '#0c0a0a,#1a1616,#2a2424,#3c3434,#524848,#6c6060', birch: '#0c0a0a,#1a1616,#2a2424,#3c3434,#524848,#6c6060', leaf: '#060c0c,#0c1818,#142424,#1e3432,#2c4a44,#40645a',
+    grass: '#080c0a,#101a14,#18281e,#22382a,#304a38,#44604a', sky: '#2a1e3a,#d0805a', haze: '#3a3046', deep: '#0c1014', flower: '#d8d0b8', leaves: 1 },
+  // 月影の森: 夜。銀色の幹、星と月、光る茸、蛍
+  moon: { kind: 'forest', w: 1.4, path: 0.45, can: 2.6, sun: 0.52, g0: 0.25, g1: 0.4, birchP: 0.35, hole: 0.58, fog0: 5, fogR: 16, night: 1, flowerR: 0.975, flowerGlow: 1, fireflies: 1, shaft: '170,200,255',
+    trunk: '#080a14,#121828,#1e2840,#2c3a5a,#425478,#62769c', birch: '#141a2c,#283450,#46567a,#6a7ca2,#94a6c8,#c4d2ec', leaf: '#04081a,#0a1230,#121e48,#1c2e66,#2a4486,#3e60a8',
+    grass: '#040a12,#0a1622,#102434,#183446,#22485a,#326472', sky: '#03050f,#1a2858', haze: '#121a3a', deep: '#060a18', flower: '#7ff0ff' },
+  // 霧の湿地: 葉の落ちた細い木がまばら、道は板の渡し、脇は水と葦、濃い霧
+  marsh: { kind: 'forest', w: 1.6, shaft: 0, path: 0.42, can: 0, sun: 0.66, g0: 0.78, g1: 0.86, noDeep: 1, birchP: 0, fog0: 1.5, fogR: 10, bare: 1, water: 1, planks: 1, reeds: 1, mist: 1, flowerR: 2,
+    trunk: '#0c0c08,#1a1a12,#2a281c,#3c3a2a,#54503c,#706a52', birch: '#0c0c08,#1a1a12,#2a281c,#3c3a2a,#54503c,#706a52', leaf: '#0c120c,#162016,#22301e,#30422a,#42563a,#5c7050',
+    grass: '#0e100a,#1a1e12,#28301a,#384224,#4c5630,#646e40', sky: '#6a7670,#a8b4ac', haze: '#8a968e', deep: '#3a4440', flower: '#ffffff', water: '#3e4c4a',
+    wood: '#120c06,#20160c,#322414,#46341e,#5c462a,#76603a' },
+  // ゴブリンの巣: 低くいびつな岩穴。床に焚き火、骨と枝が散らばる
+  goblin: { kind: 'cave', R: 1.1, RH: 1.2, amb: 0.1, fire: 1, bones: 1, stal: 0.55, mite: 0.5, fog0: 3, fogR: 9,
+    bone: '#2a2620,#4a443a,#7a7262,#a89e88,#d0c6ae,#eee6d0', wood: '#140c06,#241608,#3a2410,#563818,#744e24,#9a6c36' },
+  // 海辺の洞窟: 濡れた岩、潮だまり、鍾乳石としずく、天井の割れ目から光
+  seacave: { kind: 'cave', R: 1.3, RH: 1.5, amb: 0.34, pool: 0.5, side: 1, stal: 0.75, drip: 1, caustic: 1, wet: 1, shaft: '190,230,255', water: '#04161e', water2: '#22606e' },
+  // 火山の洞窟: 片側を溶岩の川が流れ、火の粉が舞う
+  volcano: { kind: 'cave', R: 1.35, RH: 1.4, amb: 0.06, lava: 1, embers: 1, stal: 0.45, fog0: 5, fogR: 12 },
+  // 精霊の泉: 光る水面、壁の水晶、しずくと光の粒
+  spring: { kind: 'cave', R: 1.25, RH: 1.45, amb: 0.14, pool: 0.42, side: 1, poolGlow: 1, crystal: 1, stal: 0.7, drip: 1, motes: '160,240,255', glow: '#70e0ff', water: '#0a3a6a', water2: '#5ad0ff', fog0: 5, fogR: 12 },
+  // 竜の巣: 大空洞。床一面の金貨、奥に宝の山の明かり、太い石筍
+  dragon: { kind: 'cave', goldr: '#2a1a06,#5a3a0c,#8a6014,#b8881e,#e0b434,#fff08a', R: 2.9, RH: 2.7, cut: 0.45, wv: 0.3, amb: 0.2, gold: '#ffd050', hoard: 1, far: 20, fog0: 7, fogR: 16, stal: 0.5, stalSp: 1.1, mite: 0.6, embers: 1, lightC: [255, 190, 90] },
+  // 街道の古戦場: 曇った夕暮れ、草原の道、傾いた柵と破れた旗、鴉
+  battlefield: { kind: 'open', dirt: '#140e08,#2a1e12,#42301c,#5a4428,#745a36,#907248', sun: 0.55, path: 0.5, sky: '#3a3242,#b08a70', haze: '#7a6a6a', mount: 0.14, mt: '#3a3440,#4e4652', clouds: 1, cloud: '#5a4c58', flags: 1, fliers: 3, fog0: 4, fogR: 26, stoneH: 1.4,
+    grass: '#10140c,#1c2414,#2a361c,#3a4a26,#4e6032,#687a44' },
+  // 雪の峠: 両側に雪をかぶった岩の崖、踏み跡の道、吹雪
+  snowpass: { kind: 'open', cliff: 1.4, cw: 1.9, snow: 1, sun: 0.75, path: 0.45, sky: '#8c98aa,#dfe5ec', haze: '#c4ccd6', mount: 0.14, mt: '#8a94a6,#a6b0be', snowfall: 1, fog0: 2, fogR: 14,
+    snowr: '#5a6478,#7a869a,#9eaabc,#c0cad6,#dee4ec,#f6f8fc', rock: '#1a1e28,#2a303c,#3e4654,#56606e,#727c8a,#949eaa' },
+  // ワイバーンの谷: 高い赤い岩の崖(縞)、青空と雲、上を飛ぶワイバーンの影
+  wyvern: { kind: 'open', sand: 1, cliff: 3.2, cw: 1.7, strata: 1, sun: 0.8, path: 0.55, sky: '#2e5ea0,#c4dcf0', haze: '#d8b898', mount: 0.06, mt: '#a87a5c,#c09878', clouds: 1, cloud: '#ffffff', fliers: 1, wyvern: 1, fog0: 6, fogR: 30,
+    rock: '#2a140c,#4a2414,#6e3a1e,#94562a,#b87640,#dc9c5c', grass: '#3a2414,#5a3a20,#7a5430,#9a7040,#ba8e56,#d8ae70' },
+  // 星降る高原: 夜の草原、星空と流れ星、光る花
+  highland: { kind: 'open', dirt: '#06080c,#10141a,#1a2028,#262e38,#343e4a,#48525e', night: 1, sun: 0.5, path: 0.45, sky: '#03040e,#1a2450', haze: '#1a2244', mount: 0.08, mt: '#0c1020,#141a30', flower: '#d0e0ff', flowerR: 0.994, flowerGlow: 1, shooting: 1, motes: '200,220,255', fog0: 4, fogR: 22,
+    grass: '#04080a,#0a1414,#12201e,#1a302a,#244236,#325844' },
+  // 世界樹のふもと: 金色の昼、道をまたぐ苔むした根、遠くに空を覆う世界樹
+  worldtree: { kind: 'open', dirt: '#140e08,#2a1e12,#42301c,#5a4428,#745a36,#907248', sun: 0.75, path: 0.5, sky: '#78b8d8,#f4ecc4', haze: '#c8d8b0', mount: 0.05, mt: '#90a890,#a8bca0', bigTree: 1, roots: 1, motes: '255,240,160', clouds: 1, cloud: '#ffffff', flower: '#fff0a0', flowerR: 0.986, wind: 1, cloudShadow: 1, tickDiv: 1, treeLife: 1, fliers: 4, fog0: 6, fogR: 30,
+    trunk: '#140c08,#2a1a10,#432c1a,#5e4226,#7c5c36,#a07c4c', leaf: '#0a1a0c,#14301a,#1e4a20,#2e6a28,#4a8a34,#78b04a', grass: '#0e1a0a,#1a3010,#2a4a18,#3e6a22,#5a8a2e,#86b048' },
+  // 古代遺跡: 柱廊。崩れた天井から空と日の光、蔦の這う切り石、光る古い文字
+  ruins: { kind: 'mine', st: 'ruins', w: 1.15, wv: 0.04, ch: 1.5, fs: 1.6, pw: 0.24, pd: 0.15, stonePost: 1, noBeam: 1, noLamp: 1, broken: 0.25, amb: 0.55, ambFall: 0.12, sky: '#6a9ac0,#d8e4e0', haze: '#a8b4b0', glow: '#60d0ff', shafts: 4, shaftA: 0.09, dustN: 10, near: 0.8,
+    vine: '#0a160a,#142a12,#20401c,#305a28,#467a34,#6a9a46' },
+  // 古城の地下: 牢の鉄格子、壁の松明、吊られた鎖、床の水たまり
+  dungeon: { kind: 'mine', st: 'dungeon', w: 1.0, wv: 0.06, ch: 1.15, fs: 2.2, pw: 0.2, pd: 0.12, stonePost: 1, lampKind: 'torch', lampEvery: 1, lampY: -0.25, lampIn: 0.21, lampFront: 0.13, lampFall: 2.0, lampStr: 1.1, amb: 0.14, chains: 1, glow: '#ffb060', dustN: 8,
+    iron: '#08080a,#141418,#24242a,#383840,#54545e,#7a7a86' },
+  // 王家の地下墓所: 壁龕に棺と骨壺と頭蓋骨、ろうそく、蜘蛛の巣
+  crypt: { kind: 'mine', st: 'crypt', w: 1.0, wv: 0.03, ch: 1.1, fs: 2.3, pw: 0.18, pd: 0.1, stonePost: 1, lampKind: 'candle', lampEvery: 1, lampY: 0.47, lampIn: 0.12, lampFront: -0.6, lampFall: 2.6, lampStr: 1.2, amb: 0.14, lampBoth: 1, glowR: 0.3, glowA: 0.62, lightC: [255, 176, 96], webs: 1, dustN: 16, dustC: 'rgba(220,210,190,.4)',
+    bone: '#2a2620,#4a443a,#7a7262,#a89e88,#d0c6ae,#eee6d0', wood: '#140c06,#241608,#3a2410,#563818,#744e24,#9a6c36', urn: '#1a1008,#3a2410,#6a4420,#9a6a30,#c89a48,#ecc870' },
+  // 沈んだ船: 傾いた船倉。板張り、肋材、床に差した水、揺れるランタン、割れ目からの光
+  wreck: { kind: 'mine', st: 'wreck', w: 1.05, wv: 0.08, ch: 1.05, fs: 1.0, pw: 0.12, pd: 0.07, lampKind: 'lantern', lampEvery: 3, swing: 1, lampY: -0.5, amb: 0.13, tilt: 0.1, shafts: 2, shaftC: '140,220,210', shaftA: 0.07, shaftSlant: 0.1, dustN: 10, dustC: 'rgba(200,240,235,.55)', dustFall: 0.9,
+    vine: '#0a160a,#142a12,#20401c,#305a28,#467a34,#6a9a46', wood: '#140c06,#241608,#3a2410,#563818,#744e24,#9a6c36', water: '#06181a', water2: '#2a6a6a' },
+  mine: { kind: 'mine', w: 0.92, ch: 0.92, glow: '#ffd27a',
+    wood: '#140c06,#241608,#3a2410,#563818,#744e24,#9a6c36', lamp: '#ffb860' },
+};
+for (const k in DSC) { const S = DSC[k]; for (const p of ['trunk', 'birch', 'leaf', 'grass', 'wood', 'bone', 'goldr', 'rock', 'snowr', 'dirt', 'vine', 'iron', 'urn']) if (S[p]) S[p.toUpperCase()] = hx6(S[p]); if (S.mt) S.MT = S.mt.split(',').map(h2r); for (const p of ['haze', 'deep', 'flower', 'glow', 'lamp', 'water', 'water2', 'gold', 'cloud']) if (S[p]) S[p + 'C'] = h2r(S[p]); if (S.sky) S.SKY = S.sky.split(',').map(h2r); }
+// rough hewn rock: layered noise and a few cracks (cheaper and less tiled than stones())
+function rock(a, b) { const n = vnz(a * 3, b * 3) * 0.65 + vnz(a * 9.3, b * 9.3) * 0.35; const cr = Math.abs(vnz(a * 1.7 + 9, b * 3.1) - 0.5) < 0.025 ? -2 : 0; return Math.round((n - 0.5) * 3.4) + cr; }
+// rock lit from above: bulges catch light on top and fall into shade below
+function rockL(a, b) { const n1 = vnz(a * 2.6, b * 2.6), n2 = vnz(a * 2.6, b * 2.6 + 0.4); const cr = 0; return Math.round((n1 - n2) * 7 + (vnz(a * 10, b * 10) - 0.5) * 1.6 + (n1 - 0.5) * 1.2) + cr; }
+const dvClamp = (x, a, b) => x < a ? a : x > b ? b : x;
+// write one pixel: band k of a ramp, fogged toward fc by fz, warmed toward wc by wk
+function dvPx(d, i, c, fc, fz, wc, wk) {
+  let r = c[0], g = c[1], b = c[2];
+  if (wk > 0) { r += (wc[0] - r) * wk; g += (wc[1] - g) * wk; b += (wc[2] - b) * wk; }
+  if (fz > 0) { r += (fc[0] - r) * fz; g += (fc[1] - g) * fz; b += (fc[2] - b) * fz; }
+  d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+}
+const dvBand = (ramp, L, sh, bay) => ramp[dvClamp(Math.round(L * 5 + bay * 0.9 + sh * 0.85), 0, 5)];
+// the far daylight of the way home, seen from inside (same as the old corridor)
+function dvHomeLight(ex, ey, bay, fog) {
+  const nx = ex / 0.42, ny = (ey - 0.15) / 0.8, g0 = Math.max(0, 1 - Math.sqrt(nx * nx * 0.85 + ny * ny * 0.7));
+  const k = dvClamp(0.3 + g0 * 0.85 + (bay - 0.5) * 0.14, 0, 1);
+  return mixc(mixc(fog, [150, 170, 130], 0.35), [255, 240, 205], k);
+}
+function dvCorridor(T, off, opts) {
+  const SC = DSC[opts.area];
+  if (!SC) return dvCorridorOld(T, off, opts);
+  // a new place or a step: draw it whole (every other row while walking). Standing still, the moving light and water are
+  // drawn again every few ticks, half the rows at a time, by turns, so one redraw costs half
+  const base = [opts.area, off.toFixed(3), opts.seed, opts.fork, opts.home].join('|'), tick = off ? DV.t : Math.floor(DV.t / (SC.tickDiv ?? 3));
+  const draw = (ys, y0, dup) => { DV.col = DV.col || { z: new Float32Array(DV.RW) }; opts.ys = ys; opts.y0 = y0; opts.dup = dup; (SC.kind === 'forest' ? dvForest : SC.kind === 'cave' ? dvCave : SC.kind === 'open' ? dvOpen : dvMine)(SC, T, off, opts); if (dup) dvDupRows(); };
+  DV.ck = null;
+  if (base !== DV.ckBase) { DV.ckBase = base; DV.ckTick = tick; draw(off ? 2 : 1, 0, !!off); }
+  else if (tick !== DV.ckTick) { DV.ckTick = tick; if (off) draw(2, 0, true); else { DV.par = DV.par ? 0 : 1; draw(2, DV.par, false); } }
+  DV.cx.putImageData(DV.img, 0, 0);
+  dvMotes(SC, T, off, opts);
+}
+// ---- 森: 幹の柱が左右に3列、上は葉の天井と木漏れ日、足もとは土の道と草
+function dvForest(SC, T, off, o) {
+  const W = DV.RW, H = DV.RH, hh = H / 2, f = 1.25, d = DV.img.data, t = DV.t, seed = o.seed || 0, fork = o.fork, home = o.home;
+  const bS = Math.floor(hsh(seed, 91) * 3) - 1, bend = z => bS * 0.045 * Math.max(0, z - 2) ** 2;
+  const sp = 1.1, cz = DV.col.z, ce = DV.col.e || (DV.col.e = new Float32Array(W)), ci = DV.col.i || (DV.col.i = new Int32Array(W));
+  const forkX = z => (z - 4.2) * 0.62 + 0.15;
+  const cfz = DV.col.fz || (DV.col.fz = new Float32Array(W)), cfe = DV.col.fe || (DV.col.fe = new Float32Array(W)), cfi = DV.col.fi || (DV.col.fi = new Int32Array(W));
+  const TS = [];                                                          // the trunks of this view, worked out once
+  const i0 = Math.floor((off + 0.1) / sp) - 1, i1 = Math.floor((off + 22) / sp);
+  for (let i = i0; i <= i1; i++) for (let L = 0; L < 3; L++) for (let s = -1; s <= 1; s += 2) {
+    const h = hsh(i * 7 + L * 131 + seed * 977, s + 5);
+    if (h < (L === 0 ? (SC.g0 ?? 0.22) : (SC.g1 ?? 0.35))) continue;                             // gaps in the first row: glimpses deeper in
+    const zt = i * sp + hsh(i + L * 31, s * 3 + seed) * 0.7 - off; if (zt < 0.2) continue;
+    const xt = s * (SC.w + L * 1.35 + hsh(i * 3 + L, s + 11) * 0.55) + bend(zt);
+    if (fork && zt > 4 && L < 2 && Math.abs(Math.abs(xt - bend(zt)) - forkX(zt)) < 0.75) continue;
+    TS.push(zt, xt, (0.1 + hsh(i, L * 5 + s + 17) * 0.11 + L * 0.04) * (hsh(i, L + s * 3 + 40) > 0.86 && !SC.bare ? 1.9 : 1), i * 13 + L * 7 + s);
+  }
+  DV.trunks = fork ? TS.concat([5.8, bend(5.8), 0.6, 999]) : TS;
+  for (let px = 0; px < W; px++) {
+    const u = (px + 0.5 - W / 2) / hh, k = u / f, nrm = Math.sqrt(1 + k * k);
+    let best = 99, be = 0, bi = 0, fz = 99, fe = 0, fi = 0;
+    for (let q = 0; q < TS.length; q += 4) {
+      const zt = TS[q], r = TS[q + 2], dd = (TS[q + 1] - k * zt) / nrm, rf = r * 2.1;
+      if (dd > -rf && dd < rf) {                                         // the flared foot with its roots (used only near the ground)
+        if (zt < fz) { fz = zt; fe = dd / r; fi = TS[q + 3]; }
+        if (dd > -r && dd < r) { const zh = zt - Math.sqrt(r * r - dd * dd) / nrm; if (zh < best) { best = zh; be = dd / r; bi = TS[q + 3]; } }
+      }
+    }
+    cfz[px] = fz; cfe[px] = fe; cfi[px] = fi;
+    if (fork) { const zt = 5.8, xt = bend(zt), r = 0.6, dd = (xt - k * zt) / nrm; if (dd > -r && dd < r) { const zh = zt - Math.sqrt(r * r - dd * dd) / nrm; if (zh < best) { best = zh; be = dd / r; bi = 999; } } }
+    if (best > 90 && Math.abs(u) > 0.05 && !SC.noDeep) { const zw = f * 7.5 / Math.abs(u); if (zw < 26) { best = zw; be = 9; bi = -1; } }   // the dark mass of the wood behind
+    cz[px] = best; ce[px] = be; ci[px] = bi;
+  }
+  for (let py = o.y0 || 0; py < H; py += o.ys) {
+    const v = (py + 0.5 - hh) / hh;
+    const zF = v > 0 ? f / v : 1e9, zC0 = v < 0 && SC.can ? f * SC.can / -v : 1e9;
+    for (let px = 0; px < W; px++) {
+      const i = (py * W + px) * 4, bay = BAYER[(py & 3) * 4 + (px & 3)], u = (px + 0.5 - W / 2) / hh;
+      let zt = cz[px], e = ce[px], id = ci[px], root = 0;
+      // the leaf roof hangs lower in clumps
+      const zC = zC0 < 1e8 ? f * (SC.can - 0.9 * vnz(u * zC0 / f * 0.8 + 3, (zC0 + off) * 0.8) ** 2) / -v : 1e9;
+      // roots: the foot of a trunk spreads out toward the ground
+      if (v > 0 && cfz[px] < zt + 0.4 && cfz[px] < zF) { const yf = v * cfz[px] / f; if (yf > 0.7) { const tt = (yf - 0.7) / 0.3, ef = cfe[px], sp2 = 1 + 1.25 * tt * tt * (0.6 + 0.4 * Math.sin(ef * 6 + cfi[px])); if (Math.abs(ef) < sp2) { zt = cfz[px]; e = ef / sp2; id = cfi[px]; root = tt; } } }
+      let z, c, wk = 0, em = 0;
+      if (SC.bare && zt < 26 && id !== -1) { const yy = v * zt / f, top = id === 999 ? -2.2 : -1.3 - hsh(id, 44) * 1.4; if (yy < top || Math.abs(e) > Math.min(1, (yy - top) * 0.8 + 0.18)) zt = 99; }   // short trees that end, tapering
+      if (zt < zF && zt < zC && zt < 26) {
+        z = zt; const y = v * z / f;
+        if (id === -1) {                                                   // deep wood: leaves and far trunks in the haze
+          const ft = hsh(Math.floor(u * 22 + 500), 3), n = vnz(u * 9 + 40, y * 2.5) + vnz(u * 25, y * 7) * 0.4;
+          c = ft > 0.72 && y > -1.2 ? dvBand(SC.TRUNK, SC.sun * 0.5, -1, bay) : dvBand(SC.LEAF, SC.sun * 0.5, Math.round(n * 2.2 - 2.2), bay);
+        } else {
+          c = dvBark(SC, e, y, id, root, bay);
+        }
+      } else if (v > 0 && zF < 40) {                                      // ground
+        z = zF; const x = u * z / f - (z > 2 ? bS * 0.045 * (z - 2) * (z - 2) : 0), Z = z + off;
+        let onPath;
+        const pw = SC.path + (vnz(Z * 0.6 + x * 1.5, 3) - 0.5) * 0.36;
+        if (fork && z > 4.2) onPath = Math.abs(Math.abs(x) - forkX(z)) < pw * 0.75 || (z < 4.9 && Math.abs(x) < pw);
+        else onPath = Math.abs(x) < pw;
+        const dap = vnz(x * 0.8 + t * 0.012, Z * 0.8) > 0.58 ? 0.24 : -0.04;
+        const L = SC.sun / (1 + 0.025 * z) + dap;
+        if (SC.planks) onPath = fork && z > 4.2 ? Math.abs(Math.abs(x) - forkX(z)) < 0.36 || (z < 4.9 && Math.abs(x) < 0.46) : Math.abs(x) < 0.46;
+        if (onPath && SC.planks) {                                          // a walkway of old planks
+          const pz = Z * 3.1, pi = Math.floor(pz), pf = pz - pi, ph = hsh(pi, seed);
+          if (ph > 0.94) c = mixc(SC.waterC, SC.SKY[1], 0.3 + bay * 0.2);
+          else c = dvBand(SC.WOOD, L, (pf < 0.1 ? -2 : 0) + (Math.abs(x) > 0.41 ? -1 : 0) + Math.round(ph * 1.6 - 0.6) + (Math.abs(((x * 5 + ph * 3) % 1) - 0.5) < 0.04 ? -1 : 0), bay);
+        } else if (onPath) {
+          let sh = Math.round(vnz(x * 5, Z * 4) * 1.4 - 0.5);
+          if (Math.abs(Math.abs(x) - 0.24) < 0.05 && !(fork && z > 4.2)) sh -= 1;                 // cart ruts
+          if (hsh(Math.floor(x * 12), Math.floor(Z * 9)) > 0.965) sh += 2;                       // pebbles
+          if (hsh(Math.floor(x * 8 + 3), Math.floor(Z * 6)) > 0.95) c = dvBand(SC.LEAF, L, 1, bay); // fallen leaves
+          else c = dvBand(T.F, L, sh, bay);
+        } else {
+          const gx = x * 13 + (Math.floor(Z * 7) & 1) * 0.5, gz = Z * 7, gf = gz - Math.floor(gz), gu = gx - Math.floor(gx), gh = hsh(Math.floor(gx), Math.floor(gz));
+          if (SC.water && Math.abs(x) > pw + 0.1 && vnz(x * 0.45 + 5, Z * 0.45) + Math.min(0.3, (Math.abs(x) - pw) * 0.12) > 0.5) {   // still water beside the way
+            const rip = Math.sin(Z * 9 + x * 1.3 + t * 0.25) * 0.5 + 0.5, sk = dvClamp(0.35 + rip * 0.3 + (bay - 0.5) * 0.2 + (hsh(Math.floor(x * 6), Math.floor(Z * 14)) > 0.97 ? 0.4 : 0), 0, 1);
+            c = mixc(SC.waterC, SC.SKY[1], sk);
+          } else if (hsh(Math.floor(x * 16), Math.floor(Z * 16) + 7) > (SC.flowerR ?? 0.988)) { c = SC.flowerC; if (SC.flowerGlow) em = 1; }
+          else c = dvBand(SC.GRASS, L * 0.82, (gu < 0.12 || gf < 0.1 ? -2 : Math.round(gh * 1.4 - 0.9 + (gf - 0.5) * 1.6)) + ((gh * 7 | 0) === 3 ? -1 : 0), bay);
+        }
+      } else if (v < 0 && zC < 40) {                                      // the leaf roof, with holes of sky
+        z = zC; const x = u * z / f, Z = z + off;
+        const hole = vnz(x * 0.55 + 7, Z * 0.55);
+        if (hole > (SC.hole ?? 0.7)) { c = dvSky(SC, v, px, py); z = 0; em = 1; }
+        else { const lz = Z * 3.6, lx = x * 3.6 + (Math.floor(lz) & 1) * 0.5, lf = lz - Math.floor(lz), lu = lx - Math.floor(lx), lh = hsh(Math.floor(lx), Math.floor(lz)); const rr = (lu - 0.5) ** 2 + (lf - 0.55) ** 2; c = dvBand(SC.LEAF, SC.sun * 0.9, (rr > 0.2 ? -2 : Math.round(lh * 1.2 - 0.6 - (lf - 0.5) * 1.8)) + (hole > (SC.hole ?? 0.7) - 0.08 ? 1 : 0), bay); }
+      } else { z = 40; em = v < 0 ? 1 : 0; c = v < 0 ? dvSky(SC, v, px, py) : SC.hazeC; }
+      const fz = em ? 0 : dvClamp((z - (SC.fog0 ?? 6)) / (SC.fogR ?? 18), 0, 0.92);
+      dvPx(d, i, c, SC.hazeC, fz, null, 0);
+      if (home) dvHomeSpill(d, i, px, py, W, hh);
+    }
+  }
+}
+// the sky: a gradient, and at night stars and the moon
+function dvSky(SC, v, px, py) {
+  let c = mixc(SC.SKY[1], SC.SKY[0], dvClamp(-v * 1.6, 0, 1));
+  if (SC.night) {
+    const mx = DV.RW * 0.7, my = DV.RH * 0.13, dx = px - mx, dy = py - my, r2 = dx * dx + dy * dy, R = DV.RH * 0.07;
+    if (r2 < R * R) return mixc([236, 240, 255], [190, 200, 230], dvClamp((dx + dy * 0.5) / R + 0.3, 0, 1) * (vnz(px * 0.4, py * 0.4) > 0.6 ? 0.6 : 0.25));
+    if (r2 < R * R * 9) c = mixc(c, [120, 150, 220], (1 - Math.sqrt(r2) / (R * 3)) * 0.45);
+    const st = hsh(px * 3 + 1, py * 7 + 2); if (st > 0.993) return (DV.t + px) % 23 < 3 ? mixc(c, [255, 255, 255], 0.4) : [230, 236, 255];
+  }
+  return c;
+}
+// ---- 洞窟: いびつな岩の筒(断面は楕円。天井は弧、所々で低く・狭く)。床は平ら。明かりは場所ごと(焚き火・溶岩・光る水・金)
+function dvCave(SC, T, off, o) {
+  const W = DV.RW, H = DV.RH, hh = H / 2, f = 1.25, d = DV.img.data, t = DV.t, seed = o.seed || 0, fork = o.fork, home = o.home;
+  const bS = fork || home ? 0 : Math.floor(hsh(seed, 91) * 3) - 1, bk = bS * (SC.bend ?? 0.05), bend = z => z > 2.2 ? bk * (z - 2.2) * (z - 2.2) : 0;
+  const R = SC.R, RH = SC.RH, yc = 1 - RH * (SC.cut ?? 0.4);
+  const zEnd = fork ? 5.8 : home ? 7 : (SC.far ?? 15);
+  // how wide the cave is along the way: a table, so the per-pixel work stays cheap
+  const WT = new Float32Array(340); for (let q = 0; q < 340; q++) { const Z = off + q * 0.05; WT[q] = 1 + (vnz(Z * 0.55 + seed * 1.3, 5) - 0.5) * (SC.wv ?? 0.45) + (vnz(Z * 1.7, 9) - 0.5) * 0.12; }
+  const wt = z => { const q = z / 0.05; return q >= 0 && q < 339 ? WT[q | 0] : 1; };
+  // lights: fires on the floor (巣), or nothing but the cave's own glow
+  const LS = [];
+  if (SC.fire) for (let n = Math.floor((off - 1) / 3.4); n <= Math.floor((off + 14) / 3.4); n++) {
+    const z = n * 3.4 + 1.6 + hsh(n, seed) * 0.8 - off; if (z < 0.6 || z > zEnd - 0.3) continue;
+    const s = hsh(n, 7) < 0.5 ? -1 : 1; LS.push(s * R * 0.62 * wt(z) + bend(z), 0.88, z, 1.5);
+  }
+  if (fork && SC.fire) LS.push(0, 0.8, zEnd - 0.6, 1.3);
+  if (SC.hoard) LS.push(0, 0.7, Math.min(zEnd - 1, 9), 2.6);
+  DV.lights = LS;
+  const zb = DV.zb || (DV.zb = new Float32Array(W * H));
+  const flick = 1 + Math.sin(t * 0.9) * 0.06 + Math.sin(t * 2.3) * 0.04;
+  const amb = SC.amb ?? 0.3, black = T.FOG, LC = SC.lightC || [255, 150, 70];
+  const WC = SC.lava ? [255, 90, 30] : SC.poolGlow ? SC.glowC : LC, fog0 = SC.fog0 ?? 4, fogR = SC.fogR ?? 10;
+  const lavaX = z => (SC.lavaSide || 1) * (0.52 + Math.sin((z + off) * 0.6) * 0.12);
+  for (let py = o.y0 || 0; py < H; py += o.ys) {
+    const v = (py + 0.5 - hh) / hh, vf = v / f, zF = v > 0 ? f / v : 1e9;
+    let zPrev = 3;
+    for (let px = 0; px < W; px++) {
+      const i = (py * W + px) * 4, bay = BAYER[(py & 3) * 4 + (px & 3)], u = (px + 0.5 - W / 2) / hh, k = u / f;
+      // the rock: solve the ray against the oval section, three passes to follow the bulges
+      let z = zPrev;
+      for (let it = 0; it < 2; it++) {
+        const q = z / 0.05, m = q >= 0 && q < 339 ? WT[q | 0] : 1, cb = z > 2.2 ? bk * (z - 2.2) * (z - 2.2) : 0;
+        const rw = R * m, rh = RH * (0.82 + m * 0.18), irw = 1 / (rw * rw), irh = 1 / (rh * rh);
+        const A = k * k * irw + vf * vf * irh, B = -2 * k * cb * irw - 2 * vf * yc * irh, C = cb * cb * irw + yc * yc * irh - 1;
+        const D = B * B - 4 * A * C; z = D > 0 ? (-B + Math.sqrt(D)) / (2 * A) : 30;
+      }
+      zPrev = z < 30 ? z : 3;
+      let surf = 1, phi = 0;                                                 // 1 rock, 2 floor, 3 far end
+      if (zF < z) { z = zF; surf = 2; }
+      if (z > zEnd) { z = zEnd; surf = 3; }
+      zb[py * W + px] = z;
+      const x = k * z, y = vf * z, Z = z + off, xr = x - bend(z);
+      let c = null, sh = 0, em = 0, ramp = T.W, emc = null;
+      if (surf === 3) {
+        const ex = xr, ey = y;
+        if (home && Math.abs(ex) < 0.45 && ey > -0.6 - (0.45 - Math.abs(ex)) * 0.6) { dvPx(d, i, dvHomeLight(ex / 1.07, ey, bay, black), black, 0, null, 0); continue; }
+        if (fork && !(Math.abs(Math.abs(ex) - 0.55) < 0.32 && ey > -0.55 + Math.abs(Math.abs(ex) - 0.55))) { sh = rock(ex * 1.4 + 60, ey * 1.4); }
+        else { dvPx(d, i, mixc(black, [0, 0, 0], 0.4), black, 0, null, 0); continue; }
+      } else if (surf === 1) {
+        phi = Math.atan2(y - yc, xr);
+        const b = phi * R;
+        sh = rockL(Z * 1.5 + 10, -b * 1.5) + (y < yc - RH * 0.5 ? -1 : 0);
+        ramp = y < yc - RH * 0.4 ? T.C : T.W;
+        if (SC.crystal && z > 1.6 && hsh(Math.floor(Z * 10), Math.floor(b * 10)) > 0.985) { em = 0.9; emc = SC.glowC; sh += 1; }
+        if (SC.gold && y > 0.75 && hsh(Math.floor(Z * 20), Math.floor(b * 20)) > 0.8) { em = 0.7; emc = SC.goldC; }
+        if (SC.wet && Math.abs(Math.sin(b * 9 + Z * 0.7)) > 0.97) sh += 1;  // wet streaks running down
+      } else {
+        // the floor and what lies on it
+        if (SC.lava && Math.abs(xr - lavaX(z)) < 0.2 + Math.sin(Z * 1.9) * 0.04) {
+          const n = vnz(xr * 4 + 30, Z * 1.6 - t * 0.09) + vnz(xr * 9, Z * 4 - t * 0.2) * 0.4, edge = Math.abs(xr - lavaX(z)) > 0.16;
+          c = edge ? [60, 16, 6] : n > 1 ? [255, 230, 140] : n > 0.75 ? [255, 150, 40] : n > 0.5 ? [240, 80, 20] : [150, 30, 10];
+          if (n > 0.5 && !edge) em = 1;
+        } else if (SC.pool && Math.abs(xr) > 0.32 + (vnz(Z * 0.8, 4) - 0.5) * 0.2 && (vnz(xr * 0.7 + 3, Z * 0.45) > SC.pool || Math.abs(xr) > R * 0.45 * (SC.side ? 1 : 9))) {
+          const rip = Math.sin(Z * 10 + xr * 2 + t * 0.3) * 0.5 + 0.5, spark = hsh(Math.floor(xr * 12), Math.floor(Z * 20) + (t >> 2)) > 0.985;
+          c = mixc(SC.waterC, SC.water2C, dvClamp(rip * 0.5 + (bay + 0.5) * 0.25, 0, 1)); if (spark) c = [230, 250, 255];
+          if (SC.poolGlow) em = 1;
+        } else {
+          ramp = T.F; sh = rock(xr * 1.5 + 40, Z * 1.5);
+          if (SC.gold) {                                                     // heaps of coins: mounds of gold with glints
+            const hp = vnz(xr * 0.9 + 7, Z * 0.7) + (Math.abs(xr) > R * 0.5 ? 0.15 : 0);
+            if (hp > 0.5) { ramp = SC.GOLDR; sh = Math.round((hp - 0.6) * 5 + (vnz(xr * 14, Z * 14) - 0.5) * 2); if (hsh(Math.floor(xr * 30), Math.floor(Z * 30)) > 0.93) { sh = 3; em = 0.5; emc = [255, 250, 210]; } }
+          }
+          if (SC.bones) {                                                    // bones and sticks, small and lying every way
+            const cu = xr * 5, cv = Z * 5, ci2 = Math.floor(cu), cj = Math.floor(cv), hc = hsh(ci2, cj);
+            if (hc > 0.9) { const ang = hsh(ci2, cj + 3) * 3.14, fu = cu - ci2 - 0.5, fv = cv - cj - 0.5, along = fu * Math.cos(ang) + fv * Math.sin(ang), across = -fu * Math.sin(ang) + fv * Math.cos(ang);
+              if (Math.abs(across) < 0.05 && Math.abs(along) < 0.32) { if (hc > 0.95) { ramp = SC.BONE; sh = Math.abs(along) > 0.27 ? 2 : 1; } else { ramp = SC.WOOD; sh = -1; } } }
+          }
+        }
+      }
+      if (!c) {
+        let lp = 0;
+        for (let q = 0; q < LS.length; q += 4) { const dx = x - LS[q], dy = y - LS[q + 1], dz = z - LS[q + 2]; lp += LS[q + 3] / (1 + 3 * (dx * dx + dy * dy + dz * dz)); }
+        lp *= flick;
+        let gl = 0;
+        if (SC.lava) { const dx = x - (lavaX(z) + bend(z)), dy = y - 1.05; gl = 1.3 / (1 + 1.6 * (dx * dx + dy * dy)) * (1 + Math.sin(t * 0.3) * 0.05); }
+        if (SC.poolGlow) { gl += 0.35 / (1 + 1.5 * (1 - y) * (1 - y)); }
+        if (SC.caustic && surf === 1) gl += (Math.sin(Z * 6 + phi * 5 + t * 0.2) * Math.sin(Z * 4 - phi * 7 - t * 0.17) > 0.35 ? 0.18 : 0) / (1 + 0.15 * z);
+        const L = amb * T.light / (1 + 0.32 * z) + lp * 0.8 + gl;
+        c = dvBand(ramp, L, sh, bay);
+        if (em > 0 && emc) c = mixc(c, emc, Math.min(1, em * (0.6 + 0.4 * Math.sin(t * 0.5 + Z * 3 + x * 5))));
+        const wk = Math.min(0.45, lp * 0.3 + (SC.lava ? gl * 0.35 : 0));
+        dvPx(d, i, c, black, dvClamp((z - fog0) / fogR, 0, 0.92), WC, SC.poolGlow ? Math.min(0.35, gl * 0.4) : wk);
+      } else dvPx(d, i, c, black, em ? 0 : dvClamp((z - fog0) / fogR, 0, 0.9), null, 0);
+      if (home) dvHomeSpill(d, i, px, py, W, hh);
+    }
+  }
+  if (o.dup) for (let py = 0; py + 1 < H; py += 2) zb.copyWithin((py + 1) * W, py * W, (py + 1) * W);
+  DV.caveGeo = { R, RH, yc, bend, wt, zEnd };
+}
+// cave overlay: stalactites and stalagmites, flames of the fires, embers, drops of water
+function dvCaveMotes(SC, T, o, off) {
+  const cx = DV.cx, W = DV.RW, H = DV.RH, t = DV.t, hh = H / 2, f = 1.25, seed = o.seed || 0, G2 = DV.caveGeo, zb = DV.zb; if (!G2) return;
+  const P = (x, y, z) => [W / 2 + x / z * f * hh, hh + y / z * f * hh, f * hh / z];
+  const seen = (sx, sy, z) => { const ix = Math.round(sx), iy = Math.round(sy); return ix >= 0 && ix < W && iy >= 0 && iy < H && zb[iy * W + ix] > z - 0.7; };
+  const fogc = (c, z) => mixc(c, T.FOG, Math.min(0.9, Math.max(0, (z - (SC.fog0 ?? 4)) / (SC.fogR ?? 10))));
+  if (SC.stal) {                                                          // spikes hanging from the roof, and rising from the floor
+    const sp = SC.stalSp ?? 0.5;
+    for (let n = Math.floor((off + 16) / sp); n >= Math.floor(off / sp); n--) {
+      for (let s = -1; s <= 1; s += 2) {
+        const h = hsh(n * 3 + s, seed + 21); if (h < 1 - SC.stal) continue;
+        const z = n * sp + hsh(n, s + 4) * sp - off; if (z < 0.5 || z > G2.zEnd - 0.2) continue;
+        const ax = s * hsh(n, s + 6) * 0.8, rw = G2.R * G2.wt(z), x = ax * rw + G2.bend(z), up = hsh(n, s + 8) < (SC.mite ?? 0.3);
+        const ry = G2.RH * (0.82 + G2.wt(z) * 0.18), yy = up ? 1 : G2.yc - ry * Math.sqrt(Math.max(0, 1 - ax * ax)) + 0.03;
+        const len = (0.15 + hsh(n, s + 9) * 0.45) * (up ? 0.8 : 1), wid = 0.05 + hsh(n, s + 10) * 0.06;
+        const [sx, sy, sc] = P(x, yy, z); if (!seen(sx, sy + (up ? -1 : 1), z)) continue;
+        const L = Math.min(1, 0.25 + 2.4 / (1 + z));
+        const base = fogc(mixc(T.W[2], T.W[4], L * 0.6), z), dark = fogc(T.W[1], z);
+        const tip = up ? sy - len * sc : sy + len * sc;
+        cx.fillStyle = `rgb(${dark})`; cx.beginPath(); cx.moveTo(sx - wid * sc, sy); cx.lineTo(sx + wid * sc, sy); cx.lineTo(sx + wid * sc * 0.1, tip); cx.fill();
+        cx.fillStyle = `rgb(${base})`; cx.beginPath(); cx.moveTo(sx - wid * sc, sy); cx.lineTo(sx, sy); cx.lineTo(sx - wid * sc * 0.05, tip); cx.fill();
+        if (SC.drip && !up && (t + n * 7) % 30 < 12) {                    // a drop gathering and falling
+          const k = ((t + n * 7) % 30) / 12, dy2 = tip + k * k * (1 / z * f * hh - (tip - hh)) * 0.9;
+          cx.fillStyle = SC.dripC || 'rgba(190,230,255,.9)'; cx.fillRect(Math.round(sx), Math.round(dy2), 1, Math.max(1, Math.round(sc * 0.03)));
+        }
+      }
+    }
+  }
+  if (SC.fire) for (let q = 0; q < (DV.lights || []).length; q += 4) {    // camp fires: logs, flames, a warm halo
+    const L = DV.lights; const [sx, sy, sc] = P(L[q], 0.98, L[q + 2]); if (!seen(sx, sy - 2, L[q + 2])) continue;
+    cx.globalCompositeOperation = 'lighter';
+    const r = sc * 0.55, g = cx.createRadialGradient(sx, sy - sc * 0.1, 0, sx, sy - sc * 0.1, r); g.addColorStop(0, 'rgba(255,170,70,.45)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+    cx.fillStyle = g; cx.fillRect(sx - r, sy - sc * 0.1 - r, r * 2, r * 2);
+    cx.globalCompositeOperation = 'source-over';
+    cx.fillStyle = '#2a160a'; cx.fillRect(Math.round(sx - sc * 0.12), Math.round(sy - sc * 0.03), Math.max(2, Math.round(sc * 0.24)), Math.max(1, Math.round(sc * 0.04)));
+    for (let m = 0; m < 3; m++) {
+      const hgt = sc * (0.16 + 0.07 * Math.sin(t * 1.3 + m * 2 + q)), w2 = sc * (0.07 - m * 0.015), fx = sx + (m - 1) * sc * 0.04 + Math.sin(t * 0.9 + m) * sc * 0.01;
+      cx.fillStyle = ['#c83a10', '#ff8a20', '#ffe080'][m]; cx.beginPath(); cx.moveTo(fx - w2, sy - sc * 0.02); cx.lineTo(fx + w2, sy - sc * 0.02); cx.lineTo(fx, sy - sc * 0.02 - hgt * (1 - m * 0.25)); cx.fill();
+    }
+  }
+  if (SC.embers) {                                                        // sparks rising
+    for (let k = 0; k < 18; k++) {
+      const y = H - ((t * (0.8 + hsh(k, 1) * 0.8) + hsh(k, 2) * H * 3) % (H * 1.1)), x = (hsh(k, 3) * W + Math.sin(t * 0.07 + k) * 10) % W;
+      if ((t + k) % 9 < 7) { cx.fillStyle = k % 3 ? '#ffb040' : '#ff6020'; cx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+    }
+  }
+  if (SC.motes) {                                                         // glittering motes floating over the water
+    cx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 16; k++) {
+      const x = (hsh(k, 21) * W + t * 0.15 * (k % 2 ? 1 : -1) + W * 9) % W, y = hh + (hsh(k, 22) - 0.4) * hh * 0.9 + Math.sin(t * 0.06 + k) * 5, on = Math.sin(t * 0.12 + k * 2.1);
+      if (on > 0) { cx.fillStyle = `rgba(${SC.motes},${on})`; cx.fillRect(Math.round(x), Math.round(y), 1, 1); cx.fillStyle = `rgba(${SC.motes},${on * 0.3})`; cx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); }
+    }
+    cx.globalCompositeOperation = 'source-over';
+  }
+  if (SC.shaft) {                                                         // a beam of daylight from a crack in the roof (海辺の洞窟)
+    cx.globalCompositeOperation = 'lighter';
+    const x0 = W * (0.35 + hsh(seed, 3) * 0.3), a = 0.07 + 0.02 * Math.sin(t * 0.04);
+    const g = cx.createLinearGradient(x0, 0, x0 + 20, H * 0.8); g.addColorStop(0, `rgba(${SC.shaft},${a})`); g.addColorStop(1, `rgba(${SC.shaft},0)`);
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(x0, 0); cx.lineTo(x0 + 14, 0); cx.lineTo(x0 + 44, H * 0.8); cx.lineTo(x0 + 8, H * 0.8); cx.fill();
+    cx.globalCompositeOperation = 'source-over';
+  }
+}
+// ---- 開けた外: 地面が地平線まで続き、空と遠い山並み。崖は低いか、ない(谷だけ高い)
+function dvOpen(SC, T, off, o) {
+  const W = DV.RW, H = DV.RH, hh = H / 2, f = 1.25, d = DV.img.data, t = DV.t, seed = o.seed || 0, fork = o.fork, home = o.home;
+  const bS = Math.floor(hsh(seed, 91) * 3) - 1, bk = bS * 0.035, bend = z => z > 2 ? bk * (z - 2) * (z - 2) : 0;
+  const cl = SC.cliff || 0, cw = SC.cw || 2.2, zMax = 60;
+  const WT = new Float32Array(400); for (let q = 0; q < 400; q++) { const Z = off + q * 0.05; WT[q] = cw * (1 + (vnz(Z * 0.35 + seed * 1.9, 2) - 0.5) * 0.5); }
+  const HT = new Float32Array(400); for (let q = 0; q < 400; q++) { const Z = off + q * 0.05; HT[q] = cl * (0.6 + vnz(Z * 0.5 + seed, 8) * 0.8); }
+  const forkX = z => (z - 4.2) * 0.62 + 0.15;
+  const cz = DV.col.z, cs = DV.col.s || (DV.col.s = new Int8Array(W)), ch = DV.col.h || (DV.col.h = new Float32Array(W));
+  const oz = DV.col.oz || (DV.col.oz = new Float32Array(W)), oe = DV.col.oe || (DV.col.oe = new Float32Array(W));
+  for (let px = 0; px < W; px++) {
+    const u = (px + 0.5 - W / 2) / hh, k = u / f;
+    let hit = 99, side = 0, hg = 0;
+    if (cl) {
+      let lo = 0.3;
+      for (let z = 0.3; z < 19.9; z += 0.2) { const q = (z / 0.05) | 0, x = k * z - bend(z); if (Math.abs(x) > WT[q]) { hit = z; side = x < 0 ? -1 : 1; break; } lo = z; }
+      if (hit < 99) { let a = lo, b = hit; for (let s = 0; s < 6; s++) { const m = (a + b) / 2, x = k * m - bend(m); if (Math.abs(x) > WT[(m / 0.05) | 0]) b = m; else a = m; } hit = b; hg = HT[(hit / 0.05) | 0]; }
+    }
+    cz[px] = hit; cs[px] = side; ch[px] = hg;
+    // the stone in the middle where the way splits
+    let ozz = 99, oee = 0;
+    if (fork) { const zt = 5.6, xt = bend(zt), r = 0.42, nrm = Math.sqrt(1 + k * k), dd = (xt - k * zt) / nrm; if (dd > -r && dd < r) { ozz = zt - Math.sqrt(r * r - dd * dd) / nrm; oee = dd / r; } }
+    oz[px] = ozz; oe[px] = oee;
+  }
+  const amb = SC.sun, fog0 = SC.fog0 ?? 6, fogR = SC.fogR ?? 30;
+  for (let py = o.y0 || 0; py < H; py += o.ys) {
+    const v = (py + 0.5 - hh) / hh, zF = v > 0.004 ? f / v : 1e9;
+    for (let px = 0; px < W; px++) {
+      const i = (py * W + px) * 4, bay = BAYER[(py & 3) * 4 + (px & 3)], u = (px + 0.5 - W / 2) / hh;
+      let z = 1e9, c = null, em = 0;
+      // standing stone (fork)
+      if (oz[px] < 99) { const y = v * oz[px] / f; if (y > 1 - (SC.stoneH ?? 1.25) + Math.abs(oe[px]) * 0.25 && oz[px] < zF) { z = oz[px]; const e = oe[px]; c = dvBand(SC.ROCK || T.W, amb, Math.round(1 - Math.abs(e + 0.35) * 2) + rock(e * 2 + 70, y * 2), bay); if (SC.snow && y < 1 - 1.1 + 0.15) c = dvBand(SC.SNOWR, amb, 1, bay); } }
+      // cliff
+      if (!c && cz[px] < zF && cz[px] < 99) {
+        const zw = cz[px], y = v * zw / f, top = 1 - ch[px] - (vnz(u * 6, 1) - 0.5) * 0.25 * cl;
+        if (y > top) {
+          z = zw; const Z = zw + off, s = cs[px];
+          let sh = rockL(Z * 1.2 + s * 9, y * 1.2) + Math.round(1 - (1 - y) / Math.max(0.3, ch[px]) * 1.2);
+          if (SC.strata) { const bnd = (y + vnz(Z * 0.4, s) * 0.35 + Z * 0.03) * 5, bi = Math.floor(bnd); sh = Math.round(sh * 0.45) + [0, -1, 1, 0, -2][((bi % 5) + 5) % 5] + (bnd - bi < 0.12 ? -1 : 0); }
+          c = dvBand(SC.ROCK || T.W, amb * (s * bS > 0 ? 0.8 : 1), sh, bay);
+          if (SC.snow && y < top + 0.12) c = dvBand(SC.SNOWR, amb, 1 - Math.round((y - top) * 10), bay);
+        }
+      }
+      if (!c && v > 0.004 && zF < zMax) {                                // ground
+        z = zF; const x = u * z / f - bend(z), Z = z + off;
+        const pw = SC.path + (vnz(Z * 0.5 + x, 3) - 0.5) * 0.3;
+        const onPath = fork && z > 4.2 ? Math.abs(Math.abs(x) - forkX(z)) < pw * 0.75 || (z < 4.9 && Math.abs(x) < pw) : Math.abs(x) < pw;
+        let L = amb / (1 + 0.012 * z);
+        if (SC.cloudShadow && vnz(x * 0.12 + t * 0.012, Z * 0.12 + 40) > 0.6) L *= 0.72;   // shadows of clouds sliding over the meadow
+        const wv = SC.wind ? Math.sin(Z * 0.9 + x * 0.35 - t * 0.22) + Math.sin(Z * 0.37 - x * 0.2 - t * 0.13) * 0.6 : 0, wave = wv > 0.85 ? 2 : wv > 0.5 ? 1 : wv < -1.1 ? -1 : 0;   // wind running through the grass
+        if (SC.snow) {
+          let sh = Math.round((vnz(x * 1.5, Z * 1.5) - 0.5) * 2 + (vnz(x * 9, Z * 9) - 0.5) * 0.8);
+          if (onPath) { sh -= 1; if (hsh(Math.floor(x * 7 + (Math.floor(Z * 3) & 1) * 0.5), Math.floor(Z * 3)) > 0.6 && Math.abs(x) < pw * 0.7) sh -= 1; }   // trodden, with footprints
+          c = dvBand(SC.SNOWR, L, sh, bay);
+        } else if (onPath) {
+          let sh = Math.round(vnz(x * 5, Z * 4) * 1.4 - 0.5);
+          if (hsh(Math.floor(x * 12), Math.floor(Z * 9)) > 0.965) sh += 2;
+          c = dvBand(SC.DIRT || T.F, L * (SC.pathL ?? 1), sh, bay);
+        } else if (SC.sand || z > 8) {
+          c = dvBand(SC.GRASS || T.F, L * 0.85, wave + Math.round((vnz(x * 0.7, Z * 0.7) - 0.5) * 2.4 + (z < 8 ? (vnz(x * 6, Z * 6) - 0.5) * 1.2 : 0)) + (SC.sand && hsh(Math.floor(x * 14), Math.floor(Z * 14)) > 0.97 ? -2 : 0), bay);
+          if (SC.flower && hsh(Math.floor(x * 16), Math.floor(Z * 16) + 7) > SC.flowerR) { c = SC.flowerC; if (SC.flowerGlow) em = 1; }
+        } else {
+          const gx = x * 13 + (Math.floor(Z * 7) & 1) * 0.5, gz = Z * 7, gf = gz - Math.floor(gz), gu = gx - Math.floor(gx), gh = hsh(Math.floor(gx), Math.floor(gz));
+          c = dvBand(SC.GRASS || T.F, L * 0.85, wave + (z > 14 ? 0 : gu < 0.12 || gf < 0.1 ? -2 : Math.round(gh * 1.4 - 0.9 + (gf - 0.5) * 1.6)) + (vnz(x * 0.6, Z * 0.6) > 0.6 ? 1 : 0), bay);
+          if (SC.flower && hsh(Math.floor(x * 16), Math.floor(Z * 16) + 7) > SC.flowerR) { c = SC.flowerC; if (SC.flowerGlow) em = 1; }
+        }
+      }
+      if (!c) {                                                            // sky, with the far hills along the horizon
+        const mh = (SC.mount ?? 0.1) * (0.55 + vnz(u * 1.4 + 11, 2) * 0.7 + vnz(u * 5, 4) * 0.25), mh2 = mh * 0.55 + vnz(u * 3 + 40, 6) * 0.05;
+        if (v < 0.006 && -v < mh2) c = mixc(SC.MT[1], SC.hazeC, 0.25 + (bay + 0.5) * 0.1);
+        else if (v < 0.006 && -v < mh) c = mixc(SC.MT[0], SC.hazeC, 0.45);
+        else c = dvSky(SC, v, px, py);
+        if (SC.clouds && v < 0) { const cu = u / -v, cv = 1 / -v; if (cv < 30) { const n = vnz(cu * 0.5 + t * 0.004, cv * 1.2) + vnz(cu * 1.4, cv * 3) * 0.4; if (n > 0.8 && -v > mh) c = mixc(c, SC.cloudC, Math.min(0.8, (n - 0.8) * 3)); } }
+        if (SC.bigTree) c = dvBigTree(SC, u, v, c, bay);
+        em = 1; z = 999;
+      }
+      dvPx(d, i, c, SC.hazeC, em ? 0 : dvClamp((z - fog0) / fogR, 0, 0.92), null, 0);
+      if (home) dvHomeSpill(d, i, px, py, W, hh);
+    }
+  }
+}
+// 世界樹: the great tree standing far off at the end of the road, filling the sky
+function dvBigTree(SC, u, v, c, bay) {
+  const cu = u - 0.05, tw = 0.12 + Math.max(0, v + 0.3) * 0.5 + Math.max(0, v + 0.06) * 2.5;   // the trunk, flaring into roots at the ground
+  if (v > -0.62 && v < 0.01 && Math.abs(cu) < tw) {
+    const e = cu / tw; let k = 2 + (e < -0.2 ? 1 : 0) + (e > 0.6 ? -1 : 0) + (vnz(e * 6 + 3, v * 3) > 0.6 ? -1 : 0) + (bay > 0.3 ? 0 : 0);
+    return mixc(SC.TRUNK[dvClamp(k, 0, 5)], SC.hazeC, 0.42);
+  }
+  const dx = cu / 1.35, dy = (v + 0.86) / 0.4, n = vnz(u * 5, v * 7) + vnz(u * 13, v * 17) * 0.5;
+  const r = dx * dx + dy * dy + (n - 0.75) * 0.35;
+  if (r < 1) {
+    const lit = -dy * 0.6 - dx * 0.4 + (n - 0.75) * 1.6 + (bay - 0.5) * 0.5 + Math.sin(u * 40 + v * 30 + DV.t * 0.35) * 0.18;      // leaf masses lit from the upper left, stirring
+    if (hsh(Math.floor(u * 90) + (DV.t >> 1) * 7, Math.floor(v * 90)) > 0.992) return [255, 244, 190];   // sun glinting through
+    return mixc(SC.LEAF[dvClamp(Math.round(2.4 + lit * 1.6), 1, 5)], SC.hazeC, 0.38);
+  }
+  return c;
+}
+// 世界樹のふもと: the great tree is alive — light falling from its crown, its leaves drifting down the wind, spirits of light wandering
+function dvTreeLife(SC, o) {
+  const cx = DV.cx, W = DV.RW, H = DV.RH, t = DV.t, hh = H / 2;
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 4; k++) {                                            // rays from the crown, slowly swinging
+    const ax = W * (0.52 + (k - 1.5) * 0.12) + Math.sin(t * 0.02 + k * 1.7) * 10, top = H * 0.22, a = 0.05 + 0.035 * Math.sin(t * 0.07 + k * 2.3);
+    const g = cx.createLinearGradient(ax, top, ax + (k - 1.5) * 50, H); g.addColorStop(0, `rgba(255,236,170,${a})`); g.addColorStop(1, 'rgba(255,236,170,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(ax - 4, top); cx.lineTo(ax + 4, top); cx.lineTo(ax + (k - 1.5) * 70 + 22, H); cx.lineTo(ax + (k - 1.5) * 70 - 14, H); cx.fill();
+  }
+  for (let k = 0; k < 7; k++) {                                            // spirits: soft round lights drifting with a short trail
+    const ph = t * (0.012 + hsh(k, 3) * 0.01) + k * 0.9;
+    const x = W * (0.5 + Math.sin(ph * 1.3 + k) * 0.45), y = hh * (0.75 + Math.sin(ph * 2.1 + k * 2) * 0.35 + hsh(k, 4) * 0.35), r = 2.2 + hsh(k, 5) * 2.5, pulse = 0.65 + 0.35 * Math.sin(t * 0.2 + k);
+    for (let m = 3; m >= 0; m--) {
+      const tx = W * (0.5 + Math.sin((ph - m * 0.06) * 1.3 + k) * 0.45), ty = hh * (0.75 + Math.sin((ph - m * 0.06) * 2.1 + k * 2) * 0.35 + hsh(k, 4) * 0.35), rr = r * (m ? 2.2 - m * 0.4 : 3.2);
+      const g = cx.createRadialGradient(tx, ty, 0, tx, ty, rr); g.addColorStop(0, `rgba(210,255,170,${(m ? 0.12 : 0.5) * pulse})`); g.addColorStop(1, 'rgba(210,255,170,0)');
+      cx.fillStyle = g; cx.fillRect(tx - rr, ty - rr, rr * 2, rr * 2);
+    }
+    cx.fillStyle = `rgba(255,255,230,${pulse})`; cx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+  cx.globalCompositeOperation = 'source-over';
+  // tufts of tall grass and flowers along the way, bending as the wind runs through them
+  const off = DV.off || 0, f = 1.25, seed = o.seed || 0, bS = Math.floor(hsh(seed, 91) * 3) - 1;
+  cx.lineCap = 'butt';
+  for (let n = Math.floor((off + 9) / 0.3); n >= Math.floor(off / 0.3); n--) {
+    const Z = n * 0.3; for (let s = -1; s <= 1; s += 2) {
+      const h = hsh(n * 3 + s, 31 + seed); if (h < 0.35) continue;
+      const z = Z - off + hsh(n, s + 2) * 0.3; if (z < 0.45 || (o.fork && z > 4)) continue;
+      const x = s * (0.62 + hsh(n, s + 4) * 2.4) + (z > 2 ? bS * 0.035 * (z - 2) ** 2 : 0), sc = f * hh / z, sx = W / 2 + x * sc, sy = hh + sc;
+      if (sx < -10 || sx > W + 10) continue;
+      const wv = Math.sin((Z) * 0.9 + x * 0.35 - t * 0.22) + Math.sin(Z * 0.37 - x * 0.2 - t * 0.13) * 0.6, lean = (0.04 + Math.max(0, wv) * 0.07) * sc;
+      const fk = Math.min(0.8, Math.max(0, (z - 6) / 30));
+      for (let m = 0; m < 5; m++) {
+        const hg = (0.12 + hsh(n * 5 + m, s) * 0.16) * sc, bx = sx + (m - 2) * sc * 0.025;
+        cx.strokeStyle = `rgb(${mixc(SC.GRASS[1 + (m % 4)], SC.hazeC, fk)})`; cx.lineWidth = Math.max(1, sc * 0.02);
+        cx.beginPath(); cx.moveTo(bx, sy); cx.quadraticCurveTo(bx + lean * 0.3, sy - hg * 0.6, bx + lean, sy - hg); cx.stroke();
+      }
+      if (h > 0.88) { cx.fillStyle = h > 0.95 ? '#fff4b0' : '#f0b0d0'; const r = Math.max(1, sc * 0.025); cx.fillRect(Math.round(sx + lean - r), Math.round(sy - 0.26 * sc - r), Math.ceil(r * 2), Math.ceil(r * 2)); }
+    }
+  }
+  const cols = ['#6aa040', '#8cc050', '#d8c050', '#f0d870', '#4a8a34'];
+  for (let k = 0; k < 22; k++) {                                           // leaves of the great tree, drifting down the wind, near ones big
+    const near = hsh(k, 9) > 0.7, sp = near ? 1.4 : 0.6 + hsh(k, 1) * 0.5;
+    const fall = (t * sp * 0.6 + hsh(k, 2) * H * 3) % (H + 30) - 15, x = ((hsh(k, 3) * W * 2 + t * sp * 0.9 + Math.sin(t * 0.06 * sp + k) * 18) % (W + 40)) - 20;
+    const spin = Math.sin(t * 0.18 * sp + k * 1.3), s = near ? 3 : 1.5;
+    cx.fillStyle = cols[k % 5];
+    cx.save(); cx.translate(Math.round(x), Math.round(fall)); cx.scale(Math.max(0.25, Math.abs(spin)), 1);
+    cx.beginPath(); cx.ellipse(0, 0, s, s * 0.55, 0.6, 0, Math.PI * 2); cx.fill(); cx.restore();
+  }
+  cx.restore();
+}
+// overlay for the open places: flags and fences, roots arching over the road, snow, shooting stars, crows, wyverns
+function dvOpenMotes(SC, T, o, off) {
+  const cx = DV.cx, W = DV.RW, H = DV.RH, t = DV.t, hh = H / 2, f = 1.25, seed = o.seed || 0;
+  const P = (x, y, z) => [W / 2 + x / z * f * hh, hh + y / z * f * hh, f * hh / z];
+  const fogk = z => Math.min(0.9, Math.max(0, (z - (SC.fog0 ?? 6)) / (SC.fogR ?? 30)));
+  const bS = Math.floor(hsh(seed, 91) * 3) - 1, bend = z => z > 2 ? bS * 0.035 * (z - 2) * (z - 2) : 0;
+  if (SC.flags || SC.roots) {
+    const sp = SC.roots ? 2.6 : 1.3;
+    for (let n = Math.floor((off + 24) / sp); n >= Math.floor(off / sp); n--) {
+      const z = n * sp + hsh(n, seed) * sp * 0.5 - off; if (z < 0.6 || z > 24) continue;
+      if (o.fork && z > 4) continue;
+      if (SC.roots) {                                                      // a root of the great tree arching over the road
+        if (hsh(n * 7 + 13, 5 + seed) < 0.3) continue;
+        if (z < 1.8) continue;
+        const b = bend(z), hgt = 0.35 + hsh(n * 3 + 1, 7 + seed) * 0.5, x0 = -1.5 - hsh(n, 8) * 0.6, x1 = 1.5 + hsh(n, 9) * 0.6, mid = (hsh(n * 5 + 2, 6) - 0.5) * 0.8;
+        const fk = fogk(z), col = mixc(SC.TRUNK[2], SC.hazeC, fk), dk = mixc(SC.TRUNK[1], SC.hazeC, fk), hi = mixc(SC.TRUNK[4], SC.hazeC, fk), moss = mixc(SC.GRASS[3], SC.hazeC, fk);
+        cx.lineCap = 'round';
+        const pts = [];
+        for (let m = 0; m <= 14; m++) { const k = m / 14, x = x0 + (x1 - x0) * k + Math.sin(k * 9 + n) * 0.06, y = 1 - Math.sin(k * Math.PI) ** 0.8 * hgt * (1 + Math.sin(k * 5 + n * 2) * 0.12) - (k < 0.5 ? mid * 0 : 0); pts.push(P(x + b, y, z + Math.sin(k * Math.PI) * 0.15)); }
+        for (const [cc, wmul, dy] of [[dk, 1.15, 0.03], [col, 1, 0], [hi, 0.3, -0.07]]) {
+          cx.strokeStyle = `rgb(${cc})`;
+          for (let m = 0; m < 14; m++) { const k = m / 14, w = (0.24 - Math.sin(k * Math.PI) * 0.09 + Math.sin(k * 23 + n) * 0.02) * wmul; cx.lineWidth = Math.max(1, w * pts[m][2]); cx.beginPath(); cx.moveTo(pts[m][0], pts[m][1] + dy * pts[m][2]); cx.lineTo(pts[m + 1][0], pts[m + 1][1] + dy * pts[m + 1][2]); cx.stroke(); }
+        }
+        cx.fillStyle = `rgb(${moss})`;
+        for (let m = 1; m < 14; m++) if (hsh(n * 3 + m, 20) > 0.55) cx.fillRect(Math.round(pts[m][0] - 0.07 * pts[m][2]), Math.round(pts[m][1] - 0.12 * pts[m][2]), Math.max(1, Math.round(0.14 * pts[m][2])), Math.max(1, Math.round(0.05 * pts[m][2])));
+        continue;
+      }
+      for (let s = -1; s <= 1; s += 2) {                                    // 古戦場: fence posts, broken spears and torn banners
+        const h = hsh(n * 7 + s * 3 + 11, 9 + seed); if (h < 0.3) continue;
+        const x = s * (SC.path + 0.3 + hsh(n * 5 + 1, s + 3) * 1.3) + bend(z), [sx, sy, sc] = P(x, 1, z);
+        if (sx < -20 || sx > W + 20) continue;
+        const fk = fogk(z), wood = mixc([58, 42, 28], SC.hazeC, fk), dark = mixc([30, 22, 16], SC.hazeC, fk);
+        if (h > 0.72) {                                                    // a banner on a pole, torn and waving
+          const ph = sc * (1.3 + hsh(n, s + 5) * 0.4), lean = (hsh(n, s + 6) - 0.5) * 0.25 * sc;
+          cx.strokeStyle = `rgb(${dark})`; cx.lineWidth = Math.max(1, 0.035 * sc); cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(sx + lean, sy - ph); cx.stroke();
+          const fc = mixc(hsh(n, s + 7) > 0.5 ? [120, 30, 26] : [40, 50, 90], SC.hazeC, fk);
+          cx.fillStyle = `rgb(${fc})`; cx.beginPath();
+          const fw = 0.6 * sc, fh = 0.38 * sc, wx = sx + lean, wy = sy - ph;
+          cx.moveTo(wx, wy);
+          for (let m = 0; m <= 4; m++) cx.lineTo(wx + fw * m / 4, wy + Math.sin(t * 0.25 + m + n) * 0.04 * sc * m);
+          for (let m = 4; m >= 0; m--) cx.lineTo(wx + fw * m / 4 - (m === 4 ? 0.1 * sc : 0), wy + fh * (m % 2 ? 0.75 : 1) + Math.sin(t * 0.25 + m + n) * 0.04 * sc * m);
+          cx.fill();
+        } else {                                                           // a leaning fence post or a spear in the ground
+          const ph = sc * (0.35 + hsh(n, s + 8) * 0.35), lean = (hsh(n, s + 9) - 0.5) * 0.4 * sc;
+          cx.strokeStyle = `rgb(${h > 0.55 ? wood : dark})`; cx.lineWidth = Math.max(1, (h > 0.55 ? 0.07 : 0.03) * sc);
+          cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(sx + lean, sy - ph); cx.stroke();
+        }
+      }
+    }
+  }
+  if (SC.snowfall) {                                                       // the blizzard: streaks blown sideways
+    cx.fillStyle = 'rgba(255,255,255,.85)';
+    for (let k = 0; k < 70; k++) {
+      const sp = 1.5 + hsh(k, 1) * 2.5, x = (hsh(k, 2) * W * 2 - t * sp * 2.2 + W * 50) % (W * 1.2) - W * 0.1, y = (hsh(k, 3) * H + t * sp * 1.1) % H;
+      cx.globalAlpha = 0.35 + hsh(k, 4) * 0.6; cx.fillRect(Math.round(x), Math.round(y), sp > 3 ? 3 : 2, 1);
+    }
+    cx.globalAlpha = 1;
+  }
+  if (SC.shooting) {                                                       // a shooting star now and then
+    const ph = t % 70; if (ph < 8) { const k = ph / 8, sx = W * (0.15 + hsh(Math.floor(t / 70), 1) * 0.6), sy = H * (0.05 + hsh(Math.floor(t / 70), 2) * 0.2), x = sx + k * 50, y = sy + k * 18;
+      const g = cx.createLinearGradient(x - 22, y - 8, x, y); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,240,${1 - k * 0.6})`);
+      cx.strokeStyle = g; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x - 22, y - 8); cx.lineTo(x, y); cx.stroke(); }
+  }
+  if (SC.fliers) {                                                         // crows, or wyverns gliding high above
+    for (let k = 0; k < SC.fliers; k++) {
+      const big = SC.wyvern && k === 0, sp = big ? 0.6 : 1 + hsh(k, 1), x = ((hsh(k, 2) * W * 3 + t * sp) % (W * 1.6)) - W * 0.3, y = H * (big ? 0.12 : 0.08 + hsh(k, 3) * 0.2) + Math.sin(t * 0.05 + k) * 3;
+      const s = big ? 9 : 2.5, flap = Math.sin(t * (big ? 0.25 : 0.8) + k) * s * 0.5;
+      cx.strokeStyle = big ? 'rgba(30,24,30,.75)' : '#1a1418'; cx.fillStyle = cx.strokeStyle; cx.lineWidth = big ? 2 : 1;
+      cx.beginPath(); cx.moveTo(x - s * 1.6, y - flap); cx.quadraticCurveTo(x - s * 0.6, y - s * 0.4, x, y); cx.quadraticCurveTo(x + s * 0.6, y - s * 0.4, x + s * 1.6, y - flap); cx.stroke();
+      if (big) { cx.beginPath(); cx.ellipse(x, y + 1, s * 0.45, s * 0.18, 0, 0, Math.PI * 2); cx.fill(); cx.beginPath(); cx.moveTo(x - s * 0.4, y + 1); cx.lineTo(x - s * 1.4, y + 3); cx.stroke(); }
+    }
+  }
+  if (SC.treeLife) { DV.off = off; dvTreeLife(SC, o); }
+  if (SC.motes) {
+    cx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 16; k++) {
+      const x = (hsh(k, 21) * W + t * 0.2 * (k % 2 ? 1 : -1) + Math.sin(t * 0.05 + k) * 8 + W * 9) % W, y = hh * (0.4 + hsh(k, 22) * 1.3) + Math.sin(t * 0.06 + k) * 5, on = Math.sin(t * 0.1 + k * 2.1);
+      if (on > 0) { cx.fillStyle = `rgba(${SC.motes},${on})`; cx.fillRect(Math.round(x), Math.round(y), 1, 1); cx.fillStyle = `rgba(${SC.motes},${on * 0.3})`; cx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); }
+    }
+    cx.globalCompositeOperation = 'source-over';
+  }
+}
+// ---- 建物の組(古代遺跡・古城の地下・王家の地下墓所・沈んだ船): 坑道と同じ骨組み(壁・柱・梁・明かり)に、場所ごとの壁・床・天井
+const dvSkyLight = (x, y, Z) => vnz(x * 0.5 + 3, Z * 0.4) > 0.62 ? (y > 0.9 ? 0.5 : 0.18) : 0;   // sun falling through the broken roof (遺跡)
+function dvHallWall(SC, T, st, Z, y, s, bay, black) {
+  const R = { sh: 0, ramp: T.W, em: 0, c: null };
+  if (st === 'wreck') {                                                    // planks laid along the hull, nails, weed low down
+    const bnd = (y + 2) * 5.5, bi = Math.floor(bnd), bf = bnd - bi, ph = hsh(bi, s + 3), u2 = Z * 0.9 + ph * 3;
+    R.ramp = SC.WOOD; R.sh = Math.round(ph * 1.6 - 0.6) + (bf < 0.1 ? -2 : bf > 0.88 ? 1 : 0) + (Math.abs(u2 - Math.round(u2)) < 0.02 ? -2 : 0);
+    if (Math.abs(u2 - Math.round(u2)) < 0.06 && Math.abs(bf - 0.5) < 0.08) R.sh += 2;               // nail heads
+    if (y > 0.55 && vnz(Z * 2, y * 5) > 1.05 - (y - 0.55) * 1.2) { R.ramp = SC.VINE; R.sh = Math.round(vnz(Z * 7, y * 7) * 2 - 1.5); }
+    return R;
+  }
+  const rowH = st === 'dungeon' ? 0.42 : 0.3, blk = st === 'dungeon' ? 0.85 : 0.62;
+  const row = Math.floor((y + 3) / rowH), fv = (y + 3) / rowH - row, uu = Z / blk + (row & 1) * 0.5 + s * 0.3, fu = uu - Math.floor(uu), id = Math.floor(uu) * 31 + row * 7 + s;
+  if (st === 'crypt') {                                                    // niches cut in the wall, each holding a coffin, an urn or bones
+    const nz = Z / 1.15, ni = Math.floor(nz), nf = nz - ni, rowN = y < -0.12 ? 0 : 1, y0 = rowN ? 0.08 : -0.6, y1 = rowN ? 0.5 : -0.18;
+    if (nf > 0.12 && nf < 0.88 && y > y0 && y < y1) {
+      const kind = hsh(ni, rowN * 7 + s * 3 + 11), lx = (nf - 0.5) / 0.38, ly = (y - y0) / (y1 - y0);
+      if (ly > 0.82 || Math.abs(lx) > 0.92 || ly < 0.06) { R.sh = 1; return R; }                   // the lit lip of the niche
+      if (kind > 0.55 && ly > 0.3) { R.ramp = SC.WOOD; R.sh = -1 + (ly < 0.38 ? 1 : 0) + (Math.abs(lx) < 0.05 ? -1 : 0); return R; }   // coffin end
+      if (kind > 0.3 && kind <= 0.55) { const dx = lx * 1.6, dy = (ly - 0.6) * 2.4; if (dx * dx + dy * dy < 0.5) { R.ramp = SC.BONE; R.sh = (dy < -0.2 ? 1 : 0) - ((Math.abs(dx) - 0.3) ** 2 + (dy - 0.05) ** 2 < 0.02 ? 3 : 0); return R; } }   // a skull
+      if (kind <= 0.3 && Math.abs(lx) < 0.35 && ly > 0.3) { R.ramp = SC.URN; R.sh = Math.round(1 - Math.abs(lx) * 3) + (ly < 0.38 ? 1 : 0); return R; }
+      R.sh = -3 + (ly > 0.7 ? 1 : 0); return R;
+    }
+  }
+  R.sh = (fu < 0.04 || fv < 0.08 ? -2 : fv < 0.2 ? 1 : 0) + Math.round((hsh(id, 3) - 0.5) * 1.6) + (vnz(Z * 6, y * 6) > 0.78 ? -1 : 0);
+  if (st === 'ruins') {
+    if (vnz(Z * 2.2 + s * 9, y * 0.9) + vnz(Z * 8, y * 8) * 0.25 > 0.86 - Math.max(0, -y - 0.3) * 0.25) { R.ramp = SC.VINE; R.sh = Math.round(vnz(Z * 9, y * 9) * 2.4 - 1.3); }   // ivy hanging down the stones
+    else if (hsh(id, 5) > 0.93) R.sh -= 2;                                 // a missing block
+    if (hsh(id, 9) > 0.985) { R.em = 0.7; R.sh += 1; }                     // an old glowing rune
+  }
+  if (st === 'dungeon') {
+    if (y > 0.5 && vnz(Z * 1.5, y * 3) > 0.6) R.sh -= 1;                   // damp near the floor
+    if (Math.abs(Math.sin(Z * 4.1 + s)) > 0.985 && y > -0.3) R.sh -= 1;   // water stains running down
+  }
+  return R;
+}
+function dvHallOpen(SC, T, st, Z, y, v, s, bay, black) {
+  if (st === 'ruins' && y > -0.25 + vnz(Z * 3, 1) * 0.35) return null;   // the lower part of a fallen wall still stands
+  if (st === 'ruins') { const k = dvClamp(-y * 0.5 + 0.3, 0, 1); return y > 0.75 ? mixc(SC.GRASSC || [70, 100, 50], SC.hazeC, 0.4) : mixc(SC.hazeC, SC.SKY[0], k); }   // the wall has fallen: the light outside
+  if (st === 'dungeon') {                                                  // a cell behind iron bars
+    const bu = Z * 7, bf = bu - Math.floor(bu);
+    if (bf < 0.16 || Math.abs(y + 0.75) < 0.03 || Math.abs(y - 0.55) < 0.03) return SC.IRON[dvClamp(Math.round(2 + (bf < 0.06 ? 1 : 0) - Math.abs(y) * 0.8), 0, 5)];
+    return mixc(mixc(T.W[1], black, 0.6), [0, 0, 0], 0.55 + (bay + 0.5) * 0.08);
+  }
+  const dk = 0.6 + 0.3 * Math.min(1, Math.abs(v) * 0.6) + (bay - 0.5) * 0.1;
+  return mixc(mixc(T.W[1], black, 0.5), [0, 0, 0], Math.min(0.92, dk));
+}
+function dvHallFloor(SC, T, st, x, Z, z, bay) {
+  const R = { sh: 0, ramp: T.F, em: 0, c: null };
+  if (st === 'wreck') {
+    if (vnz(x * 0.8 + 4, Z * 0.35) > 0.48) { const rip = Math.sin(Z * 10 + x * 2 + DV.t * 0.3) * 0.5 + 0.5; R.c = mixc(SC.waterC, SC.water2C, dvClamp(rip * 0.6 + (bay + 0.5) * 0.2, 0, 1)); if (hsh(Math.floor(x * 10), Math.floor(Z * 16) + (DV.t >> 2)) > 0.985) R.c = [200, 240, 230]; return R; }
+    const b = x * 5 + 20, bi = Math.floor(b), bf = b - bi, ph = hsh(bi, 5);
+    R.ramp = SC.WOOD; R.sh = Math.round(ph * 1.6 - 0.8) + (bf < 0.1 ? -2 : 0) + (Math.abs(((Z * 0.7 + ph * 5) % 1) - 0.5) < 0.015 ? -2 : 0); return R;
+  }
+  const sz = st === 'crypt' ? 0.45 : 0.62, fu = (x / sz + 50) % 1, fv = (Z / sz + (Math.floor(x / sz + 50) & 1) * 0.5) % 1, id = Math.floor(x / sz + 50) * 17 + Math.floor(Z / sz + (Math.floor(x / sz + 50) & 1) * 0.5);
+  const seam = fu < 0.05 || fv < 0.05;
+  R.sh = (seam ? -2 : 0) + Math.round((hsh(id, 4) - 0.5) * 1.4) + (vnz(x * 7, Z * 7) > 0.75 ? -1 : 0);
+  if (st === 'ruins') { if (seam && vnz(x * 3, Z * 3) > 0.45) { R.ramp = SC.VINE; R.sh = 0; } else if (hsh(id, 8) > 0.9) { R.sh -= 1; if (vnz(x * 5, Z * 5) > 0.55) { R.ramp = SC.VINE; R.sh = 1; } } }
+  if (st === 'dungeon' && vnz(x * 0.9 + 2, Z * 0.7) > 0.64) { R.sh = seam ? -2 : -1 + (Math.sin(Z * 14 + x * 3 + DV.t * 0.3) > 0.7 ? 2 : 0); R.em = 0.12; }   // puddles catching the torchlight
+  if (st === 'crypt') { if (hsh(Math.floor(x * 7), Math.floor(Z * 7)) > 0.985) { R.ramp = SC.BONE; R.sh = 1; } else if (!seam) R.sh += (vnz(x * 2, Z * 2) > 0.6 ? 1 : 0); }
+  return R;
+}
+function dvHallRoof(SC, T, st, x, Z, bay) {
+  const R = { sh: 0, ramp: T.C, c: null };
+  if (st === 'ruins' && vnz(x * 0.5 + 3, Z * 0.4) > 0.62) { R.c = mixc(SC.SKY[1], SC.SKY[0], 0.4 + (bay + 0.5) * 0.1); return R; }   // the roof has fallen in: sky
+  if (st === 'wreck') { const b = Z * 4.5, bf = b - Math.floor(b); R.ramp = SC.WOOD; R.sh = (bf < 0.12 ? -2 : 0) + Math.round(hsh(Math.floor(b), 9) * 1.4 - 1); return R; }
+  const fu = (x * 2.4 + 50) % 1, fv = (Z * 1.6 + (Math.floor(x * 2.4 + 50) & 1) * 0.5) % 1;
+  R.sh = (fu < 0.06 || fv < 0.08 ? -2 : 0) - 1 + Math.round(hsh(Math.floor(x * 2.4 + 50), Math.floor(Z * 1.6)) * 1.2 - 0.4);
+  return R;
+}
+// lights and life of the halls: torches with flames (古城), candles (墓所), swinging lanterns (船), chains, cobwebs, beams of sun (遺跡), the tilt of the ship
+function dvHallMotes(SC, T, o, off) {
+  const cx = DV.cx, W = DV.RW, H = DV.RH, t = DV.t, hh = H / 2, f = 1.25, seed = o.seed || 0, kind = SC.lampKind || 'lantern';
+  if (SC.tilt) {                                                           // the wreck lies over on its side and rocks a little
+    const a = SC.tilt + Math.sin(t * 0.045) * 0.012;
+    cx.save(); cx.translate(W / 2, hh); cx.rotate(a); cx.scale(1.13, 1.13); cx.drawImage(DV.cv, -W / 2, -hh); cx.restore();
+  }
+  for (const l of DV.lamps || []) {
+    if (l.z < 0.4) continue;
+    const sx = W / 2 + l.x / l.z * f * hh, sy = hh + l.y / l.z * f * hh, s = f * hh / l.z;
+    const col = DV.col.z[Math.max(0, Math.min(W - 1, Math.round(sx)))]; if (col < l.z - 0.3) continue;
+    const fl = 1 + Math.sin(t * 0.9 + l.z) * 0.08;
+    cx.globalCompositeOperation = 'lighter';
+    const r = s * (SC.glowR || (kind === 'candle' ? 0.18 : 0.32)) * fl, g = cx.createRadialGradient(sx, sy, 0, sx, sy, r); g.addColorStop(0, kind === 'candle' ? `rgba(255,210,140,${SC.glowA || .5})` : 'rgba(255,170,80,.55)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+    cx.fillStyle = g; cx.fillRect(sx - r, sy - r, r * 2, r * 2);
+    cx.globalCompositeOperation = 'source-over';
+    if (kind === 'torch') {                                                // an iron bracket, the stick and a living flame
+      cx.fillStyle = '#1a1210'; cx.fillRect(Math.round(sx - s * 0.02), Math.round(sy), Math.max(1, Math.round(s * 0.04)), Math.max(2, Math.round(s * 0.2)));
+      for (let m = 0; m < 3; m++) { const hg = s * (0.13 + 0.05 * Math.sin(t * 1.4 + m * 2 + l.z)) * (1 - m * 0.25), w2 = s * (0.045 - m * 0.01); cx.fillStyle = ['#c83a10', '#ff8a20', '#ffe080'][m]; cx.beginPath(); cx.moveTo(sx - w2, sy); cx.lineTo(sx + w2, sy); cx.lineTo(sx + Math.sin(t * 0.8 + m) * s * 0.015, sy - hg); cx.fill(); }
+    } else if (kind === 'candle') {
+      const ww = Math.max(1, Math.round(s * 0.025)), wh = Math.max(2, Math.round(s * 0.08));
+      cx.fillStyle = '#d8d0b8'; cx.fillRect(Math.round(sx - ww / 2), Math.round(sy), ww, wh);
+      cx.fillStyle = (t + Math.round(l.z * 3)) % 7 < 5 ? '#ffe8a0' : '#ffc060'; cx.fillRect(Math.round(sx - ww / 2), Math.round(sy - Math.max(1, s * 0.04)), ww, Math.max(1, Math.round(s * 0.04)));
+    } else {
+      cx.fillStyle = '#2a1a0c'; cx.fillRect(Math.round(sx - 0.5), Math.round(sy - s * 0.14), 1, Math.max(1, Math.round(s * 0.08)));
+      cx.fillStyle = '#fff0b0'; const lw = Math.max(1, Math.round(s * 0.05)), lh = Math.max(2, Math.round(s * 0.07)); cx.fillRect(Math.round(sx - lw / 2), Math.round(sy - lh / 2), lw, lh);
+    }
+  }
+  if (SC.chains) for (let n = 0; n < 5; n++) {                             // chains hanging from the vault, swaying
+    const z = 1.6 + n * 2.1 + hsh(n, seed) * 0.8, x = (hsh(n, seed + 1) - 0.5) * SC.w * 1.4, len = 0.4 + hsh(n, 3) * 0.6, s = f * hh / z, sx = W / 2 + x * s, sy = hh - SC.ch * s;
+    if (DV.col.z[Math.max(0, Math.min(W - 1, Math.round(sx)))] < z - 0.3) continue;
+    const sw = Math.sin(t * 0.1 + n) * 0.05 * s, fk = Math.min(0.85, Math.max(0, (z - 4) / 9)), col = mixc(SC.IRON[2], T.FOG, fk), hi = mixc(SC.IRON[4], T.FOG, fk);
+    for (let m = 0; m < len * 12; m++) { const k = m / (len * 12), lx = sx + sw * k * k, ly = sy + k * len * s; cx.fillStyle = `rgb(${m % 2 ? col : hi})`; cx.fillRect(Math.round(lx - (m % 2 ? 0 : s * 0.012)), Math.round(ly), Math.max(1, Math.round(s * (m % 2 ? 0.015 : 0.03))), Math.max(1, Math.round(s * 0.04))); }
+  }
+  if (SC.webs) {                                                           // cobwebs in the corners of the vault
+    cx.strokeStyle = 'rgba(220,220,210,.35)'; cx.lineWidth = 1;
+    for (const sd of [-1, 1]) { const ox = sd < 0 ? 0 : W, oy = 0, r = W * 0.16; cx.beginPath(); for (let m = 0; m <= 5; m++) { const a = (m / 5) * Math.PI / 2, dx = Math.cos(a) * r * -sd * -1, dy = Math.sin(a) * r * 0.8; cx.moveTo(ox, oy); cx.lineTo(ox - sd * Math.abs(dx), oy + dy); } for (let q = 1; q <= 3; q++) { const rr = r * q / 3.4; cx.moveTo(ox - sd * rr, oy); for (let m = 1; m <= 5; m++) { const a = (m / 5) * Math.PI / 2; cx.lineTo(ox - sd * Math.cos(a) * rr * (0.9 + 0.1 * Math.sin(m * 3)), oy + Math.sin(a) * rr * 0.8); } } cx.stroke(); }
+  }
+  if (SC.shafts) {                                                         // beams of sun through the gaps in the roof
+    cx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < SC.shafts; k++) {
+      const x0 = W * (0.15 + hsh(k, seed + 7) * 0.7), a = (SC.shaftA ?? 0.08) + 0.03 * Math.sin(t * 0.06 + k * 2), wdt = 8 + hsh(k, 2) * 14, sl = SC.shaftSlant ?? 0.25;
+      const g = cx.createLinearGradient(x0, 0, x0 + H * sl, H); g.addColorStop(0, `rgba(${SC.shaftC || '255,240,190'},${a})`); g.addColorStop(1, `rgba(${SC.shaftC || '255,240,190'},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.moveTo(x0, 0); cx.lineTo(x0 + wdt, 0); cx.lineTo(x0 + wdt * 1.6 + H * sl, H); cx.lineTo(x0 + H * sl, H); cx.fill();
+    }
+    cx.globalCompositeOperation = 'source-over';
+  }
+  cx.fillStyle = SC.dustC || 'rgba(255,220,170,.5)';
+  for (let k = 0; k < (SC.dustN ?? 14); k++) {                             // dust (or bubbles of drip) drifting in the air
+    const x = (hsh(k, 8) * W + t * (0.15 + hsh(k, 9) * 0.2) * (k % 2 ? 1 : -1) + W * 4) % W, y = (hsh(k, 10) * H * 0.8 + Math.sin(t * 0.05 + k) * 6 + t * (SC.dustFall ?? 0.08)) % H;
+    if ((t + k * 3) % 11 < 8) cx.fillRect(Math.round(x), Math.round(y), 1, SC.dustFall > 0.5 ? 2 : 1);
+  }
+}
+// the skin of one trunk: e = -1..1 across it, y = height (1 is the ground), root = 0..1 in the spread foot
+function dvBark(SC, e, y, id, root, bay) {
+  const birch = id !== 999 && hsh(id, 21) > 1 - (SC.birchP ?? 0.16), L = SC.sun * (0.92 + hsh(id, 23) * 0.16);
+  let sh = Math.round(1.3 - Math.abs(e + 0.4) * 2.3);                      // round, lit from the upper left
+  if (Math.abs(e) > 0.86) sh -= 1;                                          // dark rim
+  if (y < -1.2) sh -= 1; if (y < -1.9) sh -= 1;                             // the shade under the leaves
+  if (root > 0) sh -= root > 0.6 ? 1 : 0;
+  if (birch) {
+    const fy = y * 7 + hsh(Math.floor(e * 3 + 9), id) * 3;
+    if (hsh(Math.floor(e * 3 + 9), Math.floor(fy) + id) > 0.78 && fy - Math.floor(fy) < 0.35) sh -= 3;   // black dashes on the white bark
+    return dvBand(SC.BIRCH, L, sh, bay);
+  }
+  const n = vnz(e * 4.5 + id * 3.1, y * 0.8 + e * 0.4);
+  if (n < 0.33) sh -= 1; else if (n > 0.78) sh += 1;                        // long ridges and furrows of the bark
+  const ky = hsh(id, 5) * 2 - 1.4;
+  if ((e - 0.1) * (e - 0.1) * 3 + (y - ky) * (y - ky) * 28 < 0.06) sh -= 2; // a knot hole
+  if ((y > 0.55 || root > 0) && vnz(e * 4 + id, y * 9) > 1.2 - (y - 0.55) * 2.2) return dvBand(SC.GRASS, SC.sun * 0.75, sh - 1, bay);   // moss at the foot
+  if (hsh(id, 9) > 0.6 && vnz(e * 3 + id, y * 1.7) > 0.6 + (e + 1) * 0.08) return dvBand(SC.LEAF, L, sh, bay);                          // ivy climbing
+  return dvBand(SC.TRUNK, L, sh, bay);
+}
+// ---- 坑道: 掘ったままの岩の壁、支え木の柱と梁、床のレール、柱に吊ったランプの明かり
+function dvMine(SC, T, off, o) {
+  const W = DV.RW, H = DV.RH, hh = H / 2, f = 1.25, d = DV.img.data, seed = o.seed || 0, fork = o.fork, home = o.home;
+  const bS = fork || home ? 0 : Math.floor(hsh(seed, 91) * 3) - 1, bend = z => bS * 0.05 * Math.max(0, z - 2.2) ** 2;
+  const st = SC.st || 'mine', t = DV.t;
+  const wAt0 = Z => SC.w * (1 + (vnz(Z * 0.9 + seed * 1.7, 3) - 0.5) * (SC.wv ?? 0.28));
+  const WT = new Float32Array(330); for (let q = 0; q < 330; q++) WT[q] = wAt0(off + q * 0.05);
+  const wAt = Z => { const q = (Z - off) / 0.05; return q >= 0 && q < 329 ? WT[q | 0] : wAt0(Z); };
+  const isOpen = (Z, s) => { const seg = Math.floor(Z / 3.2), fr = Z / 3.2 - seg; return fr > 0.5 && fr < 0.85 && hsh(seg + seed * 13, s * 7 + 3) > 0.6; };
+  const FS = SC.fs ?? 2.4, F0 = 1.1 + hsh(seed, 5) * 1.2, ch = SC.ch, PW = SC.pw ?? 0.17, PD = SC.pd ?? 0.09, zEnd = fork ? 5.6 : home ? 6.8 : 14;
+  // frames (posts + beam) and their lamps, in view space
+  const frames = [];
+  for (let n = Math.floor((off - F0) / FS); n <= Math.floor((off + 14 - F0) / FS); n++) {
+    const Zp = F0 + n * FS, zp = Zp - off; if (zp < (SC.near ?? 1.1) || zp > zEnd - 1) continue;
+    const w = wAt(Zp), b = bend(zp), every = SC.lampEvery ?? 2;
+    frames.push({ zp, w, b, L: !isOpen(Zp, -1) && !(SC.broken && hsh(n, 61) < SC.broken), R: !isOpen(Zp, 1) && !(SC.broken && hsh(n, 62) < SC.broken), lamp: SC.noLamp ? 0 : (n % every === 0) ? (hsh(n, 77) > 0.5 ? 1 : -1) : 0, n });
+  }
+  const lamps = frames.filter(F => F.lamp).flatMap(F => SC.lampBoth ? [F, { ...F, lamp: -F.lamp }] : [F]).map(F => ({ x: F.lamp * (F.w - (SC.lampIn ?? 0.32)) + F.b + (SC.swing ? Math.sin(t * 0.12 + F.n) * 0.08 : 0), y: SC.lampY ?? -0.42, z: F.zp - (SC.lampFront ?? 0), s: F.lamp }));
+  if (fork) lamps.push({ x: 0, y: -0.35, z: zEnd - 0.5 });
+  DV.lamps = lamps;
+  const cz = DV.col.z, cs = DV.col.s || (DV.col.s = new Int8Array(W)), ck = DV.col.k || (DV.col.k = new Int8Array(W)), cf = DV.col.f || (DV.col.f = new Float32Array(W));
+  for (let px = 0; px < W; px++) {
+    const u = (px + 0.5 - W / 2) / hh, k = u / f;
+    let z = 0.25, lo = 0.25, hit = 99, side = 0;
+    for (; z < zEnd; z += 0.16) { const x = k * z - bend(z); if (Math.abs(x) > wAt(z + off)) { hit = z; side = x < 0 ? -1 : 1; break; } lo = z; }
+    if (hit < 99) { let a = lo, b2 = hit; for (let s = 0; s < 7; s++) { const m = (a + b2) / 2, x = k * m - bend(m); if (Math.abs(x) > wAt(m + off)) b2 = m; else a = m; } hit = b2; }
+    let kind = hit < 99 && isOpen(hit + off, side) ? 2 : 1;           // 1 rock wall, 2 a side passage, 3 post front, 4 post side
+    let face = 0;
+    for (const F of frames) for (let s = -1; s <= 1; s += 2) {
+      if (s < 0 ? !F.L : !F.R) continue;
+      const xin = s * (F.w - PW) + F.b, xout = s * (F.w + 0.05) + F.b, z0 = F.zp - PD, z1 = F.zp + PD;
+      const x0 = k * z0;
+      if ((x0 - xin) * s > 0 && (x0 - xout) * s < 0 && z0 < hit) { hit = z0; kind = 3; side = s; face = (x0 - xin) / (xout - xin); }
+      else if (k * s > 0) { const zs = xin / k; if (zs > z0 && zs < z1 && zs < hit) { hit = zs; kind = 4; side = s; face = (zs - z0) / (PD * 2); } }
+    }
+    cz[px] = hit; cs[px] = side; ck[px] = kind; cf[px] = face;
+  }
+  const LA = []; for (const l of lamps) LA.push(l.x, l.y, l.z);
+  const lampAt = (x, y, z) => { let s = 0; for (let q = 0; q < LA.length; q += 3) { const dx = x - LA[q], dy = y - LA[q + 1], dz = z - LA[q + 2]; s += 1 / (1 + (SC.lampFall ?? 2.4) * (dx * dx + dy * dy + dz * dz)); } return s; };
+  const flick = 1 + Math.sin(DV.t * 0.9) * 0.05 + Math.sin(DV.t * 2.3) * 0.03;
+  const black = T.FOG;
+  for (let py = o.y0 || 0; py < H; py += o.ys) {
+    const v = (py + 0.5 - hh) / hh;
+    const zF = v > 0 ? f / v : 1e9, zC = v < 0 ? f * ch / -v : 1e9, zB = v < 0 ? f * (ch - 0.15) / -v : 1e9;
+    const RB = v < 0 && !SC.noBeam ? frames.filter(F => { const y0 = v * (F.zp - 0.1) / f; return (y0 > -ch && y0 < -ch + 0.15) || Math.abs(zB - F.zp) < 0.1; }) : [];
+    for (let px = 0; px < W; px++) {
+      const i = (py * W + px) * 4, bay = BAYER[(py & 3) * 4 + (px & 3)], u = (px + 0.5 - W / 2) / hh;
+      let z = Math.min(cz[px], zEnd), surf = cz[px] < zEnd ? ck[px] : 1;
+      if (zF < z) { z = zF; surf = 5; }
+      if (zC < z) { z = zC; surf = 6; }
+      for (let q = 0; q < RB.length; q++) { const F = RB[q];                                 // beams under the roof
+        const y0 = v * (F.zp - 0.1) / f;
+        if (F.zp - 0.1 < z && y0 > -ch && y0 < -ch + 0.15) { z = F.zp - 0.1; surf = 7; break; }
+        if (zB < z && Math.abs(zB - F.zp) < 0.1) { z = zB; surf = 8; break; }
+      }
+            const x = u * z / f, y = v * z / f, Z = z + off;
+      let c, sh = 0, em = 0, ramp = T.W;
+      if (z >= zEnd && surf < 5) {                  // far end: the shaft goes on into the dark, or splits, or there is daylight
+        z = zEnd; const ex = u * zEnd / f - bend(zEnd), ey = v * zEnd / f;
+        if (home && Math.abs(ex) < 0.42 && ey > -0.62 - (0.42 - Math.abs(ex)) * 0.6) { c = dvHomeLight(ex, ey, bay, black); dvPx(d, i, c, black, 0, null, 0); continue; }
+        if (fork && !(Math.abs(Math.abs(ex) - 0.5) < 0.3 && ey > -0.6)) { sh = rock(ex + 50, ey); ramp = T.W; }
+        else { d[i] = black[0] * 0.6; d[i + 1] = black[1] * 0.6; d[i + 2] = black[2] * 0.6; d[i + 3] = 255; continue; }
+      } else if (surf === 1) {
+        if (st === 'mine') { sh = rock(Z * 1.5 + cs[px] * 5, y * 1.5); if (hsh(Math.floor(Z * 16), Math.floor(y * 16) + cs[px] * 3) > 0.99) { em = 1; sh += 1; } }
+        else { const r = dvHallWall(SC, T, st, Z, y, cs[px], bay, black); if (r.c) { dvPx(d, i, r.c, black, dvClamp((z - 4) / 9, 0, 0.9), null, 0); if (home) dvHomeSpill(d, i, px, py, W, hh); continue; } sh = r.sh; ramp = r.ramp; em = r.em; }
+      }
+      else if (surf === 2 && st !== 'mine' && (c = dvHallOpen(SC, T, st, Z, y, v, cs[px], bay, black))) { }
+      else if (surf === 2 && st === 'ruins') { const r = dvHallWall(SC, T, st, Z, y, cs[px], bay, black); sh = r.sh - (y < 0.1 + vnz(Z * 3, 1) * 0.35 ? 1 : 0); ramp = r.ramp; }
+      else if (surf === 2) { const dk = 0.55 + 0.3 * Math.min(1, Math.abs(v) * 0.6) + (bay - 0.5) * 0.1; c = mixc(mixc(T.W[1], black, 0.5), [0, 0, 0], Math.min(0.92, dk)); }
+      else if ((surf === 3 || surf === 4) && SC.stonePost) { ramp = T.W; const g = surf === 3 ? cf[px] : 0.2; sh = (surf === 4 ? -1 : 0) + (g < 0.15 ? 1 : 0) + (Math.abs(((y * 2.2) % 1 + 1) % 1 - 0.5) > 0.46 ? -2 : 0) + (y < -ch + 0.25 || y > 0.8 ? 1 : 0) + Math.round((vnz(g * 3 + cs[px], y * 4) - 0.5) * 1.4); }
+      else if (surf === 3 || surf === 4) { ramp = SC.WOOD; const g = surf === 3 ? cf[px] : 0.2; sh = (surf === 4 ? -1 : 0) + (Math.abs(((y * 3.5 + g * 0.6) % 1 + 1) % 1 - 0.5) < 0.08 ? -1 : 0) + (g < 0.12 ? 1 : 0); }
+      else if (surf === 5 && st !== 'mine') { const r = dvHallFloor(SC, T, st, x - bend(z), Z, z, bay); if (r.c) c = r.c; else { sh = r.sh; ramp = r.ramp; em = r.em; } }
+      else if (surf === 5) {
+        const xr0 = x - bend(z), xr = fork && z > 4.2 ? Math.abs(xr0) - (z - 4.2) * 0.42 : xr0;
+        if (Math.abs(Math.abs(xr) - 0.33) < 0.028) { sh = 3; }
+        else if (((Z * 2.6) % 1) < 0.18 && Math.abs(xr) < 0.46) { ramp = SC.WOOD; sh = -1; }
+        else { ramp = T.F; sh = Math.round(vnz(xr * 6, Z * 6) * 1.6 - 1.1) + (hsh(Math.floor(xr * 14), Math.floor(Z * 12)) > 0.96 ? 1 : 0); }
+      }
+      else if (surf === 6 && st !== 'mine') { const r = dvHallRoof(SC, T, st, x - bend(z), Z, bay); if (r.c) c = r.c; else { sh = r.sh; ramp = r.ramp; } }
+      else if (surf === 6) { ramp = T.C; sh = rock(x * 1.5 + 20, Z * 1.5) - 1; }
+      else { ramp = SC.stonePost ? T.W : SC.WOOD; sh = surf === 7 ? 0 : -1; if (Math.abs(((x * (SC.stonePost ? 3 : 2.2)) % 1 + 1) % 1 - 0.5) < 0.05) sh -= 1; }
+      if (!c) {
+        const lp = lampAt(x, y, z) * flick;
+        const L = (SC.amb ?? 0.32) * T.light / (1 + (SC.ambFall ?? 0.35) * z) + lp * (SC.lampStr ?? 0.95) + (SC.sky && surf !== 6 ? dvSkyLight(x, y, Z) : 0);
+        c = dvBand(ramp, L, sh, bay);
+        if (em) c = mixc(c, SC.glowC || [255, 210, 120], Math.min(0.75, em * 0.75));
+        const fz = dvClamp((z - 4) / 9, 0, 0.9);
+        dvPx(d, i, c, black, fz, SC.lampC || [255, 170, 90], Math.min(0.4, lp * 0.32));
+      } else dvPx(d, i, c, black, 0, null, 0);
+      if (home) dvHomeSpill(d, i, px, py, W, hh);
+    }
+  }
+}
+// while walking only every other row is worked out, and copied down (the motion hides it; a walking frame costs half)
+function dvDupRows() { const d = DV.img.data, R = DV.RW * 4; for (let py = 0; py + 1 < DV.RH; py += 2) d.copyWithin((py + 1) * R, py * R, (py + 1) * R); }
+function dvHomeSpill(d, i, px, py, W, hh) {
+  const hx = (px + 0.5 - W / 2) / hh, hy = (py + 0.5 - hh) / hh - 0.04, hd = Math.sqrt(hx * hx * 1.2 + hy * hy), hl = Math.max(0, 1 - hd / 0.7);
+  if (hl > 0) { const k = hl * hl * 0.5; d[i] += (255 - d[i]) * k; d[i + 1] += (226 - d[i + 1]) * k; d[i + 2] += (170 - d[i + 2]) * k; }
+}
+// the forests' own living things: eyes in the dark (狼の森), fireflies (月影の森), reeds and drifting mist (霧の湿地)
+function dvForestMotes(SC, o, off) {
+  const cx = DV.cx, W = DV.RW, H = DV.RH, t = DV.t, hh = H / 2, f = 1.25, seed = o.seed || 0;
+  if (SC.reeds) {                                                          // tufts of reeds standing in the water, far ones first
+    cx.lineCap = 'butt';
+    for (let n = 40; n >= 0; n--) {
+      const Z = Math.floor(off / 0.45) * 0.45 + n * 0.45, z = Z - off + hsh(n + seed, 3) * 0.3; if (z < 0.5 || z > 16) continue;
+      for (let s = -1; s <= 1; s += 2) {
+        if (hsh(Math.round(Z / 0.45), s + 7) < 0.45) continue;
+        const x = s * (0.75 + hsh(Math.round(Z / 0.45), s + 9) * 1.8), sx = W / 2 + x / z * f * hh, sy = hh + 1 / z * f * hh, sc = f * hh / z;
+        const bx = Math.round(sx); if (bx < 0 || bx >= W || DV.col.z[bx] < z - 0.2) continue;
+        const fk = Math.min(0.9, Math.max(0, (z - 1.5) / 10)), col = mixc([46, 56, 30], SC.hazeC, fk), head = mixc([70, 46, 24], SC.hazeC, fk);
+        cx.strokeStyle = `rgb(${col})`; cx.lineWidth = Math.max(1, sc * 0.018);
+        cx.beginPath();
+        for (let m = 0; m < 6; m++) { const hgt = (0.35 + hsh(n * 7 + m, s) * 0.45) * sc, lean = (hsh(n * 5 + m, s + 2) - 0.5) * 0.3 * sc + Math.sin(t * 0.1 + n + m) * 0.02 * sc, bx2 = sx + (m - 2.5) * sc * 0.04; cx.moveTo(bx2, sy); cx.lineTo(bx2 + lean, sy - hgt); }
+        cx.stroke();
+        cx.fillStyle = `rgb(${head})`;
+        for (let m = 0; m < 2; m++) { const hgt = (0.6 + hsh(n, m + s) * 0.2) * sc, bx2 = sx + (m * 2 - 1) * sc * 0.06; cx.fillRect(Math.round(bx2 - sc * 0.015), Math.round(sy - hgt), Math.max(1, Math.round(sc * 0.03)), Math.max(2, Math.round(sc * 0.09))); }
+      }
+    }
+  }
+  if (SC.mist) {                                                           // slow bands of fog drifting across
+    for (let k = 0; k < 6; k++) {
+      const y = hh + (hsh(k, 5) * 0.5 - 0.05) * hh, x = ((hsh(k, 6) * W * 2 + t * (0.3 + hsh(k, 7) * 0.4)) % (W * 2)) - W * 0.5, w = W * (0.5 + hsh(k, 8) * 0.5);
+      const g = cx.createRadialGradient(x, y, 0, x, y, w / 2); g.addColorStop(0, 'rgba(200,212,204,.22)'); g.addColorStop(1, 'rgba(200,212,204,0)');
+      cx.save(); cx.translate(x, y); cx.scale(1, 0.18); cx.translate(-x, -y); cx.fillStyle = g; cx.fillRect(x - w / 2, y - w / 2, w, w); cx.restore();
+    }
+  }
+  if (SC.eyes) {                                                           // eyes watching from the dark between the trunks
+    for (let k = 0; k < 4; k++) {
+      const ex = Math.round(W * (0.08 + hsh(k, seed + 3) * 0.84)), ey = Math.round(hh + (hsh(k, seed + 4) * 0.25 - 0.05) * hh);
+      if (DV.col.z[ex] < 7 || DV.col.z[ex + 3] < 7) continue;
+      const ph = (t + k * 29) % 60; if (ph > 44 || (ph > 20 && ph < 22)) continue;   // they blink, and look away now and then
+      cx.fillStyle = k % 2 ? '#ffd040' : '#ff5a30'; cx.fillRect(ex, ey, 1, 1); cx.fillRect(ex + 3, ey, 1, 1);
+      cx.globalAlpha = 0.35; cx.fillRect(ex - 1, ey, 3, 1); cx.fillRect(ex + 2, ey, 3, 1); cx.globalAlpha = 1;
+    }
+  }
+  if (SC.fireflies) {
+    cx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 14; k++) {
+      const x = (hsh(k, 11) * W + Math.sin(t * 0.04 + k) * 18 + t * 0.2 * (k % 2 ? 1 : -1) + W * 9) % W, y = hh + (hsh(k, 12) * 0.9 - 0.3) * hh + Math.sin(t * 0.07 + k * 2) * 6;
+      const on = Math.sin(t * 0.15 + k * 1.7); if (on < 0) continue;
+      const g = cx.createRadialGradient(x, y, 0, x, y, 4); g.addColorStop(0, `rgba(200,255,140,${0.6 * on})`); g.addColorStop(1, 'rgba(200,255,140,0)');
+      cx.fillStyle = g; cx.fillRect(x - 4, y - 4, 8, 8); cx.fillStyle = `rgba(240,255,200,${on})`; cx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+    cx.globalCompositeOperation = 'source-over';
+  }
+}
+// things that move on top of the scene, drawn every tick (leaves, light shafts, dust in the lamp light)
+function dvMotes(SC, T, off, o) {
+  const cx = DV.cx, W = DV.RW, H = DV.RH, t = DV.t, hh = H / 2, f = 1.25;
+  cx.save();
+  if (SC.kind === 'forest') {
+    const TS = DV.trunks || [];
+    cx.lineCap = 'round';
+    for (let q = TS.length - 4; q >= 0; q -= 4) {                          // boughs reaching up into the leaves, far ones first
+      const zt = TS[q], xt = TS[q + 1], r = TS[q + 2], id = TS[q + 3]; if (zt > (SC.bare ? 15 : 8) || zt < 0.6) continue;
+      const sx = W / 2 + xt / zt * f * hh, bx = Math.round(sx); if (bx < 0 || bx >= W || DV.col.z[bx] < zt - r - 0.3) continue;
+      const fogk = Math.min(0.85, Math.max(0, (zt - 6) / 18)), sc = f * hh / zt;
+      const col = mixc(mixc(SC.TRUNK[1], SC.TRUNK[2], 0.5), SC.hazeC, fogk);
+      for (let b = 0; b < (SC.bare ? 3 : 2); b++) {
+        if (hsh(id, 31 + b) < (SC.bare ? 0.2 : 0.45)) continue;
+        const top = id === 999 ? -2.2 : -1.3 - hsh(id, 44) * 1.4, dir = (hsh(id, 33 + b) < 0.5 ? -1 : 1), y0 = SC.bare ? top + 0.15 + b * 0.25 : -1.0 - hsh(id, 35 + b) * 0.7, len = (0.5 + hsh(id, 37 + b) * 0.6) * (SC.bare ? 0.8 : 1);
+        const x0 = sx + dir * r * 0.5 * sc, py0 = hh + y0 * sc, x1 = x0 + dir * len * sc, py1 = hh + (y0 - len * 0.9) * sc;
+        cx.strokeStyle = `rgb(${col})`; cx.lineWidth = Math.max(1, Math.min(r, 0.22) * 0.55 * sc);
+        cx.beginPath(); cx.moveTo(x0, py0); cx.quadraticCurveTo(x0 + dir * len * sc * 0.6, py0 - len * 0.2 * sc, x1, py1); cx.stroke();
+        if (SC.bare) { cx.lineWidth = Math.max(1, r * 0.25 * sc); cx.beginPath(); cx.moveTo(x1, py1); cx.lineTo(x1 + dir * len * sc * 0.35, py1 - len * sc * 0.15); cx.moveTo((x0 + x1) / 2, (py0 + py1) / 2); cx.lineTo((x0 + x1) / 2 - dir * len * sc * 0.15, (py0 + py1) / 2 - len * sc * 0.45); cx.stroke(); continue; }   // bare twigs
+        const lr = Math.max(1.5, 0.13 * sc);                                 // a clump of leaves: small blobs in three shades, darker below
+        for (let m = 0; m < 7; m++) { const ax = x1 + (hsh(id, 50 + m + b * 9) - 0.5) * lr * 5, ay = py1 + (hsh(id, 60 + m + b * 9) - 0.6) * lr * 3.2;
+          cx.fillStyle = `rgb(${mixc(SC.LEAF[ay > py1 ? 1 : m % 2 ? 2 : 3], SC.hazeC, fogk)})`; cx.beginPath(); cx.arc(Math.round(ax), Math.round(ay), lr * (0.8 + hsh(id, 70 + m) * 0.6), 0, Math.PI * 2); cx.fill(); }
+      }
+    }
+    cx.globalCompositeOperation = 'lighter';
+    const shc = SC.shaft ?? '255,248,200';
+    if (shc) for (let k = 0; k < 3; k++) {                                // shafts of sunlight through the leaves
+      const x0 = W * (0.18 + 0.32 * k + 0.05 * Math.sin(k * 7 + (o.seed || 0))), a = 0.05 + 0.03 * Math.sin(t * 0.05 + k * 2);
+      const g = cx.createLinearGradient(x0, 0, x0 + 40, H); g.addColorStop(0, `rgba(${shc},${a})`); g.addColorStop(1, `rgba(${shc},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.moveTo(x0, 0); cx.lineTo(x0 + 16, 0); cx.lineTo(x0 + 56, H); cx.lineTo(x0 + 24, H); cx.fill();
+    }
+    cx.globalCompositeOperation = 'source-over';
+    dvForestMotes(SC, o, off);
+    const cols = SC.leaves ? ['#5a4a3a', '#4a5a40', '#6a4a30'] : ['#c8a040', '#a8c050', '#d88a3a'];
+    if (!SC.night && !SC.bare) for (let k = 0; k < 9; k++) {                                          // falling leaves
+      const ph = (t * (0.6 + hsh(k, 1) * 0.5) + hsh(k, 2) * H * 2) % (H + 20) - 10;
+      const x = (hsh(k, 3) * W + Math.sin(t * 0.08 + k) * 14 + off * (k % 3 - 1) * 20 + W) % W;
+      cx.fillStyle = cols[k % 3]; cx.fillRect(Math.round(x), Math.round(ph), (t + k) % 8 < 4 ? 2 : 1, 1);
+    }
+  } else if (SC.kind === 'cave') { dvCaveMotes(SC, T, o, off);
+  } else if (SC.kind === 'open') { dvOpenMotes(SC, T, o, off);
+  } else if (SC.kind === 'mine' && SC.st) { dvHallMotes(SC, T, o, off);
+  } else if (SC.kind === 'mine') {
+    for (const l of DV.lamps || []) {                                      // the lamps themselves, with a soft halo
+      if (l.z < 0.4) continue;
+      const sx = W / 2 + l.x / l.z * f * hh, sy = hh + l.y / l.z * f * hh, s = f * hh / l.z;
+      const col = DV.col.z[Math.max(0, Math.min(W - 1, Math.round(sx)))]; if (col < l.z - 0.3) continue;
+      const fl = 1 + Math.sin(t * 0.9 + l.z) * 0.08;
+      cx.globalCompositeOperation = 'lighter';
+      const r = s * 0.3 * fl, g = cx.createRadialGradient(sx, sy, 0, sx, sy, r); g.addColorStop(0, 'rgba(255,190,100,.55)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+      cx.fillStyle = g; cx.fillRect(sx - r, sy - r, r * 2, r * 2);
+      cx.globalCompositeOperation = 'source-over';
+      cx.fillStyle = '#2a1a0c'; cx.fillRect(Math.round(sx - 0.5), Math.round(sy - s * 0.12), 1, Math.max(1, Math.round(s * 0.06)));
+      cx.fillStyle = '#fff0b0'; const lw = Math.max(1, Math.round(s * 0.05)), lh = Math.max(2, Math.round(s * 0.07));
+      cx.fillRect(Math.round(sx - lw / 2), Math.round(sy - lh / 2), lw, lh);
+    }
+    cx.fillStyle = 'rgba(255,220,170,.5)';
+    for (let k = 0; k < 14; k++) {                                         // dust drifting in the air
+      const x = (hsh(k, 8) * W + t * (0.15 + hsh(k, 9) * 0.2) * (k % 2 ? 1 : -1) + W * 4) % W, y = (hsh(k, 10) * H * 0.8 + Math.sin(t * 0.05 + k) * 6 + t * 0.08) % H;
+      if ((t + k * 3) % 11 < 8) cx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+  }
+  cx.restore();
 }
 // sprite on the floor at depth z (scale 1 at about 2.4 units)
 function dvSprite(spr, z, o = {}) {
@@ -13654,7 +14597,9 @@ function dvFrame(ts) {
   const p = Math.min(1, (ts - A.t0) / Math.max(1, A.dur)), walking = p < 1 && A.dur > 0;
   const sinceShow = ts - A.t0 - A.dur;
   const off = walking ? (A.back ? -p : p) * 2.2 : 0;
-  dvCorridor(T, off, { zEnd: 7.5 - (walking ? 0 : 0) + (walking && !A.back ? -p * 0 : 0), fork: !walking && L.k === 'fork', seed: d ? Math.floor(d.i / 1) + d.area.length : 0, home: !walking && L.k === 'home' && !wiped });
+  DV.cx.setTransform(1, 0, 0, 1, 0, 0);
+  dvCorridor(T, off, { area, zEnd: 7.5 - (walking ? 0 : 0) + (walking && !A.back ? -p * 0 : 0), fork: !walking && L.k === 'fork', seed: d ? Math.floor(d.i / 1) + d.area.length : 0, home: !walking && L.k === 'home' && !wiped });
+  DV.cx.setTransform(DV.RW / DV.W, 0, 0, DV.RH / DV.H, 0, 0);   // No.420: 重ね絵は 192×108 の座標のまま
   // bob while walking
   if (walking) { DV.cx.drawImage(DV.cv, 0, Math.round(Math.sin(p * Math.PI * 2) * 1), DV.W, DV.H); }
   else if (d || (G && G.diveLast)) {
@@ -13705,6 +14650,7 @@ function dvFrame(ts) {
   const g = DV.cx.createRadialGradient(DV.W / 2, DV.H / 2, DV.H * 0.45, DV.W / 2, DV.H / 2, DV.W * 0.62);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
   DV.cx.fillStyle = g; DV.cx.fillRect(0, 0, DV.W, DV.H);
+  DV.cx.setTransform(1, 0, 0, 1, 0, 0);
   for (const o of DV.outs) { if (!o.isConnected) { DV.outs.delete(o); continue; } const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(DV.cv, 0, 0, o.width, o.height); }
 }
 // クラウド: the blow takes the colour of the weapon's metal (L.wc), so a better sword is seen, not only counted
@@ -21784,7 +22730,7 @@ function renderDive() {
   el.classList.toggle('wait', wait);
   el.classList.toggle('back', !d);
   if (!el.querySelector('canvas')) {
-    el.innerHTML = `<button class="dw-view" data-act="dvview" aria-label="探索を大きく見る"><canvas width="192" height="108"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button><div class="dw-info" data-act="dvview" role="button" tabindex="0" aria-label="探索の様子を見る"></div>`;
+    el.innerHTML = `<button class="dw-view" data-act="dvview" aria-label="探索を大きく見る"><canvas width="288" height="162"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button><div class="dw-info" data-act="dvview" role="button" tabindex="0" aria-label="探索の様子を見る"></div>`;
     dvAttach(el.querySelector('canvas'));
   } else dvAttach(el.querySelector('canvas'));
   const info = el.querySelector('.dw-info');
@@ -21906,7 +22852,7 @@ function diveDecisionHtml(d) {
   const head = p.k === 'boss' ? `${MON[p.foe].n}の部屋の前でひと息` : p.k === 'fight' ? (p.boss ? `${MON[p.foe].n}・${p.round === 2 ? '2' : '1'}合目` : `${MON[p.foe].n}が現れた`) : p.k === 'chest' ? (p.hunch ? '鍵穴に嫌な気配がする' : '何の変哲もない宝箱') : p.k === 'trap' ? `${trapName(p)}に気づいた` : k2;
   const opts = diveOptions(d);
   const minor = minorPending(p);
-  return `<div class="dvdec"><canvas class="dvbig" width="384" height="216"></canvas>` +
+  return `<div class="dvdec"><canvas class="dvbig" width="576" height="324"></canvas>` +
     `<div class="dvdec-h"><div class="kicker">${a.n}・${k1}</div><h2>${head}</h2></div>` +
     `<p class="dvdec-l">${minor || p.k === 'fight' ? prevLine(d) : lastLine(d)}</p>${showRow(d, 'big')}` +
     (isBreath(p) ? breathHtml(d) : `<div class="dw-hp big">${partyFaces(d)}${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span>${packMini(d)}</div>`) +
@@ -21925,11 +22871,11 @@ function diveViewHtml() {
   const d = G.dive, last = G.diveLast;
   if (!d) {
     if (!last) return '';
-    return `${xBtn}<div class="dvview"><canvas class="dvbig" width="384" height="216"></canvas>` + diveReportBody(last) + `</div>`;
+    return `${xBtn}<div class="dvview"><canvas class="dvbig" width="576" height="324"></canvas>` + diveReportBody(last) + `</div>`;
   }
   const a = AR[d.area], dg = DG[a.id];
   const bag = d.bag.filter(b => b.qs.length).map(b => `<span class="in">${ico(b.id, b.qs[0], { size: 'xs' })}${IT[b.id].name}×${b.qs.length}</span>`).join('') || '<span class="sub">空っぽ</span>';
-  return `${xBtn}<div class="dvview"><canvas class="dvbig" width="384" height="216"></canvas>` +
+  return `${xBtn}<div class="dvview"><canvas class="dvbig" width="576" height="324"></canvas>` +
     `<div class="dw-h"><b style="font-size:17px">${a.n}</b><span class="dw-st">${diveStatus(d)}</span></div>` +
     `<div class="dw-hp big">${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span><span class="dw-turn">今日 ${d.day === G.day ? d.today : 0}/${diveCap()}ターン</span></div>` +
     routeBar(d) + (d.aim ? `<div class="sub" style="margin-top:4px">狙い: ${ico(d.aim, null, { size: 'xs', sil: G.found[d.aim] === undefined })} ${G.found[d.aim] !== undefined ? IT[d.aim].name : '？？？'}(ぬしの奥の封印された箱)</div>` : '') + showRow(d, 'big') +
@@ -21992,7 +22938,7 @@ function diveReportHtml(rep) {
   const a = AR[rep.area], ok = rep.res === 'home';
   const title = ok ? (rep.beat ? (a.id === 'dragon' ? `${MON[DG[a.id].boss].n}との戦いが止まった` : `${MON[DG[a.id].boss].n}を倒した!`) : '無事に帰ってきた') : 'パーティー全滅';
   const kick = `${a.n}・${rep.room >= rep.N ? '最奥' : rep.room + '部屋目'}まで${rep.deep ? `・深さ${rep.deep + 1}` : ''}${rep.record ? '・最高記録を更新' : ''}`;
-  return `<div class="dvrep${ok ? '' : ' wiped'}"><canvas class="dvbig" width="384" height="216"></canvas><div class="kicker">${kick}</div><h2>${title}</h2>` + diveReportBody(rep) +
+  return `<div class="dvrep${ok ? '' : ' wiped'}"><canvas class="dvbig" width="576" height="324"></canvas><div class="kicker">${kick}</div><h2>${title}</h2>` + diveReportBody(rep) +
     (rep.chGo && chReady() ? `<div class="chask"><p><b>第${G.stage + 1}章を終えて、「${esc(STAGES[G.stage + 1].n)}」へ進みますか?</b><br>この章の間にしか見られない話は、進むと見られなくなることがあります。残っても、あとで「いまの目標」から進めます。</p><div class="row"><button class="btn" data-act="dvok">まだこの章に残る</button><button class="btn pri" data-act="stagego" data-focus>次の章へ進む</button></div></div>`
       : `<button class="btn pri big" data-act="dvok" data-focus style="margin-top:12px">${ok ? '受け取る' : 'わかった'}</button>`) + `</div>`;
 }
@@ -22333,7 +23279,7 @@ function advBody() {
   else if (d) {
     const a = AR[d.area], dg = DG[a.id];
     const bag = d.bag.filter(b => b.qs.length).map(b => `<span class="in">${ico(b.id, b.qs[0], { size: 'xs' })}${IT[b.id].name}×${b.qs.length}</span>`).join('') || '<span class="sub">空っぽ</span>';
-    h += `<div class="sec gxnow gtop" data-sec="探索の様子"><h2>${a.n}<span class="aside">${diveStatus(d)}</span></h2><div class="gxview"><button class="dw-view big" data-act="${d.pending ? 'dvask' : 'dvview'}" aria-label="探索を大きく見る"><canvas class="dvbig" width="384" height="216"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button>` +
+    h += `<div class="sec gxnow gtop" data-sec="探索の様子"><h2>${a.n}<span class="aside">${diveStatus(d)}</span></h2><div class="gxview"><button class="dw-view big" data-act="${d.pending ? 'dvask' : 'dvview'}" aria-label="探索を大きく見る"><canvas class="dvbig" width="576" height="324"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button>` +
       `<div class="gxside"><div class="dw-hp big">${partyFaces(d)}${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span></div><div class="sub">今日 ${d.day === G.day ? d.today : 0}/${diveCap()}ターン・最奥に${MON[dg.boss].n}</div>` +
       `<div class="sub" style="margin-top:6px">道具袋</div><div class="ins">${bag}</div><div class="sub" style="margin-top:6px">収穫</div><div class="ins">${haulIcons(d.haul, 12)}${d.gold ? `<span class="in price">${d.gold}G</span>` : ''}</div></div></div>` +
       routeBar(d) + (d.aim ? `<div class="sub" style="margin-top:4px">狙い: ${ico(d.aim, null, { size: 'xs', sil: G.found[d.aim] === undefined })} ${G.found[d.aim] !== undefined ? IT[d.aim].name : '？？？'}(ぬしの奥の封印された箱)</div>` : '') +
@@ -34078,7 +35024,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.2.2';
+const GAME_VER = '2.2.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
