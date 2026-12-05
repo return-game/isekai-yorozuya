@@ -3998,6 +3998,133 @@ body.tutdock #side { visibility: hidden; }
 .fcqtree { margin: 2px 0 4px 18px; }
 
 html.skbig-on #divewin{visibility:hidden}
+/* ===== No.431: 商人ギルドの競り(auction.js) ===== */
+.au-bg{background-position:50% 30%;filter:saturate(.95) brightness(.55)}
+.au-wallet{margin-left:auto;white-space:nowrap;align-self:center;font-size:13px;color:#e8dcc4;text-shadow:0 1px 4px #000}.au-wallet b{color:#ffd99a;font-size:16px}
+.au-stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:6px 12px;overflow:auto}
+.au-popular{align-self:center;display:flex;align-items:baseline;gap:8px;background:rgba(20,12,8,.72);border:1px solid rgba(255,210,150,.35);border-radius:999px;padding:5px 16px;font-size:13px;color:#e8dcc4}
+.au-popular b{color:var(--c);font-family:var(--f-display);font-size:18px;text-shadow:0 0 10px var(--c)}.au-popular small{font-size:11.5px;opacity:.8}
+.au-lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,250px));justify-content:center;gap:14px;align-content:center;flex:1}
+.au-lot{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:linear-gradient(180deg,rgba(40,24,14,.86),rgba(22,13,8,.9));border:1px solid rgba(255,207,122,.4);border-radius:14px;padding:10px;color:#f3ead8;font:inherit;cursor:pointer;box-shadow:0 8px 20px -10px #000}
+.au-lot:hover:not([disabled]){border-color:#ffcf7a;box-shadow:0 0 0 2px rgba(255,207,122,.35),0 8px 20px -10px #000}
+.au-lot.done{opacity:.55;cursor:default}
+.au-lotno{position:absolute;top:6px;left:8px;font:800 12px var(--f-display);color:#ffcf7a}
+.au-lotpic{width:96px;height:96px;border-radius:10px;background:radial-gradient(circle at 50% 45%,rgba(255,230,170,.35),rgba(0,0,0,0) 70%);display:grid;place-items:center}
+.au-lotpic img{width:96px;height:96px;object-fit:contain}
+.au-lotin{display:grid;gap:3px;justify-items:start}.au-lotin b{font-size:16px;line-height:1.3}
+.au-cat{font-size:11.5px;font-weight:800;color:#1a120a;background:var(--c);border-radius:999px;padding:1px 9px}
+.au-cert{font-size:12px;color:#ffe3a8}.au-cert::before{content:'📜 '}.au-cert.no{color:#bba98c}.au-cert.no::before{content:'？ '}
+.au-start{font-size:12.5px;color:#d9c9ad}.au-start b{color:#ffd99a;font-size:15px}
+.au-have{font-size:11.5px;color:#9fd7ff}
+.au-tag{font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px}.au-tag.won{background:#ffcf7a;color:#2a1606}.au-tag.gone{background:rgba(255,255,255,.14);color:#e8dcc4}
+.au-podium{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,.9fr);align-items:end;gap:6px;position:relative}
+.au-dom{width:100%;max-height:100%;object-fit:contain;object-position:50% 100%;align-self:end;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.au-item{position:relative;display:grid;justify-items:center;align-self:center;gap:6px}
+.au-item img{position:relative;width:min(100%,240px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));animation:auFloat 3.2s ease-in-out infinite}
+.au-glow{position:absolute;top:0;left:50%;width:280px;height:280px;transform:translate(-50%,-8%);background:radial-gradient(circle,rgba(255,226,150,.45),rgba(255,200,110,0) 65%);pointer-events:none}
+@keyframes auFloat{50%{transform:translateY(-6px)}}
+.au-plate{position:relative;display:grid;justify-items:center;gap:3px;background:linear-gradient(180deg,#3a2414,#22140b);border:1px solid #c9984e;border-radius:10px;padding:6px 14px;text-align:center}
+.au-plate b{font-family:var(--f-display);font-size:17px;color:#ffe3a8}
+.au-board{align-self:center;display:grid;justify-items:center;gap:4px;background:rgba(14,9,6,.8);border:1px solid rgba(255,207,122,.5);border-radius:14px;padding:12px 10px}
+.au-board small{font-size:12px;color:#d9c9ad}.au-board b{font:800 28px var(--f-display);color:#ffd99a;text-shadow:0 0 12px rgba(255,190,90,.5)}
+.au-who{font-size:12.5px;color:#f3ead8;text-align:center}
+.au-count{display:grid;justify-items:center;gap:4px;font-size:12px;color:#d9c9ad;margin-top:4px}
+.au-count span{display:flex;gap:6px}.au-count i{width:14px;height:14px;border-radius:50%;border:2px solid #c9984e}.au-count i.on{background:#ff8a4c;border-color:#ffb38a;box-shadow:0 0 8px #ff8a4c}
+.au-pads{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px}
+.au-pad{position:relative;display:grid;justify-items:center;width:88px;padding:6px 4px;border-radius:10px;background:rgba(20,12,8,.7);border:1px solid rgba(255,255,255,.15);transition:transform .2s}
+.au-pad small{font-size:11px;color:#d9c9ad;text-align:center;line-height:1.3}
+.au-padno{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--f-display);background:#efe2c4;color:#2a1606;border:3px solid #8a5a2a}
+.au-pad.up{transform:translateY(-10px);border-color:#ffcf7a;box-shadow:0 0 14px rgba(255,207,122,.5)}
+.au-pad.out{opacity:.4}.au-pad.me .au-padno{background:#ffcf7a}
+.au-say{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff7e6;color:#2a1606;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+@media (max-width:600px){.au-podium{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);grid-template-rows:auto auto}.au-board{grid-column:1/3;grid-row:2;grid-template-columns:auto auto auto;align-items:center;gap:4px 12px;padding:6px 10px}.au-board b{font-size:22px}.au-count{margin:0}.au-item img{width:min(100%,180px)}.au-pad{width:76px}.au-lots{grid-template-columns:1fr}.au-lot{grid-template-columns:80px minmax(0,1fr)}.au-lotpic,.au-lotpic img{width:80px;height:80px}}
+/* 祖父の部屋 */
+.gr-bg{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 35%,#5a3c24,#2a1a0f 70%,#140c07);background-size:cover;background-position:50% 50%}
+.gr-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:8px 12px max(12px,env(safe-area-inset-bottom));overflow:auto}
+.gr-upper{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;flex:1;min-height:0}
+.gr-cab{display:grid;justify-items:center;align-content:end;gap:6px;background:none;border:0;color:#f3ead8;cursor:pointer;font:inherit;padding:0}
+.gr-cab img{width:100%;object-fit:contain}
+.gr-cabph{width:120px;height:190px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#4a2e18,#6b4526 50%,#4a2e18);border:3px solid #2a1a0d;box-shadow:inset 0 0 0 6px rgba(0,0,0,.15),0 8px 18px rgba(0,0,0,.5)}
+.gr-cab.open .gr-cabph{box-shadow:0 0 18px rgba(255,210,120,.6)}
+.gr-cabt{font-size:12px;text-align:center;color:#e8dcc4}
+.gr-shelf{display:flex;flex-direction:column;gap:8px;background:rgba(18,11,6,.72);border:1px solid rgba(255,207,122,.3);border-radius:14px;padding:10px;min-height:0}
+.gr-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.gr-tab{display:grid;justify-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-bottom:3px solid var(--c);border-radius:8px;padding:4px 10px;color:#f3ead8;font:inherit;cursor:pointer}
+.gr-tab b{font-size:13px}.gr-tab small{font-size:11px;color:#d9c9ad}.gr-tab.cur{background:rgba(255,207,122,.2);border-color:#ffcf7a}
+.gr-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto;align-content:start}
+.gr-cell{position:relative;display:grid;justify-items:center;gap:2px;background:linear-gradient(180deg,rgba(255,230,170,.10),rgba(0,0,0,.2));border:1px solid rgba(255,207,122,.25);border-radius:10px;padding:6px 4px;color:#f3ead8;font:inherit;cursor:pointer}
+.gr-cell img{width:120px;height:120px;object-fit:contain}
+.gr-cell{border-bottom:6px solid #5a3a20;box-shadow:inset 0 -10px 12px -10px rgba(0,0,0,.6)}.gr-cell span{font-size:12px;text-align:center;line-height:1.3}
+.gr-cell.unk{cursor:default}.gr-cell.unk img{filter:brightness(0) opacity(.45)}.gr-cell.unk span{color:#9a8f80}
+.gr-fk{position:absolute;top:4px;right:4px;font-style:normal;font-size:10.5px;font-weight:800;background:#8a2a1a;color:#fff;border-radius:4px;padding:0 5px}
+.gr-lock,.gr-none{margin:auto;text-align:center;color:#d9c9ad;font-size:14px;line-height:1.8}
+.gr-lower{background:rgba(18,11,6,.72);border:1px solid rgba(255,207,122,.3);border-radius:14px;padding:8px 10px}
+.gr-lh{font:700 14px var(--f-display);color:#ffcf7a;margin-bottom:6px}.gr-lh small{font:12px var(--f-ui);color:#d9c9ad;margin-left:8px}
+.gr-mans{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.gr-man{flex:none;display:grid;justify-items:center;gap:2px;width:96px;background:none;border:0;color:#f3ead8;font:inherit;cursor:pointer}
+.gr-man img{height:150px;object-fit:contain}.gr-man span{font-size:11.5px;text-align:center}.gr-man.empty img{opacity:.55}
+html.gr-on #veil{z-index:960}
+.gr-detail{display:grid;gap:10px;justify-items:center}
+.gr-big img{width:min(70vw,300px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.gr-paper{width:min(100%,420px)}
+.gr-cl{display:flex;align-items:center;gap:8px}.gr-cl b{font-family:var(--f-display);font-size:18px}
+.gr-note{margin:8px 0;font-size:14.5px;line-height:1.7;color:#2a1e0e}
+.gr-sign{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;color:#5a4426;text-align:right}.gr-sign b{font-family:var(--f-display);font-size:16px;color:#3b2c18}
+.gr-seal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#b8322a,#7a1a14);color:#ffe9d0;font:800 16px var(--f-display);transform:rotate(-12deg);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.gr-seal.fk{background:radial-gradient(circle,#555,#222)}
+.gr-paid{font-size:12px;color:#5a4426;margin:6px 0 0}
+@media (max-width:600px){.gr-cells{grid-template-columns:repeat(3,1fr)}.gr-cell img{width:84px;height:84px}.au-scene .ar-where b{font-size:15px}.au-wallet small{display:none}.au-wallet{font-size:0}.gr-upper{grid-template-columns:1fr}.gr-cab{grid-template-columns:auto 1fr;align-items:center;justify-items:start}.gr-cabph{width:46px;height:70px}.gr-cab img{width:60px}}
+
+@media (min-width:601px){.au-lot{grid-template-columns:1fr;justify-items:center;text-align:center;padding:14px 10px 12px}.au-lotin{justify-items:center}.au-lotpic,.au-lotpic img{width:170px;height:170px}}
+/* No.431: 祖父の日記(auction.js grDiary) */
+.gd-paper{padding:18px 18px 16px}
+.gd-body{min-height:220px}
+.gd-e{margin:0 0 14px;white-space:pre-line;font-size:16px;line-height:1.9;color:#2a1e0e;font-weight:500}
+.gd-e::first-line{color:#5a4426;font-size:14px}
+.gd-last .gd-e{transform:rotate(-.6deg);letter-spacing:.04em}
+.gd-last .gd-e:last-child{margin-top:26px;font-size:17px;transform:rotate(1.2deg) skewX(-3deg);letter-spacing:.12em;color:#3b2a14}
+.gd-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:4px}
+.gd-nav>:first-child{justify-self:start}.gd-nav>:last-child{justify-self:end}
+.gd-no{font-size:13px;color:#cbbd9f}
+.gd-veil{background:linear-gradient(rgba(6,8,13,.5),rgba(6,8,13,.5)),var(--gdbg) center/cover no-repeat}
+.gd-last .gd-e:last-child::first-line{color:#3b2a14;font-size:17px}
+/* No.431 鑑定(マルグリット) */
+.gr-fk.ap{background:#b8862a}
+.ap-list{display:grid;gap:6px;margin-top:6px}
+.ap-row{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;background:rgba(0,0,0,.05);border-radius:8px;padding:4px 8px}
+.ap-row img{width:52px;height:52px;object-fit:contain}.ap-row span{display:grid}.ap-row small{font-size:11.5px;opacity:.75}
+.ap-scene{position:fixed;inset:0;z-index:975;background:rgba(14,10,8,.82);display:grid;place-items:center;padding:12px;font-family:var(--f-ui);color:#f3ead8;user-select:none;-webkit-user-select:none}
+.ap-card{width:min(100%,460px);max-height:100%;overflow:auto;display:grid;gap:10px;justify-items:center;background:linear-gradient(180deg,#2c2018,#1a120c);border:1px solid rgba(255,207,122,.35);border-radius:16px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.ap-mc{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:end;width:100%}
+.ap-mc img{width:96px;height:120px;object-fit:cover;object-position:top;border-radius:10px;background:rgba(255,255,255,.05)}
+.ap-mc b{font-size:16px}.ap-mc small{display:block;font-size:11.5px;color:#c9b48c}
+.ap-mc p{margin:6px 0 0;background:#f6ecd6;color:#2a1e0e;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.5;font-weight:600}
+.ap-item{position:relative;width:min(64vw,240px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,220,150,.18),transparent 70%);border-radius:50%}
+.ap-item>img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.ap-loupe{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;border:5px solid #c9a05a;box-shadow:0 0 0 2px #5a3a1a,0 6px 16px rgba(0,0,0,.5),inset 0 0 18px rgba(255,255,255,.25);background-size:230%;background-repeat:no-repeat;opacity:0;pointer-events:none}
+.ap-item.look .ap-loupe{opacity:1;animation:apLoupe 2.2s ease-in-out forwards}
+@keyframes apLoupe{0%{left:8%;top:10%;background-position:10% 12%}35%{left:48%;top:18%;background-position:85% 22%}70%{left:20%;top:48%;background-position:25% 80%}100%{left:28%;top:28%;background-position:50% 50%}}
+.ap-stamp{position:absolute;right:2%;bottom:6%;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#c23a2e,#7a1a14);color:#ffe9d0;font:800 22px var(--f-display);transform:rotate(-14deg);box-shadow:0 3px 8px rgba(0,0,0,.45);animation:apStamp .45s cubic-bezier(.2,1.6,.4,1)}
+.ap-stamp.fk{background:radial-gradient(circle,#5a5a5a,#222);font-size:18px}
+@keyframes apStamp{0%{transform:rotate(-14deg) scale(2.4);opacity:0}100%{transform:rotate(-14deg) scale(1);opacity:1}}
+.ap-name{display:flex;gap:8px;align-items:center;font-size:17px}
+.ap-note{margin:0;font-size:13px;color:#e8d6b0;text-align:center}
+.ap-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ap-acts .btn{min-width:130px}
+.au-eye{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#2a1606;background:#e0b45a;border-radius:4px;padding:0 5px;margin-top:2px;justify-self:center}
+.au-tag.mine{background:#7fd0a8;color:#10261a}
+.au-watch{flex:1;text-align:center;font-size:15px;font-weight:800;color:#ffe3a8;background:rgba(0,0,0,.35);border:1px dashed rgba(255,207,122,.45);border-radius:12px;padding:8px 10px;display:grid;gap:2px}
+.au-watch small{font-size:11.5px;font-weight:600;color:#d8c8a8}.au-watch.done{font-weight:600;color:#f3ead8;border-style:solid}.au-watch .au-net{color:#ffcf7a;font-size:18px}
+.ap-row small .au-cat{display:inline-block;width:auto;font-size:10.5px;padding:0 6px;margin-right:2px}
+.au-watch.done{display:block;padding:6px 10px}
+.lxd-ico{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:2px}
+.lxd-head{width:52px;height:52px;object-fit:contain}
+.lxp-got{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;text-align:left;margin:6px 0}.lxp-got img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.lxb{display:grid;gap:6px;margin-top:4px}
+.lxb-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:rgba(0,0,0,.05);border-radius:8px;padding:6px 8px}
+.lxb-row span{display:grid;line-height:1.45}.lxb-row small{font-size:11.5px;opacity:.75}
+.lxdex{display:inline-grid;place-items:center;width:52px;height:52px}.lxdex img{width:46px;height:46px;object-fit:contain}.lxdex.unk img{filter:brightness(0) opacity(.4)}
+.ap-row.lxno{opacity:.55}
+.gr-fk.own{background:#3d7a52}.gr-fk.gone{background:#6a6058}
 
 </style>
 <div id="app">
@@ -4028,9 +4155,9 @@ const PX_IMG = window.__PX || {};
 const IMG_BASE = 'img/';
 const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p + '.webp'; if (v.startsWith('data:')) { try { const b = atob(v.slice(v.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); P[p] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })); } catch (e) { return v; } } return P[p]; };
 const imgU = n => assetU(IMG_BASE + n);
-const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
-const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square"]);
-const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
+const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
+const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square"]);
+const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
 // legend: . clear / o outline / d m l w = main ramp (dark,mid,light,hi)
@@ -8313,7 +8440,7 @@ const BUILDINGS = [
   { id: 'guild', st: 0, n: '冒険者ギルド', needs: [['sword_iron', 2], ['nails', 10], ['ration', 4]], fx: 'エマが辺境の出張所を開く。冒険者を探索へ送り出せるようになり、武具もよく売れる' },
   { id: 'clinic', st: 0, n: '診療所', needs: [['p_heal', 5], ['p_anti', 3]], fx: '薬の需要が増える' },
   { id: 'inn', st: 0, n: '宿屋', needs: [['lantern', 2], ['bread', 4], ['rope', 2]], fx: '旅人が泊まるようになり、客が1人増える' },
-  { id: 'market', st: 1, n: '市場', needs: [['axe_copper', 2], ['stew', 3], ['key_iron', 3]], fx: '毎朝、朝市のどこか1店が1割引きになる' },
+  { id: 'market', st: 1, n: '商人ギルド', needs: [['axe_copper', 2], ['stew', 3], ['key_iron', 3]], fx: '夜に競り(オークション)が開く・毎朝、朝市のどこか1店が1割引きになる' }   /* No.431: 市場→商人ギルド(id はセーブのため market のまま) */,
   { id: 'church', st: 1, n: '教会', needs: [['holy', 3], ['parchment', 6], ['p_def', 2]], fx: '巡礼者が訪れ、名声が上がりやすくなる' },
   { id: 'smithy', st: 1, n: '鍛冶通り', needs: [['ingot_silver', 4], ['pot', 2], ['pick_iron', 2]], fx: '鉱石の仕入れ値が下がる' },
   { id: 'port', st: 2, n: '港', needs: [['rope', 6], ['grilled_fish', 5], ['spear_silver', 2]], fx: '異国の商人が珍しい素材を運んでくる' },
@@ -10888,6 +11015,10 @@ const FACS = [
     buys: it => it.cat === 'food' || (it.cat === 'equip' && !it.broken && /spear/.test(it.id)) || (it.cat === 'mat' && ['魔物素材', '魔石'].includes(it.sub)),
     isFav: it => ['grilled_meat', 'herb_roast', 'wyvern_steak'].includes(it.id), sells: () => false },
 ];
+// No.431: 商人ギルド(建物の id は market のまま)。既存の品の売り買いはしない。夜の競り(auction.js)
+FACS.push({ id: 'market', n: '商人ギルド', who: 'ドミニク', ch: 'dominic', bg: 'bg_mguild', fav: '贅沢品', none: 'うちは、要らない物しか扱わなくてね。……旦那の店の品は、要る物ばかりだ',
+  hi: ['いらっしゃい、旦那。今夜の目録は、もう刷り上がってる', '値はね、旦那。ここにいる誰かが決めるんだ', '旦那、今日は通りが賑やかだった。……今夜は、札がよく上がるよ', 'マルグリットさんが、今夜の品を見終わった。……一つ、笑ったよ'],
+  ty: ['まいど'], buys: () => false, isFav: () => false, sells: () => false });
 const FAC = Object.fromEntries(FACS.map(f => [f.id, f]));
 const facOpen = id => !!G.built[id];
 // bought goods (from the stall or a customer) never get the 得意 bonus, so buying and selling back can't make money
@@ -10902,7 +11033,7 @@ function fcWantPool(f) {
   return near.length ? near : all;
 }
 function fcWant(fid) {   // { id, left } — その日の目の色が変わる品
-  const f = FAC[fid]; if (!f || fid === 'arena') return null;   // No.223: 闘技場はお目当てなし
+  const f = FAC[fid]; if (!f || fid === 'arena' || fid === 'market') return null;   // No.223: 闘技場はお目当てなし
   if (!G.fcWant || G.fcWant.day !== G.day) G.fcWant = { day: G.day, w: {} };
   let w = G.fcWant.w[fid];
   if (w === undefined) { const pool = fcWantPool(f); w = G.fcWant.w[fid] = pool.length ? { id: pick(pool).id, left: FAC_EYE_MAX } : null; }
@@ -11790,6 +11921,7 @@ function bossWin(d, dmg, notes, gn) {
   // v32: past the master, the place's rares lie sealed in boxes (one, sometimes two; deeper ways give better odds)
   const nb = 1 + (Math.random() < sealP2(d) ? 1 : 0), sb = 'sb_' + a.id;
   addHaul(d, sb, nb); d.seals = nb;
+  if (typeof lxDirtyRoll === 'function' && a.id !== 'dragon') lxDirtyRoll(d, 0.5, 'ぬしの寝床の奥に');   // No.431 汚れた品
   dlog(d, a.id === 'dragon' ? `古竜が、約束の贈り物を置いていった。封印された箱が${nb}つ。` : `ぬしの奥で、封印された箱を${nb}つ見つけた!`, 'loot');
   d.last = { k: 'boss', foe: boss.k, dmg, won: true, item: sb, n: nb, post: true };
   goHome(d, '目的を果たし、帰路についた。');
@@ -11902,6 +12034,7 @@ function openChest(d, trapped, extra = 0) {
   }
   const gold = Math.random() < 0.4 ? Math.round(val * rnd(0.3, 0.6)) : 0;
   if (gold) d.gold = (d.gold || 0) + gold;
+  if (typeof lxDirtyRoll === 'function') lxDirtyRoll(d, 0.05, '宝箱の底に');   // No.431 汚れた品
   dlog(d, `宝箱を開けた!${got.map(([id, n]) => IT[id].name + '×' + n).join('、')}${gold ? `、${gold}G` : ''}${ring ? '(' + IT[ring.id].name + 'の導き)' : ''}`, 'loot');
   d.last = Object.assign(d.last && d.last.k === 'trap' ? d.last : {}, { k: 'chest', open: true, item: got[0][0], n: got[0][1], hurt: d.last && d.last.k === 'trap' ? d.last.dmg : 0, post: true });
 }
@@ -11990,6 +12123,7 @@ function diveSettle() {
   if (d.done === 'home') {
     for (const id in d.haul) give(id, d.haul[id]);
     if (d.gold) { G.gold += d.gold; G.stats.earned += d.gold; rep.gold = d.gold; }
+    if (d.lxd && d.lxd.length) { const L = lxState(); L.dirty = (L.dirty || []).concat(d.lxd); rep.lxd = d.lxd; }   // No.431 汚れた品
     rep.back = d.bag.filter(b => b.qs.length).map(b => ({ id: b.id, n: b.qs.length }));
     for (const b of d.bag) for (const q of b.qs) bagReturn(b.who, b.id, q);   // No.242: 残った品は持ち主の袋へ
     gainFame(1 + Math.max(0, a.rk) + (d.beat ? 2 + a.rk : 0) + d.dl);
@@ -17270,6 +17404,7 @@ function render() {
   renderBackdrop();
   if (AU.ctx && AU.track !== musicKey()) musicFor(musicKey());
   if (typeof skBigMark === 'function') skBigMark();   // No.417
+  if (typeof lxFillImgs === 'function') lxFillImgs();   // No.431 図鑑の贅沢品の絵
   if (typeof tutUpdate === 'function') tutUpdate();
 }
 // ---------- wide desktop (>=1600px): the body of a page is split into two columns so it fits one screen ----------
@@ -18312,7 +18447,8 @@ function invSwitch() {
   return `<div class="subtabs" role="tablist" aria-label="倉庫の中">` +
     `<button class="stab${v === 'items' ? ' on' : ''}" data-act="iview" data-v="items" role="tab" aria-selected="${v === 'items'}"><b>持ち物</b><small>${Object.keys(G.inv).filter(id => IT[id]).length}種類</small></button>` +
     `<button class="stab${v === 'dex' ? ' on' : ''}" data-act="iview" data-v="dex" role="tab" aria-selected="${v === 'dex'}"><b>図鑑${nw ? `<span class="dot">${nw}</span>` : ''}</b><small>${cp.found} / ${cp.total}</small></button>` +
-    `<button class="stab${v === 'tonya' ? ' on' : ''}" data-act="iview" data-v="tonya" role="tab" aria-selected="${v === 'tonya'}"><b>問屋</b><small>いつでも買える</small></button></div>`;
+    `<button class="stab${v === 'tonya' ? ' on' : ''}" data-act="iview" data-v="tonya" role="tab" aria-selected="${v === 'tonya'}"><b>問屋</b><small>いつでも買える</small></button>` +
+    `<button class="stab" data-act="roomopen" role="tab" aria-selected="false"><b>陳列室</b><small>祖父の部屋</small></button></div>`;   // No.431
 }
 function tonyaRows() {
   const sl = shoppingList(), need = new Map(sl.list.concat(sl.missing).map(x => [x.id, x.n]));
@@ -18341,6 +18477,7 @@ function vDex() {
   if (UI.dexCat !== 'all') h += achDexStrip(UI.dexCat);
   if (UI.dexCat === 'all' || UI.dexCat === 'relic') h += dexRares();
   if (UI.dexCat === 'all') h += dexPapers();
+  if (UI.dexCat === 'all' && typeof dexLux === 'function') h += dexLux();   // No.431 贅沢品
   if (UI.dexCat === 'all') h += dexTitles();
   const list = ITEMS.filter(it => !it.nodex && (UI.dexCat === 'all' || it.cat === UI.dexCat));
   return h + `<div class="grid">` + list.map(it => {
@@ -18465,9 +18602,10 @@ function vFacs() {
     const open = facOpen(id), o = open ? foGet(id) : null, eye = o && !o.done ? `頼み事 ${IT[o.id].name}×${o.qty}` : '';
     const chips = !open ? [[0, '完成すると、買い取りが開く']]
       : id === 'arena' ? [[0, '勝ち抜き戦・闘士に賭ける']]
+      : id === 'market' ? [[0, '夜の競り・贅沢品']]
       : id === 'guild' ? (eye ? [[1, eye]] : []).concat([[0, '探索の依頼・買い取り']])
       : (eye ? [[1, eye]] : []).concat([[0, `得意 ${f.fav}`]]);
-    return facCard({ act: 'fac', v: id, bg: f.bg, ch: f.ch, n: f.n, who: f.who, dis: !open, eye: !!eye, tag: id === 'arena' ? '夜だけ' : '', chips });
+    return facCard({ act: 'fac', v: id, bg: f.bg, ch: f.ch, n: f.n, who: f.who, dis: !open, eye: !!eye, tag: id === 'arena' || id === 'market' ? '夜だけ' : '', chips });
   };
   const rec = typeof pubRecIds === 'function' ? pubRecIds().map(id => PUB_BY[id]).filter(Boolean).map(x => x.n).join('・') : '';
   const pubC = facCard({ act: 'pub', bg: 'bg_pub', ch: PUB.master.ch, n: '灯り亭', who: PUB.master.n, tag: G.act === 'work' ? '' : '夜に開く', chips: [[0, '夕食・噂・バイト']].concat(rec ? [[0, `おすすめ ${rec}`]] : []) });
@@ -18476,7 +18614,7 @@ function vFacs() {
   const fishOk = typeof fishOn === 'function' && fishOn(), opened = fishOk ? fishOpenSpots().map(x => x.id) : [];
   const fishC = sp => opened.includes(sp.id) ? facCard({ act: 'fshgo', v: sp.id, bg: 'bg_fish_hut_' + sp.id, ch: sp.ch, n: `釣り:${sp.n}`, who: `${sp.place}・${sp.who}`, eye: G.act === 'fish' && G.fishing && G.fishing.spot === sp.id, chips: [[0, G.act === 'fish' && G.fishing && G.fishing.spot === sp.id ? '釣りをしている' : 'いつでも行ける']] }) : unk();
   // No.353(作者): 並びと区切り = 灯り亭・宿屋 | ギルド・診療所・教会・鍛冶通り・闘技場・港のクラブ・騎士団詰所・竜騎士の厩舎 | 釣り 川・湖・海
-  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'arena'].map(fac).concat([casC], ['knights', 'dragon'].map(fac)), FISH_SPOTS.map(fishC)];
+  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'market', 'arena'].map(fac).concat([casC], ['knights', 'dragon'].map(fac)), FISH_SPOTS.map(fishC)];
   // No.387(作者): まだ現れていない「？？？」は、区切りごとに1枚にまとめて後ろに置く(第1章の PC で釣りが下に沈んでいた)
   const UNK = '<!--unk-->';
   groups.forEach((g, i) => { const n = g.filter(c => c && c.startsWith(UNK)).length;
@@ -19184,6 +19322,12 @@ function act0(a, d) {
     case 'pub': pubSheet(); sfx('door'); return;
     case 'fac': facPage(d.v); sfx('door'); return;   // No.212: 施設は灯り亭と同じ形のページに
     case 'arena': arenaOpen(); return;   // No.217
+    case 'auopen': auctionOpen(); return;   // No.431 商人ギルドの競り
+    case 'roomopen': roomOpen(); return;   // No.431 祖父の部屋
+    case 'apgo': apOpen(+d.v); return;   // No.431 鑑定(マルグリット)
+    case 'ausell': auSellSheet(); return;   // No.431 出品
+    case 'ausellgo': auSellGo(+d.v); return;
+    case 'lxbuy': lxBuySheet(); return;   // No.431 依頼(屋敷へ出向く)
     case 'casino': casinoOpen(); return;   // No.283
     case 'race': raceOpen(); return;   // No.370 竜のレース
     case 'onbath': onBath(); return;   // No.287: 温泉
@@ -19317,7 +19461,7 @@ function act0(a, d) {
     case 'pubdish': if (pgDishPick() && !pgS().night.treat) { sfx('tap'); pgDishSheet(d.id); return; }   // No.208: 客がいる夜は「自分で食べる/隣の人に出す」を選ぶ
     // falls through
     case 'pubeat': { const r = pubOrder(d.id); if (!r) return; closeSheet(true); sfx(r.item.k === 'food' ? 'door' : 'coin');
-      queueSheet(`<div class="celebrate"><div class="pop">${pubIcon(r.item)}</div><div class="kicker">灯り亭で ${r.item.n}${r.gain ? ` 体力+${r.gain}` : ''}</div><h2>${PUB.master.n}</h2>${r.jack ? '<p style="text-align:left">「今夜のは出来がいい。腹いっぱい食ってけ」<br><b>体力がたっぷり戻った。</b></p>' : ''}${r.tip ? `<p style="text-align:left">「${r.tip}」</p>` : ''}${(r.lines || []).map(l => `<div class="rumor ${l.k}"><span class="rk">${{ hot: '明日の特需', dg: 'ダンジョンの噂', recipe: 'ひらめきの噂', luck: '明日のおまけ', dive: '差し入れ', learn: '教わった' }[l.k]}</span><span>「${l.t}」</span></div>`).join('')}<button class="btn pri big" data-act="pubback" data-focus>ごちそうさま</button></div>`, { bg: 'bg_pub', crumb: ['灯り亭'] }); break; }
+      queueSheet(`<div class="celebrate"><div class="pop">${pubIcon(r.item)}</div><div class="kicker">灯り亭で ${r.item.n}${r.gain ? ` 体力+${r.gain}` : ''}</div><h2>${PUB.master.n}</h2>${r.jack ? '<p style="text-align:left">「今夜のは出来がいい。腹いっぱい食ってけ」<br><b>体力がたっぷり戻った。</b></p>' : ''}${r.tip ? `<p style="text-align:left">「${r.tip}」</p>` : ''}${(r.lines || []).map(l => `<div class="rumor ${l.k}"><span class="rk">${{ hot: '明日の特需', dg: 'ダンジョンの噂', recipe: 'ひらめきの噂', luck: '明日のおまけ', dive: '差し入れ', learn: '教わった', lx: '明日の競り' }[l.k]}</span><span>「${l.t}」</span></div>`).join('')}<button class="btn pri big" data-act="pubback" data-focus>ごちそうさま</button></div>`, { bg: 'bg_pub', crumb: ['灯り亭'] }); break; }
     case 'sleepno': closeSheet(); return;
     case 'recsort': { UI.recSort = REC_SORT.some(x => x[0] === d.v) ? d.v : 'todo'; sfx('tap'); break; }
     case 'slot': slotSwitch(+d.v); return;
@@ -19405,6 +19549,7 @@ function act0(a, d) {
     case 'craftmode': G.craftEasy = !G.craftEasy; sfx('tap'); break;
     case 'gagain': { const r = UI.gauge && UI.gauge.r; const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; if (r) startCraftGame(r.id); render(); return; }
     case 'gclose': closeGauge(); gozScene(); return;
+    case 'lxpback': closeGauge(); roomOpen(); return;   // No.431 汚れた品を磨いた後
     case 'icat': UI.invCat = d.v; break;
     case 'dcat': UI.dexCat = d.v; break;
     case 'item': case 'dex': if (!UI.sheet) UI.sheetHist = []; itemSheet(d.id); return;
@@ -19780,6 +19925,7 @@ function pubOrder(id) {
   if (x.bonus === 'luck') { G.pubLuck = G.day + 1; r.lines.push({ k: 'luck', t: '明日の最初の製作は、手がよく動きそうだ。' }); }
   if (x.bonus === 'dive' && G.dive && !G.dive.done) { playerTurn(); r.lines.push({ k: 'dive', t: '冒険者たちに差し入れが届いた。一歩進んだぞ。' }); }
   if (x.bonus === 'rumor') { const rr = guildOpen() ? dgRumor() : null; const N = TREND[G.trendNext]; r.lines.push({ k: 'dg', t: rr ? rr.text : `来週は「${N.n}」が来る。${N.d}。` }); }
+  if (typeof lxRumorLine === 'function') { const t = lxRumorLine(); if (t) r.lines.push({ k: 'lx', t }); }   // No.431 明日の競りの人気(外れることもある)
   r.item = x; return r;
 }
 // ---------- ゴズの頼みごと: dishes from your workshop, bought a little above the market ----------
@@ -21490,6 +21636,14 @@ function mg2Begin(g) {
     const foot = $('#gfoot'); if (foot) foot.innerHTML = '';
     return;
   }
+  if (g.lxp !== undefined) {   // No.431 汚れた品(贅沢品)を磨く。屋台の g.pol とは別(auction.js lxPolEnd)
+    const game = MG2.GAMES.find(x => x.id === 'G3');
+    const run = MG2.play({ game, out: g.lxn, mats: [], items: { [g.lxn]: g.lxpic }, title: '磨く', words: { crit: '見事に磨き上がった!', ok: 'きれいになった', fail: '汚れが少し残った' },
+      D: MG2.DIFF.normal, bg: s => BG_FILES.has(s) ? `${IMG_BASE}${s}.webp` : '', resultSfx: true, endDelay: 900, onEnd: (hit, why) => mg2End(g, hit, why) });
+    const how = $('#mghow'); if (how) how.textContent = run.g.G.hint;
+    const foot = $('#gfoot'); if (foot) foot.innerHTML = '';
+    return;
+  }
   if (g.pol) {   // No.212: 掘り出し物を磨く(「汚れた品を磨く」)
     const it = IT[g.pol], game = MG2.GAMES.find(x => x.id === 'G3');
     const run = MG2.play({ game, out: it.name, mats: [], items: { [it.name]: itemIconURL(g.pol) }, title: '磨く',   // No.226: 磨く品の絵を渡す(渡さないと「品を用意している」のまま止まっていた)
@@ -21522,6 +21676,7 @@ function mg2End(g, hit, why) {
   if (g.job) return jobEnd(g, hit);
   if (g.fo) return foEnd(g, hit);
   if (g.pol) return polEnd(g, hit);
+  if (g.lxp !== undefined) return lxPolEnd(g, hit);   // No.431
   if (g.meal) return mealEnd(g, hit);
   if (g.fish) return fishEnd(g, hit);
   craftResolve(g, hit, 50, 50);
@@ -22681,6 +22836,7 @@ const DICT = [
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒すと、次の章へ進む。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
   { k: 'fac', n: '施設で売る', t: ['建った鍛冶通り・診療所・宿屋・教会・冒険者ギルドでは、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。札は「売る・頼み事」の1つで、頼み事があれば上に出る。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '冒険者ギルド・診療所・宿屋は、頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
   { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなる。賭けの上限は章で上がる(300G→600G→1000G)。'] },
+  { k: 'auction', n: '商人ギルドと競り', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜の競り」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「競る」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高く競り上がる。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
   { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の広場・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
   { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。魚を1匹釣るごとに釣りポイントがたまる(格が上の魚・初めての魚ほど多い)。竿(掛かる魚の格)・リール(緑の幅)は、小屋の「道具・餌」でポイントと交換する。餌はGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、売るか、工房で料理の材料にする。'] },
   { k: 'loan', n: '出世払い', t: ['開店資金3000Gは村長の出世払い。利子も期限もない。返すのは街の「村長の家」から。返すたびに、節目のごほうび(増築の許可・新しい仕入れ先など)がある。'] },
@@ -22978,6 +23134,7 @@ function diveReportBody(rep) {
   if (ok) {
     if (rep.holyBack) h += `<div class="callout" style="margin-top:8px">${ico('lg_holy', null, { size: 'sm' })}<div style="min-width:0"><div class="t">ルカが聖剣を店に返した</div><div class="sub">勇者の凱旋門に納める剣。倉庫に入った。</div></div></div>`;
     h += `<div class="sub" style="margin-top:8px">${a.id === 'dragon' && rep.beat ? '約束の贈り物' : '持ち帰った品'}</div><div class="ins dvhaul">${rep.items.filter(x => !IT[x.id].seal).map(x => `<span class="in">${linkIco(x.id, 0, { size: 'sm' })}${IT[x.id].name}×${x.n}${x.first ? '<span class="qtag q3">新発見</span>' : ''}</span>`).join('')}${rep.gold ? `<span class="in price">${fmt(rep.gold)}G</span>` : ''}</div>`;
+    if (rep.lxd && rep.lxd.length && typeof lxDirtyRep === 'function') h += lxDirtyRep(rep.lxd);   // No.431
     if (rep.seals) h += `<div class="callout sealnote">${ico('sb_' + rep.area, null, { size: 'sm', cnt: rep.seals > 1 ? rep.seals : null })}<div style="min-width:0"><div class="t">封印された箱 ×${rep.seals}</div><div class="sub">夜の工房で鑑定すると開く。中身は${a.n}でしか手に入らないレア${rep.aim ? `(狙い: ${G.found[rep.aim] !== undefined ? IT[rep.aim].name : '？？？'}・少し出やすい)` : ''}。</div></div></div>`;
     else if (rep.room < rep.N) h += `<p class="note" style="font-size:12.5px">途中で引き返したので、ぬしの奥の封印された箱は手に入らなかった。持ち帰ったのは道中の収穫だけ。</p>`;
     h += `<div class="gsum"><div class="row between"><span>持ち帰った価値</span><b class="${rep.value >= rep.fee ? 'okc' : 'bad'}">約${fmt(rep.value)}G</b></div><div class="row between"><span>依頼料</span><b>${fmt(rep.fee)}G</b></div>` +
@@ -24486,6 +24643,11 @@ const HINTS = [
     text: 'ディスプレイのマネキンに、一式の6部位を納めて飾れます。1体完成するごとにお店の売値が2%上がって、3・6・9体でお客さんも増えますよ。' },
   { id: 'disp2', k: 'disp', sel: '.disp-card .disp-new', when: () => hintSeen('disp1'),
     text: 'マネキンに納められる品があります。札を押して、部位を選んで納めてくださいね。納めた品は戻らないので、売りたい品は気をつけて。' },
+  // No.431 商人ギルド: 初めて競りの札を見た時と、初めて本物と分かった品を持った時
+  { id: 'au1', k: 'auction', sel: '.au-entry', when: () => UI.tab === 'fac' && UI.facId === 'market',
+    text: '商人ギルドの競りは夜だけです。宝石や絵のような贅沢品が壇に上がって、値はその場の誰かが決めます。今夜の人気★の品は高く競り上がりますよ。' },
+  { id: 'au2', k: 'auction', sel: '.lxb', when: () => UI.tab === 'fac' && UI.facId === 'market' && hintSeen('au1') && lxState().own.length > 0,
+    text: '鑑定書のない品は、マルグリットさんに鑑定してもらいましょう。本物と分かった品は、依頼の屋敷へ持っていけます。出品すれば、壇で競りにもかけられますよ。' },
   // v54o: 値段の付け方の説明は、ルカの最初の剣ではなく、次に常連さんへ渡す時に
   { id: 'regpay', k: 'order', sel: '#veil .regprice', when: () => !!document.querySelector('#veil .regprice [data-m=fair]'),
     text: '常連さんへの値段の付け方は、物語に影響します。安く譲れば絆が深まり、強気ならもうけは増えます。好きに選んでくださいね。' },
@@ -24648,7 +24810,7 @@ const SPK = {
   luca: { n: 'ルカ', ch: 'luca' }, mira: { n: 'ミラ', ch: 'mira' }, bard: { n: 'バルド', ch: 'bard' }, colette: { n: 'コレット', ch: 'colette' },
   irma: { n: 'イルマ', ch: 'irma' }, clara: { n: 'クララ', ch: 'clara' }, queen: { n: '女王', ch: 'queen' },
   priest: { n: 'トラン司祭', ch: 'priest' }, bertrand: { n: 'ベルトラン', ch: 'chancellor' },
-  gozu: { n: 'ゴズ', ch: 'gozu' }, dahlia: { n: 'ダリア', ch: 'dahlia' }, victor: { n: 'ヴィクトル', ch: 'victor' }, eir: { n: 'エイル', ch: 'eir' },   /* No.211 */ hal: { n: 'ハル', ch: 'hal' }, noel: { n: 'ノエル', ch: 'noel' },
+  gozu: { n: 'ゴズ', ch: 'gozu' }, dahlia: { n: 'ダリア', ch: 'dahlia' }, dominic: { n: 'ドミニク', ch: 'dominic' }, marguerite: { n: 'マルグリット', ch: 'marguerite' },   /* No.431 */ victor: { n: 'ヴィクトル', ch: 'victor' }, eir: { n: 'エイル', ch: 'eir' },   /* No.211 */ hal: { n: 'ハル', ch: 'hal' }, noel: { n: 'ノエル', ch: 'noel' },
   peddler: { n: '行商人', ch: 'mob_peddler_m' }, knight: { n: '騎士', ch: 'victor' }   /* 2026-11-02 No.206: 騎士団の副長ヴィクトルの絵(名札は「騎士」のまま) */, villager: { n: '村人', ch: 'mob_villager_m' },
   zen: { n: 'ゼンじい', ch: 'zen' }, madame: { n: 'ロザリンド', ch: 'madame' }, dealer: { n: 'ジル', ch: 'dealer' }, mina: { n: 'ミナ', ch: 'mina' }, borg: { n: 'ボルグ', ch: 'borg' },   // 2026-10-27: 釣り場の主
   dragoon: { n: '竜騎士', ch: 'eir' }   /* No.206: 竜騎士エイルの絵(名札は「竜騎士」のまま) */, adv: { n: '冒険者' }, orm: { n: 'オルム' },
@@ -25945,13 +26107,53 @@ chief smile 「宿場、と呼ばれておるそうじゃ。この村が、の�
 chief normal 「……教区の偉い方に、もう一度、願い状を出してみようかの。司祭さまを、と」
 `);
 S('bld_market', { ch: 1, main: true, need: bldPast('market'), past: bldPast('market') }, `
-@bg bg_market
-peddler normal 「街道の宿場で、腰を落ち着けられる所を探してたんだ。ここなら商いになる」
-peddler normal 「王都の市場は、もう駄目だね。ダンジョンを掘り尽くして、薬草ひと束が三倍の値だ」
+@bg bg_mguild
+(街道沿いに、新しい石の館が建った。戸口の上で、天秤の看板が揺れている。)
+dominic smile 「やあ、旦那! あんたが万事屋か。この館の材木も石も、あんたの店から来たって聞いたよ」
+dominic normal 「ドミニクだ。王都の市場で、二十年、競りの木槌を振ってた」
+dominic normal 「こちらは、鑑定と帳場のマルグリットさん」
+marguerite normal 「マルグリットと申します。……店主、ですね」(小さく会釈する)
+chief surprise 「王都の商人が、なんでまた、こんな宿場に」
+dominic smile 「街道の荷車がね、みんなあんたの店の前で曲がっていく。市場を建てるなら、ここだと思ったのさ」(指の古い指輪を、一度だけ回す)
+dominic trouble 「王都の市場は、もう駄目でね。ダンジョンを掘り尽くして、薬草ひと束が三倍の値だ」
 chief trouble 「三倍とな。……それでも、皆、潜るのかの」
-peddler normal 「潜るさ。魔物が増えりゃ、武具も薬も要る。要るから潜る。潜るから、また増える」
+dominic normal 「潜るさ。魔物が増えりゃ、武具も薬も要る。要るから潜る。潜るから、また増える」
+dominic trouble 「要る物の競りはね、木槌が重いんだ。値が上がるたびに、誰かが困る」
 owner normal 「・・・」
-peddler normal 「あんたの店に品を卸してもいいかい? 持ちつ持たれつ、ってやつさ」
+dominic smile 「だから、ここじゃ要らない物しか売らない。宝石に、古い壺に、絵。無くても誰も困らない物さ」
+dominic smile 「けど、欲しい奴は夜も眠れない。……そういう物なら、値がいくら上がっても、誰も泣かない」
+chief normal 「して、そういう物は、いくらぐらいするもんじゃ」
+dominic smile 「値はね、村長さん。ここにいる誰かが決めるんだ」
+(マルグリットが、戸口の蝶番を指でなぞっていた。)
+marguerite normal 「この蝶番。どちらの品ですか」
+dominic normal 「旦那の店のだよ」
+marguerite smile 「……本物です」
+dominic surprise 「旦那、今の顔、見たかい。あの人が笑うのは、いい品を見た時だけでね。人には、まず笑わない」
+marguerite normal 「ドミニクさん。看板が、指一本ぶん傾いています」
+dominic smile 「わざとさ。まっすぐな看板より、目に留まる」
+marguerite normal 「…………でしたら、結構です」
+`);
+// No.431: 祖父の棚と日記(返済の夜の後、祖父の部屋に初めて入った時に一度だけ。日記は auction.js grDiary)
+S('gr_diary1', { past: () => false, end: () => grDiary(true) }, `
+@bg bg_gallery
+(祖父の部屋。灯りを入れると、鍵のかかった棚が、昔と同じ場所にあった。)
+(村長から預かった鍵を差しこむ。古い錠は、思ったより軽い音で開いた。)
+(棚の中には、布に巻いた細長い物と、古い帳面が一冊。)
+(布をほどくと、不格好な剣が出てきた。)
+(十六の春、自分で打った剣だった。旅立ちの朝、村長に「なまくら」と言われて、置いていった一本。)
+owner surprise 「……取ってあったのか」
+@bg ev_diary
+(帳面は、鍛冶の注文と天気の書きつけだった。後ろの頁から、別の字が始まっていた。)
+`);
+S('gr_diary2', { past: () => false, end: () => roomOpen() }, `
+@bg ev_diary
+(最後の頁の字だけ、ひどく震えていた。)
+owner down 「・・・」
+(頁の上に、しずくがひとつ落ちた。字がにじまないように、店主は袖でそっと押さえた。)
+owner normal 「……ああ。元気だ」
+(しばらく、帳面を閉じられなかった。)
+owner soft 「……ただいま。……遅くなって、ごめん」
+(帳面を閉じて、剣と並べて棚に戻した。鍵は、かけなかった。)
 `);
 S('bld_church', { ch: 1, main: true, need: bldPast('church'), past: bldPast('church'), end: () => { storyLater('new_c2_tran_chief', 'close'); } }, `
 @bg bg_church
@@ -26442,6 +26644,13 @@ PGdef('jin', { n: 'ジン', sp: 'jin', sub: '傷だらけの冒険者', drink: '
 // No.211 (作者承認): 施設の人。施設ができたら座る
 PGdef('dahlia', { n: 'ダリア', sp: 'dahlia', sub: '闘技場の興行主', drink: 'd_dragonblood', fav: 'p_firelizard', gift: ['魔物素材', '宝石'], sit: () => !!G.built.arena,
   teach: '興行主は、火トカゲの串焼きだ。辛いほど、賭けが当たるんだとさ', thx: 'dahlia smile 「ごちそうさん。……いい客には、いい席を取っとくよ」' });
+// No.431: 商人ギルドの二人(商人ギルドが建ったら座る)
+PGdef('dominic', { n: 'ドミニク', sp: 'dominic', sub: '商人ギルドの長', drink: 'd_elfwine', fav: 'p_boarroast', gift: ['布'], sit: () => !!G.built.market,
+  teach: '競りの旦那は、大猪の丸焼きだ。切り分ける前に、皿ごと値をつけて遊びやがる', thx: 'dominic smile 「ごちそうさん、旦那。……うまい飯には、値をつけないことにしてる」',
+  visit: 'ゆうべはごちそうさん、旦那。今日は客として、棚を見せてもらうよ' });
+PGdef('marguerite', { n: 'マルグリット', sp: 'marguerite', sub: '商人ギルドの鑑定士', drink: 'd_herbtea', fav: 'p_dwarfbread', gift: ['紙'], sit: () => !!G.built.market,
+  teach: '鑑定の姉さんは、ドワーフの黒パンだ。食う前に、割った断面をじっと見る', thx: 'marguerite normal 「……ごちそうさまでした。お返しは、帳面につけておきます」',
+  visit: '昨夜は、ごちそうさまでした。今日は、帳場の買い物です' });
 PGdef('victor', { n: 'ヴィクトル', sp: 'victor', sub: '騎士団の副長', drink: 'd_knightale', fav: 'p_kingbento', gift: ['鉱石', '布'], sit: () => !!G.built.knights,
   teach: '副長どのは、騎士団の遠征弁当だ。遠征の味が、いちばん落ち着くらしい', thx: 'victor smile 「かたじけない。……部下にも、この味を教えてやらねば」' });
 PGdef('eir', { n: 'エイル', sp: 'eir', sub: '竜騎士', drink: 'd_snowmilk', fav: 'p_dragonegg', gift: ['魔物素材', '魔石'], sit: () => !!G.built.dragon,
@@ -27902,6 +28111,104 @@ dahlia normal 「ああいう負け方ができるやつは、強くなる。…
 gozu smile 「本人に言ってやれ」
 dahlia smile 「言わないよ。言ったら、そこで止まる。……あんたも、言わない口だろう?」`);
 
+// ---- No.431: ドミニク・マルグリット(決まったことの 11b) ----
+F('dominic', null, `
+(ドミニクは座る前に、店の中を一度だけ見回した。)
+dominic smile 「やあ、ここが灯り亭か。……主、客が座る前に杯を出すね。椅子が六つで、三十年回してきた店だ」
+gozu surprise 「……誰に聞いた」
+dominic smile 「誰にも。椅子の脚の、すり減り方さ」
+gozu normal 「競り人ってのは、口より目が回るんだな」
+dominic smile 「目は商売道具でね。口は、それを隠す道具だ」
+owner normal 「・・・」`);
+T('dominic', null, `
+dominic smile 「ゆうべの競り、銀の燭台を、宿場の大旦那と峠の向こうの商家の奥方が取り合ってさ」
+gozu normal 「どっちが落とした」
+dominic smile 「大旦那さ。奥方は、三つ前の札で降りた」
+gozu surprise 「なんで分かってたみたいな顔してる」
+dominic smile 「奥方は、旦那さんの誕生日が来月だ。……燭台より、もうちょっと先に取っておきたい金がある」`);
+T('dominic', null, `
+gozu normal 「その指輪、ずいぶん古いな。値をつけるなら、いくらだ」
+dominic smile 「つけないことにしてる」
+gozu surprise 「競り人がか」
+dominic normal 「売らない物には、値は要らないのさ」(指輪を、一度だけ回す)
+owner normal 「・・・」`);
+T('dominic', null, `
+dominic smile 「旦那の店、今日は昼の客が十四人。三人が値切って、二人が手ぶらで帰った」
+owner surprise 「・・・」
+dominic smile 「数えてたわけじゃないよ。ギルドの窓から、通りが見えるだけさ」
+gozu trouble 「……それを数えてるって言うんだ」`);
+B('dominic', null, `
+dominic smile 「おっ、旦那のおごりか。じゃあ、お返しは明日の目録の……いや、やめておこう。競り人がひいきをしたら、壇が濁る」
+dominic smile 「代わりに、これ。王都から持ってきた布の端切れだ。いい織りだよ」`);
+E('dominic', {}, `
+gozu normal 「なんで王都の市場を出た。あんたほどの競り人なら、食うには困らなかったろう」
+dominic normal 「困らなかったさ。困らなかったから、出たんだ」
+owner normal 「・・・」
+dominic normal 「ダンジョンを掘るほど、魔物が増える。魔物が増えるほど、武具と薬の値が上がる。……市場は大儲けだ」
+dominic trouble 「そういう儲け方は、三年もすると、町ごと食いつぶす。王都の市場は、あと何年もつかな」
+dominic smile 「だから、まだ何もない宿場を探した。人が増える前の所に、先に看板を掛けておく。市場ってのは、そういうもんさ」
+owner normal 「……それで、この村か」
+dominic surprise 「…………」
+dominic smile 「街道の轍がね、あんたの店の前で、みんな曲がってたんだ。……いい賭けだったよ」`);
+E('dominic', {}, `
+dominic smile 「旦那。この町の競りで、一番最初に落ちた品、何だったか知ってるかい」
+owner normal 「・・・」
+dominic smile 「素焼きの古壺さ。畑から出た、ひびの入ったやつ。……落としたのは、その畑の婆さんだった」
+gozu surprise 「自分の畑の壺を、金を出して買い戻したのか」
+dominic smile 「そう。『畑の神さんの壺を、よそにやるわけにいかん』ってさ」
+dominic normal 「婆さんより上に行きそうな客が、二人いた。……札を上げる前に、目で止めた」
+owner surprise 「・・・」
+dominic smile 「値はね、旦那。ここにいる誰かが決める。……あの夜は、婆さんに決めてもらった」
+owner normal 「……いい競りだな」
+dominic smile 「ははっ。マルグリットさんには内緒だよ。競り人が値を動かしたって、半日叱られる」`);
+F('marguerite', null, `
+(カウンターの端に、片眼鏡の女が座っていた。ゴズの出した杯を、灯りの下で、指先でゆっくり回している。)
+gozu normal 「……何か、混ざってたか」
+marguerite normal 「いえ。割れの直しが、きれいです。三か所」
+gozu surprise 「よく分かるな。先代の頃からの杯だ」
+marguerite smile 「本物です」
+owner normal 「・・・」
+gozu smile 「杯を褒められたのは、三十年で初めてだ。……で、注ぐのは」
+marguerite normal 「薬草のお茶を。酒は、目が曇りますので」`);
+T('marguerite', null, `
+marguerite normal 「ドミニクさんが、今夜の目録の値を、三つ書き換えました。わたしは、二つに反対しました」
+gozu smile 「で、どうなった」
+marguerite normal 「三つとも、ドミニクさんの値で落ちました」
+marguerite normal 「……品の目利きなら、わたしは外しません。ですが、人の財布を読むのは、あの人です」`);
+T('marguerite', null, `
+gozu normal 「鑑定士ってのは、偽物を見つけた時、どんな顔をするんだ」
+marguerite normal 「何も」
+gozu surprise 「何も?」
+marguerite normal 「本物が出てくるまで、顔は取っておきます」`);
+T('marguerite', null, `
+marguerite normal 「店主の店の棚を、外から拝見しました」
+owner normal 「・・・」
+marguerite normal 「値札と品が、合っています。高い物は高く、安い物は安く」
+marguerite smile 「……そういう店は、少ないのです。王都にも」`);
+B('marguerite', null, `
+marguerite normal 「……おごりは、いただかないことにしております。帳場の者ですので」
+owner normal 「・・・」(黙って、杯を置いたままにする)
+marguerite normal 「…………」
+marguerite normal 「では、お返しを。明日、紙を少し。鑑定書の紙ですが、筆写にも使えます」`);
+E('marguerite', {}, `
+gozu normal 「あんた、王都からあの旦那について来たんだってな。あんたほどの目なら、雇い口はいくらでもあったろう」
+marguerite normal 「…………」
+marguerite normal 「十四の時、市場の隅で、偽の首飾りを売っておりました。母の形見だと言って」
+owner surprise 「・・・」
+marguerite normal 「ドミニクさんは、一目で偽物と分かったのに、言い値で買っていきました。それから、『目がいい。見る方をやってみないか』と」
+marguerite normal 「王都を出ると聞いた時、理由は伺いませんでした」
+owner normal 「……それで、ついて来たのか」
+marguerite normal 「あの人が値をつけた物で、外れた物はありませんので」
+marguerite smile 「……わたしも含めて」`);
+E('marguerite', {}, `
+gozu smile 「あんた、笑うと別人だな。さっき、黒パンを割った時」
+marguerite surprise 「……笑っておりましたか」
+marguerite normal 「いい物を見ると、顔が勝手に。……鑑定士としては、直すべき癖です。値を読まれますので」
+owner normal 「……直さなくていい」
+marguerite surprise 「…………」
+marguerite normal 「店主は、値を読む側ではないので、そう仰るのです」
+marguerite smile 「……でも、覚えておきます」`);
+
 F('victor', null, `
 victor normal 「……店主殿。騎士団の若い者の鎧の胸に、この店の印が入っているのを、ご存じか」
 owner normal 「・・・」
@@ -28463,6 +28770,37 @@ chief smile 「……ほっほ。そうか。今は、拾う手がこんなに�
 chief normal 「好きなだけ広げい。お代は、かぶ一本でええ」
 pom smile 「やったー! 一番おっきいのを持ってく!」
 owner normal 「・・・」` }] },
+  // No.431: 商人ギルドの二人の縁(作者 2026-12-05)
+  { ks: ['dominic', 'hal'], n: '要らない物の市場', steps: [
+    { t: `
+hal normal 「旦那が、商人ギルドの? ……要らない物しか売らない市場だって、街道の噂になってるよ」
+dominic smile 「噂の出どころは、隊商かい」
+hal smile 「半分はね」
+hal trouble 「でもさ。要る分より多く仕入れて、余ったら捨てる。王都の市場はそれで駄目になったのに、要らない物を売るのって、同じじゃないの」
+dominic normal 「逆さ。王都は、要る物を、要る分より多く売った。要るって言われりゃ、誰も断れない」
+dominic smile 「要らない物は、要らないって、みんな知ってる。だから、欲しい奴しか札を上げない」
+hal surprise 「…………」
+owner normal 「・・・」
+hal smile 「……その噂、運んでもいい? 北の端に、誰も泣かない市場があるって」
+dominic smile 「頼むよ。運び賃は、今夜の一杯で」
+hal smile 「安いなあ。……でも、本当の噂は軽いからね。それで足りるよ」` }] },
+  { ks: ['marguerite', 'johan'], n: '売れ残りの本', steps: [
+    { c: () => (pgS().ep.johan || 0) >= 1, t: `
+johan normal 「マルグリットさん。一冊、見ていただけませんか。鑑定料は、お払いします」
+marguerite normal 「古書は、専門ではございませんが」
+johan smile 「値をつけてほしいのでは、ないんです」
+(ヨハンが、絵の多い薄い本を出した。)
+marguerite normal 「……子どもの寝かしつけの本ですね。紙は安物です。刷りも、よくありません」
+marguerite normal 「一度も、開かれていません」
+johan smile 「売れ残りですからね。同じ本を、昔、一冊だけ売りました」
+johan normal 「字のあまり読めない鍛冶屋さんが、炉の前で、何べんも読んだそうです」
+marguerite normal 「…………」
+owner normal 「・・・」
+marguerite normal 「この本に、値はつきません」
+johan smile 「でしょうね」
+marguerite normal 「売れた方の一冊なら、別です」
+johan surprise 「……いくらです」
+marguerite smile 「値のつけようが、ございません」` }] },
 ];
 const PG_TIE = PG_PAIR.map((x, i) => ({ ks: x.ks, n: (PG_TIE_MORE[i] || {}).n || '', c: x.c, steps: [{ c: (PG_TIE_MORE[i] || {}).c0, t: x.t }].concat((PG_TIE_MORE[i] || {}).more || []) })).concat(PG_TIE_NEW);
 
@@ -28835,7 +29173,7 @@ const PG_NOTE = {
 function pgNoteLv(g) { const p = pgS(), n = Math.min(g.eps.length, p.ep[g.k] || 0); return g.eps.length && n >= g.eps.length ? 2 : (n > 0 || p.fav[g.k]) ? 1 : 0; }
 // まだ会っていない人の、会える所(どこにいるかだけ。今夜来るかは書かない)
 const PG_WHERE = k => { const g = PG[k]; if (!g) return ''; if (g.mk) return '朝市に店を出しているらしい'; if (g.fish) return '釣り場の小屋にいるらしい';
-  return { dahlia: '闘技場ができたら', victor: '騎士団が来たら', eir: '竜騎士が来たら', noel: '学院ができたら', priest: '教会ができたら', irma: '診療所ができたら', emma: 'ギルド出張所ができたら', lute: '旅の歌い手が店に来たら', jin: '傷だらけの冒険者が店に来たら', hal: '隊商が来たら', clara: '教会に誰か来たら' }[k] || 'いつか、灯り亭で'; };
+  return { dominic: '商人ギルドができたら', marguerite: '商人ギルドができたら', dahlia: '闘技場ができたら', victor: '騎士団が来たら', eir: '竜騎士が来たら', noel: '学院ができたら', priest: '教会ができたら', irma: '診療所ができたら', emma: 'ギルド出張所ができたら', lute: '旅の歌い手が店に来たら', jin: '傷だらけの冒険者が店に来たら', hal: '隊商が来たら', clara: '教会に誰か来たら' }[k] || 'いつか、灯り亭で'; };
 const pgMet = g => !!(pgS().met[g.k] || pgSafe(g.sit));
 const pgFace = (k, cls = 'sm') => { const g = PG[k], u = g && pgPic(g, 'normal'); return u ? `<span class="pt ${cls}"><img class="ch" src="${u}" alt=""></span>` : `<span class="pt ${cls}"><span class="pg-sil">?</span></span>`; };
 const pgDots = (n, of, cls = '') => of ? `<span class="rs-dots${cls}" aria-label="${n}/${of}">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : '';
@@ -29180,6 +29518,7 @@ function fcLineHTML(fid) {
 // 出迎えの一言(その時の様子で)
 function fcGreet(f, tab) {
   const fc = FC[f.id];
+  if (f.id === 'market') return ['smile', auDone() ? '今夜の木槌は、もう置いたよ。明日の目録は、マルグリットさんがもう選んでる' : !auIsNight() ? '競りは夜だ、旦那。昼のうちに、稼いでおいで' : f.hi[G.day % f.hi.length]];
   if (!fc) return ['smile', facGoods(f).length ? f.hi[G.day % f.hi.length] : f.none];
   if (tab === 'bout') return ['smile', arDone() ? '今夜の勝負は、もう終わったよ。また明日おいで' : !arIsNight() ? '興行は夜からさ。日が落ちたら、またおいで' : 'いい席が空いてるよ。今夜の勝ち抜き戦、見ていくかい'];
   const o = foGet(f.id);
@@ -29315,11 +29654,12 @@ function vFacPage() {
   if (!f || !facOpen(f.id)) { UI.tab = 'town'; return vTown(); }
   if (f.id === 'guild') { UI.tab = 'adv'; return vAdv(); }   // No.233
   const fc = FC[f.id], o = fc ? foGet(f.id) : null;   // No.213 (作者): 朝市は仕入れ、施設は売る(「分けてもらう」はなくした)
-  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
-  if (f.id === 'arena') tab = 'bout';   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
+  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
+  if (f.id === 'arena') tab = 'bout';
+  if (f.id === 'market') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜の競り', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const body = tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, `${f.who}・得意: ${f.fav}`);
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
@@ -32260,7 +32600,7 @@ const ON_WHO = {
   'ロザリンド': 'madame', 'ロザ': 'madame', 'ミナ': 'mina', 'ミラ': 'mira', 'ミレ': 'mire', 'ネネ': 'nene', 'ノエル': 'noel', 'ポム': 'pom', 'セレス': 'seres',
   'バルド': 'bard', 'ボルグ': 'borg', '村長': 'chief', 'ジル': 'dealer', 'ガンツ': 'gantz', 'ゴズ': 'gozu', 'ハル': 'hal', 'ジン': 'jin', 'ヨハン': 'johan',
   'ルカ': 'luca', 'トラン': 'priest', 'トラン司祭': 'priest', '司祭': 'priest', 'ベルトラン': 'bertrand', 'ヴィクトル': 'victor', 'ゼン': 'zen', 'ゼンじい': 'zen',
-  '店主': 'owner', '主人': 'owner', 'つけひげの男': 'fakebeard', 'コレットの父': 'colpa', '村人': 'villager', '村人の女': 'villager_f', '行商人': 'peddler', '行商人の女': 'peddler_f', '女王': 'queen',
+  '店主': 'owner', '主人': 'owner', 'つけひげの男': 'fakebeard', 'コレットの父': 'colpa', '村人': 'villager', '村人の女': 'villager_f', '行商人': 'peddler', '行商人の女': 'peddler_f', '女王': 'queen', 'ドミニク': 'dominic', 'マルグリット': 'marguerite',
 };
 // 闘士(arena.js の AR_F)は名前で出る。湯の絵は職業の絵
 function onFighter(n) { return typeof AR_F !== 'undefined' ? AR_F.find(f => f.n === n) : null; }
@@ -34311,6 +34651,138 @@ ON_TXT += `
 ジル2「ええ。とても」
 `;
 
+// No.431: 商人ギルドの二人(決まったことの 11c・11d)。ドミニクは港のクラブの会員(13人目)。マルグリットは会員ではない
+ON_TXT += `
+#w_emma_marguerite 女
+@when oB('market')
+(エマが、湯ぶねの縁に、小さな手帳を置いていた。)
+マルグリット1「……エマさん。その手帳」
+エマ3「あっ、これは名簿じゃないです! 自分の手帳です。湯ぶねには入れませんから!」
+マルグリット1「表紙の革は、安物です」
+エマ4「……はい。本部の売店で、一番安いのでした」
+マルグリット1「ですが、綴じ糸を三度、替えておられる。角の革も、二度当て直してあります」
+エマ1「…………」
+マルグリット1「何を書いておられるのですか」
+エマ4「……帰ってきた人の名前に、丸を。名簿に載らない人の分も」
+マルグリット1「…………」
+マルグリット1「わたしは、人の顔は見ません。品を見ます」
+エマ2「わたしは逆です。顔しか覚えられなくて」
+マルグリット2「では、ちょうどよいですね。……その手帳は、本物です」
+エマ3「えっ。安物ですよ?」
+マルグリット1「値の話では、ございません」
+(エマが、手帳を胸に抱えた。)
+エマ2「……マルグリットさん、今、笑いました?」
+マルグリット1「品を見ておりましたので」
+
+#w_seres_marguerite 女
+@when oB('market') && oD2()
+セレス1「あなたの片眼鏡、水晶ね」
+マルグリット1「はい。南の鉱山の物です」
+セレス2「石の言うことが、よく見えるでしょう」
+マルグリット1「石は、何も言いません。傷と、混じり物と、重さがあるだけです」
+セレス1「…………」
+セレス2「じゃあ、わたしの石読みは、外れね」
+マルグリット1「当たるかどうかは、おっしゃらないと伺いました」
+セレス3「……あら。よく知っているのね」
+マルグリット1「朝市の店主の噂は、帳場に全部入ります」
+セレス2「じゃあ、一つ読ませて。あなたの石」
+マルグリット4「結構です」
+セレス2「……もう読んだわ。あなたは、瑪瑙」
+マルグリット1「根拠は」
+セレス1「割らないと、中の縞が見えない石。外はあんなに硬いのに、中は、思ったより温かい色なの」
+マルグリット3「…………」
+マルグリット1「……鑑定士に、根拠のない値をつけないでください」
+セレス2「当たったかどうかは、言わないことにしているの」
+(マルグリットは、湯気で曇った片眼鏡を、ずいぶん長く拭いていた。)
+
+#u_w13 女 いつもの
+@when oB('market')
+(マルグリットが、片眼鏡を外して、手ぬぐいで包んでいる。)
+コレット1「湯では、外すんですね」
+マルグリット1「湯の中で、値をつけたくありませんので」
+
+#m_gozu_dominic 男
+@when oB('market') && oD2()
+ドミニク1「ゴズさん。湯の中でも、客の顔を見てるね」
+ゴズ1「あんたもな」
+ドミニク2「癖でね。……じゃあ、一つ賭けようか。あそこの、端の石屋さん」
+(ガンツが、黙って湯につかっている。)
+ゴズ1「ガンツか。上がったら、いつもの麦酒だ」
+ドミニク2「俺は、今夜は飲まずに帰ると見る」
+ゴズ3「……なんでだ」
+ドミニク1「爪に、土じゃなくて木屑が入ってる。山じゃなくて、どこかの棟上げを手伝ってきた。明日も朝が早い」
+ゴズ1「…………」
+ゴズ1「なら、なおさら飲むさ。ガンツは、祝いの日は、黙って一杯だけ飲む」
+(ガンツが、湯から上がった。)
+ガンツ1「……ゴズ。今夜は、一杯だけ」
+ゴズ2「ほらな」
+ドミニク3「……木屑までは、当たってたんだけどね」
+ゴズ2「値踏みは、あんたの方が上だ。……だが、うちの客のことは、俺の方が知ってる」
+ドミニク2「はは。そいつは、勝てないね」
+
+#m_chief_dominic 男
+@when oB('market')
+村長4「あいたた……。湯に入る前が、いちばん腰にくるわい」
+ドミニク2「村長さん、ほら、手を」(腕を貸して、湯ぶねに下ろす)
+村長1「すまんの。……おまえさん、王都の人じゃったな。なんでまた、こんな村に看板を掛けた」
+ドミニク1「街道の轍ですよ。荷車が、みんなここで止まっていく」
+村長3「止まる? ここは、峠の手前の、何もない村じゃったぞ」
+ドミニク1「何もない村の轍は、十年で草に埋まる。……ここのは、埋まってなかった」
+村長1「…………」
+ドミニク1「誰かが、毎年、道の草を刈ってたんでしょう」
+村長4「……わしは腰が悪いでの。たまにしか、刈っとらん」
+ドミニク2「たまにで、五十年分」
+村長3「なんで五十年と分かる」
+ドミニク2「轍の深さでね。値踏みは、仕事ですから」
+村長1「…………」
+ドミニク1「あの道がなけりゃ、俺はここで木槌を振ってない。……値のつけようがない道です」
+村長2「……ほっほ。草刈りが、競りになりよったか」
+
+#u_m16 男 いつもの
+@when oB('market')
+ドミニク2「……ああ、いい湯だ。値がつけられない」
+ゴズ1「つけるな」
+
+#t_rosa_dominic 卓
+@when oK() && oB('market')
+ロザリンド1「競り人が、卓に座るのかい。……壇の上の方が、似合いそうだけどね」
+ドミニク2「売る側ばかりやってると、買う側の顔を忘れるんでね。たまに座らないと、木槌が鈍る」
+ジル1「……では、一枚」
+ドミニク1「(札を見て)降りる」
+ロザリンド3「まだ一枚目だよ」
+ドミニク2「いい札だったよ。だから降りた」
+ロザリンド1「…………」
+ロザリンド1「あんた、勝ちに来たんじゃないね」
+ドミニク1「隣の卓の、船主の旦那を見に来た。勝ってる時と負けてる時で、指の置き場が変わる。……来週の競りの客なんでね」
+ロザリンド4「うちの客を、目録の下見に使うんじゃないよ」
+ドミニク2「下見代は払ってるさ。今夜はもう、三山負けた」
+ロザリンド2「ふん。……負け方まで、勘定ずくかい」
+
+#t_dealer_dominic 卓
+@when oK() && oB('market')
+ドミニク1「ジル。……あんた、札を配る時、何も考えてないだろう」
+ジル1「考えております。次の札のことを」
+ドミニク3「いや、顔がさ。王都で二十年、人の顔に値をつけてきたけど、あんたのは、値がつかない」
+ジル2「光栄です」
+ドミニク2「褒めてないよ。競り人が、一番困る顔だ」
+ジル1「では、ドミニクさんのお顔は」
+ドミニク2「俺かい。陽気で、隙だらけで、つい札を上げたくなる顔だろう」
+ジル1「……そう見えるように、お作りになっているお顔です」
+ドミニク3「…………」
+ドミニク2「ははっ。ロザ、この人、うちの壇に貸してくれないか」
+ロザリンド2「高いよ」
+
+#u_t10 卓 いつもの
+@when oK() && oB('market')
+ドミニク2「……降りる」
+ロザリンド1「また、一枚目でかい」
+
+#u_t11 卓 いつもの
+@when oK() && oB('market')
+(ドミニクが、札を伏せたまま、隣の卓をながめている。)
+ジル1「ドミニクさん。札は、こちらです」
+`;
+
 onParse(ON_TXT);
 
 // ---- display.js ----
@@ -34371,7 +34843,7 @@ function vDisplay() {
   const pic = shown ? dispImg(shown.k) : dispImg('empty');
   const eff = n ? `完成${n}体・店の売値 +${Math.round(n * DISP_SELL * 100)}%${dispCustBonus() ? `・客 +${dispCustBonus()}人` : ''}` : `一式の6部位を納めると、マネキンが装備をまとう・1体ごとに売値 +${Math.round(DISP_SELL * 100)}%`;
   return `<div class="sec dispsec"><h2>ディスプレイ<span class="aside">${n}/${DISP_SETS.length}体</span></h2>` +
-    `<button class="disp-card" data-act="dispopen" aria-label="ディスプレイを開く">` +
+    `<button class="disp-card" data-act="roomopen" aria-label="祖父の部屋を開く">` +
     (pic ? `<span class="disp-thumb"><img src="${pic}" alt="" loading="lazy"></span>` : '') +
     `<span class="disp-txt"><b>${shown ? shown.n : '空のマネキン'}</b><span class="sub">${eff}</span>` +
     (started > n ? `<span class="sub">作りかけ ${started - n}体</span>` : '') +
@@ -34426,6 +34898,647 @@ const DISP_ACTS = {
 };
 try { window.__disp = { DISP_SETS, DISP_PARTS, dispPut, dispDone, dispDoneN, dispSellBonus, dispCustBonus, dispCanPut, dispSheet, vDisplay, custCount, sellBase }; } catch (e) {}
 try { window.__t361 = { familiar, doCraft, RC, RC_BY_OUT, PUB_BY, DEX_MS, IT, checkDexMilestone }; } catch (e) {}
+
+// ---- auction.js ----
+// No.431: 商人ギルドのオークション(競り)と祖父の部屋(陳列室)。決まったことは claude.ai の「00_商人ギルド_決まったこと」。
+// 贅沢品は lx_ の一族。IT・raw・dig には入れない(店の客・施設・注文・朝市・持ち込みの網に掛からないように)。
+// 絵は lux.js(build.py が assets/lux から作る・window.LX_IMG)。会場・部屋を開いた時に読む。
+const LX_CAT = {
+  gem: { n: '宝石類', c: '#e36a8a' }, art: { n: '古美術', c: '#c9a05a' }, paint: { n: '絵画', c: '#6aa7e3' },
+  furn: { n: '調度品', c: '#b98a5e' }, exotic: { n: '異国の珍品', c: '#7fd0a8' },
+};
+// [id の番号, 名前, 章(2〜5), 謂れの一行]
+const LX_RAW = {
+  gem: [[1, '紅玉の首飾り', 2, '町の商家の奥方が、娘の嫁入りに持たせたという'], [2, '真珠の耳飾り', 2, '涙の形をした一対。片方だけでは値がつかない'], [3, '翠玉の指輪', 2, '銀の爪が古い。何人かの指を渡ってきた'],
+    [4, '異国の黒真珠', 3, '南の海の貝から一粒だけ。光の加減で虹が出る'], [5, '星の入った青玉', 3, '灯りにかざすと、中に六条の星が浮かぶ'], [6, '人魚の涙の腕輪', 3, '港の古い言い伝えでは、嵐の夜に浜に打ち上がった'],
+    [7, '竜眼石のブローチ', 4, '石の筋が、こちらを見ているように動く'], [8, '月光石の髪飾り', 4, '古城の、名の残っていない姫君の物と伝わる'],
+    [9, '王妃のティアラ', 5, '百合の意匠。三代前の王妃が、戴冠の日に着けた'], [10, '千の宝石の首飾り', 5, '数えた者はいない。千というのは言い伝え']],
+  art: [[1, '素焼きの古壺', 2, '畑から掘り出された。渦の模様は今の職人には彫れない'], [2, '古い銅鏡', 2, '裏の花の浮き彫りが、すり減らずに残っている'], [3, '狩りの絵皿', 2, '昔の領主の館で使われていた大皿'],
+    [4, '沈んだ船の金貨の壺', 3, '沈んだ船から引き上げられた。金貨はまだ数えていない'], [5, '船首の女神像', 3, '小さな船の舳先にいた。色がまだ少し残る'], [6, '異国の青い花瓶', 3, '海を渡ってきた白と青。割れずに着いたのが奇跡'],
+    [7, '古代の王の仮面', 4, '最初の都の跡、棺の上にあった。目は閉じたまま'], [8, '石の女神像', 4, '片腕は見つかっていない'],
+    [9, '盟約の兜飾り', 5, '竜と盟約を結んだ日、初代の王の兜に付いていた翼'], [10, '盟約の聖杯', 5, '盟約の夜、北の祭壇でこの杯が回されたという']],
+  paint: [[1, '宿場町の風景画', 2, '描いた者の名はない。川と石橋は今も同じ'], [2, '無名の婦人の肖像', 2, '帽子の婦人が誰なのか、誰も知らない'], [3, '果物と花の静物画', 2, '商家の食堂に長く掛かっていた'],
+    [4, '港の夜景', 3, '港がまだ小さかった頃の灯り'], [5, '異国の踊り子', 3, '南の国の祭りを、旅の絵描きが写した'], [6, '嵐の海', 3, '船乗りが、縁起が悪いと手放した'],
+    [7, '霧の古城', 4, '月夜の古城。窓に一つだけ灯りがある'], [8, '竜と騎士', 4, '竜と人が、同じ空を飛んでいた頃を描いたという'],
+    [9, '初代国王の肖像', 5, '落ちた王都から運び出された、三枚のうちの一枚'], [10, '星降る夜の祈り', 5, '星の降った年の、高原の祈りの夜']],
+  furn: [[1, '銀の燭台', 2, '三本の火を灯すと、食卓が一段明るくなる'], [2, 'からくりの置き時計', 2, '正午に小鳥が一度だけ鳴く'], [3, '細工の宝石箱', 2, 'ふたの螺鈿は、海の向こうの貝'],
+    [4, '異国の絨毯', 3, '一枚織るのに、一家で三年かかる'], [5, '真鍮の天球儀', 3, '魔法学院の古い先生の机にあった'], [6, '香木の香炉', 3, '焚くと、知らない国の祈りの匂いがする'],
+    [7, '古城の大鏡', 4, '古城の広間に掛かっていた。映る顔が少し若い'], [8, '竜の彫刻の椅子', 4, '肘掛けの竜は、座る者をにらむ'],
+    [9, '王家の燭台', 5, '台座に竜の頭の紋。王都の立て直しのために、王家が手放した'], [10, '水晶のシャンデリア', 5, '一つずつ磨くのに、ひと月かかる']],
+  exotic: [[1, '鳴る巻貝', 2, '耳に当てると、知らない浜の波が聞こえる'], [2, '砂漠の砂時計', 2, '金の砂は、砂漠の真ん中の砂丘のもの'], [3, '旅人の羅針盤', 2, '針は北ではなく、持ち主の帰る方を指すという'],
+    [4, '竜の鱗の扇', 3, '鱗は抜け落ちたものを拾い集めた'], [5, '極光の硝子玉', 3, '北の果ての空を、硝子に閉じこめた'], [6, '異国の仮面', 3, '南の島の祭りで、踊り手が着ける'],
+    [7, '空の島の羽根', 4, '雲の上の島から落ちてきた、と売り手は言う'], [8, '歌う小箱', 4, 'ふたを開けると、人形が回って古い歌を鳴らす'],
+    [9, '星の欠片の瓶', 5, '星の降った夜に、高原で拾われた'], [10, '不死鳥の尾羽', 5, '炎の色が、夜になっても消えない']],
+};
+// 章ごとの値の幅(壁打ち: 第2章 800〜4,000G/第3章 2,000〜10,000G/第4章 5,000〜25,000G/第5章 15,000〜60,000G)
+// 作者 2026-12-05: 値打ちは「何日分の稼ぎか」(d=1〜5)× 今の章の店の1日の稼ぎ。章が進むと持っている品の値も上がる(投機)。
+// 1日の稼ぎは 記録_章ごとの稼ぎ(No.415)の中央値。王家の品だけ第5章から。ほかの品はどの章でも出る。
+// d は LX_RAW の並び(章の列は「豪華さの目安」として残す): 章2の品 1・1.5・2 / 章3 2・2.5・3 / 章4 3.5・4 / 章5 4.5・5
+const LX_DAY = { 2: 1250, 3: 2860, 4: 5050, 5: 12500 };
+const LX_DAYS = { 2: [1, 1.5, 2], 3: [2, 2.5, 3], 4: [3.5, 4], 5: [4.5, 5] };
+const LX_ROYAL = ['lx_gem_09', 'lx_art_09', 'lx_art_10', 'lx_paint_09', 'lx_furn_09'];
+const lxDay = () => LX_DAY[Math.min(5, Math.max(2, (G.stage | 0) + 1))];
+const lxV = x => Math.round(x.d * lxDay() / 50) * 50;
+const LX = {};
+Object.entries(LX_RAW).forEach(([cat, list]) => list.forEach(([no, n, ch, note]) => {
+  const id = `lx_${cat}_${String(no).padStart(2, '0')}`, same = list.filter(x => x[2] === ch), k = same.findIndex(x => x[0] === no) / Math.max(1, same.length - 1);
+  const d = LX_DAYS[ch][Math.min(LX_DAYS[ch].length - 1, same.findIndex(x => x[0] === no))];
+  LX[id] = { id, n, cat, ch, note, d, royal: LX_ROYAL.includes(id) };
+  Object.defineProperty(LX[id], 'v', { get() { return lxV(this); } });   // 値打ちは今の章の経済で決まる(投機)
+}));
+const lxFrom = o => o.src === 'pol' ? `汚れた品を磨いて出た(${o.day}日目)` : o.paid ? `${fmt(o.paid)}G で落とした(${o.day}日目)` : '';
+const LX_DIRTY = { gem: '黒ずんだ小箱', art: '土まみれの古物', paint: '煤けた額縁', furn: '錆びた燭台', exotic: '縛られた包み' };
+// ---------- 絵(lux.js) ----------
+let lxLoading = null;
+function lxLoad() {
+  if (window.LX_IMG) return Promise.resolve();
+  if (!lxLoading) lxLoading = new Promise(ok => { const s = document.createElement('script'); s.src = 'lux.js'; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
+  return lxLoading;
+}
+const lxPic = id => (window.LX_IMG && window.LX_IMG[id]) || '';
+// ---------- 持ち物 ----------
+function lxState() { if (!G.lux || typeof G.lux !== 'object') G.lux = { own: [], seen: {} }; if (!G.lux.own) G.lux.own = []; if (!G.lux.seen) G.lux.seen = {}; if (!G.lux.got) G.lux.got = {}; if (!G.lux.gone) G.lux.gone = {}; return G.lux; }
+// ギャラリー(作者 2026-12-05): 本物と分かった品は、一度手に入れたら祖父の部屋の棚に解放され、手放しても見た目は残る
+function lxGot(id) { const L = lxState(); if (!L.got[id] && L.own.some(o => o.id === id && o.cert || o.id === id && o.ap && !o.fake)) L.got[id] = 1; return !!L.got[id]; }
+const lxHave = id => lxState().own.filter(o => o.id === id && (o.cert || (o.ap && !o.fake))).length;
+const lxOwned = id => lxState().own.filter(o => o.id === id);
+const lxStageCh = () => (G.stage | 0) + 1;   // G.stage は 0 始まり
+// ---------- 今夜の目録 ----------
+const AU_PEOPLE = [['扇子の貴婦人', 'fan'], ['港の船主', 'hat'], ['古物商の老人', 'cane'], ['若い貴族', 'glove'], ['異国の商人', 'beard'], ['学院の先生', 'book'], ['宿場の大旦那', 'belly'], ['黒衣の代理人', 'veil']];
+const AU_TELL = { fan: '扇子をゆっくり閉じた', hat: '帽子のつばに手をやった', cane: '杖を握りなおした', glove: '手袋をはずしかけた', beard: 'ひげをなでて黙った', book: '帳面に目を落とした', belly: '腹をさすって唸った', veil: '少し身を引いた' };
+const auRnd = (a, b) => a + Math.random() * (b - a);
+function auStep(v) { const s = v * 0.05; return s < 100 ? 50 : s < 300 ? 100 : s < 700 ? 250 : s < 1500 ? 500 : 1000; }
+function auTonight() {
+  const L = lxState();
+  if (L.night && L.night.day === G.day && L.night.lots.length) return L.night;
+  if (L.night) L.night.lots.forEach(l => { if (l.mine && l.state === 'wait' && l.o) L.own.push(l.o); });   // 出たまま会場に行かなかった出品は戻す
+  const ch = lxStageCh(), pool = Object.values(LX).filter(x => !x.royal || ch >= 5);
+  const cats = Object.keys(LX_CAT), pop = L.next && L.next.day === G.day ? L.next.pop : cats[Math.floor(Math.random() * cats.length)];   // 灯り亭の噂で前の晩に決めた人気
+  const lots = [], n = pool.length >= 4 ? 4 : 3;
+  const w = x => lxOwned(x.id).length ? 0.25 : 1;   // 持っている品は出にくい
+  while (lots.length < n && pool.length) {
+    const tot = pool.reduce((s, x) => s + w(x), 0); let r = Math.random() * tot, k = 0;
+    for (; k < pool.length - 1; k++) { r -= w(pool[k]); if (r <= 0) break; }
+    const it = pool.splice(k, 1)[0], cert = Math.random() < 0.7, fake = !cert && Math.random() < 0.35;
+    lots.push({ id: it.id, cert, fake, start: Math.round(it.v * (cert ? 0.5 : 0.3) / 50) * 50, state: 'wait' });
+  }
+  L.night = { day: G.day, pop, lots }; save();
+  return L.night;
+}
+// 灯り亭の噂: 隣の卓の商人の話で、明日の人気★の手がかり(当たるのは6割ほど)。商人ギルドが建った後、灯り亭で頼むと一晩に一度
+function lxNext() {
+  const L = lxState(), cats = Object.keys(LX_CAT);
+  if (!L.next || L.next.day !== G.day + 1) { const pop = cats[Math.floor(Math.random() * cats.length)], o = cats.filter(c => c !== pop);
+    L.next = { day: G.day + 1, pop, say: Math.random() < 0.6 ? pop : o[Math.floor(Math.random() * o.length)] }; }
+  return L.next;
+}
+function lxRumorLine() {
+  const L = lxState(); if (!G.built || !G.built.market || L.rumDay === G.day) return '';
+  L.rumDay = G.day; const N = lxNext(); save();
+  return `(隣の卓で、商人たちが話していた。「明日の競りは、${LX_CAT[N.say].n}に札が集まるらしい」)`;
+}
+// ---------- 商人ギルドのページの札(facility.js vFacPage から) ----------
+const auIsNight = () => G.act === 'work' || G.phase === 'night';   // 競りは夜だけ(闘技場と同じ)
+const auDone = () => { const N = lxState().night; return !!(N && N.day === G.day && N.lots.length && N.lots.every(l => l.state !== 'wait')); };
+function auTabBody() {
+  const done = auDone(), night = auIsNight(), L = lxState(), have = L.own.length;
+  return `<div class="fo-card ar-entry au-entry"><div class="fo-in"><div class="t"><b>今夜の競り</b> <span class="sub">${done ? '今夜の競りは終わった' : !night ? '競りは夜だけ(夜の工房の時間)' : '今夜の目録が出ている'}</span></div>` +
+    `<div class="sub">宝石・古美術・絵画・調度品・異国の珍品が壇に上がる。欲しい品だけ「競る」。値は、その場の誰かが決める。体力は使わない。</div>` +
+    `<div class="fo-bs"><button class="btn pri" data-act="auopen"${done || !night ? ' disabled' : ''}><b>会場に入る</b><small>${done ? 'また明日' : !night ? '競りは夜だけ' : '体力は使わない'}</small></button>` +
+    `<button class="btn" data-act="roomopen"><b>祖父の部屋</b><small>落とした品 ${have}点</small></button>` +
+    `<button class="btn" data-act="ausell"${done || auMine() || !have ? ' disabled' : ''}><b>出品する</b><small>${auMine() ? `今夜は${esc(LX[auMine().id].n)}` : done ? 'また明日' : !have ? '出せる品がない' : '今夜の最後に壇へ'}</small></button></div></div></div>` + lxBuyCard() + apTabCard();
+}
+// ---------- 会場 ----------
+const AUN = { on: false };
+const auDocked = () => innerWidth >= 900 && !!$('#panel');
+function auResize() {
+  if (!AUN.on) return;
+  AUN.el.classList.toggle('docked', auDocked());
+  if (auDocked()) { const r = $('#panel').getBoundingClientRect(); Object.assign(AUN.el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); }
+  else ['left', 'top', 'width', 'height'].forEach(k => AUN.el.style.removeProperty(k));
+}
+async function auctionOpen() {
+  if (AUN.on) return;
+  if (!auIsNight()) { toast('<div>競りは夜だけ。日が落ちたら、また来てくれ</div>'); return; }
+  if (auDone()) { toast('<div>今夜の競りは終わった。また明日</div>'); return; }
+  await lxLoad();
+  closeSheet(true);
+  const el = document.createElement('div'); el.id = 'auscene'; el.className = 'ar-scene au-scene';
+  el.innerHTML = `<div class="ar-bg au-bg" style="background-image:url(${imgU('bg_auction')})"></div><div class="ar-vig au-vig"></div>` +
+    `<div class="ar-top"><div class="ar-where"><b>今夜の競り</b><small id="ausub"></small></div><div class="au-wallet"><small>所持金 </small><b id="augold">${fmt(G.gold)}G</b></div><button class="ar-x" data-act="auclose">席を立つ</button></div>` +
+    `<div class="au-stage" id="austage"></div><div class="ar-panel au-panel" id="aupanel"></div>`;
+  document.body.appendChild(el);
+  Object.assign(AUN, { on: true, el, t: 0, lot: null });
+  auResize(); window.addEventListener('resize', auResize);
+  auCatalog();
+}
+function auctionClose() {
+  if (!AUN.on) return;
+  clearTimeout(AUN.t); AUN.on = false; window.removeEventListener('resize', auResize);
+  AUN.el.remove(); AUN.el = null; save(); render();
+}
+const auGold = () => { const g = $('#augold'); if (g) g.textContent = fmt(G.gold) + 'G'; };
+const auPop = () => { const N = auTonight(), c = LX_CAT[N.pop]; return `<div class="au-popular">今夜の人気 <b style="--c:${c.c}">${c.n}★</b><small>★の品は高く競り上がる</small></div>`; };
+const auMc = (t, ex) => `<div class="ar-mc"><img src="${chURL('dominic', ex || 'normal')}" alt="ドミニク"><div><b>ドミニク</b><p>${t}</p></div></div>`;
+function auLotCard(L, i) {
+  const it = LX[L.id], c = LX_CAT[it.cat], N = auTonight(), hot = it.cat === N.pop;
+  const st = L.mine ? (L.state === 'sold' ? `<span class="au-tag won">${fmt(L.paid)}G で売れた</span>` : L.state === 'back' ? '<span class="au-tag gone">声がなく、戻った</span>' : '<span class="au-tag mine">あなたの出品</span>') :
+    L.state === 'won' ? '<span class="au-tag won">落とした</span>' : L.state === 'lost' ? `<span class="au-tag gone">${esc(L.who || '')}が落とした</span>` : L.state === 'pass' ? '<span class="au-tag gone">見送った</span>' : '';
+  return `<button class="au-lot${L.state !== 'wait' ? ' done' : ''}" data-act="aupick" data-v="${i}"${L.state !== 'wait' ? ' disabled' : ''}>` +
+    `<span class="au-lotno">${i + 1}</span><span class="au-lotpic"><img src="${lxPic(it.id)}" alt=""></span>` +
+    `<span class="au-lotin"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b>` +
+    `<span class="au-cert${L.cert ? '' : ' no'}">${L.cert ? '鑑定書つき' : '鑑定書なし'}</span>` +
+    `<span class="au-start">始め値 <b>${fmt(L.start)}G</b></span>${lxOwned(it.id).length ? '<span class="au-have">持っている</span>' : ''}${st}</span></button>`;
+}
+function auCatalog() {
+  const N = auTonight(), S = $('#austage'), P = $('#aupanel'); AUN.lot = null;
+  $('#ausub').textContent = `今夜の目録 ${N.lots.length}点・入札したい品を選んで下さい`;
+  S.innerHTML = auPop() + `<div class="au-lots">${N.lots.map(auLotCard).join('')}</div>`;
+  const left = N.lots.filter(l => l.state === 'wait').length;
+  P.innerHTML = auMc(left ? (N.lots.some(l => l.state !== 'wait') ? 'さあ、次の品だ。どれにします、旦那' : 'いらっしゃい、旦那。今夜の目録はこれだ。値はね、ここにいる誰かが決めるんだ') : '今夜の品は、これで全部だ。また来てくれ、旦那', 'smile') +
+    (left ? '' : `<div class="ar-acts"><button class="ar-go calm" data-act="auclose">席を立つ</button></div>`);
+}
+// ---------- 出品(自分の品を壇に出す・今夜の最後の1点・手数料は落ちた値の1割) ----------
+const AU_FEE = 0.1;
+const auMine = () => { const N = lxState().night; return N && N.day === G.day ? N.lots.find(l => l.mine) : null; };
+function auMineEnd(t) {
+  const P = $('#aupanel'); if (!P) return;
+  P.querySelector('.ar-acts').outerHTML = `<div class="ar-acts"><div class="au-watch done">${t}</div><button class="ar-go" data-act="aucat">目録へ戻る</button></div>`;
+}
+function auSellSheet() {
+  const L = lxState(); auTonight();
+  const tag = o => o.cert ? '鑑定書つき' : o.ap ? (o.fake ? '贋作' : '鑑定済み・本物') : '鑑定書なし';
+  const rows = L.own.map((o, i) => { const x = LX[o.id], c = LX_CAT[x.cat], hot = x.cat === L.night.pop;
+    return `<div class="ap-row"><img src="${lxPic(o.id)}" alt=""><span><b>${esc(x.n)}</b><small><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span> ${tag(o)}・${o.src === 'pol' ? '磨いて出た' : fmt(o.paid || 0) + 'G で落とした'}</small></span>` +
+      `<button class="btn sm pri" data-act="ausellgo" data-v="${i}">出品</button></div>`; }).join('');
+  openSheet(`${xBtn}<h2>出品する</h2><p class="note">今夜の目録の最後に、1点だけ壇に上がる。値はその場の客が決め、落ちた値から手数料 ${AU_FEE * 100}% を引いて受け取る。声がなければ品は戻る。` +
+    `今夜の人気は <b>${LX_CAT[L.night.pop].n}★</b>。</p><div class="ap-list">${rows}</div>`);
+  if (!window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG && $('#veil .ap-list')) auSellSheet(); });
+}
+function auSellGo(i) {
+  const L = lxState(), N = auTonight(), o = L.own[i]; if (!o || auMine() || auDone()) return;
+  lxGot(o.id); L.own.splice(i, 1);
+  N.lots.push({ id: o.id, cert: !!o.cert, fake: !!o.fake, mine: true, o, start: Math.round(LX[o.id].v * (o.cert || (o.ap && !o.fake) ? 0.5 : 0.3) / 50) * 50, state: 'wait' });
+  save(); closeSheet(); sfx('good'); toast(`<div>${esc(LX[o.id].n)}を出品した。今夜の目録の最後に上がる</div>`); render();
+}
+// ---------- 競り ----------
+function auLotStart(i) {
+  const N = auTonight(), L = N.lots[i]; if (!L || L.state !== 'wait') return;
+  const it = LX[L.id], hot = it.cat === N.pop;
+  const ppl = AU_PEOPLE.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  const nums = [3, 5, 7, 9, 12, 14, 17, 21, 24].sort(() => Math.random() - 0.5);
+  const step = auStep(it.v);
+  const known = L.mine && L.o && L.o.ap;   // 自分の出品で鑑定済み: 本物は鑑定書つきと同じ、贋作は好事家だけが買う
+  const k0 = L.cert || (known && !L.fake) ? 1 : known ? 0.3 : L.fake ? 0.45 : 0.6;
+  const bid = ppl.map(([n, t], k) => ({ no: nums[k], n, t, max: Math.round(it.v * k0 * auRnd(0.55, 1.2) * (hot ? 1.3 : 1) / 50) * 50, out: false, told: false }));
+  // 目利きの古物商(cane): 鑑定書なしの品で、贋作と見たら一、二声で首を振って降りる。本物には粘る。まれに本物を見落とす(名品のもと)
+  const eye = bid.find(b => b.t === 'cane');
+  if (eye && !L.cert && !known) {
+    if (L.fake || Math.random() < 0.12) { eye.shake = true; eye.max = L.start + step * Math.floor(Math.random() * 2); }
+    else eye.max = Math.max(eye.max, Math.round(it.v * 0.6 * auRnd(0.9, 1.2) * (hot ? 1.3 : 1) / 50) * 50);
+  }
+  AUN.lot = { i, L, it, price: L.start, step, high: null, count: 0, bid, me: 18, say: '' };
+  $('#ausub').textContent = `${i + 1}点目 / ${N.lots.length}点`;
+  const tip = eye && !L.cert && !known && !L.mine && !lxState().tipEye;   // 初めての時だけ、ドミニクが目利きのことを言う
+  if (tip) { lxState().tipEye = 1; save(); AUN.lot.say = 'あの古物商の爺さんはね、鑑定書なしの品に目が利くんだ。爺さんが首を振って降りたら……気をつけな、旦那'; }
+  auView(); AUN.t = setTimeout(auTick, tip ? 5200 : 1600);
+}
+function auView() {
+  const A = AUN.lot, it = A.it, c = LX_CAT[it.cat], S = $('#austage'), P = $('#aupanel'), hot = it.cat === auTonight().pop;
+  const pad = b => `<div class="au-pad${A.high === b ? ' up' : ''}${b.out ? ' out' : ''}"><span class="au-padno">${b.no}</span><small>${esc(b.n)}</small>${b.t === 'cane' ? '<em class="au-eye">目利き</em>' : ''}${b.say ? `<span class="au-say">${esc(b.say)}</span>` : ''}</div>`;
+  const mine = A.high === 'me';
+  S.innerHTML = auPop() +
+    `<div class="au-podium"><img class="au-dom" src="${chURL('dominic', A.count ? 'normal' : 'smile')}" alt="ドミニク">` +
+    `<div class="au-item"><div class="au-glow"></div><img src="${lxPic(it.id)}" alt="${esc(it.n)}"><div class="au-plate"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b><span class="au-cert${A.L.cert ? '' : ' no'}">${A.L.cert ? '鑑定書つき' : '鑑定書なし'}</span></div></div>` +
+    `<div class="au-board"><small>いまの値</small><b id="auprice">${fmt(A.price)}G</b><span class="au-who">${A.high === 'me' ? 'あなた(18番)' : A.high ? `${A.high.no}番 ${esc(A.high.n)}` : '始め値'}</span>` +
+    `<div class="au-count">ありませんか……<span>${[1, 2, 3].map(k => `<i class="${k <= A.count ? 'on' : ''}"></i>`).join('')}</span></div></div></div>` +
+    `<div class="au-pads">${A.bid.map(pad).join('')}<div class="au-pad me${mine ? ' up' : ''}"><span class="au-padno">18</span><small>あなた</small></div></div>`;
+  if (A.L.mine) {
+    S.querySelector('.au-pads').lastElementChild.outerHTML = '<div class="au-pad me"><span class="au-padno">18</span><small>出品者</small></div>';
+    P.innerHTML = auMc(A.say || `さて、お次は${esc(it.n)}。${fmt(A.price)}Gから、参ります`, A.count >= 2 ? 'surprise' : 'normal') +
+      `<div class="ar-acts"><div class="au-watch">あなたの出品。値が上がるのを見守る<small>落ちた値から、ギルドの手数料 ${AU_FEE * 100}% を引いて受け取る</small></div></div>`;
+    return;
+  }
+  const next = A.high ? A.price + A.step : A.price, can = !mine && G.gold >= next;
+  P.innerHTML = auMc(A.say || `さて、お次は${esc(it.n)}。${fmt(A.price)}Gから、参ります`, A.count >= 2 ? 'surprise' : 'normal') +
+    `<div class="ar-acts two"><button class="ar-go hot" data-act="aubid"${can ? '' : ' disabled'}><b>競る</b><small>${mine ? 'いまはあなたが一番' : G.gold < next ? '所持金が足りない' : `${fmt(next)}G で札を上げる`}</small></button>` +
+    `<button class="ar-go calm" data-act="aupass"><b>降りる</b><small>この品は見送る</small></button></div>`;
+}
+function auTick() {
+  const A = AUN.lot; if (!AUN.on || !A) return;
+  const next = A.price + A.step;
+  A.bid.forEach(b => b.say = '');
+  const want = A.bid.filter(b => !b.out && b !== A.high && b.max >= next);
+  // 降りる前の仕草: 上限が近い客は、一度だけ黙る
+  A.bid.forEach(b => {
+    if (b.shake) { if (!b.out && b.max < next && b !== A.high) { b.out = true; b.say = '首を振って、札を下ろした'; A.L.shook = 1; } return; }   // 目利きは前の仕草なしで、首を振って降りる
+    if (!b.out && !b.told && b !== A.high && b.max < next + A.step) { b.told = true; b.say = AU_TELL[b.t]; } if (!b.out && b.max < next && b !== A.high) b.out = true; });
+  if (want.length && Math.random() < 0.85) {
+    const b = want[Math.floor(Math.random() * want.length)];
+    A.price = A.high ? next : A.price; A.high = b; A.count = 0; b.say = b.say || `${fmt(A.price)}!`;
+    A.say = `${b.no}番、${fmt(A.price)}G!`;
+    sfx('tap');
+  } else if (A.high) {
+    A.count++;
+    A.say = A.count < 3 ? `${fmt(A.price)}G。ほかに、ございませんか……${'ひとつ・ふたつ'.split('・')[A.count - 1]}` : '';
+    if (A.count >= 3) return auHammer();
+  } else {
+    A.count++; A.say = `${fmt(A.price)}G。……お声は、ございませんか`;
+    if (A.count >= 3) {
+      if (A.L.mine) { A.L.state = 'back'; lxState().own.push(A.L.o); save(); auView(); auMineEnd('(声は上がらなかった。品は手元に戻った。)'); return; }
+      A.L.state = 'pass'; A.L.who = ''; save(); auView(); AUN.t = setTimeout(auCatalog, 1400); return; }
+  }
+  auView(); AUN.t = setTimeout(auTick, A.count ? 1300 : 1000);
+}
+function auHammer() {
+  const A = AUN.lot, L = A.L; sfx('ar_gong');
+  if (L.mine) {
+    const fee = Math.round(A.price * AU_FEE), net = A.price - fee;
+    G.gold += net; L.state = 'sold'; L.paid = A.price; L.who = `${A.high.no}番`; lxState().consN = (lxState().consN || 0) + 1;
+    if (L.o && (L.o.cert || (L.o.ap && !L.o.fake))) { lxGot(L.o.id); lxState().got[L.o.id] = 1; lxState().gone[L.o.id] = { to: `競りの${A.high.no}番`, pr: A.price, day: G.day }; }
+    A.say = `……みっつ。${A.high.no}番、${esc(A.high.n)}に。${fmt(A.price)}G!`;
+    save(); auGold(); auView(); sfx('coin');
+    auMineEnd(`<b>${fmt(A.price)}G</b> − 手数料 ${fmt(fee)}G = <b class="au-net">${fmt(net)}G</b> を受け取った`);
+    return;
+  }
+  if (A.high === 'me') {
+    G.gold -= A.price; L.state = 'won'; L.paid = A.price; lxState().wonN = (lxState().wonN || 0) + 1;
+    lxState().own.push({ id: A.it.id, cert: L.cert, fake: !!L.fake, paid: A.price, vAt: A.it.v, day: G.day, ...(L.shook ? { shook: 1 } : {}) }); lxState().seen[A.it.id] = 1;
+    A.say = `……みっつ。${esc(A.it.n)}、18番に。${fmt(A.price)}G!`;
+  } else { L.state = 'lost'; L.who = `${A.high.no}番`; A.say = `……みっつ。${A.high.no}番、${esc(A.high.n)}に。${fmt(A.price)}G!`; }
+  save(); auGold(); auView();
+  const P = $('#aupanel'), k = lxState().own.length - 1, ap = A.high === 'me' && !L.cert;
+  if (P) P.querySelector('.ar-acts').outerHTML = `<div class="ar-acts">${ap ? `<button class="ar-go" data-act="auap" data-v="${k}">鑑定に出す<small> ${fmt(apFee(A.it.id))}G</small></button>` : ''}<button class="ar-go${ap ? ' calm' : ''}" data-act="aucat">目録へ戻る</button></div>`;
+}
+function auAct(a, v) {
+  const A = AUN.lot;
+  if (a === 'auclose') { auctionClose(); return; }
+  if (a === 'aupick') { auLotStart(+v); sfx('tap'); return; }
+  if (a === 'aucat') { clearTimeout(AUN.t); auCatalog(); return; }
+  if (a === 'auap') { sfx('tap'); apOpen(+v, () => { if (AUN.on) auCatalog(); }); return; }
+  if (a === 'aubid' && A && A.L.state === 'wait') {
+    const next = A.high ? A.price + A.step : A.price; if (A.high === 'me' || G.gold < next) return;
+    A.price = next; A.high = 'me'; A.count = 0; A.bid.forEach(b => b.say = ''); A.say = `18番、${fmt(A.price)}G!`;
+    sfx('tap'); clearTimeout(AUN.t); auView(); AUN.t = setTimeout(auTick, 1100); return;
+  }
+  if (a === 'aupass' && A) {   // 見送った品は、ほかの客が落として流れる
+    clearTimeout(AUN.t); A.L.state = 'pass';
+    const top = A.bid.filter(b => b.max >= A.price).sort((x, y) => y.max - x.max)[0];
+    if (top && A.high !== 'me') { A.L.state = 'lost'; A.L.who = `${top.no}番`; }
+    save(); auCatalog(); return;
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#auscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); auAct(b.dataset.act, b.dataset.v); }, true);
+
+// ---------- 祖父の部屋(陳列室) ----------
+const GR = { on: false, cat: 'gem', sel: null };
+async function roomOpen() {
+  if (GR.on) return;
+  if (grDiaryScene()) { closeSheet(true); storyPlay('gr_diary1'); return; }
+  await lxLoad(); closeSheet(true);
+  const el = document.createElement('div'); el.id = 'grscene'; el.className = 'ar-scene gr-scene';
+  el.innerHTML = `<div class="gr-bg"${BG_FILES.has('bg_gallery') ? ` style="background-image:url(${imgU('bg_gallery')})"` : ''}></div>` +
+    `<div class="ar-top"><div class="ar-where"><b>祖父の部屋</b><small>集めた品を飾る。棚の品を押すと大きく見られる</small></div><button class="ar-x" data-act="grclose">部屋を出る</button></div>` +
+    `<div class="gr-body" id="grbody"></div>`;
+  document.body.appendChild(el); Object.assign(GR, { on: true, el }); document.documentElement.classList.add('gr-on');
+  grResize(); window.addEventListener('resize', grResize); grView();
+}
+function grResize() {
+  if (!GR.on) return; GR.el.classList.toggle('docked', auDocked());
+  if (auDocked()) { const r = $('#panel').getBoundingClientRect(); Object.assign(GR.el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); }
+  else ['left', 'top', 'width', 'height'].forEach(k => GR.el.style.removeProperty(k));
+}
+function roomClose() { if (!GR.on) return; GR.on = false; document.documentElement.classList.remove('gr-on'); window.removeEventListener('resize', grResize); GR.el.remove(); GR.el = null; render(); }
+const grUnlocked = () => !!(G.built && G.built.market);   // 商人ギルドが建つと贅沢品の棚(仮: 市場の印)
+const grLetter = () => !!G.wsUp;   // 返済の夜(loan_done)の後に棚が開く(中は祖父の日記と不格好な剣)
+// No.431: 祖父の日記(棚の中の帳面)。羊皮紙の窓で頁をめくる。scene=true は場面の途中(閉じると gr_diary2 へ)
+const GR_DIARY = `秋。雨。
+坊を連れて帰った。まだ歩けもせん。
+親の顔も覚えとらんだろう。わしも、どう抱けばええか覚えとらん。
+
+晴れ。
+炉の前に寝かせると、泣きやむ。鉄を打つ音が子守唄らしい。
+仕事にならんが、仕事をせんと泣く。
+
+曇り。
+ヨハンの店で、絵の多い本を買った。寝かしつけ方が書いてある。
+字はろくに読めん。絵を見せながら、炉の前で読んでやった。分からんところは作った。
+坊は、作ったところで寝た。
+
+夜。雨。
+坊が熱を出した。夜中にイルマの戸を叩いた。
+熱は朝に下がった。散々言われた。わしは一晩、手ぬぐいを絞っとっただけだ。
+
+冬。
+また熱。坊は「平気」としか言わん。
+平気な顔で震えとる。誰に似たのか。
+
+秋。
+教会の北の角を直した。坊が下で釘を渡す。一本ずつ、両手で。
+そのうち、梯子の上に来るじゃろう。
+
+晴れ。
+ゼンと川。坊も連れていった。一日、黙って浮きを見とった。
+ゼンが「お前に似て、つまらん子じゃ」と言う。わしは、ええ子じゃと思う。
+
+曇り。
+坊が喧嘩をして帰った。何も言わん。わしも何も聞かなんだ。
+聞き方が分からん。本には書いとらん。
+晩飯を、ひと匙多くよそった。
+
+夜。
+灯り亭で、イルマに「あの子は笑わないね」と言われた。
+わしも笑わん。笑い方を、教えてやれん。
+
+晴れ。
+坊が、わしの打った剣をこっそり振っとった。重すぎて、尻もちをついた。
+笑わんようにするのに、骨が折れた。
+
+雨。
+坊が炉を手伝うようになった。手を焼いた。泣かなんだ。
+泣かんのは、わしに似た。似んでええところばかり似る。
+
+晴れ。
+坊が、冒険者になると言う。わしが剣を打つのを見とったら、振ってみたくなったそうだ。
+打つ方ではないのか、と言いかけて、やめた。
+ええとも駄目とも、言わなんだ。
+
+晴れ。
+坊が、自分で剣を一本打った。不格好じゃ。重さが手元に寄りすぎとる。
+直してやろうかと思うたが、やめた。あいつの剣じゃ。
+……悪くない。
+
+春。晴れ。
+坊が村を出た。
+村長が坊の剣を見て、なまくらじゃと言うた。昔わしが打ってやった剣を、坊に持たせた。
+渡してええのかと聞いたら、自分が持っとるよりええと言う。確かに、と言うた。
+ちゃんと帰ってこい、とだけ言うた。ほかに言うことは、山ほどあった。
+坊のなまくらは、棚にしまった。
+
+夏。
+坊の椅子が空いとる。片づけようとして、やめた。
+
+秋。
+峠を越えてきた行商が、南の方に腕の立つ若い剣士がおると言うとった。
+名は聞かなんだ。坊かもしれん。坊でないかもしれん。
+その晩は、よう眠れた。
+
+秋。
+教会の北の角を直した。釘は、自分で持って上がった。
+
+冬。曇り。
+腕の上がらん日が増えた。炉の火を落とす日が増えた。
+火を落とした日は、川へ行く。ゼンは何も言わん。ありがたい。
+
+晴れ。
+剣で一人前になっとるか、店でなっとるかは、わしには分からん。
+どっちでもええ。
+
+冬。
+腕が上がらん。字も、もう長くは書けん。
+この帳面は、坊のなまくらと一緒に棚にしまう。鍵は村長に預けた。
+坊が一人前になったら渡せ、と言うた。
+
+坊は、元気でやっとるか。`.split('\n\n');
+const GR_PAGES = (() => { const e = GR_DIARY, n = e.length, P = []; for (let i = 0; i < n - 2; i += 2) P.push(e.slice(i, Math.min(i + 2, n - 2))); P.push(e.slice(n - 2)); return P; })();
+const GD = { pg: 0, scene: false };
+function grDiary(scene, pg) {
+  if (scene !== undefined) { GD.scene = !!scene; GD.pg = 0; }
+  if (pg !== undefined) GD.pg = Math.max(0, Math.min(GR_PAGES.length - 1, pg));
+  const n = GR_PAGES.length, i = GD.pg, last = i === n - 1;
+  const body = GR_PAGES[i].map(t => `<p class="gd-e">${esc(t)}</p>`).join('');
+  const nav = `<div class="gd-nav"><button class="btn ghost sm" data-act="gdpg" data-v="${i - 1}"${i ? '' : ' disabled'}>‹ 前の頁</button><span class="gd-no">${i + 1} / ${n}</span>` +
+    (last ? (GD.scene ? `<button class="btn pri sm" data-act="gdend" data-focus>次へ</button>` : '<span></span>') : `<button class="btn sm" data-act="gdpg" data-v="${i + 1}" data-focus>次の頁 ›</button>`) + `</div>`;
+  openSheet(`${GD.scene ? '' : xBtn}<div class="paper gd-paper${last ? ' gd-last' : ''}"><div class="pp-t">祖父の日記</div><div class="gd-body">${body}</div></div>${nav}`,
+    { sticky: GD.scene, onClose: GD.scene ? () => { GD.scene = false; storyPlay('gr_diary2'); } : null });
+  const v = $('#veil'); if (v && BG_FILES.has('ev_diary')) { v.classList.add('gd-veil'); v.style.setProperty('--gdbg', `url(${imgU('ev_diary')})`); }   // 後ろに一枚絵(場面と同じ)
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#veil [data-act^="gd"]'); if (!b || b.disabled) return; e.stopPropagation();
+  if (b.dataset.act === 'gdpg') { sfx('tap'); grDiary(undefined, +b.dataset.v); } else if (b.dataset.act === 'gdend') closeSheet(); }, true);
+// 返済の夜の後、初めて部屋に入る(または棚を押す)と場面が流れる。部屋は場面より上に重なるので、閉じてから流す
+const grDiaryScene = () => grLetter() && !storySeen('gr_diary1');
+function grView() {
+  const B = $('#grbody'), L = lxState(), cat = GR.cat;
+  const tabs = Object.entries(LX_CAT).map(([k, c]) => { const all = Object.values(LX).filter(x => x.cat === k), have = all.filter(x => lxGot(x.id)).length;
+    return `<button class="gr-tab${k === cat ? ' cur' : ''}" data-act="grcat" data-v="${k}" style="--c:${c.c}"><b>${c.n}</b><small>${have}/${all.length}</small></button>`; }).join('') +
+    `<button class="gr-tab${cat === 'fake' ? ' cur' : ''}" data-act="grcat" data-v="fake" style="--c:#9a8f80"><b>紛い物</b><small>${L.own.filter(lxFake).length}</small></button>` +
+    ((L.dirty || []).length || cat === 'dirty' ? `<button class="gr-tab ap${cat === 'dirty' ? ' cur' : ''}" data-act="grcat" data-v="dirty" style="--c:#8a7a5a"><b>汚れた品</b><small>${(L.dirty || []).length}</small></button>` : '') +
+    (L.own.some(lxUnap) || cat === 'unap' ? `<button class="gr-tab ap${cat === 'unap' ? ' cur' : ''}" data-act="grcat" data-v="unap" style="--c:#e0b45a"><b>鑑定待ち</b><small>${L.own.filter(lxUnap).length}</small></button>` : '');
+  const mine = f => L.own.map((o, i) => [o, i]).filter(([o]) => f(o));
+  const cells = cat === 'dirty' ? ((L.dirty || []).map((x, i) => `<button class="gr-cell" data-act="grdirty" data-v="${i}"><img src="${lxPic('lx_dirty_' + x.cat)}" alt=""><span>${LX_DIRTY[x.cat]}</span><i class="gr-fk ap">磨く</i></button>`).join('') || '<p class="gr-none">汚れた品はない。探索で見つかることがある</p>') : (cat === 'fake' || cat === 'unap' ? mine(cat === 'fake' ? lxFake : lxUnap).map(([o, i]) => { const x = LX[o.id];
+      return `<button class="gr-cell" data-act="grsel" data-v="i${i}"><img src="${lxPic(x.id)}" alt=""><span>${esc(x.n)}</span>${cat === 'fake' ? '<i class="gr-fk">贋作</i>' : '<i class="gr-fk ap">？</i>'}</button>`; })
+    : Object.values(LX).filter(x => x.cat === cat).map(x => { const have = lxGot(x.id), n = lxHave(x.id);
+      return `<button class="gr-cell${have ? '' : ' unk'}" data-act="grsel" data-v="${x.id}"${have ? '' : ' disabled'}><img src="${lxPic(x.id)}" alt=""><span>${have ? esc(x.n) : '？？？'}</span>${have ? (n ? `<i class="gr-fk own">手元${n > 1 ? ' ×' + n : ''}</i>` : '<i class="gr-fk gone">手放した</i>') : ''}</button>`; })).join('') ||
+    `<p class="gr-none">${cat === 'unap' ? '鑑定を待つ品はない' : 'まだない'}</p>`;
+  const disp = (typeof DISP_SETS !== 'undefined' ? DISP_SETS : []).map(s => { const done = dispDone(s.k), pic = dispImg(done ? s.k : 'empty');
+    return `<button class="gr-man${done ? '' : ' empty'}" data-act="grman" data-v="${s.k}">${pic ? `<img src="${pic}" alt="">` : ''}<span>${done ? s.n : `${s.m} ${dispCount(s.k)}/6`}</span></button>`; }).join('');
+  const cab = `<button class="gr-cab${grLetter() ? ' open' : ''}" data-act="grcab">${OBJ_FILES.has('obj_grandpa_cabinet') ? `<img src="${imgU('obj_grandpa_cabinet')}" alt="">` : '<span class="gr-cabph"></span>'}<span class="gr-cabt">${grLetter() ? '祖父の棚・日記' : '祖父の棚 🔒 鍵がかかっている'}</span></button>`;
+  B.innerHTML = `<div class="gr-upper">${cab}<div class="gr-shelf">` +
+    (grUnlocked() ? `<div class="gr-tabs">${tabs}</div><div class="gr-cells">${cells}</div>` : `<div class="gr-lock">棚はまだ空っぽ。<br>商人ギルドが建つと、ここに品を飾れる</div>`) +
+    `</div></div><div class="gr-lower"><div class="gr-lh">マネキン<small>押すと一式を見る・納める</small></div><div class="gr-mans">${disp}</div></div>`;
+}
+function grCert(v) {
+  const o = v[0] === 'i' ? lxState().own[+v.slice(1)] || {} : lxState().own.find(o => o.id === v && lxReal(o)) || {}, id = o.id || v, x = LX[id], c = LX_CAT[x.cat];
+  const gone = !o.id && lxState().gone[id];   // 手放した品も、見た目と鑑定書は残る
+  if (lxUnap(o)) { openSheet(`${xBtn}<div class="gr-detail"><div class="gr-big"><img src="${lxPic(id)}" alt="${esc(x.n)}"></div>` +
+    `<div class="paper gr-paper"><div class="pp-t">鑑定書なし</div><div class="gr-cl"><span class="au-cat" style="--c:${c.c}">${c.n}</span><b>${esc(x.n)}</b></div>` +
+    `<p class="gr-note">本物か贋作か、まだ分からない。商人ギルドの鑑定士マルグリットが見てくれる(鑑定料 ${fmt(apFee(id))}G)。</p>` +
+    `<p class="gr-paid">${lxFrom(o)}</p></div></div>`); return; }
+  openSheet(`${xBtn}<div class="gr-detail"><div class="gr-big"><img src="${lxPic(id)}" alt="${esc(x.n)}"></div>` +
+    `<div class="paper gr-paper"><div class="pp-t">鑑定書</div><div class="gr-cl"><span class="au-cat" style="--c:${c.c}">${c.n}</span><b>${esc(x.n)}</b></div>` +
+    `<p class="gr-note">${esc(x.note)}</p>` +
+    `<div class="gr-sign"><span class="gr-seal${o.fake ? ' fk' : ''}">${o.fake ? '贋作' : '真'}</span><span>商人ギルド 鑑定士<br><b>マルグリット</b></span></div>` +
+    `<p class="gr-paid">${gone ? `${esc(gone.to)}へ ${fmt(gone.pr)}G で譲った(${gone.day}日目)。いまは手元にない` : lxFrom(o) + (o.cert ? '' : '・あとで鑑定した')}</p></div></div>`);
+}
+// ---------- 汚れた品(探索で拾う・祖父の部屋で磨く。屋台の dg_ の磨く=polStart/polResult とは別のコード) ----------
+// 行き先ごとに寄りやすい区分(6割)。品の章は行き先の章(2より下は2)
+const LX_AREA = { forest: 'paint', mine: 'gem', goblin: 'furn', spring: 'exotic', marsh: 'paint', battlefield: 'art', wolf: 'furn', volcano: 'gem', seacave: 'exotic', wreck: 'exotic',
+  ruins: 'art', moon: 'paint', snowpass: 'gem', dungeon: 'furn', wyvern: 'exotic', worldtree: 'paint', highland: 'gem', crypt: 'art', dragon: 'gem' };
+const LX_POL_P = { fail: 0.25, ok: 0.4, crit: 0.6 };   // 磨いて贅沢品が出る見込み
+function lxDirtyRoll(d, p, where) {   // dive.js の宝箱(5%)・ぬし(5割)から
+  if (!G.built || !G.built.market || Math.random() >= p) return;
+  const a = AR[d.area], cats = Object.keys(LX_CAT), cat = Math.random() < 0.6 && LX_AREA[a.id] ? LX_AREA[a.id] : cats[Math.floor(Math.random() * cats.length)];
+  (d.lxd = d.lxd || []).push({ cat, ch: Math.max(2, Math.min(5, (a.st | 0) + 1)) });
+  dlog(d, `${where}、${LX_DIRTY[cat]}があった。(祖父の部屋で磨ける)`, 'loot');
+  lxLoad();   // 帰った報告の窓に絵を出すため
+}
+function lxDirtyRep(list) {
+  const pics = list.map(x => `<span class="in">${lxPic('lx_dirty_' + x.cat) ? `<img class="lxd-ico" src="${lxPic('lx_dirty_' + x.cat)}" alt="">` : ''}${LX_DIRTY[x.cat]}</span>`).join('');
+  if (!window.LX_IMG) lxLoad();
+  return `<div class="callout"><div style="min-width:0"><div class="t">汚れた品 ×${list.length}</div><div class="ins dvhaul">${pics}</div><div class="sub">祖父の部屋で磨ける(夜・体力1)。中から贅沢品が出てくることがある。</div></div></div>`;
+}
+const lxPolWhy = () => G.act !== 'work' ? '夜の工房の時間に磨ける' : G.work < 1 ? '体力が足りない' : '';
+function lxDirtySheet(i) {
+  const x = (lxState().dirty || [])[i]; if (!x) return; const why = lxPolWhy();
+  openSheet(`${xBtn}<div class="gr-detail"><div class="gr-big"><img src="${lxPic('lx_dirty_' + x.cat)}" alt=""></div>` +
+    `<div class="paper gr-paper"><div class="pp-t">${LX_DIRTY[x.cat]}</div><p class="gr-note">探索で見つけた汚れた品。汚れを落とすと、中から${LX_CAT[x.cat].n}が出てくることがある。きれいに磨くほど見込みが上がる。</p>` +
+    `<p class="gr-paid">出てきた品は鑑定書なし(本物か贋作かは、マルグリットの鑑定で分かる)</p></div>` +
+    `<div class="btns" style="justify-content:center"><button class="btn pri" data-act="lxpol" data-v="${i}"${why ? ' disabled' : ''}><b>磨く</b><small>${why || '体力1'}</small></button></div></div>`);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#veil [data-act="lxpol"]'); if (!b || b.disabled) return; e.stopPropagation(); lxPolStart(+b.dataset.v); }, true);
+function lxPolStart(i) {
+  const x = (lxState().dirty || [])[i]; if (!x || lxPolWhy()) return;
+  closeSheet(true); roomClose();
+  const pic = lxPic('lx_dirty_' + x.cat);
+  const g = UI.gauge = { lxp: i, lxpic: pic, lxn: LX_DIRTY[x.cat], mg: 'mg2', started: false, stopped: false, raf: 0 };
+  const v = document.createElement('div'); v.className = 'veil'; v.id = 'gveil';
+  v.innerHTML = `<div class="gwrap mgwrap mg-rand" role="dialog" aria-modal="true" aria-label="磨く">` +
+    `<div class="ghead mghead"><img class="lxd-head" src="${pic}" alt=""><div class="mgt"><div class="sub">汚れた品を磨く・体力1</div><h2>${LX_DIRTY[x.cat]}</h2></div></div>` +
+    `<div class="gstage mgstage mg2stage" id="mgstage"><canvas id="mg2cv"></canvas><div class="mgready" id="mgready"><span>タップでスタート</span></div><div class="gfx" id="gfx"></div></div>` +
+    `<div class="mghow" id="mghow">汚れを擦り落とす。きれいに磨くほど、中から贅沢品が出てきやすい。</div>` +
+    `<div class="gfoot" id="gfoot"><button class="btn pri big" data-act="mgbtn" id="gstop">磨く</button><button class="mgcancel" data-act="gclose" id="gcancel">やめる<small>(体力は減らない)</small></button></div></div>`;
+  document.body.appendChild(v);
+  MG2.mount(v.querySelector('#mg2cv'), v.querySelector('#mgstage'), { calm: mgCalm(), onIdleTap: () => mg2Begin(g) });
+  v.querySelector('#gstop').focus({ preventScroll: true }); sfx('tap');
+}
+function lxPolResult(x, hit) {   // テストからも呼ぶ
+  if (Math.random() >= LX_POL_P[hit]) return { coin: Math.round(x.ch * 40 * auRnd(0.7, 1.3)) };
+  const pool = Object.values(LX).filter(it => it.cat === x.cat && (!it.royal || lxStageCh() >= 5)), w = () => 1;
+  let r = Math.random() * pool.reduce((t, it) => t + w(it), 0), k = 0; for (; k < pool.length - 1; k++) { r -= w(pool[k]); if (r <= 0) break; }
+  return { id: pool[k].id, fake: Math.random() < 0.25 };
+}
+function lxPolEnd(g, hit) {
+  const L = lxState(), x = (L.dirty || [])[g.lxp], foot = $('#gfoot'); if (!x) return;
+  L.dirty.splice(g.lxp, 1); G.work = Math.max(0, G.work - 1); gainXp(2); playerTurn();
+  const res = lxPolResult(x, hit);
+  if (res.id) { L.own.push({ id: res.id, cert: false, fake: res.fake, paid: 0, day: G.day, src: 'pol' }); L.seen[res.id] = 1; L.polHit = (L.polHit || 0) + 1; }
+  else { G.gold += res.coin; G.stats.earned += res.coin; }
+  L.polN = (L.polN || 0) + 1;
+  sfx(hit === 'crit' ? 'crit' : 'craft_smith'); setTimeout(() => sfx(res.id ? 'great' : 'hit'), 300);
+  save(); if (!foot) return;
+  const it = res.id && LX[res.id];
+  foot.innerHTML = `<div class="gres"><div class="qbig ${hit === 'crit' ? 'q3' : hit === 'ok' ? 'q1' : 'fail'}">${hit === 'crit' ? '見事に磨き上がった!' : hit === 'ok' ? 'きれいになった' : '汚れが少し残った'}</div>` +
+    (it ? `<div class="lxp-got"><img src="${lxPic(it.id)}" alt=""><div><span class="au-cat" style="--c:${LX_CAT[it.cat].c}">${LX_CAT[it.cat].n}</span> <b>${esc(it.n)}</b><div class="sub">中から出てきた!鑑定書はない。商人ギルドで鑑定してもらえる</div></div></div>`
+      : `<div class="okc"><b>中身はがらくただった</b></div><div class="sub">底に古い銅貨が残っていた。+${fmt(res.coin)}G</div>`) +
+    `<div class="btns" style="justify-content:center;margin-top:6px"><button class="btn" data-act="gclose">閉じる</button><button class="btn pri" data-act="lxpback" data-focus>祖父の部屋へ</button></div></div>`;
+  g.doneAt = performance.now();
+}
+// ---------- 売る相手(依頼=外商)。品を指名せず区分で求める。屋敷へ品を持っていき、相手が気に入れば買う(買われない時もある)
+// 値=品の値打ち×相手の気分(今夜の人気★の区分は×1.2)。値は買うと決めた時に分かる。売れるのは本物と分かっている品だけ
+const LX_WHO = { 2: ['宿場の大旦那', '商家の奥方', '粉屋の隠居'], 3: ['港の豪商', '船主の奥方', '異国の商館長'], 4: ['古城の伯爵', '辺境伯の奥方', '学院長'], 5: ['王家の侍従', '王妃付きの女官', '宰相'] };
+const LX_WANT = { gem: '祝いの席に着ける物が欲しい', art: '客間に古い物を一つ置きたい', paint: '新しい絵を飾りたい', furn: '食堂を立派にしたい', exotic: '客を驚かせる珍しい物が欲しい' };
+const lxPick = a => a[Math.floor(Math.random() * a.length)];
+const lxWho = () => lxPick(LX_WHO[Math.min(5, Math.max(2, lxStageCh()))]);
+const lxRealOwn = cat => lxState().own.map((o, i) => [o, i]).filter(([o]) => lxReal(o) && (!cat || LX[o.id].cat === cat));
+const lxPrice = (id, mood) => Math.round(LX[id].v * mood * (LX[id].cat === auTonight().pop ? 1.2 : 1) / 50) * 50;
+const LX_BUY_P = 0.7;   // 見せた品を気に入る見込み(品ごとに一度だけ決まる)
+function lxDaily() {   // 日が変わって最初に見た時に、依頼が届くかを決める(1日4割・3日のあいだ)
+  const L = lxState(); if (!G.built || !G.built.market || L.dday === G.day) return; L.dday = G.day;
+  if ((!L.req || L.req.until < G.day) && Math.random() < 0.4) L.req = { day: G.day, until: G.day + 3, who: lxWho(), cat: lxPick(Object.keys(LX_CAT)), mood: +auRnd(1.0, 1.5).toFixed(2), seen: {} };
+  save();
+}
+function lxBuyCard() {
+  lxDaily(); const L = lxState(), R = L.req && L.req.until >= G.day ? L.req : null, n = R ? lxRealOwn(R.cat).length : 0;
+  const row = R ? `<div class="lxb-row"><span><b>${esc(R.who)}</b>が、${LX_WANT[R.cat]}そうだ。屋敷へ品を持ってきてほしい<small>${LX_CAT[R.cat].n}・あと${R.until - G.day + 1}日・見せられる品 ${n}点</small></span>` +
+      `<button class="btn sm pri" data-act="lxbuy" data-v="req"${n ? '' : ' disabled'}>屋敷へ出向く</button></div>` : `<div class="lxb-row"><span>いまは依頼がない<small>ときどき、贅沢品を探している客から依頼が届く</small></span></div>`;
+  return `<div class="fo-card"><div class="fo-in"><div class="t"><b>依頼</b> <span class="sub">本物と分かっている品だけ売れる(鑑定書つき・鑑定済み)</span></div><div class="lxb">${row}</div></div></div>`;
+}
+function lxBuySheet() {
+  const L = lxState(), R = L.req; if (!R || R.until < G.day) return; R.seen = R.seen || {};
+  const rows = lxRealOwn(R.cat).map(([o, i]) => { const x = LX[o.id], c = LX_CAT[x.cat], no = R.seen[i] === 0;
+    return `<div class="ap-row${no ? ' lxno' : ''}"><img src="${lxPic(o.id)}" alt=""><span><b>${esc(x.n)}</b><small><span class="au-cat" style="--c:${c.c}">${c.n}</span> ${no ? '「これは、好みではない」' : o.src === 'pol' ? '磨いて出た' : o.paid ? fmt(o.paid) + 'G で落とした' : ''}</small></span>` +
+      `<button class="btn sm${no ? '' : ' pri'}" data-act="lxshow" data-v="${i}"${no ? ' disabled' : ''}>${no ? '見送られた' : '見せる'}</button></div>`; }).join('');
+  openSheet(`${xBtn}<h2>${esc(R.who)}の屋敷</h2><p class="note">${LX_WANT[R.cat]}そうだ(${LX_CAT[R.cat].n})。品を見せると、気に入れば値をつけてくれる。好みでなければ買わない。</p>` +
+    `<div class="ap-list">${rows || '<p class="note">見せられる品がない</p>'}</div>`, { onClose: () => setTimeout(render, 0) });
+  if (!window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG && $('#veil .ap-list')) lxBuySheet(); });
+}
+function lxShow(i) {   // 品を見せる → 気に入れば値を言う(売る/やめる)
+  const L = lxState(), R = L.req, o = L.own[i]; if (!R || !o || !lxReal(o)) return;
+  if (R.seen[i] === undefined) R.seen[i] = Math.random() < LX_BUY_P ? 1 : 0; save();
+  const x = LX[o.id];
+  if (!R.seen[i]) { sfx('fail'); toast(`<div>${esc(R.who)}は${esc(x.n)}をしばらく眺めて、首を振った</div>`); lxBuySheet(); return; }
+  const pr = lxPrice(o.id, R.mood); sfx('good');
+  openSheet(`<div class="gr-detail"><div class="gr-big"><img src="${lxPic(o.id)}" alt=""></div><p class="note" style="text-align:center">${esc(R.who)}が、${esc(x.n)}を気に入った。</p>` +
+    `<div class="au-watch done" style="text-align:center"><b class="au-net">${fmt(pr)}G</b> でどうか、と言っている</div>` +
+    `<div class="btns" style="justify-content:center"><button class="btn" data-act="lxback">やめる</button><button class="btn pri" data-act="lxsell" data-v="${i}" data-p="${pr}"><b>売る</b><small>${fmt(pr)}G</small></button></div></div>`);
+}
+function lxSell(i, pr) {
+  const L = lxState(), o = L.own[i]; if (!o || !lxReal(o) || !(pr > 0)) return;
+  lxGot(o.id); L.gone[o.id] = { to: L.req ? L.req.who : '', pr, day: G.day };
+  L.own.splice(i, 1); G.gold += pr; G.stats.earned += pr; L.soldN = (L.soldN || 0) + 1; L.soldG = (L.soldG || 0) + pr; L.req = null;
+  sfx('coin'); setTimeout(() => sfx('good'), 250); save(); closeSheet();
+  toast(`<div>${esc(LX[o.id].n)}を ${fmt(pr)}G で売った</div>`); render();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#veil [data-act^="lx"]'); if (!b || b.disabled) return; const a = b.dataset.act;
+  if (a === 'lxshow') { e.stopPropagation(); lxShow(+b.dataset.v); } else if (a === 'lxsell') { e.stopPropagation(); lxSell(+b.dataset.v, +b.dataset.p); } else if (a === 'lxback') { e.stopPropagation(); lxBuySheet(); } }, true);
+// ---------- 図鑑の「贅沢品」(ui.js vDex の「すべて」から。図鑑の種類の数・節目には数えない) ----------
+const lxDexN = () => Object.values(LX).filter(x => lxState().seen[x.id]).length;
+const lxRealN = () => Object.keys(LX).filter(lxGot).length;   // ギャラリーに解放した種類(手放しても減らない)
+// 図鑑は描き直しが多いので、絵(data URI)は文字列に入れず、描いた後に入れる(ui.js render の最後から)
+function lxFillImgs() { if (!window.LX_IMG) return; document.querySelectorAll('img[data-lx]').forEach(i => { if (!i.src) i.src = lxPic(i.dataset.lx); }); }
+function dexLux() {
+  if (!G.built || !G.built.market) return '';
+  if (!window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG) render(); });
+  const S = lxState().seen;
+  return `<div class="sec dexlux" data-sec="贅沢品"><h2>贅沢品<span class="aside">${lxDexN()}/${Object.keys(LX).length}・商人ギルドの競りと、探索の汚れた品から(図鑑の種類には数えない)</span></h2><div class="rows">` +
+    Object.entries(LX_CAT).map(([k, c]) => { const all = Object.values(LX).filter(x => x.cat === k);
+      return `<div class="ri rarerow"><div class="rr-a"><b style="color:${c.c}">${c.n}</b><span class="sub" style="font-size:11px">${all.filter(x => S[x.id]).length}/${all.length}</span></div><div class="rr-c">` +
+        all.map(x => `<span class="cell sm lxdex${S[x.id] ? '' : ' unk'}" title="${S[x.id] ? esc(x.n) : '？？？'}"><img data-lx="${x.id}" alt=""></span>`).join('') + `</div></div>`; }).join('') + `</div></div>`;
+}
+// ---------- 鑑定(マルグリット・11g) ----------
+// 鑑定書なしで落とした品(cert なし・ap なし)を見る。本物は鑑定書つき(ap)、贋作は紛い物の棚。料金は品の章ごと。
+const AP_FEE = { 2: 80, 3: 200, 4: 500, 5: 1500 };
+const apFee = () => AP_FEE[Math.min(5, Math.max(2, lxStageCh()))];   // 鑑定料は今の章で決まる
+const lxUnap = o => !!o && !!o.id && !o.cert && !o.ap;           // 鑑定待ち
+const lxReal = o => !!o && (o.cert || (o.ap && !o.fake)); // 本物と分かっている
+const lxFake = o => !!o && !!o.ap && !!o.fake;          // 贋作と分かっている
+function apTabCard() {
+  const L = lxState(), w = L.own.map((o, i) => [o, i]).filter(([o]) => lxUnap(o));
+  if (w.length && !window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG) render(); });   // 絵(lux.js)はまだ読んでいなければ読んでから描き直す
+  const rows = w.map(([o, i]) => { const x = LX[o.id], f = apFee(o.id);
+    return `<div class="ap-row"><img src="${lxPic(o.id)}" alt=""><span><b>${esc(x.n)}</b><small>${o.src === 'pol' ? '磨いて出た' : fmt(o.paid || 0) + 'G で落とした'}</small></span>` +
+      `<button class="btn sm${G.gold < f ? '' : ' pri'}" data-act="apgo" data-v="${i}"${G.gold < f ? ' disabled' : ''}>鑑定 ${fmt(f)}G</button></div>`; }).join('');
+  return `<div class="fo-card"><div class="fo-in"><div class="t"><b>鑑定</b> <span class="sub">マルグリット</span></div>` +
+    `<div class="sub">鑑定書なしで落とした品を見てもらう。本物なら鑑定書が付き、贋作なら紛い物の棚へ。</div>` +
+    (rows ? `<div class="ap-list">${rows}</div>` : `<div class="sub ap-none">鑑定を待つ品はない</div>`) + `</div></div>`;
+}
+const AP = { on: false };
+async function apOpen(i, done) {
+  const o = lxState().own[i]; if (!lxUnap(o) || AP.on) return;
+  await lxLoad();
+  const x = LX[o.id], f = apFee(o.id);
+  const el = document.createElement('div'); el.id = 'apscene'; el.className = 'ap-scene';
+  document.body.appendChild(el); Object.assign(AP, { on: true, el, i, o, x, f, done, ph: 'ask' }); apView();
+}
+function apClose() { if (!AP.on) return; clearTimeout(AP.t); AP.on = false; AP.el.remove(); AP.el = null; save(); const d = AP.done; AP.done = null; if (d) d(); else render(); }
+function apSay() {   // 結果の一言(決まった台詞 11g)
+  const { o, x } = AP;
+  const v = o.vAt || x.v;   // 落とした時の値打ち
+  if (o.fake) return (o.paid || 0) >= v * 0.4 ? ['trouble', '贋作です。ですが、よくできています。紛い物の棚へどうぞ'] : ['normal', '贋作です'];
+  if (o.src !== 'pol' && (o.paid || 0) <= v * 0.35) return ['surprise', '…………本物です。ドミニクさんを、呼んでまいります'];   // 安く落とした本物=名品
+  return x.d >= 3.5 ? ['smile', '本物です。……良い品です'] : ['smile', '本物です'];
+}
+function apView() {
+  const { ph, x, f, o } = AP, c = LX_CAT[x.cat];
+  const [ex, line] = ph === 'ask' ? ['normal', `鑑定料は${fmt(f)}Gです。お預かりします`] : ph === 'look' ? ['normal', '…………'] : apSay();
+  const stamp = ph === 'done' ? `<span class="ap-stamp${o.fake ? ' fk' : ''}">${o.fake ? '贋作' : '真'}</span>` : '';
+  const acts = ph === 'ask' ? `<button class="btn" data-act="apno">やめる</button><button class="btn pri" data-act="apyes"${G.gold < f ? ' disabled' : ''}><b>鑑定してもらう</b><small>${G.gold < f ? 'お金が足りない' : fmt(f) + 'G'}</small></button>`
+    : ph === 'done' ? `<button class="btn pri" data-act="apno"><b>${o.fake ? '紛い物の棚へ' : '鑑定書を受け取る'}</b></button>` : '';
+  AP.el.innerHTML = `<div class="ap-card"><div class="ap-mc"><img src="${chURL('marguerite', ex)}" alt="マルグリット"><div><b>マルグリット</b><small>商人ギルド 鑑定士</small><p>${line}</p></div></div>` +
+    `<div class="ap-item ${ph}"><img src="${lxPic(x.id)}" alt="${esc(x.n)}"><div class="ap-loupe" style="background-image:url(${lxPic(x.id)})"></div>${stamp}</div>` +
+    `<div class="ap-name"><span class="au-cat" style="--c:${c.c}">${c.n}</span><b>${esc(x.n)}</b></div>` +
+    (ph === 'done' && !o.fake ? `<p class="ap-note">${esc(x.note)}</p>` : '') +
+    (ph === 'done' && o.fake && o.shook ? '<p class="ap-note">(古物商の老人は、この品で首を振っていた。)</p>' : '') +
+    `<div class="ap-acts">${acts}</div></div>`;
+}
+function apAct(a) {
+  if (a === 'apno') { sfx('tap'); apClose(); return; }
+  if (a === 'apyes' && AP.ph === 'ask') {
+    if (G.gold < AP.f) return;
+    G.gold -= AP.f; sfx('coin'); AP.ph = 'look'; apView(); auGold();
+    AP.t = setTimeout(() => { if (!AP.on) return; AP.o.ap = 1; lxState().apN = (lxState().apN || 0) + 1; AP.ph = 'done'; save(); sfx(AP.o.fake ? 'fail' : apSay()[0] === 'surprise' ? 'great' : 'good'); apView(); }, 2200);
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#apscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); apAct(b.dataset.act); }, true);
+function grAct(a, v) {
+  if (a === 'grclose') { roomClose(); return; }
+  if (a === 'grcat') { GR.cat = v; sfx('tap'); grView(); return; }
+  if (a === 'grsel') { sfx('tap'); grCert(v); return; }
+  if (a === 'grdirty') { sfx('tap'); lxDirtySheet(+v); return; }
+  if (a === 'grman') { sfx('tap'); dispSheet(v); return; }
+  if (a === 'grcab') { sfx('tap'); if (!grLetter()) toast('<div>古い木の棚。鍵がかかっている</div>'); else if (grDiaryScene()) { roomClose(); storyPlay('gr_diary1'); } else grDiary(false); return; }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#grscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); grAct(b.dataset.act, b.dataset.v); }, true);
 
 // ---- ach.js ----
 // No.375 実績(第1弾)。決まったこと: claude/00_実績_決まったこと(2026-11-24).md
@@ -34525,6 +35638,13 @@ function achBuild() {
   LOAN_MS.forEach((m, i) => add('shop', 'loan_' + i, m.k === 'done' ? '完済' : `返済 ${fmt(m.at)}G`, m.k === 'done' ? '村長に開店資金を返し終える' : `村長に${fmt(m.at)}G返す(${m.n})`, 's', () => m.at, () => (G.loan && G.loan.paid) || 0));
   for (const s of DISP_SETS) add('shop', 'dp_' + s.k, `飾る: ${s.n}`, `ディスプレイに${s.n}を飾る`, 's', () => DISP_PARTS.length, () => G.disp ? dispCount(s.k) : 0);
   add('shop', 'dp_all', '店の甲冑の間', 'ディスプレイを全部飾る', 'm', () => DISP_SETS.length, () => dispDoneN());
+  { const X = k => (G.lux || {})[k] || 0;   // No.431 商人ギルド
+    add('shop', 'lx_win', '初めての落札', '商人ギルドの競りで品を落とす', 's', () => 1, () => Math.min(1, X('wonN')));
+    add('shop', 'lx_ap', '鑑定の目', 'マルグリットに品を鑑定してもらう', 's', () => 1, () => Math.min(1, X('apN')));
+    add('shop', 'lx_pol', '汚れの下の宝', '探索の汚れた品を磨いて、贅沢品を出す', 's', () => 1, () => Math.min(1, X('polHit')));
+    add('shop', 'lx_cons', '壇に立つ品', '出品した品が競りで売れる', 's', () => 1, () => Math.min(1, X('consN')));
+    steps('shop', 'lx_sell', k => `贅沢品の商い ${k}`, k => `依頼で贅沢品を${k}点売る`, 'm', [1, 10, 30], () => X('soldN'));
+    steps('shop', 'lx_col', k => `祖父の部屋 ${k}種`, k => `祖父の部屋に本物の贅沢品を${k}種そろえる(手放しても数える)`, 'm', [10, 25, 50], () => typeof lxRealN === 'function' && G.lux ? lxRealN() : 0); }
   steps('shop', 'bld', k => `建物 ${k}`, k => `王都の建物を${k}建てる`, 'm', [5, 10, 15], () => Object.keys(G.built || {}).filter(k => G.built[k]).length);
   for (const r of REGULARS) add('shop', 'reg_' + r.k, `常連 ${r.n}`, `${r.n}の物語を最後まで見届ける`, 'b', () => r.steps.length, () => G.reg[r.k] || 0, { sp: 'reg', v: 2 });
   TITLES.forEach((t, i) => { if (i) add('shop', 'tt_' + i, `肩書「${t.n}」`, `名声 ${fmt(t.f)}`, 'b', () => 1, () => (G.titles || {})[i] !== undefined ? 1 : 0, { sp: 'title', v: 1, quiet: true, hide: true }); });
@@ -35093,7 +36213,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.3';
+const GAME_VER = '2.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
