@@ -4125,6 +4125,23 @@ html.gr-on #veil{z-index:960}
 .lxdex{display:inline-grid;place-items:center;width:52px;height:52px}.lxdex img{width:46px;height:46px;object-fit:contain}.lxdex.unk img{filter:brightness(0) opacity(.4)}
 .ap-row.lxno{opacity:.55}
 .gr-fk.own{background:#3d7a52}.gr-fk.gone{background:#6a6058}
+/* No.434 帳場の台帳 */
+.lxd-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.07)}
+.lxd-sum span{font-size:12.5px;opacity:.8}.lxd-sum b{font-size:22px}.lxd-sum small{font-size:12px;opacity:.7}
+.lxd-sum em,.lxd-row .lxd-v small.up,.lxd-row .lxd-v small.dn{font-style:normal;font-weight:800}
+.lxd-sum em{font-size:16px}.lxd-sum em.up,.lxd-v small.up{color:#7ad98a;opacity:1}.lxd-sum em.dn,.lxd-v small.dn{color:#ff9a80;opacity:1}
+.lxd-list{display:grid;gap:6px;margin-top:6px}
+.lxd-h{display:flex;align-items:baseline;gap:6px;font-weight:800;font-size:13px;margin-top:6px;border-bottom:1px solid rgba(0,0,0,.12);padding-bottom:2px}.lxd-h small{font-weight:600;opacity:.6}
+.lxd-row{display:grid;grid-template-columns:64px 1fr auto;grid-template-areas:"p n v" "p b b";gap:2px 8px;align-items:center;background:rgba(0,0,0,.05);border-radius:8px;padding:5px 8px}
+.lxd-row img{grid-area:p;width:64px;height:64px;object-fit:contain}
+.lxd-n{grid-area:n;display:grid;line-height:1.35}.lxd-n b{font-size:14.5px}.lxd-n small{font-size:11.5px;opacity:.8}
+.lxd-n small .au-cat{display:inline-block;font-size:10.5px;padding:0 6px;margin-right:2px}
+.lxd-v{grid-area:v;display:grid;justify-items:end;line-height:1.25}.lxd-v b{font-size:15px}.lxd-v small{font-size:11.5px;opacity:.75}
+.lxd-b{grid-area:b;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center}.lxd-b:empty{display:none}
+.lxd-fit{font-style:normal;font-size:11px;font-weight:800;color:#1a120a;background:#e9c46a;border-radius:999px;padding:1px 8px}
+.lxd-row.fit{box-shadow:inset 0 0 0 2px #e9c46a}.lxd-row.fk{opacity:.6}
+.lxd-foot{margin-top:8px;font-size:11.5px}
+@media (min-width:900px){.lxd-row{grid-template-columns:64px 1fr auto auto;grid-template-areas:"p n v b"}.lxd-b{min-width:120px}}
 
 </style>
 <div id="app">
@@ -4156,7 +4173,7 @@ const IMG_BASE = 'img/';
 const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p + '.webp'; if (v.startsWith('data:')) { try { const b = atob(v.slice(v.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); P[p] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })); } catch (e) { return v; } } return P[p]; };
 const imgU = n => assetU(IMG_BASE + n);
 const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
-const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square"]);
+const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square"]);
 const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
@@ -16507,7 +16524,7 @@ function auVolumes() {
   AU.music.gain.setTargetAtTime(AUS.mute || !AUS.music ? 0 : v.m * 0.55, AU.ctx.currentTime, 0.2);
   AU.sfx.gain.setTargetAtTime(AUS.mute || !AUS.sound ? 0 : v.s, AU.ctx.currentTime, 0.05);
 }
-const TRACK_NAME = { casinoNight: '港のクラブ', onsenStory: '温泉の曲', fishing: '釣りの曲', songA: '風の通り道', title: '灯のともる場所', songB: '夜更けの鍵盤', songC: 'まだ見ぬ街へ', waterside: '水辺のまどろみ', morning: '朝もやの市場', day: 'にぎわいの広場', night: '工房の灯', distant: '遠い日', warm: '灯をともす', valley: '谷の記憶', prayer: '祈り', pact: '盟約', triumph: '凱旋' };
+const TRACK_NAME = { auctionNight: '競りの会場', casinoNight: '港のクラブ', onsenStory: '温泉の曲', fishing: '釣りの曲', songA: '風の通り道', title: '灯のともる場所', songB: '夜更けの鍵盤', songC: 'まだ見ぬ街へ', waterside: '水辺のまどろみ', morning: '朝もやの市場', day: 'にぎわいの広場', night: '工房の灯', distant: '遠い日', warm: '灯をともす', valley: '谷の記憶', prayer: '祈り', pact: '盟約', triumph: '凱旋' };
 document.addEventListener('input', e => {
   const k = e.target && e.target.dataset && e.target.dataset.vol; if (!k) return;
   AUS.vol[k] = (+e.target.value) / 100;
@@ -16899,6 +16916,7 @@ const FILE_BGM = {
   stoneRoad: { file: "stone-road.ogg", loop: null },
   arenaScene: { file: "counterattack.ogg", loop: null },
   raceA: { file: 'MusMus-BGM-039.ogg', loop: null },   // No.372: 竜のレース(作者の音源3曲・開くたびにランダム)
+  auctionNight: { file: 'MusMus-BGM-060.ogg', loop: [0.33, 201.24] },   // No.434: 競りの会場(作者の音源 MusMus-BGM-060・頭と終わりの無音を飛ばす)
   raceB: { file: 'MusMus-BGM-053.ogg', loop: null },
   raceC: { file: 'MusMus-BGM-067.ogg', loop: null },
   academyStory: { file: "musicbox_spiritual_01.ogg", loop: null },
@@ -16995,7 +17013,7 @@ async function startFileBgm(track, gain, token) {
   }
 }
 // No.235: 旧BGMの代わり。同じ名前の旧曲 → 章ごとの通常曲(朝市 songA・店先 day・夜 night)・闘技場 arena → 物語の場面は warm
-const FILE_BGM_FALLBACK = { onsenStory: 'night', fishing: 'waterside', casinoNight: 'night', lateMarket: 'songA', lateShop: 'day', lateWorkshop: 'night', pubStory: 'night', shopStory: 'warm', arenaScene: 'arena', raceA: 'arena', raceB: 'arena', raceC: 'arena' };
+const FILE_BGM_FALLBACK = { auctionNight: 'night', onsenStory: 'night', fishing: 'waterside', casinoNight: 'night', lateMarket: 'songA', lateShop: 'day', lateWorkshop: 'night', pubStory: 'night', shopStory: 'warm', arenaScene: 'arena', raceA: 'arena', raceB: 'arena', raceC: 'arena' };
 function fileBgmFallback(track) {
   for (const k of [track, FILE_BGM_FALLBACK[track], 'warm']) if (k && TRACKS[k]) return k;
   return null;
@@ -17006,6 +17024,7 @@ function musicKey() {
   if (typeof UI !== 'undefined' && UI.tab === 'pub' && !UI.gauge && G.act === 'work') return G.stage >= 3 ? 'lateWorkshop' : 'night';   // No.209 (作者): 灯り亭に入ったら「灯り亭の夜」(バイトのミニゲームの間はミニゲームの曲)
   if (typeof CAS !== 'undefined' && CAS.on) return casNightBgm();   // No.283: 港のクラブ(仮で夜の曲)
   if (typeof ARN !== 'undefined' && ARN.on) return 'arenaScene';
+  if (typeof AUN !== 'undefined' && AUN.on) return 'auctionNight';   // No.434: 競りの会場
   if (typeof DRC !== 'undefined' && DRC.on) return DRC.mk || 'raceA';   // No.372: 竜のレースの曲3つ(raceOpen でランダム)   // No.217: 闘技場の勝ち抜き戦
   if (G.act === 'fish') return 'fishing';   // No.289: 釣りは MusMus-BGM-036(読めない時は waterside)
   if (G.act === 'market') return G.stage >= 3 ? 'lateMarket' : 'songA';   // No.194: 朝の市場は「風の通り道」
@@ -17082,6 +17101,9 @@ Object.assign(SE_ALT, { pz_open: 'tab', pz_swap: 'tap', pz_nope: 'mg_miss', pz_c
 // No.370: 竜のレースの音(作者の音源。bgm/ の se_rc_*。頭と後ろを切り、音量をそろえてある。風 se_rc_wind はループで seLoopStart)
 Object.assign(SE_FILES, { rc_gun: 'se_rc_gun.mp3', rc_flap: 'se_rc_flap.mp3', rc_flaps: 'se_rc_flaps.mp3', rc_whoosh: 'se_rc_whoosh.mp3', rc_cheer: 'se_rc_cheer.mp3' });
 Object.assign(SE_ALT, { rc_gun: 'ar_bet', rc_flap: 'mg_whoosh', rc_flaps: 'mg_whoosh', rc_whoosh: 'mg_whoosh', rc_cheer: 'ar_crowd' });
+// No.434: 競りの音(作者の音源。bgm/ の se_au_*。木槌は dragon-studio-hammering の1打目=数える音・最後の1打=落札、開演ブザー・小さなホールでの拍手)
+Object.assign(SE_FILES, { au_knock: 'se_au_knock.mp3', au_hammer: 'se_au_hammer.mp3', au_buzzer: 'se_au_buzzer.mp3', au_clap: 'se_au_clap.mp3' });
+Object.assign(SE_ALT, { au_knock: 'tap', au_hammer: 'ar_gong', au_buzzer: 'ar_gong', au_clap: 'ar_crowd' });
 const SE_GAIN = { fs_line1: 0.55, fs_line2: 0.5, fs_catch: 0.5, fs_land: 0.9, cas_ball: 0.6 };   // No.289: 音量をそろえる(測った音量の差を打ち消す)
 const SE_NOW = {};
 function seReady(k) { const a = SE_EL[k]; return !!(a && !a._bad && a.readyState >= 2); }   // No.289: 音源ファイルが読めているか
@@ -19336,7 +19358,9 @@ function act0(a, d) {
     case 'facopen': UI.facOpen = UI.facOpen === d.id ? null : d.id; sfx('tap'); render(); return;
     case 'factab': UI.rfPick = null; UI.facTab = d.v; UI.fcLine = null; sfx('tap'); render(); return;
     case 'fctalk': sfx('tap'); fcTalk(d.v); return;
-    case 'cltalk': sfx('tap'); clTalk(); return;   // No.385: 教会の「クララと話す」
+    case 'cltalk': sfx('tap'); clTalk(); return;
+    case 'mgtalk': sfx('tap'); mgTalk(); return;   // No.434 帳場のマルグリット
+    case 'lxdesk': sfx('tap'); lxDirtySheet(+d.v); return;   // No.434 帳場から汚れた品を磨く   // No.385: 教会の「クララと話す」
     case 'fcnext': sfx('tap'); fcNext(); return;
     case 'focraft': foStart(d.v); return;
     case 'fodone': foDeliver(d.v); return;
@@ -19549,7 +19573,7 @@ function act0(a, d) {
     case 'craftmode': G.craftEasy = !G.craftEasy; sfx('tap'); break;
     case 'gagain': { const r = UI.gauge && UI.gauge.r; const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; if (r) startCraftGame(r.id); render(); return; }
     case 'gclose': closeGauge(); gozScene(); return;
-    case 'lxpback': closeGauge(); roomOpen(); return;   // No.431 汚れた品を磨いた後
+    case 'lxpback': { const back = UI.gauge && UI.gauge.lxFrom; closeGauge(); if (back === 'desk') render(); else roomOpen(); return; }   // No.431 汚れた品を磨いた後(No.434: 帳場から来たら帳場へ)
     case 'icat': UI.invCat = d.v; break;
     case 'dcat': UI.dexCat = d.v; break;
     case 'item': case 'dex': if (!UI.sheet) UI.sheetHist = []; itemSheet(d.id); return;
@@ -29654,13 +29678,13 @@ function vFacPage() {
   if (!f || !facOpen(f.id)) { UI.tab = 'town'; return vTown(); }
   if (f.id === 'guild') { UI.tab = 'adv'; return vAdv(); }   // No.233
   const fc = FC[f.id], o = fc ? foGet(f.id) : null;   // No.213 (作者): 朝市は仕入れ、施設は売る(「分けてもらう」はなくした)
-  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
+  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'desk' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
   if (f.id === 'arena') tab = 'bout';
-  if (f.id === 'market') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
+  if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜の競り', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
-  return facFrame(f, tab, tabs, body, `${f.who}・得意: ${f.fav}`);
+  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜の競り', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
 function facSellTab(f, tab, act) {
@@ -29677,12 +29701,13 @@ function facSellAll(f) {
 // No.233: 施設の上の枠(背景と施設の人・ふだんの話)。ギルドのページ(diveui.js の vAdv)も使う
 function facScene(f, tab) {
   if (f.id === 'inn' && tab === 'onsen' && typeof onScene === 'function') { const h = onScene(); if (h) return h; }   // No.287: 湯に入った夜は、場面の枠に湯の人が並ぶ
-  const cl = f.id === 'church' && tab === 'clara', sp = cl ? 'clara' : facSpk(f), q = UI.fcLine && UI.fcLine.fid === f.id ? UI.fcLine : null, cur = q && q.L[q.i], who = cur && cur.who;
-  const [gx, gt] = cl ? (clDone() ? ['smile', 'お気をつけて、お帰りください'] : ['normal', '……あ。いらっしゃいませ']) : fcGreet(f, tab), on = !who || who === sp, ex = who === sp ? (cur.ex || 'normal') : gx;
+  const cl = f.id === 'church' && tab === 'clara', mg = f.id === 'market' && tab === 'desk', sp = cl ? 'clara' : mg ? 'marguerite' : facSpk(f),   // No.434: 帳場の札はマルグリット
+   nm = cl ? 'クララ' : mg ? 'マルグリット' : f.who, q = UI.fcLine && UI.fcLine.fid === f.id ? UI.fcLine : null, cur = q && q.L[q.i], who = cur && cur.who;
+  const [gx, gt] = cl ? (clDone() ? ['smile', 'お気をつけて、お帰りください'] : ['normal', '……あ。いらっしゃいませ']) : mg ? mgGreet() : fcGreet(f, tab), on = !who || who === sp, ex = who === sp ? (cur.ex || 'normal') : gx;
   const pic = spkPic(sp, ex) || spkPic(sp, 'normal') || chibiURL({ ch: f.ch }, 'normal');
-  const fig = `<div class="pg-p goz fc-p${on ? '' : ' dim'}" data-act="${cl ? 'cltalk' : 'fctalk'}" data-v="${f.id}" role="button" aria-label="${cl ? 'クララ' : esc(f.who)}と話す">${pic ? `<img src="${pic}" alt="${cl ? 'クララ' : esc(f.who)}">` : ''}</div>`;
-  const line = fcLineHTML(f.id) || `<div class="msgwin"><div class="nameplate"><b>${cl ? 'クララ' : esc(f.who)}</b><span>${esc(f.n)}</span></div><p class="say">「${esc(gt)}」</p></div>`;
-  const scene = `<div class="cbox market pubc facc"><div class="ss pgss solo n1"><div class="ss-back fac" style="background:#1c130c url(${imgOf(facBg(f))}) 50% 60% / cover no-repeat"></div><div class="pg-row n1">${fig}</div><div class="pg-win">${line}</div></div></div>`;
+  const fig = `<div class="pg-p goz fc-p${on ? '' : ' dim'}" data-act="${cl ? 'cltalk' : mg ? 'mgtalk' : 'fctalk'}" data-v="${f.id}" role="button" aria-label="${esc(nm)}と話す">${pic ? `<img src="${pic}" alt="${esc(nm)}">` : ''}</div>`;
+  const line = fcLineHTML(f.id) || `<div class="msgwin"><div class="nameplate"><b>${esc(nm)}</b><span>${mg ? '商人ギルド 帳場' : esc(f.n)}</span></div><p class="say">「${esc(gt)}」</p></div>`;
+  const scene = `<div class="cbox market pubc facc"><div class="ss pgss solo n1"><div class="ss-back fac" style="background:#1c130c url(${imgOf(mg ? mgBg(f) : facBg(f))}) 50% 60% / cover no-repeat"></div><div class="pg-row n1">${fig}</div><div class="pg-win">${line}</div></div></div>`;
   return scene;
 }
 // No.233: 施設のページの形(上の枠は固定・下はスクロール。PCの広い画面では wideLayout が counter-market に組み直す)
@@ -34907,28 +34932,43 @@ const LX_CAT = {
   gem: { n: '宝石類', c: '#e36a8a' }, art: { n: '古美術', c: '#c9a05a' }, paint: { n: '絵画', c: '#6aa7e3' },
   furn: { n: '調度品', c: '#b98a5e' }, exotic: { n: '異国の珍品', c: '#7fd0a8' },
 };
-// [id の番号, 名前, 章(2〜5), 謂れの一行]
+// [id の番号, 名前, 章(2〜5), 謂れの一行, d(何日分・無ければ章の並びから)]
 const LX_RAW = {
   gem: [[1, '紅玉の首飾り', 2, '町の商家の奥方が、娘の嫁入りに持たせたという'], [2, '真珠の耳飾り', 2, '涙の形をした一対。片方だけでは値がつかない'], [3, '翠玉の指輪', 2, '銀の爪が古い。何人かの指を渡ってきた'],
     [4, '異国の黒真珠', 3, '南の海の貝から一粒だけ。光の加減で虹が出る'], [5, '星の入った青玉', 3, '灯りにかざすと、中に六条の星が浮かぶ'], [6, '人魚の涙の腕輪', 3, '港の古い言い伝えでは、嵐の夜に浜に打ち上がった'],
     [7, '竜眼石のブローチ', 4, '石の筋が、こちらを見ているように動く'], [8, '月光石の髪飾り', 4, '古城の、名の残っていない姫君の物と伝わる'],
-    [9, '王妃のティアラ', 5, '百合の意匠。三代前の王妃が、戴冠の日に着けた'], [10, '千の宝石の首飾り', 5, '数えた者はいない。千というのは言い伝え']],
+    [9, '王妃のティアラ', 5, '百合の意匠。三代前の王妃が、戴冠の日に着けた'], [10, '千の宝石の首飾り', 5, '数えた者はいない。千というのは言い伝え'],
+    // No.433 の追加(5つ目は d=何日分)
+    [11, '柘榴石の帯留め', 2, '花嫁衣装の帯を、三代続けて留めてきた', 1], [12, '琥珀の耳飾り', 2, '中に小さな羽虫が一匹、眠っている', 1.5], [13, '水晶の首飾り', 2, '峠の湧き水のように澄んでいる', 2], [14, '珊瑚の髪留め', 2, '南の海の、桃色の珊瑚から彫り出した', 2], [15, '海の泡のオパール', 3, '揺らすと、中の色が波のように動く', 2.5],
+    [16, '船乗りの金の耳環', 3, '海で果てても弔ってもらえるよう、船乗りが着けた', 3], [17, '氷晶石の首飾り', 4, '雪の峠の氷の中から出た。夏でも冷たい', 3.5], [18, '古城の紋章指輪', 4, '印の面がすり減り、どの家の物か分からない', 4], [19, '世界樹の雫', 5, '世界樹の葉から、一滴だけ落ちたと伝わる', 4.5], [20, '炎の心臓石', 5, '拳ほどの紅い石。中で炎が揺れているように見える', 5]],
   art: [[1, '素焼きの古壺', 2, '畑から掘り出された。渦の模様は今の職人には彫れない'], [2, '古い銅鏡', 2, '裏の花の浮き彫りが、すり減らずに残っている'], [3, '狩りの絵皿', 2, '昔の領主の館で使われていた大皿'],
     [4, '沈んだ船の金貨の壺', 3, '沈んだ船から引き上げられた。金貨はまだ数えていない'], [5, '船首の女神像', 3, '小さな船の舳先にいた。色がまだ少し残る'], [6, '異国の青い花瓶', 3, '海を渡ってきた白と青。割れずに着いたのが奇跡'],
     [7, '古代の王の仮面', 4, '最初の都の跡、棺の上にあった。目は閉じたまま'], [8, '石の女神像', 4, '片腕は見つかっていない'],
-    [9, '盟約の兜飾り', 5, '竜と盟約を結んだ日、初代の王の兜に付いていた翼'], [10, '盟約の聖杯', 5, '盟約の夜、北の祭壇でこの杯が回されたという']],
+    [9, '盟約の兜飾り', 5, '竜と盟約を結んだ日、初代の王の兜に付いていた翼'], [10, '盟約の聖杯', 5, '盟約の夜、北の祭壇でこの杯が回されたという'],
+    // No.433 の追加(5つ目は d=何日分)
+    [11, '祈りの土偶', 2, '畑の隅の祠に祀られていた', 1], [12, '青銅の鈴', 2, '鳴らすと、牛がみんな振り向いた', 1.5], [13, '古い硬貨の束', 2, '今はない国の銅貨。紐に通したまま出てきた', 2], [14, '黒い漆の小箱', 2, '海を渡ってきた。黒い艶が深い', 2], [15, '南の島の木像', 3, '島の守り神。目に貝がはめてある', 2.5],
+    [16, '海図の石板', 3, '古い船乗りが、港の場所を彫りつけた', 3], [17, '遺跡の石の獅子', 4, '古代遺跡の門の脇にいた。対のもう一頭は行方知れず', 3.5], [18, '銀の聖遺物箱', 4, '中は空。何が入っていたかは誰も知らない', 4], [19, '古き王の笏', 5, '初代の王の戴冠に使われたと伝わる', 4.5], [20, '王家の封蝋印', 5, '王の手紙にだけ押された。今は使われていない', 5]],
   paint: [[1, '宿場町の風景画', 2, '描いた者の名はない。川と石橋は今も同じ'], [2, '無名の婦人の肖像', 2, '帽子の婦人が誰なのか、誰も知らない'], [3, '果物と花の静物画', 2, '商家の食堂に長く掛かっていた'],
     [4, '港の夜景', 3, '港がまだ小さかった頃の灯り'], [5, '異国の踊り子', 3, '南の国の祭りを、旅の絵描きが写した'], [6, '嵐の海', 3, '船乗りが、縁起が悪いと手放した'],
     [7, '霧の古城', 4, '月夜の古城。窓に一つだけ灯りがある'], [8, '竜と騎士', 4, '竜と人が、同じ空を飛んでいた頃を描いたという'],
-    [9, '初代国王の肖像', 5, '落ちた王都から運び出された、三枚のうちの一枚'], [10, '星降る夜の祈り', 5, '星の降った年の、高原の祈りの夜']],
+    [9, '初代国王の肖像', 5, '落ちた王都から運び出された、三枚のうちの一枚'], [10, '星降る夜の祈り', 5, '星の降った年の、高原の祈りの夜'],
+    // No.433 の追加(5つ目は d=何日分)
+    [11, '水車小屋の絵', 2, '川べりの水車。今も同じ所で回っている', 1], [12, '猫を抱く少女', 2, 'どこかの家の娘と猫。名は残っていない', 1.5], [13, '冬の村', 2, '雪の夜、灯りのついた家が三軒', 2], [14, '南の港の市場', 2, '色とりどりの天幕と、果物の山', 2], [15, '灯台の夕暮れ', 3, '灯台に火が入る前の、いちばん静かな時刻', 2.5],
+    [16, '岩の上の人魚', 3, '船乗りの酒場に掛かっていた。客がよく見とれた', 3], [17, '月影の森', 4, '夜の森に、月の光が筋になって差しこむ', 3.5], [18, '雪の峠の隊商', 4, '吹雪の中を、荷車の列が進む', 4], [19, '世界樹の朝', 5, '描いた者は、高原で一生を終えた', 4.5], [20, '王都の祝祭', 5, '王都がまだ賑やかだった頃の、建国祭の行列', 5]],
   furn: [[1, '銀の燭台', 2, '三本の火を灯すと、食卓が一段明るくなる'], [2, 'からくりの置き時計', 2, '正午に小鳥が一度だけ鳴く'], [3, '細工の宝石箱', 2, 'ふたの螺鈿は、海の向こうの貝'],
     [4, '異国の絨毯', 3, '一枚織るのに、一家で三年かかる'], [5, '真鍮の天球儀', 3, '魔法学院の古い先生の机にあった'], [6, '香木の香炉', 3, '焚くと、知らない国の祈りの匂いがする'],
     [7, '古城の大鏡', 4, '古城の広間に掛かっていた。映る顔が少し若い'], [8, '竜の彫刻の椅子', 4, '肘掛けの竜は、座る者をにらむ'],
-    [9, '王家の燭台', 5, '台座に竜の頭の紋。王都の立て直しのために、王家が手放した'], [10, '水晶のシャンデリア', 5, '一つずつ磨くのに、ひと月かかる']],
+    [9, '王家の燭台', 5, '台座に竜の頭の紋。王都の立て直しのために、王家が手放した'], [10, '水晶のシャンデリア', 5, '一つずつ磨くのに、ひと月かかる'],
+    // No.433 の追加(5つ目は d=何日分)
+    [11, '刺繍の掛け布', 2, '宿場の娘たちが、冬の間に一枚縫い上げる', 1], [12, '真鍮の吊りランプ', 2, '油を足せば、一晩じゅう消えない', 1.5], [13, '樫の小箪笥', 2, '引き出しの一つだけ、鍵がかかっている', 2], [14, '貝細工の置き鏡', 2, '縁の貝は、一枚ずつ浜で拾った', 2], [15, '籐の長椅子', 3, '座ると、潮の匂いがする', 2.5],
+    [16, '船の鐘', 3, '沈まずに帰ってきた船から外した', 3], [17, '一角獣の壁掛け', 4, '一角獣を追う狩りの場面が織られている', 3.5], [18, '学院の書見台', 4, '古い先生が、一生この台で本を読んだ', 4], [19, '王家の揺り籠', 5, '三代の王子が、ここで眠った', 4.5], [20, '王家の大時計', 5, '正午に、小さな騎士たちが行進する', 5]],
   exotic: [[1, '鳴る巻貝', 2, '耳に当てると、知らない浜の波が聞こえる'], [2, '砂漠の砂時計', 2, '金の砂は、砂漠の真ん中の砂丘のもの'], [3, '旅人の羅針盤', 2, '針は北ではなく、持ち主の帰る方を指すという'],
     [4, '竜の鱗の扇', 3, '鱗は抜け落ちたものを拾い集めた'], [5, '極光の硝子玉', 3, '北の果ての空を、硝子に閉じこめた'], [6, '異国の仮面', 3, '南の島の祭りで、踊り手が着ける'],
     [7, '空の島の羽根', 4, '雲の上の島から落ちてきた、と売り手は言う'], [8, '歌う小箱', 4, 'ふたを開けると、人形が回って古い歌を鳴らす'],
-    [9, '星の欠片の瓶', 5, '星の降った夜に、高原で拾われた'], [10, '不死鳥の尾羽', 5, '炎の色が、夜になっても消えない']],
+    [9, '星の欠片の瓶', 5, '星の降った夜に、高原で拾われた'], [10, '不死鳥の尾羽', 5, '炎の色が、夜になっても消えない'],
+    // No.433 の追加(5つ目は d=何日分)
+    [11, '鳴き砂の小瓶', 2, '振ると、きゅっと鳴る', 1], [12, '竜の凧', 2, '遠い国の祭りで、空に揚げる', 1.5], [13, 'からくりの小鳥', 2, 'ねじを巻くと、首をかしげて一声鳴く', 2], [14, '南の島の貝貨', 2, '島では、これ一束で舟が買える', 2], [15, '珊瑚の木', 3, '海の底で育った、手のひらほどの林', 2.5],
+    [16, '異国の香水瓶', 3, '一滴で、部屋が花畑になる', 3], [17, '溶けない雪', 4, '雪の峠の魔法使いが、硝子に閉じこめた', 3.5], [18, '雲の鯨の骨笛', 4, '吹くと、遠くで低い声が答える', 4], [19, '世界樹の種', 5, '千年に一度だけ実る', 4.5], [20, '流れ星の矢じり', 5, '星降る高原で、星と一緒に落ちてきた', 5]],
 };
 // 章ごとの値の幅(壁打ち: 第2章 800〜4,000G/第3章 2,000〜10,000G/第4章 5,000〜25,000G/第5章 15,000〜60,000G)
 // 作者 2026-12-05: 値打ちは「何日分の稼ぎか」(d=1〜5)× 今の章の店の1日の稼ぎ。章が進むと持っている品の値も上がる(投機)。
@@ -34936,13 +34976,13 @@ const LX_RAW = {
 // d は LX_RAW の並び(章の列は「豪華さの目安」として残す): 章2の品 1・1.5・2 / 章3 2・2.5・3 / 章4 3.5・4 / 章5 4.5・5
 const LX_DAY = { 2: 1250, 3: 2860, 4: 5050, 5: 12500 };
 const LX_DAYS = { 2: [1, 1.5, 2], 3: [2, 2.5, 3], 4: [3.5, 4], 5: [4.5, 5] };
-const LX_ROYAL = ['lx_gem_09', 'lx_art_09', 'lx_art_10', 'lx_paint_09', 'lx_furn_09'];
+const LX_ROYAL = ['lx_gem_09', 'lx_art_09', 'lx_art_10', 'lx_paint_09', 'lx_furn_09', 'lx_art_19', 'lx_art_20', 'lx_paint_20', 'lx_furn_19', 'lx_furn_20'];
 const lxDay = () => LX_DAY[Math.min(5, Math.max(2, (G.stage | 0) + 1))];
 const lxV = x => Math.round(x.d * lxDay() / 50) * 50;
 const LX = {};
-Object.entries(LX_RAW).forEach(([cat, list]) => list.forEach(([no, n, ch, note]) => {
+Object.entries(LX_RAW).forEach(([cat, list]) => list.forEach(([no, n, ch, note, dx]) => {
   const id = `lx_${cat}_${String(no).padStart(2, '0')}`, same = list.filter(x => x[2] === ch), k = same.findIndex(x => x[0] === no) / Math.max(1, same.length - 1);
-  const d = LX_DAYS[ch][Math.min(LX_DAYS[ch].length - 1, same.findIndex(x => x[0] === no))];
+  const d = dx || LX_DAYS[ch][Math.min(LX_DAYS[ch].length - 1, same.findIndex(x => x[0] === no))];
   LX[id] = { id, n, cat, ch, note, d, royal: LX_ROYAL.includes(id) };
   Object.defineProperty(LX[id], 'v', { get() { return lxV(this); } });   // 値打ちは今の章の経済で決まる(投機)
 }));
@@ -35005,8 +35045,7 @@ function auTabBody() {
   return `<div class="fo-card ar-entry au-entry"><div class="fo-in"><div class="t"><b>今夜の競り</b> <span class="sub">${done ? '今夜の競りは終わった' : !night ? '競りは夜だけ(夜の工房の時間)' : '今夜の目録が出ている'}</span></div>` +
     `<div class="sub">宝石・古美術・絵画・調度品・異国の珍品が壇に上がる。欲しい品だけ「競る」。値は、その場の誰かが決める。体力は使わない。</div>` +
     `<div class="fo-bs"><button class="btn pri" data-act="auopen"${done || !night ? ' disabled' : ''}><b>会場に入る</b><small>${done ? 'また明日' : !night ? '競りは夜だけ' : '体力は使わない'}</small></button>` +
-    `<button class="btn" data-act="roomopen"><b>祖父の部屋</b><small>落とした品 ${have}点</small></button>` +
-    `<button class="btn" data-act="ausell"${done || auMine() || !have ? ' disabled' : ''}><b>出品する</b><small>${auMine() ? `今夜は${esc(LX[auMine().id].n)}` : done ? 'また明日' : !have ? '出せる品がない' : '今夜の最後に壇へ'}</small></button></div></div></div>` + lxBuyCard() + apTabCard();
+    `<button class="btn" data-act="ausell"${done || auMine() || !have ? ' disabled' : ''}><b>出品する</b><small>${auMine() ? `今夜は${esc(LX[auMine().id].n)}` : done ? 'また明日' : !have ? '出せる品がない' : '今夜の最後に壇へ'}</small></button></div></div></div>`;
 }
 // ---------- 会場 ----------
 const AUN = { on: false };
@@ -35031,11 +35070,13 @@ async function auctionOpen() {
   Object.assign(AUN, { on: true, el, t: 0, lot: null });
   auResize(); window.addEventListener('resize', auResize);
   auCatalog();
+  if (typeof musicFor === 'function' && AUS.music) musicFor(musicKey());   // No.434: 競りの曲
 }
 function auctionClose() {
   if (!AUN.on) return;
   clearTimeout(AUN.t); AUN.on = false; window.removeEventListener('resize', auResize);
   AUN.el.remove(); AUN.el = null; save(); render();
+  if (typeof musicFor === 'function' && AUS.music) musicFor(musicKey());
 }
 const auGold = () => { const g = $('#augold'); if (g) g.textContent = fmt(G.gold) + 'G'; };
 const auPop = () => { const N = auTonight(), c = LX_CAT[N.pop]; return `<div class="au-popular">今夜の人気 <b style="--c:${c.c}">${c.n}★</b><small>★の品は高く競り上がる</small></div>`; };
@@ -35101,7 +35142,7 @@ function auLotStart(i) {
   $('#ausub').textContent = `${i + 1}点目 / ${N.lots.length}点`;
   const tip = eye && !L.cert && !known && !L.mine && !lxState().tipEye;   // 初めての時だけ、ドミニクが目利きのことを言う
   if (tip) { lxState().tipEye = 1; save(); AUN.lot.say = 'あの古物商の爺さんはね、鑑定書なしの品に目が利くんだ。爺さんが首を振って降りたら……気をつけな、旦那'; }
-  auView(); AUN.t = setTimeout(auTick, tip ? 5200 : 1600);
+  auView(); AUN.t = setTimeout(auTick, tip ? 5200 : 1600); sfx('au_buzzer');   // No.434: 競りの始まりのブザー
 }
 function auView() {
   const A = AUN.lot, it = A.it, c = LX_CAT[it.cat], S = $('#austage'), P = $('#aupanel'), hot = it.cat === auTonight().pop;
@@ -35142,6 +35183,7 @@ function auTick() {
     A.count++;
     A.say = A.count < 3 ? `${fmt(A.price)}G。ほかに、ございませんか……${'ひとつ・ふたつ'.split('・')[A.count - 1]}` : '';
     if (A.count >= 3) return auHammer();
+    sfx('au_knock');   // No.434: 木槌が ひとつ・ふたつ
   } else {
     A.count++; A.say = `${fmt(A.price)}G。……お声は、ございませんか`;
     if (A.count >= 3) {
@@ -35151,20 +35193,20 @@ function auTick() {
   auView(); AUN.t = setTimeout(auTick, A.count ? 1300 : 1000);
 }
 function auHammer() {
-  const A = AUN.lot, L = A.L; sfx('ar_gong');
+  const A = AUN.lot, L = A.L; sfx('au_hammer');   // No.434: 落札の木槌
   if (L.mine) {
     const fee = Math.round(A.price * AU_FEE), net = A.price - fee;
     G.gold += net; L.state = 'sold'; L.paid = A.price; L.who = `${A.high.no}番`; lxState().consN = (lxState().consN || 0) + 1;
     if (L.o && (L.o.cert || (L.o.ap && !L.o.fake))) { lxGot(L.o.id); lxState().got[L.o.id] = 1; lxState().gone[L.o.id] = { to: `競りの${A.high.no}番`, pr: A.price, day: G.day }; }
     A.say = `……みっつ。${A.high.no}番、${esc(A.high.n)}に。${fmt(A.price)}G!`;
-    save(); auGold(); auView(); sfx('coin');
+    save(); auGold(); auView(); sfx('coin'); setTimeout(() => sfx('au_clap'), 350);   // No.434: 自分の品が落ちたら拍手
     auMineEnd(`<b>${fmt(A.price)}G</b> − 手数料 ${fmt(fee)}G = <b class="au-net">${fmt(net)}G</b> を受け取った`);
     return;
   }
   if (A.high === 'me') {
     G.gold -= A.price; L.state = 'won'; L.paid = A.price; lxState().wonN = (lxState().wonN || 0) + 1;
     lxState().own.push({ id: A.it.id, cert: L.cert, fake: !!L.fake, paid: A.price, vAt: A.it.v, day: G.day, ...(L.shook ? { shook: 1 } : {}) }); lxState().seen[A.it.id] = 1;
-    A.say = `……みっつ。${esc(A.it.n)}、18番に。${fmt(A.price)}G!`;
+    A.say = `……みっつ。${esc(A.it.n)}、18番に。${fmt(A.price)}G!`; setTimeout(() => sfx('au_clap'), 350);   // No.434: 落としたら拍手
   } else { L.state = 'lost'; L.who = `${A.high.no}番`; A.say = `……みっつ。${A.high.no}番、${esc(A.high.n)}に。${fmt(A.price)}G!`; }
   save(); auGold(); auView();
   const P = $('#aupanel'), k = lxState().own.length - 1, ap = A.high === 'me' && !L.cert;
@@ -35380,7 +35422,7 @@ function lxPolStart(i) {
   const x = (lxState().dirty || [])[i]; if (!x || lxPolWhy()) return;
   closeSheet(true); roomClose();
   const pic = lxPic('lx_dirty_' + x.cat);
-  const g = UI.gauge = { lxp: i, lxpic: pic, lxn: LX_DIRTY[x.cat], mg: 'mg2', started: false, stopped: false, raf: 0 };
+  const g = UI.gauge = { lxFrom: UI.tab === 'fac' && UI.facId === 'market' ? 'desk' : 'room', lxp: i, lxpic: pic, lxn: LX_DIRTY[x.cat], mg: 'mg2', started: false, stopped: false, raf: 0 };
   const v = document.createElement('div'); v.className = 'veil'; v.id = 'gveil';
   v.innerHTML = `<div class="gwrap mgwrap mg-rand" role="dialog" aria-modal="true" aria-label="磨く">` +
     `<div class="ghead mghead"><img class="lxd-head" src="${pic}" alt=""><div class="mgt"><div class="sub">汚れた品を磨く・体力1</div><h2>${LX_DIRTY[x.cat]}</h2></div></div>` +
@@ -35410,7 +35452,7 @@ function lxPolEnd(g, hit) {
   foot.innerHTML = `<div class="gres"><div class="qbig ${hit === 'crit' ? 'q3' : hit === 'ok' ? 'q1' : 'fail'}">${hit === 'crit' ? '見事に磨き上がった!' : hit === 'ok' ? 'きれいになった' : '汚れが少し残った'}</div>` +
     (it ? `<div class="lxp-got"><img src="${lxPic(it.id)}" alt=""><div><span class="au-cat" style="--c:${LX_CAT[it.cat].c}">${LX_CAT[it.cat].n}</span> <b>${esc(it.n)}</b><div class="sub">中から出てきた!鑑定書はない。商人ギルドで鑑定してもらえる</div></div></div>`
       : `<div class="okc"><b>中身はがらくただった</b></div><div class="sub">底に古い銅貨が残っていた。+${fmt(res.coin)}G</div>`) +
-    `<div class="btns" style="justify-content:center;margin-top:6px"><button class="btn" data-act="gclose">閉じる</button><button class="btn pri" data-act="lxpback" data-focus>祖父の部屋へ</button></div></div>`;
+    `<div class="btns" style="justify-content:center;margin-top:6px"><button class="btn" data-act="gclose">閉じる</button><button class="btn pri" data-act="lxpback" data-focus>${UI.gauge && UI.gauge.lxFrom === 'desk' ? '帳場へ' : '祖父の部屋へ'}</button></div></div>`;
   g.doneAt = performance.now();
 }
 // ---------- 売る相手(依頼=外商)。品を指名せず区分で求める。屋敷へ品を持っていき、相手が気に入れば買う(買われない時もある)
@@ -35539,6 +35581,55 @@ function grAct(a, v) {
   if (a === 'grcab') { sfx('tap'); if (!grLetter()) toast('<div>古い木の棚。鍵がかかっている</div>'); else if (grDiaryScene()) { roomClose(); storyPlay('gr_diary1'); } else grDiary(false); return; }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#grscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); grAct(b.dataset.act, b.dataset.v); }, true);
+// ---------- 帳場(No.434・作者: ギルドの中に祖父の部屋の入口は違和感 → 札を分けてマルグリットの持ち場に) ----------
+// 札「帳場」= マルグリットの立ち絵・専用の背景(bg_mguild_desk 朝・_evening・_night。届くまでは bg_mguild)。
+// 中身: 手持ちの品の台帳(本物の値打ちの合計・落とした額との差・1品1行で鑑定/出品/依頼に合う/磨く)と外商の依頼。
+const MG_BG = 'bg_mguild_desk';
+const mgBg = f => facBg(BG_FILES.has(MG_BG) ? { ...f, bg: MG_BG } : f);
+function lxDeskSub() { const L = lxState(), w = L.own.filter(lxUnap).length; return w ? `鑑定待ち ${w}点` : `手持ち ${L.own.length}点`; }
+const MG_HI = ['帳場です。品の出入りは、すべてこの帳面に書きます', '手持ちの品の値打ちは、毎朝書き直しております。上がる物もあります', '鑑定は、昼でも夜でも。灯りがあれば見えます'];
+function mgGreet() {
+  lxDaily(); const L = lxState(), w = L.own.filter(lxUnap).length, R = L.req && L.req.until >= G.day ? L.req : null;
+  if (w) return ['normal', `鑑定書のない品が、${w}点。見ましょうか`];
+  if (R && lxRealOwn(R.cat).length) return ['normal', `${R.who}から依頼です。手持ちに、合う品があります`];
+  return ['normal', MG_HI[G.day % MG_HI.length]];
+}
+const MG_TALK = [
+  `marguerite normal 「ドミニクさんは壇の上。わたしは帳場です」\nmarguerite normal 「声の大きい方が前に出る。それで、うまく回っております」`,
+  `marguerite normal 「鑑定書の紙は、毎朝一枚ずつ、透かして見ます」\nmarguerite normal 「紙が偽物では、話になりませんので」`,
+  `marguerite normal 「本物を手放すのは、損ではありません」\nmarguerite normal 「次の本物を落とす、元手です」`,
+  `marguerite normal 「店主の品は、帳面の上でも、行儀がよろしいです」\nmarguerite smile 「……いえ。褒めてはおりません。書きやすい、というだけです」`,
+];
+function mgTalk() {
+  G.fct = G.fct || {}; const i = (G.fct.mg || 0) % MG_TALK.length; G.fct.mg = i + 1;
+  const L = storyParse(MG_TALK[i]).filter(l => l.t || l.act); if (!L.length) return;
+  UI.fcLine = { fid: 'market', L, i: 0 }; render();
+}
+function lxDeskBody() {
+  lxDaily(); const L = lxState(), dirty = L.dirty || [];
+  if ((L.own.length || dirty.length) && !window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG) render(); });
+  const night = auIsNight() && !auDone() && !auMine(), pop = night ? auTonight().pop : null;
+  const R = L.req && L.req.until >= G.day ? L.req : null, fee = apFee();
+  const all = L.own.map((o, i) => [o, i]);
+  const wait = all.filter(([o]) => lxUnap(o)), real = all.filter(([o]) => lxReal(o)).sort((a, b) => LX[b[0].id].v - LX[a[0].id].v), fake = all.filter(([o]) => lxFake(o));
+  const cat = x => `<span class="au-cat" style="--c:${LX_CAT[x.cat].c}">${LX_CAT[x.cat].n}${pop === x.cat ? '★' : ''}</span>`;
+  const from = o => o.src === 'pol' ? '磨いて出た' : `${fmt(o.paid || 0)}G で落とした`;
+  const sell = i => night ? `<button class="btn sm" data-act="ausellgo" data-v="${i}">今夜に出品</button>` : '';
+  const row = (pic, name, sub, val, btn, cls = '') => `<div class="lxd-row${cls}"><img src="${pic}" alt=""><span class="lxd-n"><b>${esc(name)}</b><small>${sub}</small></span><span class="lxd-v">${val}</span><span class="lxd-b">${btn}</span></div>`;
+  const sec = (t, n, rows) => n ? `<div class="lxd-h">${t}<small>${n}点</small></div>${rows}` : '';
+  const sumV = real.reduce((a, [o]) => a + LX[o.id].v, 0), sumP = real.reduce((a, [o]) => a + (o.paid || 0), 0), dd = sumV - sumP;
+  const sum = real.length ? `<div class="lxd-sum"><span>本物の値打ち</span><b>${fmt(sumV)}G</b><small>落とした額 ${fmt(sumP)}G</small><em class="${dd >= 0 ? 'up' : 'dn'}">${dd >= 0 ? '+' : ''}${fmt(dd)}G</em></div>` : '';
+  const h = sec('鑑定待ち', wait.length, wait.map(([o, i]) => { const x = LX[o.id];
+      return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '', `<button class="btn sm${G.gold < fee ? '' : ' pri'}" data-act="apgo" data-v="${i}"${G.gold < fee ? ' disabled' : ''}>鑑定 ${fmt(fee)}G</button>${sell(i)}`); }).join('')) +
+    sec('本物', real.length, real.map(([o, i]) => { const x = LX[o.id], d = x.v - (o.paid || 0), fit = R && R.cat === x.cat;
+      return row(lxPic(o.id), x.n, `${cat(x)} ${o.cert ? '鑑定書つき' : '鑑定済み'}・${from(o)}`, `<b>${fmt(x.v)}G</b><small class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${fmt(d)}G</small>`,
+        (fit ? '<i class="lxd-fit">依頼に合う</i>' : '') + sell(i), fit ? ' fit' : ''); }).join('')) +
+    sec('汚れた品', dirty.length, dirty.map((x, i) => row(lxPic('lx_dirty_' + x.cat), LX_DIRTY[x.cat], '探索で見つけた。磨くと贅沢品が出ることがある', '', `<button class="btn sm pri" data-act="lxdesk" data-v="${i}">磨く</button>`))) +
+    sec('紛い物', fake.length, fake.map(([o, i]) => { const x = LX[o.id]; return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '<small>贋作</small>', sell(i), ' fk'); }).join(''));
+  return `<div class="fo-card lxd"><div class="fo-in"><div class="t"><b>手持ちの品</b> <span class="sub">マルグリットの帳面</span></div>${sum}` +
+    (h ? `<div class="lxd-list">${h}</div>` : `<div class="sub ap-none">まだ品がない。夜の競りで落とすか、探索で見つけた汚れた品を磨くと、ここに並ぶ</div>`) +
+    `<div class="sub lxd-foot">${night ? '「今夜に出品」で、今夜の目録の最後に1点だけ壇へ上がる。' : '出品は夜(競りの時間)だけ。'}品の棚は祖父の部屋(店のディスプレイの札・倉庫の「陳列室」)</div></div></div>` + lxBuyCard();
+}
 
 // ---- ach.js ----
 // No.375 実績(第1弾)。決まったこと: claude/00_実績_決まったこと(2026-11-24).md
@@ -36213,7 +36304,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.4';
+const GAME_VER = '2.4.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
