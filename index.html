@@ -4143,6 +4143,15 @@ html.gr-on #veil{z-index:960}
 .lxd-foot{margin-top:8px;font-size:11.5px}
 @media (min-width:900px){.lxd-row{grid-template-columns:64px 1fr auto auto;grid-template-areas:"p n v b"}.lxd-b{min-width:120px}}
 
+/* No.436: ランクアップで変わった物・職業スキルの札 */
+.promo .pr-perks { list-style: none; margin: 6px auto 4px; padding: 0; font-size: 14px; line-height: 1.7; display: inline-block; text-align: left; }
+.promo .pr-perks li::before { content: '・'; color: var(--brass-hi); }
+.promo .pr-slot { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; margin-right: 4px; border: 1px solid var(--brass-hi); border-radius: 4px; animation: prSlot 1.2s ease-in-out infinite alternate; }
+@keyframes prSlot { from { box-shadow: 0 0 2px var(--brass-hi); } to { box-shadow: 0 0 10px var(--brass-hi); } }
+.promo .pr-fee { font-size: 11.5px; opacity: .8; margin-top: 0; }
+.sk-tag { cursor: pointer; background: rgba(0,0,0,.25); border: 1px solid; font-size: 11px; }
+.sk-line.off { opacity: .7; }
+
 </style>
 <div id="app">
   <div class="side-col">
@@ -23020,6 +23029,18 @@ function renderDive() {
   diveNotify(d);
 }
 // クラウド: a rank-up gets its own moment — the face, the new rank landing, and the gear that can be handed over now
+// No.436: 職業スキルをギルドに出す(battle.js BTL_SK・btlSkMax・btlSkLeft)
+function skOff(m) { return m && (m.ail === 'drain' || m.ail === 'silence') ? (m.ail === 'silence' ? '沈黙で使えない' : '枯渇で使えない') : ''; }
+function skLine(m) {
+  const sk = BTL_SK[m.cls]; if (!sk) return '';
+  const off = skOff(m);
+  return `<div class="sub sk-line${off ? ' off' : ''}" style="font-size:11.5px"><b style="color:${off ? '#999' : sk.c}">${sk.n}</b> ×${btlSkMax(m)}${off ? `<span class="bad">(${off})</span>` : ''}　${sk.d}</div>`;
+}
+function skTag(m) {
+  const sk = BTL_SK[m.cls]; if (!sk) return '';
+  const off = skOff(m);
+  return `<span class="tag sk-tag" data-act="sktip" data-v="${m.id}" style="color:${off ? '#999' : sk.c};border-color:${off ? '#777' : sk.c}">${sk.n} ×${off ? 0 : btlSkMax(m)}</span>`;
+}
 const RANK_PERK = { 2: '道具袋が4枠になった' };
 const METAL_KEY = ['iron', 'copper', 'silver', 'gold', 'mithril', 'adamant'];
 function promoHtml(p) {
@@ -23028,9 +23049,25 @@ function promoHtml(p) {
     `<div class="pr-face">${portrait({ cls: p.cls, sex: p.sex, name: p.n, reg: p.reg }, '')}<span class="pr-rank">${p.rk > 0 ? `<s>${RANKS[p.rk - 1].n}</s>` : ''}<b>${RANKS[p.rk].n}</b></span></div>` +
     `<h2>${esc(p.n)}がランク${RANKS[p.rk].n}に!</h2>` +
     `<div class="pr-gear">${show.map(id => `<span class="pr-it">${ico(id, null, { size: 'md', sil: G.found[id] === undefined })}</span>`).join('')}</div>` +
-    `<p class="pr-line"><b>${TIER_N[p.rk] || '伝説'}の武具</b>が持てるようになった!${RANK_PERK[p.rk] ? `<br>${RANK_PERK[p.rk]}` : ''}</p>` +
+    `<p class="pr-line"><b>${TIER_N[p.rk] || '伝説'}の武具</b>が持てるようになった!</p>${promoPerks(p)}` +
     `<p class="meta">冒険者ギルドで武具を渡すと、次の冒険から使える。</p>` +
     `<button class="btn pri big" data-act="sclose" data-focus>やった!</button></div>`;
+}
+// No.436: ランクアップで変わった物を全部
+function promoPerks(p) {
+  const was = { ...p, rk: p.rk - 1 }, now = { ...p }, L = [];
+  const [w0, a0] = slotN(was), [w1, a1] = slotN(now);
+  if (w1 > w0) L.push('<span class="pr-slot">⚔</span>武器の枠 +1');
+  if (a1 > a0) L.push('<span class="pr-slot">🛡</span>防具の枠 +1');
+  const b0 = (was.rk >= 2 ? 4 : 3), b1 = (now.rk >= 2 ? 4 : 3);
+  if (b1 > b0) L.push(`道具袋 ${b0}枠 → ${b1}枠`);
+  const sk = BTL_SK[p.cls];
+  if (sk && p.cls !== 'hero') { const s0 = btlSkMax(was), s1 = btlSkMax(now); if (s1 > s0) L.push(`${sk.n} ${s0}回 → ${s1}回`); }
+  if (p.rk === 5) L.push('勝った時に素材を1つ多く拾う');
+  if (p.rk === 6) L.push('勝った時、45%でその敵の一番高い素材も拾う');
+  L.push('強さ ×1.5');
+  const ar = AREAS.filter(areaOpen).slice(-1)[0] || AR.forest;
+  return `<ul class="pr-perks">${L.map(x => `<li>${x}</li>`).join('')}</ul>` + (ar && p.rk > 0 ? `<p class="meta pr-fee">依頼料(${ar.n || ar.name || ''}) ${fmt(questFee(ar, p.rk - 1))}G → ${fmt(questFee(ar, p.rk))}G</p>` : '');
 }
 // a finished expedition is settled once and reported
 function diveSettleCheck(d) {
@@ -23171,7 +23208,8 @@ function diveReportBody(rep) {
   }
   // the members: rank-ups, rest, broken gear
   const notes = [];
-  for (const p of rep.promo || []) notes.push(`<b>${p.n}</b>が${rankTag(p.rk)}ランクに上がった!${TIER_N[p.rk] ? `<b class="good">${TIER_N[p.rk]}の武具が持てるようになった!</b>` : ''}`);
+  for (const p of rep.promo || []) { notes.push(`<b>${p.n}</b>が${rankTag(p.rk)}ランクに上がった!${TIER_N[p.rk] ? `<b class="good">${TIER_N[p.rk]}の武具が持てるようになった!</b>` : ''}`);
+    const sk = BTL_SK[p.cls]; if (sk && p.cls !== 'hero' && btlSkMax(p) > btlSkMax({ ...p, rk: p.rk - 1 })) notes.push(`スキル「${sk.n}」が ×${btlSkMax(p)} 回使えるようになった`); }
   for (const p of rep.hurt || []) notes.push(`<b>${p.n}</b>は${p.days}日療養する(薬や料理で手当てすると早く治る)`);
   // No.415: 帰った時のデバフ(作者「毎回1行」)。治すまで探索に出られない
   for (const x of rep.ail || []) { const A = AIL[x.ail]; if (A) notes.push(`<span class="dvail"><b>${x.n}</b>は<b class="bad">${A.n}${A.hv ? '(重)' : ''}</b>にかかった(治すまで探索に出られない・${A.fac.map(f => AIL_FAC_N[f]).join('か')}で治す${ailItems(x.ail).length ? '・治せる品もある' : ''})</span>`); }
@@ -23248,7 +23286,7 @@ function advRow(m, gq) {
   const pick = ail ? '' : !out && !hurt ? `<button class="btn sm${sel ? ' pri' : ''}" data-act="dvmem" data-v="${m.id}" aria-pressed="${sel}">${sel ? '同行' : '選ぶ'}</button>` : '';
   const fee = gq.area && !out && !hurt && !ail ? `<span class="sub" style="font-size:11px">${fmt(questFee(AR[gq.area], m.rk))}G</span>` : '';
   let h = `<div class="gmem gm2${sel ? ' sel' : ''}${open ? ' open' : ''}${out || hurt || ail ? ' off' : ''}" data-mem="${m.id}">` +
-    `<button class="gm2-h" data-act="gopen" data-v="${m.id}"${out ? ' disabled' : ''} aria-expanded="${open}">${advFace(m, 'sm')}<span class="gmem-b"><span class="row" style="gap:6px;flex-wrap:wrap"><b>${m.n}</b>${rankTag(m.rk)}${st}${mealS}${fee}</span>${advJob(m)}` +
+    `<button class="gm2-h" data-act="gopen" data-v="${m.id}"${out ? ' disabled' : ''} aria-expanded="${open}">${advFace(m, 'sm')}<span class="gmem-b"><span class="row" style="gap:6px;flex-wrap:wrap"><b>${m.n}</b>${rankTag(m.rk)}${skTag(m)}${st}${mealS}${fee}</span>${advJob(m)}` +
     (open ? '' : `<span class="row gsum-r">${gearS}<span class="gsep"></span>${bagS}</span>`) + `</span><span class="gm2-chev" aria-hidden="true">${out ? '' : open ? '▴' : '▾'}</span></button>` +
     `<div class="gmem-a">${pick}</div>` + (ail ? ailRow(m) : '');
   if (open) h += advEditor(m, gq, a);
@@ -23292,12 +23330,13 @@ function bagEditor(a, m) {
 }
 function gearEditor(m, slot, a) {
   if (!GSL.includes(slot)) slot = 'wpn';
-  const kind = slotKind(slot), list = packList(kind, a).sort((x, y) => canWield(m, y) - canWield(m, x)).slice(0, 12), cur = m[slot];
+  const kind = slotKind(slot), pk0 = packList(kind, a), list = pk0.filter(it => canWield(m, it)).slice(0, 12), cur = m[slot];   // No.436: 装備できる物だけ
+  const later = pk0.filter(it => clsWields(m.cls, it) && !rankWields(m, it)), laterS = later.length ? `<p class="sub" style="margin:4px 0 0;font-size:12px">ランクが上がると持てる: ${later[0].name}${later.length > 1 ? ` ほか${later.length - 1}つ` : ''}</p>` : '';
   return `<div class="gedit"><div class="row between"><span class="sub">${m.n}の${kind === 'wpn' ? '武器(2本まで・同じ種類は1本)' : '防具(3つまで・同じ種類は1つ)'}を選ぶ(ランク${RANKS[m.rk || 0].n}は${TIER_N[Math.min(6, m.rk || 0)]}まで持てる${kind === 'wpn' && WPN_OF[m.cls] ? `・${(CLASSES.find(x => x.k === m.cls) || {}).n || ''}は${wpnListOf(m.cls)}` : ''})</span></div>` +
     (cur ? `<div class="row between" style="margin:4px 0"><span class="in">${ico(cur.id, cur.q, { size: 'xs' })}${itName(cur)} 耐久 ${Math.ceil(cur.dur)}/${cur.max >= 999 ? '∞' : cur.max}</span><button class="btn sm" data-act="dvunq" data-id="${m.id}" data-v="${slot}">外して倉庫へ</button></div>` : '') +
     (list.length ? `<div class="gpick">` + list.map(it => { const [w, c] = GEAR_WORD(gearFrac(it, bestOwnedQ(it.id), a)), lock = !canWield(m, it);
       return `<button class="cell sm${lock ? ' locked' : ''}" data-act="dveq" data-id="${m.id}" data-k="${slot}" data-v="${it.id}"${lock ? ' disabled' : ''}>${ico(it.id, bestOwnedQ(it.id))}<span class="lb">${it.name}<br>${lock ? `<b class="bad">${!clsWields(m.cls, it) ? wpnUsers(it).join('・') + '向け' : `ランク${RANKS[wieldRank(it)].n}から`}</b>` : `<b class="${c}">${w}</b>`}</span></button>`; }).join('') + `</div>`
-      : `<p class="note" style="margin:0;font-size:12px">${kind === 'wpn' ? '渡せる武器がない。工房で剣や斧を作ろう。' : '渡せる防具がない。盾や鎧があると罠にも強い。'}</p>`) +
+      : `<p class="note" style="margin:0;font-size:12px">${kind === 'wpn' ? '渡せる武器がない。工房で剣や斧を作ろう。' : '渡せる防具がない。盾や鎧があると罠にも強い。'}</p>`) + laterS +
     (cur && cur.dur < cur.max * 0.5 && IT['broken_' + cur.id] ? '<p class="note" style="font-size:11.5px;margin:4px 0 0">耐久が半分を切った品は、外すと「壊れた品」として戻る(インゴットで修理できる)。</p>' : '') + `</div>`;
 }
 // 食事: the fish list right here (no sheet). The dish's buff lasts for the next trip only
@@ -23399,6 +23438,7 @@ const DIVE_ACTS = {
     UI.rc = { cls: rc.cls, sex: rc.sex }; closeSheet(); UI.tab = 'adv'; UI.gTab = 'ros';
   },
   rosbench(d) { const m = advById(d.id); if (advBench(d.id)) { toast(`<div>${esc(m.n)}をギルドの奥に預けた。武具は倉庫へ</div>`); sfx('tap'); } },
+  sktip(d) { const m = advById(d.v), sk = m && BTL_SK[m.cls]; if (sk) { const off = skOff(m); toast(`<div><b>${sk.n}</b> ×${btlSkMax(m)}${off ? `(${off})` : ''}<br>${sk.d}</div>`); sfx('tap'); } },
   rosback(d) { if (advUnbench(d.id)) sfx('tap'); },
   rosopen() { UI.rosOpen = !UI.rosOpen; sfx('tap'); },
   dvview() { const h = diveViewHtml(); if (!h) return; openSheet(h, { nav: false, crumb: ['探索の様子'] }); attachSheetCv(); sfx('tap'); return true; },
@@ -23477,7 +23517,7 @@ function rosRow(m, benched) {
   const out = advOut(m), hurt = advHurt(m);
   const st = benched ? '<span class="tag">預けている</span>' : !out && m.ail && AIL[m.ail] ? ailTag(m) : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
   const gear = benched ? '' : gearsOf(m).map(g => `<span class="in">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}</span>`).join('') || '<span class="sub">装備なし</span>';
-  const can = WPN_OF[m.cls] ? `<div class="sub" style="font-size:11.5px">持てる武器: ${wpnListOf(m.cls)}・防具はどれでも</div>` : '';
+  const can = skLine(m) + (WPN_OF[m.cls] ? `<div class="sub" style="font-size:11.5px">持てる武器: ${wpnListOf(m.cls)}・防具はどれでも</div>` : '');
   const full = rosterCount() >= ROSTER_CAP();
   const btn = benched ? `<button class="btn sm" data-act="rosback" data-id="${m.id}"${full ? ' disabled' : ''}>名簿に戻す</button>`
     : m.fixed ? '' : `<button class="btn ghost sm" data-act="rosbench" data-id="${m.id}"${out ? ' disabled' : ''}>預ける</button>`;
@@ -23508,6 +23548,7 @@ function recruitSheet() {
   h += `<div class="rcbody"><div class="rcpic"><img src="${chURL('mob_' + MOB_OF[rc.cls] + '_' + rc.sex, 'normal')}" alt="">${advChibi(m)}</div><div class="rcform">` +
     `<div class="row" style="gap:6px"><button class="btn sm${rc.sex === 'm' ? ' gold' : ''}" data-act="rcsex" data-v="m">男</button><button class="btn sm${rc.sex === 'f' ? ' gold' : ''}" data-act="rcsex" data-v="f">女</button></div>` +
     `<label class="sub" for="rcname" style="margin-top:8px;display:block">名前</label><div class="row" style="gap:6px"><input id="rcname" class="rcname" maxlength="8" value="${esc(rc.name)}"><button class="btn sm" data-act="rcname">別の名前</button></div>` +
+    `<div style="margin-top:8px">${skLine({ cls: rc.cls, rk })}</div>` +
     (WPN_OF[rc.cls] ? `<p class="sub" style="margin:8px 0 0;font-size:12px">持てる武器: ${wpnListOf(rc.cls)}・防具はどれでも</p>` : '') +
     `<p class="sub" style="margin:8px 0 0">${clsName(rc.cls)}・${rc.sex === 'f' ? '女' : '男'}・${rankTag(rk)}ランクで登録・募集料 <b class="price">${fee}G</b></p>` +
     `<button class="btn pri big" data-act="rcjoin"${full || poor ? ' disabled' : ''} style="margin-top:8px">登録する</button>` +
@@ -24976,6 +25017,7 @@ function storyOpen(e) {
 }
 function storySetBg(v, n) {
   if (n === '@workshop') n = wsBg();   // the workshop as it is now (new after the 出世払い is paid back)
+  if (n && n.startsWith('bg_fish_hut_') && !/_(evening|night)$/.test(n) && typeof fishPic === 'function' && G) n = fishPic(n);   // No.436: 釣り場の小屋は時間に合わせる
   const S = UI.story; if (S.bg === n) return;
   S.bg = n;
   const a = v.querySelector('.st-bg.a'), b = v.querySelector('.st-bg.b'), blur = v.querySelector('.st-blur');
@@ -36304,7 +36346,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.4.2';
+const GAME_VER = '2.4.3';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
