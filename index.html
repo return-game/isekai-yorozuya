@@ -7946,15 +7946,6 @@ METALS.forEach((mt, t) => {
     addRec(id, insf(t, mt.k), 'smith', Math.min(mt.lv + off, 20), time);
   });
 });
-// wooden gear
-const BOW_LV = [1, 5, 12, 17], STAFF_LV = [2, 6, 13, 18], STAFF_GEM = ['crystal', 'sapphire', 'emerald', 'diamond'];
-WOODS.forEach(([wid, wn], w) => {
-  const base = wn.replace('の枝', '').replace('の木材', '');
-  addItem('bow_' + w, base + 'の弓', 'equip', { sh: 'bow', m: wid, s: CLOTH_T[[0, 2, 4, 5][w]], a: 'gold' }, { st: [0, 1, 3, 4][w], sub: '武器', tier: w, desc: wn + 'を削り出した弓。狩人に人気。', gear: true });
-  addRec('bow_' + w, [[wid, 2], [CLOTH_T[[0, 2, 4, 5][w]], 1]], 'smith', BOW_LV[w], 2);
-  addItem('staff_' + w, base + 'の杖', 'equip', { sh: 'staff', m: wid, a: STAFF_GEM[w] }, { st: [0, 1, 3, 4][w], sub: '武器', tier: w, desc: wn + 'に宝石をはめた魔術師の杖。', gear: true });
-  addRec('staff_' + w, [[wid, 2], [STAFF_GEM[w], 1]], 'smith', STAFF_LV[w], 2);
-});
 // broken gear + repair
 METALS.forEach(mt => {
   BREAKABLE.forEach(k => {
@@ -7976,6 +7967,19 @@ METALS.forEach((mt, t) => {
   addItem('thread_' + mt.k, THREADS[t][0], 'mat', { sh: 'cloth', m: CLOTH_T[t] }, { v: THREAD_V[t], st: mt.st, raw: true, sub: '糸', desc: THREADS[t][1] + '軽装を仕立てる基本の材料。' });
   addItem('scissors_' + mt.k, mt.n + 'の裁ちばさみ', 'tool', { sh: 'key', m: mt.k }, { st: mt.st, sub: '仕立て道具', keep: true, sci: true, desc: MDESC[mt.k] + 'で打った裁ちばさみ。' + mt.n + 'の段の軽装を仕立てる・直す時に要る。使っても減らない。' });
   addRec('scissors_' + mt.k, [['ingot_' + mt.k, 2], [WOOD_T[t], 1]], 'smith', mt.lv, 2);
+});
+// wooden gear — No.443(作者 2026-12-07): 弓と杖も金属の6段に合わせる。id は前のまま(bow_0〜3・staff_0〜3)、銀=_4・金=_5 を足し、霊木(_2)はミスリルの段へ。
+// 弓=その段の木×2+糸×2(弦)・杖=その段の木×2+糸×1+その段の宝石(RING_GEM)。tier は金属の段(gearTier・客の好みもこれを見る)
+const WGEAR = [   // [id の番号, 金属の段, 木, 弓の名, 杖の名]  木は章の順に合わせた(霊木は第4章なのでミスリルの段)
+  [0, 0, 'wood0', '雑木の弓', '雑木の杖'], [1, 1, 'wood1', '樫の弓', '樫の杖'], [4, 2, 'wood1', '綿弦の樫弓', '紅玉の杖'],
+  [5, 3, 'wood1', '絹弦の長弓', '蒼玉の杖'], [2, 4, 'wood2', '霊木の弓', '霊木の杖'], [3, 5, 'wood3', '世界樹の弓', '世界樹の杖'],
+];
+WGEAR.forEach(([w, t, wid, bn, sn]) => {
+  const mt = METALS[t], wn = IT[wid].name, th = 'thread_' + mt.k, st = Math.max(mt.st, IT[wid].st || 0);
+  addItem('bow_' + w, bn, 'equip', { sh: 'bow', m: wid, s: CLOTH_T[t], a: 'gold' }, { st, sub: '武器', tier: t, desc: wn + 'を削り、' + IT[th].name + 'を弦に張った弓。狩人に人気。', gear: true });
+  addRec('bow_' + w, [[wid, 2], [th, 2]], 'smith', mt.lv, 2);
+  addItem('staff_' + w, sn, 'equip', { sh: 'staff', m: wid, a: RING_GEM[t] }, { st, sub: '武器', tier: t, desc: wn + 'に' + IT[RING_GEM[t]].name + 'をはめ、' + IT[th].name + 'で巻いた魔術師の杖。', gear: true });
+  addRec('staff_' + w, [[wid, 2], [th, 1], [RING_GEM[t], 1]], 'smith', Math.min(mt.lv + 1, 20), 2);
 });
 const LT_CLOTH = ['cloth0', 'cloth0', 'cloth1', 'cloth2', 'cloth_snow', 'cloth3'];
 const LT_HIDE = ['hide0', 'hide0', 'hide1', 'hide2', 'hide_wyvern', 'hide3'];
@@ -11400,7 +11404,7 @@ const ARM_BASE = { shield: 0.12, helmet: 0.08, armor: 0.17, gauntlet: 0.07, boot
 // No.346(3.6): 形は絵の形(icon.sh)で見る。伝説の盾・鎧・杖、カジノの剣・弓、白熊のコートも正しい種類になる
 const ARM_SH = { shield: '盾', helmet: '兜', armor: '鎧', gauntlet: '籠手', boots: '脚甲' };
 const gearKey = it => it.gk ? it.gk : it.icon && (WPN_BASE[it.icon.sh] !== undefined || ARM_SH[it.icon.sh]) ? it.icon.sh : it.id.split('_')[0];
-function gearTier(it) { if (it.id.startsWith('lg_')) return 6; if (it.id.startsWith('bow_') || it.id.startsWith('staff_')) /* No.378: 霊木=銀・世界樹=アダマンタイト */ return [0, 1, 2, 5][it.tier || 0]; return it.tier || 0; }
+function gearTier(it) { if (it.id.startsWith('lg_')) return 6; /* No.443: 弓・杖の tier は金属の段 */ return it.tier || 0; }
 const isWeapon = it => it && it.cat === 'equip' && !it.broken && !it.plus && (it.sub === '武器' || it.sub === '属性武器' || it.gslot === 'w' || (it.gear && !it.gslot && it.sub !== '防具' && WPN_BASE[gearKey(it)] !== undefined));
 const isArmor = it => it && it.cat === 'equip' && !it.broken && !it.plus && (it.sub === '防具' || it.gslot === 'a' || (it.gear && !it.gslot && it.sub !== '武器' && !!ARM_SH[gearKey(it)]));
 // No.346(3.7): 武器は2本(同じ種類は不可)・防具は3つ(同じ種類は不可)。古いセーブは wpn・arm だけ(残りは空)
@@ -36678,7 +36682,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.5.1';
+const GAME_VER = '2.5.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
