@@ -4185,7 +4185,7 @@ const IMG_BASE = 'img/';
 const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p + '.webp'; if (v.startsWith('data:')) { try { const b = atob(v.slice(v.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); P[p] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })); } catch (e) { return v; } } return P[p]; };
 const imgU = n => assetU(IMG_BASE + n);
 const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_tilda_normal", "ch_tilda_smile", "ch_tilda_surprise", "ch_tilda_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
-const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square"]);
+const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
 const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
@@ -11099,9 +11099,9 @@ FACS.push({ id: 'market', n: '商人ギルド', who: 'ドミニク', ch: 'domini
   hi: ['いらっしゃい、旦那。今夜の目録は、もう刷り上がってる', '値はね、旦那。ここにいる誰かが決めるんだ', '旦那、今日は通りが賑やかだった。……今夜は、札がよく上がるよ', 'マルグリットさんが、今夜の品を見終わった。……一つ、笑ったよ'],
   ty: ['まいど'], buys: () => false, isFav: () => false, sells: () => false });
 // No.440: 仕立て屋ティルダ(鍛冶通りの隣の店。施設の一覧には出さず、鍛冶通りのページの札で開く)。軽装と糸・布を引き取る
-FACS.push({ id: 'tailor', n: '仕立て屋', who: 'ティルダ', ch: 'tilda', bg: 'bg_tailor', fav: '軽装', none: 'いま引き取れる物はないね。軽装を仕立てたら、見せにおいでよ',
-  hi: ['いらっしゃい! ……あ、ちょっと待って、針を置くから', '肩、また凝ってるでしょ。立ち方で分かるよ', '布は正直だよ。いい手で裁てば、いい形になる'],
-  ty: ['まいど!', 'いい縫い目。うちの棚に並べるね', '助かるよ!'],
+FACS.push({ id: 'tailor', n: '仕立て屋', who: 'ティルダ', ch: 'tilda', bg: 'bg_tailor', fav: '軽装', none: 'いま引き取れる物はないね。軽装を仕立てたら、見せにおいで',
+  hi: ['いらっしゃい。……ちょっと待って、針を置くから', 'また右で荷物を持ってきたでしょ。肩の線で分かるよ', '布は正直だよ。いい手で裁てば、いい形になる'],
+  ty: ['まいど!', 'いい縫い目。うちの棚に並べるね', '助かるよ。ほつれてたら、直しとくから'],
   buys: it => (it.cat === 'equip' && !!it.lt) || (it.cat === 'mat' && ['糸', '布'].includes(it.sub)),
   isFav: it => it.cat === 'equip' && !!it.lt && !it.broken, sells: () => false });
 const FAC = Object.fromEntries(FACS.map(f => [f.id, f]));
@@ -26000,7 +26000,7 @@ luca normal 「陛下が言ったんだ。『あの時、私の前に立って�
 owner normal 「・・・」
 luca smile 「最初の剣をくれた店で、最後の剣を頼みたい。……あんたの剣じゃなきゃ、だめなんだ」
 `);
-S('c5_forge', { ch: 4, past: () => bossCleared(4), end: () => { storyLater('new_c5_academy', 'close'); } }, `
+S('c5_forge', { ch: 4, past: () => bossCleared(4) }, `
 @bg @workshop
 bard normal 「アダマンタイトは打てる。だが、芯が要る。……お前、何か持っとるな」
 (店主は、棚の奥から箱を出した。)
@@ -26019,9 +26019,33 @@ owner normal 「……折れたままより、いい」
 (夜明け。白く光る一振りの剣が、金床の上にあった。)
 bard smile 「……鳴りおった。じいさんの剣と、同じ音だ」
 `);
+// No.441: 聖剣(c5_forge)の写し鏡。次の日の閉店の後、ミラの祭壇の衣を店主とティルダで仕立てる → そのまま学院へ届ける(new_c5_academy)
+// 前のセーブで学院の場面を見終えた店には出さない。一枚絵 ev_tailor(Work No.442・ev_forge の写し鏡)
+S('c5_tailor', { ch: 4, when: 'close', cond: () => storyAfter('c5_forge') && !storySeen('new_c5_academy') && !storyQueued('new_c5_academy') && !bossCleared(4), past: () => bossCleared(4) || storySeen('new_c5_academy'), end: () => { storyPlay('new_c5_academy'); } }, `
+@bg bg_tailor_night
+(閉店の後。鍛冶通りの仕立て屋に、まだ灯りがついていた。)
+tilda normal 「あ、来た。……ごめんね、呼びつけて」
+tilda normal 「学院から頼まれたの。祭壇で、陛下の隣に立つ子の衣。出立まで、もう日がない」
+tilda trouble 「一人じゃ、間に合わない。……万事屋さん、工房で縫ってるでしょ。あなたの縫い目なら、任せられる」
+owner normal 「・・・」(うなずく)
+tilda normal 「それとね。芯は、これでって」
+(ティルダが、たたんであった紺の外套を広げた。)
+(袖口に、チョークの白い跡。裾に、焦げ穴をふさいだ小さな繕い。)
+tilda smile 「わたしがこの町に来て、最初に縫った服。夜通し研究する子が、寒くないようにって」
+tilda normal 「……チョークの跡、まだ落ちてない。ずっと着てたんだね」
+tilda normal 「ほどいたら、もう外套には戻らないよって、言ったんだけど」
+tilda smile 「『外套のままより、いい』って」
+owner normal 「・・・」
+(作業台の端に、見覚えのない留め金がひとつ、置いてあった。指で弾くと、小さく、鈴のように鳴った。)
+(ティルダは、隣の店との壁を一度だけ見て、何も言わずに、それを衣の胸元に縫いつけた。)
+@bg ev_tailor
+(店主が裾を張り、ティルダが針を通す。二人の針の音が、夜更けまで続いた。)
+(白い衣が、作業台の上にあった。)
+tilda smile 「……ほどけないよ、これは」
+`);
 S('new_c5_academy', { ch: 4, past: () => bossCleared(4) || storySeen('c5_hand') }, `
 @bg bg_academy
-(学院の講堂。夜遅くまで、ミラが古い言葉の稽古をしていた。店主は、頼まれた灯り油を届けに来た。)
+(学院の講堂。夜遅くまで、ミラが古い言葉の稽古をしていた。店主は、仕立て上がった衣を届けに来た。)
 mira trouble 「あ、店主さん。……祭壇の言葉、まだ三か所、つかえるんです」
 noel normal 「千年前の発音です。つかえない方が、おかしいのですよ」
 mira normal 「でも、陛下の隣で唱えるのは、わたしなんです」
@@ -26437,19 +26461,25 @@ bard normal 「人間の鍛冶屋か。腕を見てやる」
 // No.440: 仕立て屋ティルダが鍛冶通りの隣の店に来る(鍛冶通りが建った後。前のセーブは鍛冶通りのページを開いた時)
 S('bld_tailor', { ch: 1, after: 'bld_smithy' }, `
 @bg bg_tailor
-(鍛冶通りの、バルドの店の隣。空き店の軒先に、色とりどりの端切れが干してあった。)
-tilda smile 「あ、来た来た! あなたが万事屋さんでしょ」
-tilda normal 「ティルダ。今日から、ここで仕立て屋。……もとは旅の一座の衣装係」
+(鍛冶通りの、バルドの店の隣。長いこと閉まっていた空き店の軒先に、色とりどりの端切れが干してあった。)
 mire smile 「ティルダさん、お店の鍵、大家さんから預かってきました」
-tilda smile 「ありがと、ミレ。助かる!」
-tilda normal 「いい布がどこへ流れていくのか、追いかけてたらね。ミレの店に着いたの」
-tilda smile 「で、そのまま住みついちゃった」
-bard normal 「隣が布屋とはな。……火の粉を飛ばさんよう、気をつけねばならん」
+tilda smile 「ありがと、ミレ。……あ、あなたが万事屋さん?」
+tilda normal 「ティルダ。今日から、ここで仕立て屋。もとは、旅の一座の衣装係」
+mire normal 「うちの店に、毎日、布を見に来てたんです。どこの織り場の布か、ぜんぶ当てちゃって」
+tilda smile 「いい布がどこへ流れていくのか、追いかけてたらね。ミレの店に着いたの」
+tilda smile 「そしたら、ミレがこの空き店を見つけてきてくれて。……気づいたら、住むことになってた」
+mire smile 「荷車の上で育った人は、放っておくと、また次の町へ行っちゃいますから」
+tilda surprise 「……それ、自分のこと?」
+mire smile 「さあ」
+(隣の戸口から、バルドが顔を出した。)
+bard normal 「隣が布屋とはな。……火の粉を飛ばさんよう、気をつけんといかん」
 tilda smile 「平気平気。焦げない縫い方、知ってるから」
+bard trouble 「……そういう話ではないんだがな」
 tilda normal 「金物の鎧はバルドさん。布と革の軽いのは、うち。狩人や魔術師の子の分は、こっちに回してね」
-tilda smile 「上の段への仕立て直しも、重ね縫いも、ここでやるよ。……あなたが縫った物なら、喜んで」
+(ティルダの目が、店主の肩から足もとまで、すっと一度だけ動いた。)
+tilda smile 「……うん。覚えた」
 owner normal 「・・・」
-tilda smile 「よろしくね、お隣さん。……お隣の、お隣か」
+tilda smile 「よろしくね、万事屋さん」
 `);
 // Q8: コレットの「旅人のシチュー」の納品
 S('c2_smile', { ch: 1, past: () => (G.reg.colette || 0) >= 2, end: () => { if (storySeen('c2_clara')) storyPlay('c2_smile_clara'); storyLater('new_c2_bedtime', 'sleep'); } }, `
@@ -26802,6 +26832,10 @@ PGdef('dominic', { n: 'ドミニク', sp: 'dominic', sub: '商人ギルドの長
 PGdef('marguerite', { n: 'マルグリット', sp: 'marguerite', sub: '商人ギルドの鑑定士', drink: 'd_herbtea', fav: 'p_dwarfbread', gift: ['紙'], sit: () => !!G.built.market,
   teach: '鑑定の姉さんは、ドワーフの黒パンだ。食う前に、割った断面をじっと見る', thx: 'marguerite normal 「……ごちそうさまでした。お返しは、帳面につけておきます」',
   visit: '昨夜は、ごちそうさまでした。今日は、帳場の買い物です' });
+// No.441: 仕立て屋ティルダ(鍛冶通りの隣の店・登場の場面の後)
+PGdef('tilda', { n: 'ティルダ', sp: 'tilda', sub: '鍛冶通りの仕立て屋', drink: 'd_mead', fav: 'p_sandworm', gift: ['布', '糸'], sit: () => pgSn('bld_tailor'),
+  teach: '仕立て屋は、隊商風の香草牛肉の煮込みだ。一座の鍋の味だとよ。……食いながら、人の袖のほつれを見てやがる', thx: 'tilda smile 「ごちそうさま! お返しは、そのうち縫い物でね」',
+  visit: 'ゆうべは、ごちそうさま。今日は、お客で来たよ' });
 PGdef('victor', { n: 'ヴィクトル', sp: 'victor', sub: '騎士団の副長', drink: 'd_knightale', fav: 'p_kingbento', gift: ['鉱石', '布'], sit: () => !!G.built.knights,
   teach: '副長どのは、騎士団の遠征弁当だ。遠征の味が、いちばん落ち着くらしい', thx: 'victor smile 「かたじけない。……部下にも、この味を教えてやらねば」' });
 PGdef('eir', { n: 'エイル', sp: 'eir', sub: '竜騎士', drink: 'd_snowmilk', fav: 'p_dragonegg', gift: ['魔物素材', '魔石'], sit: () => !!G.built.dragon,
@@ -28359,6 +28393,55 @@ owner normal 「……直さなくていい」
 marguerite surprise 「…………」
 marguerite normal 「店主は、値を読む側ではないので、そう仰るのです」
 marguerite smile 「……でも、覚えておきます」`);
+// No.441: ティルダ
+F('tilda', null, `
+(戸口の鈴が鳴るなり、ティルダは店の中を見回した。)
+tilda smile 「ここが灯り亭? ……あ、椅子の座布団、縫い目がほつれてる。三つ」
+gozu surprise 「……座る前に数える客は、初めてだ」
+tilda smile 「ごめんごめん、癖なの。一座じゃ、幕が開く前に、ぜんぶの衣装を見て回ってたから」
+gozu normal 「で、何を飲む」
+tilda normal 「甘いの。蜂蜜のお酒、ある?」
+gozu normal 「妖精の蜂蜜酒だ」
+tilda smile 「それ! ……座布団、帰りに直していい? 針は持ってるから」
+gozu smile 「座る前に数えて、帰る前に直すのか。変わった客だ」
+owner normal 「・・・」`);
+T('tilda', null, `
+tilda normal 「一座にいた頃はね、町に着くたびに、まず幕を縫い直したの」
+tilda smile 「旅の間に、どこかしら裂けてるから。幕が開かないと、何も始まらないでしょ」
+gozu normal 「この町じゃ、幕はいらねえだろう」
+tilda smile 「うん。……だから毎日、人の袖ばっかり縫ってる」`);
+T('tilda', null, `
+gozu normal 「資材屋の棚に、糸が並ぶようになったな」
+tilda smile 「わたしのせい。毎朝『糸ないの』って聞きに行ってたら、三日目に、黙って棚を一段空けてくれたの」
+tilda normal 「何も言わないで、そういうことする人なんだよね。ミレって」
+gozu smile 「ああ。あいつは、そういう奴だ」`);
+T('tilda', null, `
+tilda normal 「万事屋さんの前掛け、紐の付け根だけ、すごく丁寧に繕ってあるね」
+owner normal 「・・・」
+tilda smile 「自分で直したでしょ。縫い目が、鍛冶屋の手だもん。太くて、まっすぐで、絶対ほどけない」
+gozu smile 「褒めてんのか、それは」
+tilda smile 「褒めてるよ。……衣装係としては、ちょっと太すぎるけど」`);
+B('tilda', null, `
+tilda surprise 「え、おごり? いいの?」
+tilda smile 「じゃあ遠慮なく。……代わりに、その袖口。ほつれてるの、明日直しとくね」
+owner normal 「・・・」
+tilda smile 「断っても直すよ。気になって眠れないから」`);
+E('tilda', {}, `
+gozu normal 「一座ってのは、ずっと旅をしてるもんだろう。なんで降りた」
+tilda normal 「……座長が、年でね。最後の町で、みんなで決めたの。ここで解散しようって」
+tilda normal 「衣装は、みんなに一着ずつ持たせた。役者には役者の、楽士には楽士の」
+tilda smile 「わたしの手もとには、幕だけ残った。……あの幕、いま、店の奥の衝立にしてるの」
+owner normal 「……寂しくはないのか」
+tilda surprise 「…………」
+tilda smile 「……万事屋さんが聞くんだ、そういうこと」
+tilda normal 「ちょっとね。でも布って、行った先で使われてる方が、いいんだよ」`);
+E('tilda', { c: () => pgRg('mira', 2) }, `
+tilda smile 「魔法の子、いるでしょ。夜通し研究してるんだって? 指先、冷たそうだったから」
+tilda normal 「紺の外套、縫ってあげたの。内側に、チョークを入れる隠しを付けて」
+gozu smile 「あの娘、ゆうべここで、その外套のまま居眠りしてたぞ」
+tilda surprise 「ほんと?」
+tilda smile 「……じゃあ、ちゃんと着てくれてるんだ」
+owner normal 「・・・」`);
 
 F('victor', null, `
 victor normal 「……店主殿。騎士団の若い者の鎧の胸に、この店の印が入っているのを、ご存じか」
@@ -28952,6 +29035,55 @@ johan smile 「でしょうね」
 marguerite normal 「売れた方の一冊なら、別です」
 johan surprise 「……いくらです」
 marguerite smile 「値のつけようが、ございません」` }] },
+  // No.441: ティルダの縁(作者 2026-12-07: ティルダ×ミレ=荷車育ち・ほつれは黙って直す/ティルダ×ミラ=節目ごとに小さな話)
+  { ks: ['tilda', 'mire'], n: '荷車の子', steps: [
+    { t: `
+mire normal 「ティルダさんの一座の幌馬車、何台でした?」
+tilda smile 「四台。四台目だけ、坂でぎいって鳴るの。夜中でも、どこにいるか分かった」
+mire smile 「うちの荷車は、右の車輪でした。……雨の前の日だけ、鳴るんです」
+tilda smile 「便利じゃない」
+mire smile 「ええ。ネネは、いまだに天気を荷車で当てますよ」
+owner normal 「・・・」` },
+    { t: `
+tilda normal 「ミレ。前掛けの裾、ほつれてたでしょ」
+mire normal 「直しておいてくれたの、ティルダさんですよね。干している間に」
+tilda smile 「……ばれてた」
+mire smile 「棚を一段空けたのは、ティルダさんのためじゃありませんよ」
+tilda surprise 「え」
+mire normal 「糸を欲しがる人が、この町に来たからです」
+tilda smile 「……それ、同じことじゃない?」
+mire smile 「違います」` },
+    { c: () => G.stage >= 2, t: `
+tilda normal 「ネネちゃんの荷車の幌、継ぎがいっぱいだね。直してあげようか」
+mire normal 「直さないでくださいね。あの子、自分で継ぐのが好きなんです」
+mire smile 「継ぎの一つ一つが、どこの町で破れたか、ぜんぶ覚えてるんですよ」
+tilda normal 「…………」
+tilda smile 「……分かった。針、引っこめとく」
+owner normal 「・・・」` }] },
+  { ks: ['tilda', 'mira'], n: '紺の外套', steps: [
+    { c: () => pgRg('mira', 2), t: `
+mira smile 「ティルダさん! この外套、隠しにチョークが三本入るんです。夜の研究に、ちょうどよくて」
+tilda smile 「四本入るように縫ったんだけどな」
+mira surprise 「……一本、折れてました」
+tilda smile 「でしょ」` },
+    { c: () => pgRg('mira', 3), t: `
+mira smile 「試験の日、この外套で行きました。ほかの子は、みんな新しい服で」
+tilda normal 「浮いてた?」
+mira trouble 「ちょっとだけ。……でも、光の魔法の時、袖がぜんぜん邪魔にならなかったんです」
+tilda smile 「ミラちゃんの腕の振り方で裁ったもん。合格、おめでと」` },
+    { c: () => pgRg('mira', 4), t: `
+mira normal 「論文、書き終わりました。……外套の肘、すり切れちゃって」
+tilda normal 「机に肘ついて書いてたでしょ。見せて」
+(ティルダが袖をめくる。肘に、小さな当て布が、いつのまにか付いていた。)
+mira surprise 「……え、いつの間に」
+tilda smile 「さっき、ゴズさんがお皿を運んでる間に」
+gozu smile 「見てたぞ」` },
+    { c: () => pgRg('mira', 5), t: `
+mira trouble 「宮廷の服って、重いんです。肩に、金の刺繍がこんなに」
+tilda normal 「着られてる感じ?」
+mira trouble 「……はい。あの、宮廷でも、この外套、下に着ててもいいですか」
+tilda smile 「いいよ。上に何を羽織っても、下はミラちゃんの形だから」
+mira smile 「……はい!」` }] },
 ];
 const PG_TIE = PG_PAIR.map((x, i) => ({ ks: x.ks, n: (PG_TIE_MORE[i] || {}).n || '', c: x.c, steps: [{ c: (PG_TIE_MORE[i] || {}).c0, t: x.t }].concat((PG_TIE_MORE[i] || {}).more || []) })).concat(PG_TIE_NEW);
 
@@ -29477,27 +29609,36 @@ bard smile 「値切ったら、鉄に笑われる。この値で買う」`,
   },
   // No.440: 仕立て屋ティルダ(鍛冶通りの隣の店・軽装)
   tailor: {
-    hi: [['smile', 'いらっしゃい! ……あ、ちょっと待って、針を置くから'], ['normal', '肩、また凝ってるでしょ。立ち方で分かるよ'], ['smile', '隣の槌の音、いい拍子だよね。縫う手が勝手に合わせちゃう']],
-    back: ['smile', '冒険者の子が、裾を払いながら帰ってきたよ。破れてないかって真っ先に見せに来てさ。……破れてなかった'],
-    hurt: ['normal', '袖を裂いて帰ってきた子がいたよ。でも腕は無事。裂けるのは布の仕事だからね。繕っとく'],
+    hi: [['smile', 'いらっしゃい。……ちょっと待って、針を置くから'], ['normal', 'また右で荷物を持ってきたでしょ。肩の線で分かるよ'], ['smile', '隣の槌の音、今日もいい拍子。縫う手が勝手に合わせちゃう']],
+    back: ['smile', '狩人の子が、裾を払いながら帰ってきたよ。破れてないか、真っ先に見せに来てさ。……破れてなかった'],
+    hurt: ['normal', '袖を裂いて帰ってきた子がいたよ。腕は無事。裂けるのは布の仕事だからね。繕っとく'],
     talks: [{ st: 1, t: `
-tilda smile 「隣のバルドさんね、朝いちばんに炉に火を入れるでしょ」
-tilda smile 「あの音で起きてるの。一座にいた頃の、出発の太鼓みたいでさ」` }, { st: 1, t: `
+tilda smile 「隣のバルドさん、朝いちばんに炉に火を入れるでしょ」
+tilda smile 「あの音で起きてるの。一座にいた頃の、出発の太鼓みたいでさ」
+tilda normal 「……で、起きても、どこにも出発しないの。まだ、ちょっと変な感じ」` }, { st: 1, t: `
 tilda normal 「人の寸法って、だいたい見れば分かるの。一座じゃ、測ってる暇なんてなかったから」
-tilda smile 「……あなたは、右の肩がちょっと下がってる。荷物、いつも右で持つでしょ」` }, { st: 2, t: `
+tilda smile 「……万事屋さんは、右の肩がちょっと下がってる。荷物、いつも右で持つでしょ」
+owner surprise 「・・・」
+tilda normal 「あと、左の靴。底の減り方が、右と違う」
+(ティルダはそれ以上何も言わず、針山から針を一本抜いた。)` }, { st: 1, t: `
+tilda smile 「ミレの店に、糸が並ぶようになったでしょ。あれ、わたしのせい」
+tilda normal 「毎朝『糸ないの』って聞きに行ってたら、三日目に、黙って棚を一段空けてくれたの」
+tilda smile 「何も言わないで、そういうことする人なんだよね。ミレって」` }, { st: 2, t: `
 tilda normal 「港に、南の布が入ってくるようになったね」
 tilda smile 「色はきれい。でも、あっちの布は薄いの。こっちの冬には、こっちの糸だよ」` }, { st: 3, t: `
+tilda normal 「広場の人たち、着の身着のままで来たでしょ。端切れ、ぜんぶ出したよ」
+tilda smile 「つぎはぎでもね、自分の寸法の服を着ると、人って、ちょっと背が伸びるの」` }, { st: 3, t: `
 tilda normal 「雪羊の毛は、ほどくと、ずっと長い一本なんだって」
 tilda smile 「途中で切らずに紡ぐと、あったかいの。……切らずに、ってのが難しいんだけどね」` }, { st: 4, t: `
 tilda normal 「月光糸は、昼に見ると、ただの白い糸なんだ」
 tilda smile 「夜になると、ちゃんと光る。……仕事しない日も、黙って待ってる糸だよ」` }],
     ord: { pick: it => it.cat === 'equip' && !!it.lt && !it.broken,
-      why: ['旅の一座が、衣装をまとめて頼んできたの。', '狩人組合から、冬支度の注文が入ってさ。', '魔法学院の子たちの分、手が足りなくて。'],
+      why: ['旅の一座が通りかかってね。衣装をまとめて頼まれたの。', '狩人組合から、冬支度の注文が入ってさ。', '魔術師の見習いの子たちの分、手が足りなくて。'],
       ask: ['smile', '{item}を{n}つ、頼める? お代は相場どおり払うよ'],
       done: `tilda smile 「わあ、縫い目がそろってる! ……これなら、そのまま渡せる」` },
     eye: `
 tilda surprise 「……ちょっと、これ」
-tilda smile 「この縫い目、一座の衣装係に見せたいくらい。この値で引き取らせて」`,
+tilda smile 「縫い目が、表から見えない。一座の衣装係でも、こうはいかないよ。……この値で引き取らせて」`,
   },
   church: {
     hi: [['normal', 'ようこそ、おいでくださいました'], ['normal', '祈りの時間ではございませぬ。どうぞ、楽に'], ['smile', '鐘の綱が、少々ほつれてまいりました。よく鳴らしておる証でございます']],
@@ -29914,7 +30055,7 @@ function rfDo(src, tid) {
     invTake(ing, n); invTake(src.id, 1, src.q); G.gold -= fee; invAdd(tid, src.q, 1);
   }
   sfx(tl ? 'craft_scribe' : 'craft_smith'); setTimeout(() => sfx('good'), 300);
-  rfSay(tl ? `はい、${IT[src.id].name}が${IT[tid].name}になったよ。${src.who ? src.who + 'にも、きっと似合う' : '寸法はそのままにしといた'}` : `${IT[src.id].name}が、${IT[tid].name}に生まれ変わった。${src.who ? src.who + 'も喜ぶだろう' : 'まだまだ使える'}`);
+  rfSay(tl ? `はい、${IT[src.id].name}が${IT[tid].name}になったよ。${src.who ? src.who + 'の寸法は、そのままにしといた' : '袖の長さは、そのままにしといた'}` : `${IT[src.id].name}が、${IT[tid].name}に生まれ変わった。${src.who ? src.who + 'も喜ぶだろう' : 'まだまだ使える'}`);
   UI.rfPick = null; save(); render(); return true;
 }
 // 重ね打ち: 同じ品・同じ出来を2つ → +1(売値は2つ分)。+1 同士で +2(4つ分)。戦闘の数値は変わらない(冒険者には持たせない)
@@ -29933,7 +30074,7 @@ function kwDo(id, q) {
   const nid = kwItem(kwBase(id), kwP(id) + 1).id;
   a[q] -= 2; G.gold -= fee; const b = G.inv[nid] || (G.inv[nid] = [0, 0, 0, 0]); b[q] += 1;   // discover は通さない(図鑑の数を変えない)
   const tl = rfW() === 'tilda'; sfx(tl ? 'craft_scribe' : 'craft_smith'); setTimeout(() => sfx('great'), 300);
-  rfSay(tl ? `二枚を一枚に縫い重ねた。${IT[nid].name}。……ほら、手ざわりが違うでしょ` : `重ねて打った。${IT[nid].name}だ。逸品より高く売れるぞ`);
+  rfSay(tl ? `二枚を一枚に縫い重ねた。${IT[nid].name}。……触ってみて。手ざわりが違うでしょ` : `重ねて打った。${IT[nid].name}だ。逸品より高く売れるぞ`);
   save(); render(); return true;
 }
 const QN = ['', '良品', '上質', '傑作'];
@@ -33887,6 +34028,59 @@ ON_TXT += `
 
 // ---- 女湯の続き(会話_女湯_続き) ----
 ON_TXT += `
+// No.441: ティルダの湯(湯の絵 oy_tilda1〜4)
+#w_tilda_mire_nene 女
+@when oSn('bld_tailor') && oC(3)
+ネネ3「ティルダさんも、荷車で育ったの!?」
+ティルダ2「幌馬車ね。一座の。四台つないで、町から町へ」
+ネネ2「四台! うちは一台だった。ね、お姉ちゃん」
+ミレ1「一台で十分だったわよ。三人しか乗らないんだから」
+ティルダ1「荷車の子って、すぐ分かるんだよね。寝る前に、靴をそろえて枕もとに置くの」
+ネネ3「……置いてる」
+ミレ4「……置いてるわね」
+ティルダ2「わたしも置いてる」
+(三人とも、少し黙った。)
+ネネ2「いつ出発してもいいように、だよね!」
+ティルダ1「うん。……でもね、最近たまに、戸口に置いたまま寝ちゃう」
+ミレ1「…………」
+ネネ1「……あたしも。三号室では、ちょっとだけ」
+
+#w_tilda_mira 女
+@when oSn('bld_tailor') && pgRg('mira', 2)
+@until pgRg('mira', 3)
+ミラ4「ティルダさん……試験の日、あの外套で行っても、変じゃないですか」
+ティルダ1「変じゃないよ。なんで?」
+ミラ4「ほかの子は、みんな新しい服で来るって……」
+ティルダ2「じゃあ、ミラちゃんだけ、冬を一回越した服だね」
+ミラ3「それ、だめな方じゃ……」
+ティルダ1「いい方だよ。新しい服は、まだ誰の形でもないの。あの外套は、もうミラちゃんの肩の形になってる」
+ティルダ2「光の魔法が苦手なら、せめて袖だけは味方にしときな」
+ミラ2「……はい!」
+
+#w_tilda_mira2 女
+@when oSn('bld_tailor') && oC(5)
+ミラ4「宮廷の服、重いんです。肩に、金の刺繍がこんなに」
+ティルダ1「最初は、みんなそう。服の方が人の形を覚えるまで、ちょっとかかるの」
+ミラ1「あの外套は、すぐ覚えてくれましたよ」
+ティルダ2「あれは、わたしがミラちゃんの形で裁ったもん」
+ミラ2「じゃあ、宮廷の服も、ティルダさんにこっそり直してもらったら」
+ティルダ3「王家の仕立て屋さんに怒られるよ」
+ミラ2「黙って直すの、得意じゃないですか」
+ティルダ2「……ばれてたか」
+
+#w_tilda_colette 女
+@when oSn('bld_tailor') && oB('inn') && oC(3)
+コレット2「ティルダさん! 宿の敷布、直してくれました?」
+ティルダ1「あ、ばれた? 三号室の」
+コレット3「三号室……ネネさんの部屋だ」
+ティルダ1「端っこが、ずっとほどけてたから。旅の子の部屋って、なんか気になっちゃって」
+コレット1「お代、払います」
+ティルダ2「いらない。敷布一枚の、角の三針だもん」
+コレット4「でも……」
+ティルダ2「じゃあ、お湯をもう少し熱くしてって、お父さんに言っといて」
+コレット2「それなら、ただで言えます!」
+(湯の番の小屋の方から、薪をくべる音がした。)
+
 #w_nene_mire_pom 女
 @when oD2()
 ネネ2「お姉ちゃーん! 頭、洗って!」
@@ -34735,6 +34929,21 @@ ON_TXT += `
 ロザリンド2「ふふ。今夜は勝ってるよ、この人。めずらしくね」
 ヴィクトル1「……では、わたしは、部下を探してまいります」(もう一度、一礼する)
 ベルトラン3「だから、礼をするなと言っておる!」
+
+// No.441: ティルダの卓(会員ではない。隣の店の噂として)
+#t_bard_tilda 卓
+@when oSn('bld_tailor') && oB('market')
+ジル1「バルドさん。今夜は、手札を開くたびに、袖口をご覧になる」
+バルド4「……見とらん」
+ジル1「三度目です」
+ドミニク2「隣の仕立て屋さんだろう。親方の袖、焦げ穴がきれいにふさがってる」
+バルド1「……頼んだ覚えはない。干しておいたら、ふさがっとった」
+ジル2「それは、ようございました」
+バルド4「よくない。……礼を言う隙がない」
+ドミニク2「なら、次に焦げを作った時、先に隣へ持っていけばいい」
+バルド1「わしが焦げを作るものか」
+ジル1「では、親方の袖は、これからもきれいなままでしょう」
+(バルドは黙って袖口を引っぱり、手札を伏せた。)
 
 #t_gantz_bard 卓
 @when oD2() && oB('smithy')
@@ -36469,7 +36678,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.5';
+const GAME_VER = '2.5.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
