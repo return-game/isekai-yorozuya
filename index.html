@@ -26272,28 +26272,15 @@ S('bld_market', { ch: 1, main: true, need: bldPast('market'), past: bldPast('mar
 @bg bg_mguild
 (街道沿いに、新しい石の館が建った。戸口の上で、天秤の看板が揺れている。)
 dominic smile 「やあ、旦那! あんたが万事屋か。この館の材木も石も、あんたの店から来たって聞いたよ」
-dominic normal 「ドミニクだ。王都の市場で、二十年、競りの木槌を振ってた」
-dominic normal 「こちらは、鑑定と帳場のマルグリットさん」
+dominic normal 「ドミニクだ。王都の市場で、二十年、競りの木槌を振ってた。こちらは、鑑定と帳場のマルグリットさん」
 marguerite normal 「マルグリットと申します。……店主、ですね」(小さく会釈する)
 chief surprise 「王都の商人が、なんでまた、こんな宿場に」
-dominic smile 「街道の荷車がね、みんなあんたの店の前で曲がっていく。市場を建てるなら、ここだと思ったのさ」(指の古い指輪を、一度だけ回す)
-dominic trouble 「王都の市場は、もう駄目でね。ダンジョンを掘り尽くして、薬草ひと束が三倍の値だ」
-chief trouble 「三倍とな。……それでも、皆、潜るのかの」
-dominic normal 「潜るさ。魔物が増えりゃ、武具も薬も要る。要るから潜る。潜るから、また増える」
-dominic trouble 「要る物の競りはね、木槌が重いんだ。値が上がるたびに、誰かが困る」
-owner normal 「・・・」
-dominic smile 「だから、ここじゃ要らない物しか売らない。宝石に、古い壺に、絵。無くても誰も困らない物さ」
-dominic smile 「けど、欲しい奴は夜も眠れない。……そういう物なら、値がいくら上がっても、誰も泣かない」
-chief normal 「して、そういう物は、いくらぐらいするもんじゃ」
-dominic smile 「値はね、村長さん。ここにいる誰かが決めるんだ」
+dominic smile 「要る物の競りはね、値が上がるたびに誰かが困る。だから、ここじゃ要らない物しか売らない。宝石に、古い壺に、絵」(指の古い指輪を、一度だけ回す)
+dominic smile 「無くても誰も困らない。けど、欲しい奴は夜も眠れない。……そういう物なら、値がいくら上がっても、誰も泣かない」
 (マルグリットが、戸口の蝶番を指でなぞっていた。)
 marguerite normal 「この蝶番。どちらの品ですか」
 dominic normal 「旦那の店のだよ」
 marguerite smile 「……本物です」
-dominic surprise 「旦那、今の顔、見たかい。あの人が笑うのは、いい品を見た時だけでね。人には、まず笑わない」
-marguerite normal 「ドミニクさん。看板が、指一本ぶん傾いています」
-dominic smile 「わざとさ。まっすぐな看板より、目に留まる」
-marguerite normal 「…………でしたら、結構です」
 `);
 // No.431: 祖父の棚と日記(返済の夜の後、祖父の部屋に初めて入った時に一度だけ。日記は auction.js grDiary)
 S('gr_diary1', { past: () => false, end: () => grDiary(true) }, `
@@ -36673,7 +36660,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.5.3';
+const GAME_VER = '2.5.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
