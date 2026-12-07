@@ -26467,23 +26467,14 @@ S('bld_tailor', { ch: 1, after: 'bld_smithy' }, `
 @bg bg_tailor
 (鍛冶通りの、バルドの店の隣。長いこと閉まっていた空き店の軒先に、色とりどりの端切れが干してあった。)
 mire smile 「ティルダさん、お店の鍵、大家さんから預かってきました」
-tilda smile 「ありがと、ミレ。……あ、あなたが万事屋さん?」
-tilda normal 「ティルダ。今日から、ここで仕立て屋。もとは、旅の一座の衣装係」
-mire normal 「うちの店に、毎日、布を見に来てたんです。どこの織り場の布か、ぜんぶ当てちゃって」
-tilda smile 「いい布がどこへ流れていくのか、追いかけてたらね。ミレの店に着いたの」
-tilda smile 「そしたら、ミレがこの空き店を見つけてきてくれて。……気づいたら、住むことになってた」
-mire smile 「荷車の上で育った人は、放っておくと、また次の町へ行っちゃいますから」
-tilda surprise 「……それ、自分のこと?」
-mire smile 「さあ」
+tilda smile 「ありがと、ミレ。……あなたが万事屋さん? ティルダ。今日から、ここで仕立て屋」
 (隣の戸口から、バルドが顔を出した。)
 bard normal 「隣が布屋とはな。……火の粉を飛ばさんよう、気をつけんといかん」
 tilda smile 「平気平気。焦げない縫い方、知ってるから」
 bard trouble 「……そういう話ではないんだがな」
-tilda normal 「金物の鎧はバルドさん。布と革の軽いのは、うち。狩人や魔術師の子の分は、こっちに回してね」
+tilda normal 「金物の鎧はバルドさん。布と革の軽いのは、うち。狩人や魔術師の子の分ね」
 (ティルダの目が、店主の肩から足もとまで、すっと一度だけ動いた。)
-tilda smile 「……うん。覚えた」
-owner normal 「・・・」
-tilda smile 「よろしくね、万事屋さん」
+tilda smile 「……うん。覚えた。よろしくね、万事屋さん」
 `);
 // Q8: コレットの「旅人のシチュー」の納品
 S('c2_smile', { ch: 1, past: () => (G.reg.colette || 0) >= 2, end: () => { if (storySeen('c2_clara')) storyPlay('c2_smile_clara'); storyLater('new_c2_bedtime', 'sleep'); } }, `
@@ -36682,7 +36673,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.5.2';
+const GAME_VER = '2.5.3';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
