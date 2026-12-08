@@ -1615,6 +1615,8 @@ button.fxrow:not(:disabled):active { border-color: var(--brass); }
 .skn.on .sh{fill:var(--c);stroke:#fff8e6;stroke-width:1.5;filter:drop-shadow(0 0 7px var(--c))}
 .skn.on .sic{stroke:#1c160a}.skn.on .pip{fill:#1c160a}
 .skn.off{opacity:.55}
+.skn .skch{font:800 9px var(--f-ui);fill:#e9b65c;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0b0e14;stroke-width:3px}   /* No.448 章で開く */
+.lx-eye.good{color:#8fd39a}.lx-eye.bad{color:#f08a6c}.gr-fk.clue{background:rgba(201,155,224,.85)}.dvwary{display:block}
 .skn.sel .sh,.skn:focus-visible .sh{stroke:#fff;stroke-width:3}
 @keyframes skpulse{50%{filter:drop-shadow(0 0 2px var(--c))}}
 .skrow{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;grid-template-columns:auto minmax(0,1fr) auto}
@@ -8914,17 +8916,23 @@ function fishSell(mode, i) {
   let got = 0;
   for (const c of list) {
     if (mode === 'pts') { got += fishPtsFor(c.id, c.q); }
+    else if (mode === 'coin') { const k = fishCoinFor(c.id, c.q); if (!k) continue; got += k; s.sold[c.id] = (s.sold[c.id] || 0) + 1; }
     else { const p = fishPrice(c.id, c.q); got += p; s.sold[c.id] = (s.sold[c.id] || 0) + 1; }
   }
-  if (mode === 'pts') s.pts += got; else { G.gold += got; G.stats.earned += got; s.earned = (s.earned || 0) + got; if (G.today) G.today.earned += got; }
+  if (mode === 'pts') s.pts += got; else if (mode === 'coin') { const cs = casSt(); cs.coins = (cs.coins || 0) + got; } else { G.gold += got; G.stats.earned += got; s.earned = (s.earned || 0) + got; if (G.today) G.today.earned += got; }
   f.bag = i == null ? [] : f.bag.filter((_, k) => k !== +i);
   return got;
 }
-function fishGear(kind) {
+function fishGear(kind, coin) {
   const s = fishState(), list = kind === 'rod' ? RODS : REELS, nx = list[s[kind] + 1];
-  if (!nx || s.pts < nx.p) return false;
+  if (!nx) return false;
+  if (coin) { const c = casSt(), k = nx.p * PORT_PT; if (!pk('portface') || (c.coins || 0) < k) return false; c.coins -= k; s[kind]++; return true; }   // No.448 港の顔
+  if (s.pts < nx.p) return false;
   s.pts -= nx.p; s[kind]++; return true;
 }
+// No.448 港の顔(遊戯とコレクターの合流): 魚をコインに替える(売値の2割増し・ぬし魚は不可)・竿・リール・上の餌をコインで替える(1pt=3枚)
+const PORT_PT = 3;
+const fishCoinFor = (id, q) => FISH_BY[id] && FISH_BY[id].lord ? 0 : Math.max(1, Math.round(fishPrice(id, q) * 1.2 / 5));
 // a fish landed (hit = 'ok' | 'crit'): size, the creel, the encyclopedia, points; returns what to show
 function fishCatch(id, hit) {
   const f = FISH_BY[id], s = fishState(), fs = G.fishing;
@@ -8932,7 +8940,7 @@ function fishCatch(id, hit) {
   const d = s.dex[id], isNew = !d, rec = !!d && cm > d.max;
   s.dex[id] = { n: (d ? d.n : 0) + 1, max: Math.max(cm, d ? d.max : 0) };
   discover(id, q);
-  let pts = (fishX(f).pts || FISH_PTS[f.tier]) + (isNew ? 5 : 0);
+  let pts = Math.round(((fishX(f).pts || FISH_PTS[f.tier]) + (isNew ? 5 : 0)) * (1 + pk('fishpts')));   // No.448 釣り名人の札: 1.5倍
   s.pts = (s.pts || 0) + pts;   // No.399: 釣るたびにポイント(売るGはそのまま)
   if (fs) { fs.bag.push({ id, q, cm }); fs.streak++; fs.n++; }
   const L = FISH_LINES[f.spot], fill = t => t.replace(/\{f\}/g, f.n).replace(/\{cm\}/g, cm + 'cm').replace(/\{when\}/g, fishWhen(f));
@@ -8988,7 +8996,7 @@ const fishPtNeed = p => { const h = fishState().pts || 0; return h >= p ? `(${fm
 function fishGearHtml() {
   const s = fishState();
   const row = (kind, list, what) => { const cur = list[s[kind]], nx = list[s[kind] + 1];
-    return `<div class="ri fsh-gri">${fishGearImg(cur.px || 'rod_bamboo')}<div style="min-width:0;flex:1"><b>${cur.n}</b><div class="sub">${what(cur)}</div></div>${nx ? `<button class="btn sm" data-act="fshgear" data-v="${kind}"${s.pts >= nx.p ? '' : ' disabled'}>${nx.n}と交換<small>${fishPtNeed(nx.p)}</small></button>` : '<span class="sub">いちばん良い物</span>'}</div>`; };
+    return `<div class="ri fsh-gri">${fishGearImg(cur.px || 'rod_bamboo')}<div style="min-width:0;flex:1"><b>${cur.n}</b><div class="sub">${what(cur)}</div></div>${nx ? `<button class="btn sm" data-act="fshgear" data-v="${kind}"${s.pts >= nx.p ? '' : ' disabled'}>${nx.n}と交換<small>${fishPtNeed(nx.p)}</small></button>${pk('portface') ? `<button class="btn sm ghost" data-act="fshgear" data-v="${kind}" data-c="1"${(casSt().coins || 0) >= nx.p * PORT_PT ? '' : ' disabled'}>コイン ${fmt(nx.p * PORT_PT)}枚</button>` : ''}` : '<span class="sub">いちばん良い物</span>'}</div>`; };
   const bait = `<div class="ri fsh-gri">${fishGearImg('bait_worm')}<div style="min-width:0;flex:1"><b>餌(ミミズ)</b><div class="sub">持っている餌 ${fishBaitHave()}匹(1匹${BAIT_ONE}G)</div></div><div class="row" style="gap:6px">` + BAIT_PACKS.map(n => `<button class="btn sm" data-act="fshbait" data-v="${n}"${G.gold >= n * BAIT_ONE ? '' : ' disabled'}>${n}匹<small>(${n * BAIT_ONE}G)</small></button>`).join('') + `</div></div>` +
     (pk('baitcoin') ? `<div class="ri"><div style="min-width:0;flex:1"><b>餌(コインで)</b><div class="sub">餌のつけ・1匹コイン1枚・持っているコイン ${fmt(casSt().coins || 0)}枚</div></div><div class="row" style="gap:6px">` + BAIT_PACKS.map(n => `<button class="btn sm" data-act="fshbait" data-v="${-n}"${(casSt().coins || 0) >= n ? '' : ' disabled'}>${n}匹<small>(${n}枚)</small></button>`).join('') + `</div></div>` : '');
   return `<div class="fsh-wallet"><span class="ro gold"><img src="${URL_COIN}" alt="">${fmt(G.gold)}G</span><span class="ro fsh-ptro">釣りポイント ${fmt(s.pts || 0)}pt</span></div>` +   // No.413: 所持金とポイントを大きく
@@ -8996,7 +9004,7 @@ function fishGearHtml() {
     row('rod', RODS, r => `掛かる魚の格 ${r.cap}まで${r.big ? '・大物がよく掛かる' : ''}`) + row('reel', REELS, r => r.bar ? `追うバーが太い(+${r.bar})` : 'ふつうのバー') + `</div>` +
     `<h3 class="fsh-gh">上の餌</h3><p class="fsh-ghs">釣りポイントで交換・ミミズに添えて、1回投げるごとに1つ使う</p><div class="rows">` +
     Object.entries(BAITS).map(([k, b]) => { const n = (s.baits || {})[k] || 0, on = s.useBait === k;
-      return `<div class="ri fsh-gri">${fishGearImg(b.px)}<div style="min-width:0;flex:1"><b>${b.n}</b> <span class="sub">${n}個</span><div class="sub">${b.t}</div></div><div class="row" style="gap:6px"><button class="btn sm${on ? ' pri' : ''}" data-act="fshbuse" data-v="${k}"${n ? '' : ' disabled'} aria-pressed="${on}">${on ? '使っている' : '使う'}</button><button class="btn sm" data-act="fshbpt" data-v="${k}"${(s.pts || 0) >= b.p ? '' : ' disabled'}>${b.k}個と交換<small>${fishPtNeed(b.p)}</small></button></div></div>`; }).join('') + `</div>`;
+      return `<div class="ri fsh-gri">${fishGearImg(b.px)}<div style="min-width:0;flex:1"><b>${b.n}</b> <span class="sub">${n}個</span><div class="sub">${b.t}</div></div><div class="row" style="gap:6px"><button class="btn sm${on ? ' pri' : ''}" data-act="fshbuse" data-v="${k}"${n ? '' : ' disabled'} aria-pressed="${on}">${on ? '使っている' : '使う'}</button><button class="btn sm" data-act="fshbpt" data-v="${k}"${(s.pts || 0) >= b.p ? '' : ' disabled'}>${b.k}個と交換<small>${fishPtNeed(b.p)}</small></button>${pk('portface') ? `<button class="btn sm ghost" data-act="fshbpt" data-v="${k}" data-c="1"${(casSt().coins || 0) >= b.p * PORT_PT ? '' : ' disabled'}>コイン ${b.p * PORT_PT}枚</button>` : ''}</div></div>`; }).join('') + `</div>`;
 }
 function fishConfirm(spot) {
   const sp = SPOT[spot], nx = fishNext(); if (!sp || !nx) return;
@@ -9023,7 +9031,7 @@ function vFishMain() {
   const subs = sp.subs.map(([k, n], i) => `<button class="btn${i ? '' : ' gold'} fsh-go" data-act="fshwater" data-v="${k}"${i ? '' : ' data-focus'}>${n}へ出る</button>`).join('');   // No.185: 場所ごとに出る
   const bagSum = f.bag.reduce((a, c) => a + fishPrice(c.id, c.q), 0), bagPts = f.bag.reduce((a, c) => a + fishPtsFor(c.id, c.q), 0);
   const bag = fishBagGroups(f.bag).map(g => { const c = g.c, lo = Math.min(...g.cms), hi = Math.max(...g.cms), cm = lo === hi ? `${lo}cm` : `${lo}〜${hi}cm`;   // No.413: 同じ魚・同じ品質は1行(値段は次の1匹・売るは1匹ずつ)
-    return `<div class="ri fsh-bagrow"><span>${ico(c.id, c.q, { size: 'sm' })}</span><div style="min-width:0;flex:1"><b>${IT[c.id].name}</b>${g.n > 1 ? ` <b class="fsh-x">×${g.n}</b>` : ''} <span class="sub">${cm}・${QUAL[c.q].n}</span>${fishFgTags(c.id)}</div><div class="fsh-sell"><button class="btn sm" data-act="fshsell" data-i="${g.i}">売る</button><span class="price">${fmt(fishPrice(c.id, c.q))}G</span></div></div>`; }).join('');
+    return `<div class="ri fsh-bagrow"><span>${ico(c.id, c.q, { size: 'sm' })}</span><div style="min-width:0;flex:1"><b>${IT[c.id].name}</b>${g.n > 1 ? ` <b class="fsh-x">×${g.n}</b>` : ''} <span class="sub">${cm}・${QUAL[c.q].n}</span>${fishFgTags(c.id)}</div><div class="fsh-sell"><button class="btn sm" data-act="fshsell" data-i="${g.i}">売る</button><span class="price">${fmt(fishPrice(c.id, c.q))}G</span>${pk('portface') && fishCoinFor(c.id, c.q) ? `<button class="btn sm ghost" data-act="fshsellc" data-i="${g.i}">コイン ${fishCoinFor(c.id, c.q)}枚</button>` : ''}</div></div>`; }).join('');
   const shadows = pool.map(x => `<span class="fsh-sh${s.dex[x.id] ? ' got' : ''}">${s.dex[x.id] ? ico(x.id, 0, { size: 'xs' }) : '<i></i>'}<small>${s.dex[x.id] ? x.n : '影' + SHADOW_N[x.shadow]}</small>${s.dex[x.id] ? fishFgDots(x.id) : ''}${fishLast(x.id) ? FISH_LAST_TAG : ''}</span>`).join('');
   const nb = fishState(), canBait = true;
   return `<div class="stack"><div class="phead"><div><h1>${fishSlotP(slot)}の${sp.n}・小屋</h1><p>${sp.place}・${SEASONS[season()].n}。${sp.who}が小屋の前で網を繕っている。</p></div></div>` +
@@ -9116,8 +9124,9 @@ const FISH_ACTS = {
   fshback: () => { closeGauge(); return false; },
   fshbait: d => { if (!d.v) { fishMenu(); return false; } if (fishBuyBait(+d.v)) { sfx('buy'); if (UI.sheet) fishMenu(); } },
   fshsell: d => { const n = fishSell('g', d.i); if (n) { sfx('coin'); flyCoins(1); } },
-  fshgear: d => { if (fishGear(d.v)) { sfx('level'); fishMenu(); } return false; },
-  fshbpt: d => { const s = fishState(), b = BAITS[d.v]; if (!b || (s.pts || 0) < b.p) return false; s.pts -= b.p; s.baits = s.baits || {}; s.baits[d.v] = (s.baits[d.v] || 0) + b.k; if (!s.useBait) s.useBait = d.v; save(); sfx('buy'); fishMenu(); return false; },
+  fshgear: d => { if (fishGear(d.v, d.c === '1')) { sfx('level'); fishMenu(); } return false; },
+  fshsellc: d => { const n = fishSell('coin', d.i); if (n) { sfx('coin'); toast(`<div>コイン +${n}枚(港の顔)</div>`); } },
+  fshbpt: d => { const s = fishState(), b = BAITS[d.v], cs = casSt(), byC = d.c === '1' && pk('portface'); if (!b || (byC ? (cs.coins || 0) < b.p * PORT_PT : (s.pts || 0) < b.p)) return false; if (byC) cs.coins -= b.p * PORT_PT; else s.pts -= b.p; s.baits = s.baits || {}; s.baits[d.v] = (s.baits[d.v] || 0) + b.k; if (!s.useBait) s.useBait = d.v; save(); sfx('buy'); fishMenu(); return false; },
   fshbuse: d => { const s = fishState(); s.useBait = s.useBait === d.v ? null : d.v; save(); sfx('tap'); fishMenu(); return false; },
 };
 
@@ -9770,24 +9779,28 @@ function qualOdds(r, auto) {
 const autoOdds = r => qualOdds(r, true);
 function drawQuality(o) { const x = Math.random(); if (x < o.p3) return 3; if (x < o.p3 + o.p2) return 2; if (x < o.p3 + o.p2 + o.p1) return 1; return 0; }
 // 会心: 良品以上が確定(くじを2回引いて良い方、最低でも良品)
-function rollQuality(r, crit, auto) { const o = qualOdds(r, auto); const q = drawQuality(o); return crit ? Math.max(1, q, drawQuality(o), pk('forge') ? drawQuality(o) : 0) : q; }   // No.351 名工の炉: 会心は3回引く
+function rollQuality(r, crit, auto) { const o = qualOdds(r, auto); const q = drawQuality(o); return Math.max(pk('master') ? 1 : 0, crit ? Math.max(1, q, drawQuality(o), pk('forge') ? drawQuality(o) : 0) : q); }   // No.448 名人の域: 成功すれば良品以上   // No.351 名工の炉: 会心は3回引く
 // v33 (設計メモ 5章): おまかせ always makes 普通. 良品・上質・傑作 come only from the minigames.
 // v36: 熟練の手 (keystone) lets おまかせ make a 良品 now and then (half the minigame's chance of 良品)
-const autoQuality = r => pk('master') && Math.random() < qualOdds(r).p1 * 0.5 ? 1 : 0;
+const autoQuality = r => pk('master') ? 1 : 0;   // No.448 名人の域: おまかせも良品(前の熟練の手=ときどき良品はやめた)
 // a failed attempt costs 1 stamina and keeps the materials; very rarely they are ruined
 const FAIL_LOSS = 0.06;
-function failCraft(r) {
-  if (G.work < 1 || !hasInputs(r)) return null;
-  const grit = Math.random() < pk('grit');   // No.351 踏ん張り: 失敗しても体力が減らない
-  if (!grit) G.work -= 1; G.focus = 0;
+// No.448 やり直し: 手で作って失敗しても素材は駄目にならない。失敗した時その場でもう一度だけ挑める(工房と持ち込み依頼を合わせて1日3回)
+const RETRY_MAX = 3;
+const retryLeft = () => pk('retry') ? Math.max(0, RETRY_MAX - (G.retryD === G.day ? G.retryN || 0 : 0)) : 0;
+function retryUse() { if (retryLeft() <= 0) return false; if (G.retryD !== G.day) { G.retryD = G.day; G.retryN = 0; } G.retryN++; return true; }
+function failCraft(r, again) {
+  if ((!again && G.work < 1) || !hasInputs(r)) return null;
+  const grit = !again && Math.random() < pk('grit');   // No.351 踏ん張り: 失敗しても体力が減らない(やり直しの失敗は体力を取らない)
+  if (!grit && !again) G.work -= 1; G.focus = 0;
   gainXp(1); playerTurn();
-  if (Math.random() < FAIL_LOSS) {
+  if (!pk('retry') && Math.random() < FAIL_LOSS) {
     for (const [id, n] of r.ins) if (id !== 'k_oldsword') invTake(id, n);   // v40: the broken sword is never lost to a failure
     const j = JUNK_OF[r.craft], first = G.found[j] === undefined;
     invAdd(j, 0, 1);
     return { fail: true, lost: true, id: j, q: 0, n: 1, first };
   }
-  return { fail: true, lost: false, id: r.out, q: 0, n: 0, grit };
+  return { fail: true, lost: false, id: r.out, q: 0, n: 0, grit, again: !!again };
 }
 function craftXp(r, q) {
   const it = IT[r.out] || { tier: 0 };
@@ -9839,8 +9852,9 @@ function craftPick(r, fam) {
 }
 // No.415 (作者): 下限 = 使う素材の質の平均を四捨五入(0.5 は上へ)。質のない素材は数えない
 function inheritQ(r, fam) {
-  let t = 0, c = 0;
-  for (const [, q, n] of craftPick(r, fam || 1)) if (q !== undefined) { t += q * n; c += n; }
+  let t = 0, c = 0, top = 0;
+  for (const [, q, n] of craftPick(r, fam || 1)) if (q !== undefined) { t += q * n; c += n; top = Math.max(top, q); }
+  if (c && pk('matq')) return Math.min(3, top);   // No.448 素材の目: 一番良い素材の質
   return c ? Math.min(3, Math.floor(t / c + 0.5)) : 0;
 }
 // No.361 手慣れ: 自分のレベルがレシピより10以上高いと、1回の作業で2回分できる(材料も2回分使う。足りなければ1回分)
@@ -9919,7 +9933,7 @@ function counterRecipe(c) {
 }
 // No.397 作って売る(作者 2026-11-29): 昼の製作は夜の体力を使わない。作った分だけ店の時計が進む(体力1につき30分・閉店まで)
 const DAY_CRAFT_MIN = 30;
-const dayCraftMin = r => DAY_CRAFT_MIN * craftTime(r);
+const dayCraftMin = r => DAY_CRAFT_MIN * (pk('quickhand') ? 0.5 : 1) * craftTime(r);   // No.448 その場の手際: 30→15分
 const dayTimeLeft = () => CLOSE_AT - (G.clock || OPEN_AT);
 function counterCraftWhy(c) {
   const r = counterRecipe(c); if (!r) return 'norec';
@@ -10197,10 +10211,12 @@ function priceMult(it, q) {
 function buyerOffer(it, q, c) { return Math.max(1, Math.round(fairPrice(it, q) * ((c && c.tol) || 1))); }
 
 // ---------- day: customers ----------
+// No.448: 黄金の看板=+2人・収集家の名声=祖父の部屋の贅沢品10種ごとに+1人(+3まで)。上限も同じだけ上げる
+const skCustBonus = () => (pk('goldsign') ? 2 : 0) + (pk('collector') && G.lux && typeof lxRealN === 'function' ? Math.min(3, Math.floor(lxRealN() / 10)) : 0);
 function custCount() {
   let n = 8 + G.stage + G.shop + (G.built.inn ? 1 : 0) + (G.built.knights ? 1 : 0) + (G.built.dragon ? 1 : 0);   // No.397: 土台 5→8
   if (G.event && G.event.k === 'storm') n = Math.max(3, n - 3);
-  const dc = typeof dispCustBonus === 'function' ? dispCustBonus() : 0;   // No.360 ディスプレイ: 3体ごとに +1人(上限も同じだけ上げる)
+  const dc = (typeof dispCustBonus === 'function' ? dispCustBonus() : 0) + skCustBonus();   // No.360 ディスプレイ: 3体ごとに +1人(上限も同じだけ上げる)・No.448 黄金の看板・収集家の名声も同じ
   return Math.min(20 + dc, n + dc);   // No.397: 上限 14→20
 }
 function applyPersona(c) {
@@ -10269,7 +10285,7 @@ function comFeeBase(c) {
   const r = RC[c.rid], mat = r.ins.reduce((t, [id, n]) => t + fairPrice(IT[id], 0) * n, 0);
   return Math.max(2, fairPrice(IT[r.out], 0) * r.n - mat) * c.k;
 }
-const comFee = (c, q, fail) => Math.max(1, Math.round(comFeeBase(c) * QUAL[q].mult * (fail ? 0.5 : 1)));
+const comFee = (c, q, fail) => Math.max(1, Math.round(comFeeBase(c) * QUAL[q].mult * (fail ? 0.5 : 1) * (1 + pk('comfee'))));   // No.448 頼れる腕: +3割
 const comBoldFee = (c, q) => Math.max(1, Math.round(comFee(c, q) * (BOLD[q] + pk('boldx'))));
 const comMin = c => COM_MIN * craftTime(RC[c.rid]) * c.k;
 const comWhy = c => !c || c.type !== 'com' || c.done ? 'x' : c.com ? 'made' : dayTimeLeft() < comMin(c) ? 'late' : '';
@@ -10324,7 +10340,7 @@ function makeBuyer(c, cls) {
   // No.397 作って売る: 1〜3点買う。違う品を選ぶ(色々持っているほど売れる)。安い品ほど多く買う
   const pool = shelf.concat(ware).filter((x, i, A) => x.id !== it.id && A.findIndex(y => y.id === x.id) === i);
   const p2 = it.v < 25 ? 0.6 : it.v < 80 ? 0.45 : 0.3, p3 = it.v < 25 ? 0.3 : it.v < 80 ? 0.18 : 0.08;
-  const extra = Math.random() < p3 ? 2 : Math.random() < p2 ? 1 : 0;
+  const xr = Math.random(), extra = pk('morebuy') && xr < p3 * 0.6 ? 3 : xr < p3 ? 2 : Math.random() < p2 ? 1 : 0;   // No.448 ついで買い: 1〜4点
   c.more = [];
   for (let i = 0; i < extra && pool.length; i++) { const x = wpick(pool, y => catWeight(cls, y) * bandMult(y) * genrePull(y) * (y.v < 25 ? 1.6 : y.v < 80 ? 1.2 : 1) * (onShelf(y.id) ? 2 : 1)); if (!x) break; c.more.push(x.id); pool.splice(pool.indexOf(x), 1); }
   const rich = cls.tier >= 3 && Math.random() < 0.5;
@@ -10585,10 +10601,12 @@ const HOT_MAX = 1.8;
 const hotTol = (c, q) => (c.tol || 1.1) * QTOL[q] * (c.qual && q >= 2 ? 1.08 : 1) * 1.05 + 0.08;
 const hotOdds = (c, q, m) => m <= 1.0001 ? 1 : clamp(sigm(10 * (m - hotTol(c, q))), 0.03, 0.97);
 const hotPrice = (c, q, m) => Math.max(1, Math.round(sellBase(c, q) * m));
+const hotCapOf = c => c && c.hotCap ? Math.max(1, Math.round((c.hotCap - 0.05) * 20) / 20) : HOT_MAX;   // No.448 粘り腰: 言い直しは前より低く
 function sellHot(c, q, m) {
   if (!c || c.done || !hotNow(c.want) || sellQty(c, q) <= 0) return null;
-  m = clamp(m, 1, HOT_MAX);
+  m = clamp(m, 1, hotCapOf(c));
   if (Math.random() < hotOdds(c, q, m)) return completeSale(c, q, hotPrice(c, q, m), 'joy', m >= 1.15);
+  if (pk('stubborn') && !c.hotCap && m > 1) { c.hotCap = m; c.pm = Math.max(1, Math.round((m - 0.1) * 20) / 20); return { kind: 'again' }; }   // No.448 粘り腰: 一度だけ残り、前より低い値で言い直せる
   G.combo = 0; c.done = true; c.emote = 'sour'; c.result = { kind: 'left', sour: true, hot: true };
   return { kind: 'walked' };
 }
@@ -11125,7 +11143,7 @@ function fcWant(fid) {   // { id, left } — その日の目の色が変わる�
   const f = FAC[fid]; if (!f || fid === 'arena' || fid === 'market') return null;   // No.223: 闘技場はお目当てなし
   if (!G.fcWant || G.fcWant.day !== G.day) G.fcWant = { day: G.day, w: {} };
   let w = G.fcWant.w[fid];
-  if (w === undefined) { const pool = fcWantPool(f); w = G.fcWant.w[fid] = pool.length ? { id: pick(pool).id, left: FAC_EYE_MAX } : null; }
+  if (w === undefined) { const pool = fcWantPool(f); w = G.fcWant.w[fid] = pool.length ? { id: pick(pool).id, left: FAC_EYE_MAX * (1 + pk('favx')) } : null; }   // No.448 お得意さま: 数が倍
   return w;
 }
 const facEyeNow = (f, it, q) => { const w = fcWant(f.id); return !!(w && w.id === it.id && w.left > 0 && !it.raw && !it.broken && !(q === 0 && boughtN(it.id) > 0)); };
@@ -11806,6 +11824,7 @@ function newDive(areaId, target, party, pack) {
   return d;
 }
 function bagHas(d, pred) { return d.bag.find(b => b.qs.length && pred(IT[b.id])); }
+const bagSnack = d => (pk('fishfood') && bagHas(d, it => it && it.fish && isSnack(it))) || bagHas(d, isSnack);   // No.448 釣り飯: 魚を料理より先に食べる
 // No.351 道具の節約: 戦闘の道具(薬・爆薬・煙玉・力の薬など)は、使っても減らないことがある
 function bagUseB(d, id) { const b = d.bag.find(x => x.id === id && x.qs.length); if (!b) return null; if (Math.random() < pk('itemsave')) { d.eff.saved = (d.eff.saved || 0) + 1; dlog(d, `${IT[id].name}は減らなかった(道具の節約)`, 'good'); return b.qs[0]; } return b.qs.shift(); }
 function bagUse(d, id) { const b = d.bag.find(x => x.id === id && x.qs.length); if (!b) return null; const q = b.qs.shift(); return q; }
@@ -11901,11 +11920,12 @@ function enterRoom(d) {
   }
   if (k === 'trap') {
     const nv = bagHas(d, it => it.id === 'p_night');
-    const seen = nv || Math.random() < -0.15 * ailCount(d, 'blind') + 0.45 + 0.08 * (d.party.length - 1) + 0.03 * d.prk + mfx(d, 'eye');
+    const tb = -0.15 * ailCount(d, 'blind') + 0.45 + 0.08 * (d.party.length - 1) + 0.03 * d.prk + mfx(d, 'eye'), tx = Math.random();
+    const seen = nv || tx < tb + pk('trapeye'), teye = !nv && tx >= tb;   // No.448 罠見の目: 気づく率 +20点
     if (seen) {
       if (nv) { bagUse(d, 'p_night'); d.eff.avoid.push('p_night'); showItem(d, 'p_night', AVOID_SAY.p_night); }
       const tr = trapPick(d.area); d.pending = { k: 'trap', kind: 0, tr }; d.last = { k: 'trap', pre: true, avoid: true, tr };
-      dlog(d, `${nv ? '夜目の薬のおかげで、' : ''}${TRAP[tr].n}に気づいた。`, 'warn');
+      dlog(d, `${nv ? '夜目の薬のおかげで、' : ''}${TRAP[tr].n}に気づいた。${teye ? '(罠見の目)' : ''}`, 'warn');
       return;
     }
     trapRoom(d, false, 1, trapPick(d.area)); afterRoom(d); return;
@@ -11952,16 +11972,16 @@ function secretRoom(d, val) {
   const canCut = d.st === 'go' && d.i + cut < d.N - 1 && !(nextFork && nextFork <= d.i + cut);
   if (canCut && Math.random() < 0.4) {
     d.pending = { k: 'secret', n: cut }; d.last = { k: 'fork' };
-    dlog(d, `${by}壁の割れ目の奥に、隠し通路を見つけた。`, 'warn');
+    dlog(d, `${by}壁の割れ目の奥に、隠し通路を見つけた。${pk('secret') ? '(隠し部屋の勘)' : ''}`, 'warn');
     return true;
   }
   // a hidden room: no trap, the better things of the place
   const a = AR[d.area], pool = areaBonus(a).concat(a.main), got = [];
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < (pk('secret') ? 3 : 2); k++) {   // No.448 隠し部屋の勘: 拾う品 2→3つ
     const id = wpick(pool, x => (G.found[x] === undefined ? 2 : 1) * (1 + IT[x].v / 60)); const n = lootQty(id, val * 1.4) || 1;
     addHaul(d, id, n); got.push([id, n]);
   }
-  dlog(d, `${by}隠し部屋を見つけた!${got.map(([id, n]) => IT[id].name + '×' + n).join('、')}`, 'loot');
+  dlog(d, `${by}隠し部屋を見つけた!${got.map(([id, n]) => IT[id].name + '×' + n).join('、')}${pk('secret') ? '(隠し部屋の勘)' : ''}`, 'loot');
   d.last = { k: 'chest', open: true, item: got[0][0], n: got[0][1], post: true, secret: true };
   return true;
 }
@@ -11972,7 +11992,7 @@ function resolveSecret(d, mode) {
 }
 function snack(d) {
   if (d.hp > 70) return '';
-  const b = bagHas(d, isSnack); if (!b) return '';
+  const b = bagSnack(d); if (!b) return '';
   const q = bagUse(d, b.id), h = Math.min(DIVE_HP - d.hp, snackOf(b.id, q)); d.hp += h; d.eff.snack += h; d.eff.snackId = b.id; showItem(d, b.id, `元気 +${h}`, q);
   return `${IT[b.id].name}を食べた。元気 +${h}`;
 }
@@ -12240,8 +12260,9 @@ function diveSettle() {
     if (p.guest) { for (const g of GSL.map(s => p[s])) if (g) invAdd(g.id, g.q, 1, true); continue; }
     const m = advById(p.id); if (!m) continue;
     for (const s of GSL) m[s] = p[s] || null; m.trips = (m.trips || 0) + 1;
-    if (!p.ail && d.done !== 'home' && ailOn('fear')) p.ail = 'fear';   // No.403: 全滅・ぬしに負けた時
+    if (!p.ail && d.done !== 'home' && ailOn('fear')) { if (pk('wary') && Math.random() < 0.5) d.eff.wary = (d.eff.wary || []).concat(p.n); else p.ail = 'fear'; }   // No.403: 全滅・ぬしに負けた時(No.448 用心深さ)
     if (p.ail) { m.ail = p.ail; (rep.ail = rep.ail || []).push({ n: m.n, ail: p.ail }); }
+    if (d.eff.wary) rep.wary = [...new Set(d.eff.wary)];
     if (d.done === 'home') {
       if (d.beat) m.wins = (m.wins || 0) + 1;
       m.xp = (m.xp || 0) + 1 + (d.beat ? 1 : 0) + Math.max(0, a.rk - m.rk) + d.dl;
@@ -12266,13 +12287,13 @@ function diveSettle() {
 }
 // ---------- 一息 (a breather): before each fork, before the master, and when the party is worn out ----------
 // 休む: one turn sitting down (a little rest, and a meal from the bag), then the same question again.
-const restHeal = d => 10 + (hasTool(d, 'rx_pillow') ? 10 : 0) + pk('rest') + mfx(d, 'heal');
+const restHeal = d => 10 * (1 + pk('camp2')) + (hasTool(d, 'rx_pillow') ? 10 : 0) + mfx(d, 'heal');   // No.448 野営の知恵: 休む 10→20
 function restNow(d) {
   const p = d.restPend; d.restPend = null;
   const h0 = d.hp; d.hp = Math.min(DIVE_HP, d.hp + restHeal(d));
   for (const q of d.party) if (q.ailOn) { q.ailOn = false; dlog(d, `${q.n}の${AIL[q.ail].n}は、ひと休みで落ち着いた(帰ったら治す)。`); }   // No.403
   if (hasTool(d, 'rx_pillow')) toolDid(d, 'rx_pillow');
-  const b = bagHas(d, isSnack); let food = '';
+  const b = bagSnack(d); let food = '';
   if (b && d.hp < DIVE_HP) { const q = bagUse(d, b.id), h = Math.min(DIVE_HP - d.hp, snackOf(b.id, q)); d.hp += h; d.eff.snack += h; d.eff.snackId = b.id; food = `${IT[b.id].name}を食べて、`; }
   dlog(d, `腰を下ろしてひと休みした。${food}元気 +${d.hp - h0}`, 'rest');
   d.last = { k: 'camp' };
@@ -12348,7 +12369,7 @@ function diveOptions(d) {
   if (p.k === 'chest') return [].concat(kid ? [{ k: 'key', n: `${IT[kid].name}で開ける`, s: `罠を作動させずに開く${KEY_EXTRA[kid] ? `・中身 +${KEY_EXTRA[kid]}` : ''}・残り${bagCount(d, it => it.id === kid)}`, c: 'ok', tool: kid }] : []).concat([{ k: 'open', n: '開ける', s: p.hunch ? '罠かもしれない' : 'すぐ開ける' , c: p.hunch ? 'mid' : '' }, { k: 'care', n: '慎重に調べて開ける', s: '罠を外せることが多い・1ターン余計にかかる' }, { k: 'leave', n: '置いていく', s: '安全第一' }]);
   if (p.k === 'secret') return [{ k: 'cut', n: '隠し通路を進む', s: `${p.n}部屋ぶん近道できる・その間の収穫はない`, c: 'ok' }, { k: 'skip', n: 'いつもの道を行く', s: '部屋をひとつずつ調べていく' }];
   const mapId = hasTool(d, 'r_map') ? 'r_map' : hasTool(d, 'map') ? 'map' : null;
-  const rest = !p.rested && d.hp < DIVE_HP - 5 ? [{ k: 'rest', n: '休む(1ターン)', s: `元気 +${restHeal(d)}${bagHas(d, isSnack) ? `・料理を食べる(残り${bagCount(d, isSnack)})` : ''}` }] : [];
+  const rest = !p.rested && d.hp < DIVE_HP - 5 ? [{ k: 'rest', n: '休む(1ターン)', s: `元気 +${restHeal(d)}${bagSnack(d) ? `・料理を食べる(残り${bagCount(d, isSnack)})` : ''}` }] : [];
   const back = { k: 'back', n: '引き返す', s: `${d.st === 'go' && !d.beat ? '道中の収穫だけ持ち帰る' : '収穫を持ち帰る'}・帰り道 ${Math.max(1, Math.ceil(d.i / 4))}ターン` };
   const potO = pot && d.hp < DIVE_HP - 10 ? [{ k: 'potion', id: pot.id, n: `${IT[pot.id].name}を使う`, s: `元気 +${Math.min(DIVE_HP - d.hp, pot.h)}・残り${bagCount(d, isHeal)}本` }] : [];
   if (p.k === 'fork') return p.ways.map((w, i) => ({ k: 'w' + i, n: `${FORK_SIDE[i]}の道へ進む`, s: mapId ? `地図: ${FORK[w.k].m}` : w.h, c: w.k === 'deep' ? 'mid' : mapId ? 'ok' : '', tool: mapId || undefined })).concat(potO, rest, [back]);
@@ -12494,8 +12515,8 @@ function diveCamp() {
   const h0 = d.hp, tent = d.hp < 80 && hasTool(d, 'camp');
   if (tent) { bagUse(d, 'camp'); toolDid(d, 'camp'); }
   const pil = hasTool(d, 'rx_pillow') && d.hp < 90; if (pil) toolDid(d, 'rx_pillow');
-  d.hp = Math.min(DIVE_HP, d.hp + (tent ? 35 : 12) + (pil ? 10 : 0) + pk('camp') + mfx(d, 'heal'));
-  const b = d.hp < 85 && bagHas(d, isSnack);
+  d.hp = Math.min(DIVE_HP, d.hp + (tent ? 35 : 12) * (1 + pk('camp2')) + (pil ? 10 : 0) + mfx(d, 'heal'));   // No.448 野営の知恵: 野営 12→24・野営セット 35→70
+  const b = d.hp < 85 && bagSnack(d);
   let food = (tent ? '野営セットのテントで、' : '') + (pil ? 'スライムの枕でぐっすり眠り、' : '');
   if (b) {
     const pt = bestOf(d, POT_X), x = pt ? POT_X[pt] : 1;
@@ -12630,7 +12651,9 @@ const ailFee = id => Math.round((AIL[id] && AIL[id].hv ? 30 : 12) * (1 + (G.stag
 function ailGive(d, ids, why) {
   ids = (ids || []).filter(ailOn); if (!ids.length) return null;
   const cs = d.party.filter(p => !p.guest && !p.ail); if (!cs.length) return null;
-  const p = pick(cs), id = pick(ids); p.ail = id; p.ailOn = !!AIL[id].tick;
+  const p = pick(cs), id = pick(ids);
+  if (pk('wary') && Math.random() < 0.5) { d.eff.wary = (d.eff.wary || []).concat(p.n); dlog(d, `${p.n}は${AIL[id].n}になりかけたが、用心して免れた(用心深さ)。`, 'good'); return null; }   // No.448 用心深さ
+  p.ail = id; p.ailOn = !!AIL[id].tick;
   dlog(d, `${p.n}は${AIL[id].n}になった${why ? `(${why})` : ''}。${AIL[id].t ? AIL[id].t + '。' : ''}帰ったら治すまで探索に出られない。`, 'warn');
   return p;
 }
@@ -13151,7 +13174,7 @@ function fAutoRun(d, o) {
 function fallBack(d, why, lost) {
   d.pending = null; d.next = null; d.wait = 0; d.restPend = null;
   if (lost) { d.hp = Math.max(d.hp, 10); d.losses = (d.losses || 0) + 1; }
-  if (lost && d.losses >= 2 + pk('retreat')) {   // No.351 退き際: 退却が2度まで
+  if (lost && d.losses >= 2) {   // No.448: 退き際をやめた(2度目で撤退)
     d.armed = false;
     goHome(d, why + '撤退した。ここまでの収穫を抱えて、ギルドへ引き揚げる。');
     d.last = { k: 'turn', withdraw: true }; return;
@@ -13159,7 +13182,8 @@ function fallBack(d, why, lost) {
   const camp = Math.max(0, ...d.forks.filter(i => i < d.i));
   d.cleared = Math.max(d.cleared || 0, d.i - 1);
   d.i = camp; d.falls = (d.falls || 0) + 1;
-  dlog(d, why + (lost ? '退却した。' : '') + (camp ? '一息の場所まで下がった。' : '入口まで下がった。') + (lost && d.losses >= 1 + pk('retreat') ? '(次に敗れたら撤退)' : ''), lost ? 'bad' : 'hurt');
+  dlog(d, why + (lost ? '退却した。' : '') + (camp ? '一息の場所まで下がった。' : '入口まで下がった。') + (lost && d.losses >= 1 ? '(次に敗れたら撤退)' : ''), lost ? 'bad' : 'hurt');
+  if (lost && pk('regroup') && d.party.some(m => m.sku)) { d.party.forEach(m => { m.sku = 0; }); dlog(d, '態勢を立て直した。職業スキルがまた使える(仕切り直し)。', 'good'); }   // No.448 仕切り直し
   d.pending = { k: 'low', fell: 1 }; d.armed = false;
   d.last = { k: 'rest' };
 }
@@ -13266,14 +13290,15 @@ const SKI = {
 const SKI_OF = {
   root: 'star',
   b1: 'heart', b2: 'heart', b4: 'heart', bg1: 'spark', bg2: 'spark', b_ks: 'flame', b3: 'bowl', b5: 'cutlery', b_key: 'drop', bf1: 'shield', bf2: 'shield',
-  c0: 'hand', c1: 'hand', c_crit: 'spark', ctw: 'gem', c_grace: 'shield', c_grace2: 'shield', c_key: 'furnace', c_ks: 'anvil', e3: 'eye', e_key: 'lens', e_ks: 'scroll',
-  a1: 'pack', a3: 'door', a5: 'chest', a6: 'target', a4: 'pouch', ai1: 'flask', ai2: 'flask', af: 'bolt', a2: 'tent', ar: 'compass', a_key: 'wind', a_ks: 'sun',
-  f1: 'hook', f2: 'hook', fj: 'hourglass', fe: 'eye', fb: 'target', f_ks: 'moon', f3: 'basket', f4: 'basket', fs: 'scales',
-  x1: 'bell', x2: 'shield', x3: 'medal', x4: 'flag', x5: 'coin', x6: 'coin', x7: 'percent', x8: 'tag', x_ks: 'sun',
-  t1: 'bubble', tb2: 'bubble', t5: 'flame', t_ks: 'coin', t3: 'shelf', t4: 'shelf', t7: 'bell', t6: 'person', t_key: 'sign', e1: 'basket', e2: 'scales',
-  j_bc: 'pot', j_ca: 'anvil', j_af: 'cutlery', j_fx: 'hook', j_xt: 'medal', j_tb: 'sign',
+  c0: 'hand', c1: 'hand', c_crit: 'spark', ctw: 'gem', c_grace: 'hourglass', c_mat: 'lens', c_key: 'furnace', c_ks: 'anvil', e3: 'eye', e_key: 'lens',
+  a1: 'pack', a3: 'door', a_trap: 'eye', a5: 'chest', a6: 'target', a4: 'pouch', ai1: 'flask', af: 'bolt', a2: 'tent', a_wary: 'shield', ar: 'compass', a_key: 'wind', a_ks: 'sun',
+  f1: 'hook', f2: 'hook', fpt: 'medal', fj: 'hourglass', fe: 'eye', fb: 'target', f_ks: 'moon',
+  x1: 'bell', x2: 'shield', x3: 'medal', x4: 'flag', x5: 'coin', x7: 'percent', rc1: 'eye', rc2: 'tag', x_ks: 'sun',
+  e_ks: 'scroll', co_nose: 'chest', co_pol: 'gem', co_rum: 'bubble', co_eye: 'lens', co_ks: 'medal',
+  t1: 'bubble', tb2: 'bubble', t5: 'flame', tst: 'scales', t_ks: 'coin', t3: 'shelf', t4: 'shelf', tq: 'hand', t7: 'bell', t6: 'person', tm: 'anvil', tmb: 'basket', tf: 'person', t_key: 'sign', e1: 'basket', e2: 'scales',
+  j_bc: 'pot', j_ca: 'anvil', j_af: 'cutlery', j_pc: 'hook', j_ct: 'map', j_tb: 'sign',
 };
-const SKI_ROAD = { craft: 'anvil', trade: 'sign', eye: 'eye', adv: 'flag', body: 'heart', fish: 'hook', cas: 'coin', join: 'star' };
+const SKI_ROAD = { craft: 'anvil', trade: 'sign', eye: 'eye', adv: 'flag', body: 'heart', play: 'hook', col: 'gem', fish: 'hook', cas: 'coin', join: 'star' };
 // tier from the name (… I / II / III / IV / V)
 const skiTier = n => { const m = / (I{1,3}|IV|V)$/.exec(n || ''); return m ? ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[m[1]] : 0; };
 // a stand-alone icon as an <svg> (list rows, the sheet)
@@ -13289,96 +13314,105 @@ const skRoadIcon = (br, cls) => `<svg class="ski ${cls || ''}" viewBox="0 0 24 2
 // Every effect is worded so it fits any minigame (and the easy gauge too).
 const SK_BR = {
   body: { n: '体力の道', a: -90, c: '#7fb4f0', d: '体力の最大・食事・失敗の踏ん張り・温泉' },
-  craft: { n: '工房の道', a: -30, c: '#e9b65c', d: 'ミニゲームの判定・会心・余裕・鑑定' },
-  adv: { n: '冒険者探索の道', a: 30, c: '#62c4a8', d: '探索の収穫・レア・道具袋・退却・帰り道' },
-  fish: { n: '釣りの道', a: 90, c: '#5fb3d9', d: '追うバー・餌・大物・ぬし魚' },
-  cas: { n: 'カジノ・闘技場の道', a: 150, c: '#d98fd0', d: '闘技場の読みと保険・コインの両替・景品' },
-  trade: { n: '店舗経営の道', a: 210, c: '#f08a6c', d: '強気・棚・特需・常連・仕入れ・買い取り' },
+  craft: { n: '工房の道', a: -30, c: '#e9b65c', d: '判定・会心・やり直し・品質・手慣れ' },
+  adv: { n: '冒険者探索の道', a: 30, c: '#62c4a8', d: '収穫・隠し部屋・罠・不調・野営・帰り道' },
+  play: { n: '遊戯の道', a: 90, c: '#5fb3d9', d: '釣り・クラブと闘技場・竜のレース' },
+  col: { n: 'コレクターの道', a: 150, c: '#c99be0', d: '見つける・集める・飾る(贅沢品・影の手がかり)' },
+  trade: { n: '店舗経営の道', a: 210, c: '#f08a6c', d: '強気・棚・特需・常連・持ち込み・お客の数' },
   join: { n: '合流', a: 0, c: '#d9b874', d: 'ふたつの道が出会う所' },
 };
-// id, road, name, cost, req (any one), fx, words, place on the board (depth, lane), key = a rare to offer, ks = keystone
-// No.351(2026-11-19): 六つの道に作り変えた。決まりは「00_スキル盤の作り変え_決まったこと」7
+// id, road, name, cost, req (any one), fx, words, place on the board (depth, lane), key = a rare to offer ('ch3' = 第3章以降の行き先のレアどれでも1つ), ks = keystone, pair, ch = 第○章から
+// No.448(2026-12-08): 六つの道を組み直した(遊戯・コレクター・章で開く・章のレアの鍵)。決まりは「00_軽装_決まったこと」のスキル盤
 const SK_ALL = ['sk_smith', 'sk_alch', 'sk_cook', 'sk_scribe'];
 const skAll = v => Object.fromEntries(SK_ALL.map(k => [k, v]));
 const SKN = [
   ['root', 'join', '店主の心得', 0, [], {}, 'ここから六つの道がのびる。', 0, 0],
-  // 体力の道
+  // 体力の道(11)
   ['b1', 'body', '朝の体操', 1, ['root'], { stam: 1 }, '体力の最大が1増える。', 1, 0],
   ['b2', 'body', '丈夫な体', 2, ['b1'], { stam: 3 }, '体力の最大が3増える。', 2, -1],
-  ['b4', 'body', '底力', 3, ['b2'], { stam: 4 }, '体力の最大が4増える。', 3, -1.5],
+  ['b3', 'body', 'なじみの舌', 1, ['b1'], { pubheal: 0.5 }, '灯り亭の夕食とドリンクで戻る体力が1.5倍。', 2, 0.2],
+  ['bf1', 'body', '踏ん張り I', 1, ['b2'], { grit: 0.4 }, 'ミニゲームで失敗しても、4割で体力が減らない。', 2, 1.3],
+  ['bf2', 'body', '踏ん張り II', 2, ['bf1'], { grit: 0.6 }, 'ミニゲームで失敗しても、体力が減らない。', 3, 1.5],
   ['bg1', 'body', '好調 I', 1, ['b2'], { streak: 1 }, '手で作った成功(ミニゲーム)が4回続くと、体力が1戻る。おまかせは数えない。', 3, -0.5],
-  ['bg2', 'body', '好調 II', 2, ['bg1'], { streak: 1 }, '4回続くと、体力が2戻る。', 4, -0.5],
-  ['b_ks', 'body', '最後のひと踏ん張り', 3, ['b4', 'bg2'], { gasp: 1 }, '体力が足りない作業も、一晩に1回だけ作れる(体力は0になる)。', 5, -1, null, 1],
-  ['b3', 'body', '舌が肥える', 1, ['b1'], { tongue: 0.5 }, '良品以上の料理・薬を食べると、体力の戻りが1.5倍。', 2, 0.2],
-  ['b5', 'body', 'もう一皿', 2, ['b3'], { kinds: 1 }, '1日に自分で食べられる回数が1回増える(1→2回)。', 3, 0.5],
-  ['b_key', 'body', '湯上がりの冴え', 2, ['b5'], { glow: 1 }, '泉の雫を湯に落とす。温泉に入った次の日、体力の最大が3割増える。', 4, 0.5, 'r_springdrop'],
-  ['bf1', 'body', '踏ん張り I', 1, ['b2'], { grit: 0.4 }, 'ミニゲームで失敗しても、ときどき(4割)体力が減らない。', 2, 1.3],
-  ['bf2', 'body', '踏ん張り II', 2, ['bf1'], { grit: 0.6 }, '失敗しても、体力が減らない。', 3, 1.5],
-  // 工房の道
-  ['c0', 'craft', '器用な手 I', 1, ['root'], skAll(1), 'すべての製作の判定が広がり、良い品が出やすくなる。', 1, 0],
-  ['c1', 'craft', '器用な手 II', 2, ['c0'], Object.assign(skAll(3), { fast: 1 }), '判定がさらに広がる。作業3以上のレシピが、作業1つ少なくできる。', 2, -0.9],
-  ['c_crit', 'craft', '会心の目', 1, ['c0'], { crit: 0.25 }, 'どのミニゲームでも、会心(金色)の幅が広がる。', 2, 0.1],
-  ['ctw', 'craft', '会心の二つ取り', 2, ['c_crit'], { twin: 1 }, '会心で作ると、同じ品がもう1つできる(一晩に1回)。', 3, 0.1],
-  ['c_grace', 'craft', '一度の余裕', 1, ['c1'], { grace: 1 }, 'ミニゲームで失敗しても、一晩に1回だけ成功にしてくれる。', 2, 1.1],
-  ['c_grace2', 'craft', '三度の余裕', 2, ['c_grace'], { grace: 2 }, '「余裕」が一晩に3回になる。', 3, 1.3],
-  ['c_key', 'craft', '名工の炉', 2, ['c1', 'ctw'], { forge: 1 }, '溶岩の心核で炉を強くする。会心で作ると、品質のくじを3回引いて一番良い物になる。', 4, -0.4, 'r_lavacore'],
-  ['c_ks', 'craft', '熟練の手', 3, ['c_key'], { master: 1 }, 'おまかせで作っても、ときどき良品ができるようになる。', 5, -0.4, null, 1],
-  ['e3', 'craft', '手慣れ I', 1, ['root'], { hand: 1 }, '工房の製作で、1回分の体力で1個以上作れる。何個作るかは選べる(材料は作る数の分)。2つ前の章の品から、2個まで作れる(第3章なら第1章の品)。', 1.2, -1.5],
-  ['e_key', 'craft', '手慣れ II', 2, ['e3'], { hand: 2 }, '月の雫で目を清める。1つ前の章の品から、2個まで作れる。', 2.2, -2, 'r_moondrop'],
-  ['e_ks', 'craft', '秘伝の勘', 2, ['e_key'], { paper: 1 }, '破れたレシピの紙の影の品が、どこで取れるか分かる。レシピの紙が手に入りやすくなる。', 3.2, -2.2],
-  // 冒険者探索の道(攻撃・防御の力は足さない)
+  ['bg2', 'body', '好調 II', 2, ['bg1'], { streak: 1 }, '成功が4回続くと、体力が2戻る。', 4, -0.5],
+  ['b5', 'body', 'もう一皿', 2, ['b3'], { kinds: 1 }, '自分で食べて体力が戻るのが、1日2回になる(料理と薬を合わせて)。', 3, 0.5, null, 0, null, 2],
+  ['b_key', 'body', '湯上がりの冴え', 2, ['b5'], { glow: 1 }, '泉の雫を湯に落とす。温泉に入った次の日、体力の最大が3割増える。', 4, 0.5, 'r_springdrop', 0, null, 2],
+  ['b4', 'body', '底力', 3, ['b2'], { stam: 4 }, '体力の最大が4増える。', 3, -1.5, null, 0, null, 3],
+  ['b_ks', 'body', '最後のひと踏ん張り', 3, ['b4', 'bg2'], { gasp: 1 }, '体力が足りない作業も、一晩に1回だけ作れる(体力は0になる)。', 5, -1, 'ch4', 1, null, 4],
+  // 工房の道(10)
+  ['c0', 'craft', '器用な手 I', 1, ['root'], skAll(1), '良品以上が出やすくなる(普通 73→70%・傑作3倍)。ミニゲームの判定も広がる。', 1, 0],
+  ['c_crit', 'craft', '会心の目', 1, ['c0'], { crit: 0.25 }, 'どのミニゲームでも、会心(金色)の幅が広がる。会心で作ると良品以上が確定。', 2, 0.1],
+  ['c_grace', 'craft', 'やり直し', 1, ['c0'], { retry: 1 }, '手で作って失敗しても、素材は駄目にならない。失敗した時、その場でもう一度だけ挑める(工房と持ち込み依頼を合わせて1日3回)。最初の失敗の体力1は減る。やり直しでも会心は出る。', 2, 1.1],
+  ['c_mat', 'craft', '素材の目', 2, ['c_grace'], { matq: 1 }, '作った品の質の下限が「使った素材の質の平均」から「一番良い素材の質」になる(インゴット・炭・羊皮紙など、質のある素材を使う品)。', 3, 1.4],
+  ['e3', 'craft', '手慣れ I', 1, ['root'], { hand: 1 }, '工房で作る時、2つ前の章の品を1回で2個作れる(作る数は選べる・材料は2回分)。第3章なら第1章の品。', 1.2, -1.5],
+  ['c1', 'craft', '器用な手 II', 2, ['c0'], Object.assign(skAll(3), { fast: 1 }), '良品以上がもっと出やすくなる(普通 →60%)。判定がさらに広がり、作業3以上のレシピが作業1つ少なくできる。', 2, -0.9, null, 0, null, 2],
+  ['ctw', 'craft', '会心の二つ取り', 2, ['c_crit'], { twin: 1 }, '会心で作ると、同じ品がもう1つできる(一晩に1回)。', 3, 0.1, null, 0, null, 3],
+  ['c_key', 'craft', '名工の炉', 2, ['c1', 'ctw'], { forge: 1 }, '溶岩の心核で炉を強くする。会心で作ると、品質のくじを3回引いて一番良い物になる。', 4, -0.4, 'r_lavacore', 0, null, 3],
+  ['e_key', 'craft', '手慣れ II', 2, ['e3'], { hand: 2 }, '月の雫で目を清める。1つ前の章の品も、1回で2個作れる。', 2.2, -2, 'r_moondrop', 0, null, 4],
+  ['c_ks', 'craft', '名人の域', 3, ['c_key'], { master: 1 }, '手でもおまかせでも、成功すれば必ず良品以上(普通が出たら良品になる。作る品の値打ちが平均でおよそ1.25倍)。', 5, -0.4, 'ch5', 1, null, 5],
+  // 冒険者探索の道(13・攻撃・防御の力は足さない)
   ['a1', 'adv', '道中の目', 1, ['root'], { haul: 0.15 }, '探索の道中の収穫が増える(+15%)。', 1, -0.7],
-  ['a3', 'adv', '隠し部屋の勘', 1, ['a1'], { secret: 0.1 }, '隠し部屋・隠し通路が見つかりやすくなる。', 2, -1.4],
-  ['a5', 'adv', '宝の勘', 2, ['a3'], { seal2: 0.2 }, 'ぬしの奥で、封印された箱が2つ出やすくなる。', 3, -1.6],
-  ['a6', 'adv', '狙いの冴え', 2, ['a5'], { aim: 0.5 }, '狙ったレアがもっと出やすくなる(1.5倍 → 2倍)。', 4, -1.4],
+  ['a3', 'adv', '隠し部屋の勘', 1, ['a1'], { secret: 0.15 }, '隠し部屋・隠し通路がずっと見つかりやすくなる(灯りなし 5→20%・ランタン 28→43%)。隠し部屋で拾う品が2つ→3つ。', 2, -1.5],
+  ['a_trap', 'adv', '罠見の目', 1, ['a1'], { trapeye: 0.2 }, '罠に気づく見込みが20%上がる。気づくと、ロープ・回り道・解除・飛び越えを選べる。', 2, -0.55],
   ['a4', 'adv', '袋の工夫', 1, ['root'], { bag: 1 }, '冒険者の道具袋が1枠増える。', 1, 0.7],
-  ['ai1', 'adv', '道具の節約 I', 1, ['a4'], { itemsave: 0.2 }, '戦闘の道具(薬・爆薬・煙玉など)を使っても、2割で減らない。', 2, -0.3],
-  ['ai2', 'adv', '道具の節約 II', 2, ['ai1'], { itemsave: 0.3 }, '5割で減らない。', 3, -0.5],
-  ['af', 'adv', '先制の一手', 2, ['ai1'], { first: 1 }, '中ボス・ぬしの戦いで、最初の1手だけ敵が打ち返さない。', 3, 0.5],
-  ['a2', 'adv', '野営の知恵', 1, ['a4'], { camp: 10, rest: 10 }, '野営と「休む」で、元気がもう10戻る。', 2, 1.2],
-  ['ar', 'adv', '退き際', 2, ['a2'], { retreat: 1 }, '負けて退却するのが、1回の探索で2度までになる(3度目で撤退)。', 3, 1.5],
-  ['a_key', 'adv', '風の足', 2, ['a6', 'ar'], { homeh: 1 }, '飛竜の風切り羽をお守りに。帰り道がいつも半分になる。', 5, 0, 'r_windfeather'],
-  ['a_ks', 'adv', '長い一日', 3, ['a_key'], { daycap: 4 }, '冒険者が1日に進めるターンが12から16に増える。', 6, 0, null, 1],
-  // 釣りの道
-  ['f1', 'fish', '釣り人の手 I', 1, ['root'], { fishbar: 6 }, '釣りの追うバーが太くなる(+6)。', 1, -0.9],
-  ['f2', 'fish', '釣り人の手 II', 2, ['f1'], { fishbar: 6 }, 'さらに太くなる(+12。リールと重なる)。', 2, -1.5],
-  ['fj', 'fish', '時合い', 2, ['f1'], { jiai: 1 }, '時合いが2匹続けば始まる(ふだんは3匹)。時合いの間は、1度外しても切れない。', 2, -0.5],
-  ['fe', 'fish', '魚影の目', 1, ['root'], { bigeye: 1 }, '大物(格3以上)の影が光って見え、「大物」と分かる。', 1, 0.1],
-  ['fb', 'fish', '大物の勘', 2, ['fe'], { bigcap: 1 }, '竿の格より1つ上の魚も掛かる。', 2, 0.5],
-  ['f_ks', 'fish', 'ぬしの気配', 3, ['fb', 'fj'], { lordsense: 1 }, 'ぬし魚が掛かりやすくなり(3倍)、掛かる時は「ぬしの気配」と知らせが出る。', 3, 0, null, 1],
-  ['f3', 'fish', '餌持ち I', 1, ['root'], { baitkeep: 0.3 }, '投げても、ときどき(3割)餌が減らない。', 1, 1.1],
-  ['f4', 'fish', '餌持ち II', 2, ['f3'], { baitkeep: 0.2 }, '2回に1回、餌が減らない。', 2, 1.5],
-  ['fs', 'fish', '目利きの魚屋', 2, ['f3'], { fishsell: 0.2 }, 'その場で売る魚が2割高い。', 3, 1.4],
-  // カジノ・闘技場の道(当たりの確率は変えない)
-  ['x1', 'cas', '観客の耳', 1, ['root'], { arread: 1 }, '闘技場で、客の読み(倍率)が甘い闘士に「狙い目」と出る。', 1, -0.7],
-  ['x2', 'cas', '負けの保険', 2, ['x1'], { arins: 1 }, '闘技場で、一晩に1回、外れても賭け金の半分が戻る。', 2, -1.4],
-  ['x3', 'cas', '勝ち抜きの祝儀', 1, ['x1'], { arfive: 1 }, '闘技場で5戦勝ち抜いて受け取ると、最初の賭け金と同じ額の祝儀が出る。', 2, -0.55],
-  ['x4', 'cas', '闘技場の常連', 2, ['x3'], { arcap: 1 }, '闘技場で一晩に賭けられる額が2倍になる。', 3, -0.5],
-  ['x5', 'cas', '両替の顔 I', 1, ['root'], { xchg: 5 }, 'コインを買うと、100枚ごとに5枚おまけ。', 1, 0.7],
-  ['x6', 'cas', '両替の顔 II', 2, ['x5'], { xchg: 5 }, '100枚ごとに10枚おまけ。', 2, 1.4],
-  ['x7', 'cas', '卓の礼儀', 2, ['x5'], { tablegrace: 1 }, 'カードの卓(ブラックジャック・ポーカー・ハイ&ロー・バカラ)で、一晩に1回、負けた賭けが戻る。', 2, 0.55],
-  ['x8', 'cas', '景品の目', 2, ['x6'], { prizecut: 1 }, '景品の棚の品が、一晩に1つだけ1割引。', 3, 1.5],
-  ['x_ks', 'cas', '夜の顔役', 3, ['x2', 'x8'], { tip: 1 }, '毎晩はじめてクラブに入ると、ロザから心づけのコイン(章×5枚)。', 4, 0, null, 1],
-  // 店舗経営の道
-  ['t1', 'trade', '口上手', 1, ['root'], { bold: 0.08 }, '「強気で売る」が決まりやすくなる。', 1, -1.1],
-  ['tb2', 'trade', '強気 II', 2, ['t1'], { boldx: 0.08 }, '「強気で売る」の値段が上がる。', 2, -2],
-  ['t5', 'trade', '特需の読み', 2, ['t1'], { hot: 0.15 }, '特需の品がもっと高く売れる(4割高 → 5割5分高)。', 2, -0.8],
-  ['t_ks', 'trade', '強気の看板', 3, ['tb2', 't5'], { boldsafe: 1 }, '「強気で売る」を断られても、相場の1割増しで買ってもらえる。', 3, -1.3, null, 1],
-  ['t3', 'trade', '棚の工夫 I', 1, ['root'], { shelf: 1 }, '陳列棚が1枠増える。', 1, -0.1],
-  ['t4', 'trade', '棚の工夫 II', 2, ['t3'], { shelf: 1 }, '陳列棚がもう1枠増える。', 2, 0.25],
-  ['t7', 'trade', 'おもてなし', 2, ['t3'], { clock: 4 }, '接客が手早くなり、1日に会えるお客さんが増える。', 3, 0.3],
-  ['t6', 'trade', '常連の信頼', 1, ['root'], { regpay: 0.3 }, '常連さんの頼みの報酬が3割増える。', 1, 0.9],
-  ['t_key', 'trade', '黄金の看板', 2, ['t7', 't6'], { fame: 0.15 }, '竜の財宝で看板を飾る。名声が上がりやすくなる。', 4, 0.6, 'r_hoard'],
-  ['e1', 'trade', '仕入れ上手', 1, ['root'], { buy: 0.1 }, '朝市と問屋の仕入れ値が1割安くなる(翌朝から)。', 1.5, 1.6],
-  ['e2', 'trade', '買い取り上手', 1, ['e1'], { haggle: 0.12 }, '持ち込みの「値切る」が決まりやすくなる。', 2.5, 1.6],
+  ['ai1', 'adv', '道具の節約', 2, ['a4'], { itemsave: 0.5 }, '戦闘の道具(薬・爆薬・煙玉など)を使っても、5割で減らない。', 2, 0.35],
+  ['a2', 'adv', '野営の知恵', 1, ['a4'], { camp2: 1 }, '「休む」と野営で戻る元気が2倍(休む 10→20・野営 12→24・野営セット 35→70)。', 2, 1.3],
+  ['a_wary', 'adv', '用心深さ', 2, ['a2'], { wary: 1 }, '冒険者に不調(デバフ)が付く時、2回に1回は免れる。', 4, 2.0],
+  ['af', 'adv', '先制の一手', 2, ['ai1'], { first: 1 }, '中ボス・ぬしの戦いで、最初の1手だけ敵が打ち返さない。', 3, 0.3, null, 0, null, 2],
+  ['ar', 'adv', '仕切り直し', 2, ['a2'], { regroup: 1 }, '負けて退却した時、その探索で使った職業スキルの回数が全部戻る(2度目の負けで撤退は同じ)。', 3, 1.4, null, 0, null, 2],
+  ['a5', 'adv', '宝の勘', 2, ['a3'], { seal2: 0.2 }, 'ぬしの奥で、封印された箱が2つ出やすくなる。', 3, -1.6, 'ch3', 0, null, 3],
+  ['a6', 'adv', '狙いの冴え', 2, ['a5', 'a_trap'], { aim: 0.5 }, '狙ったレアがもっと出やすくなる(1.5倍 → 2倍)。', 4, -1.1, null, 0, null, 3],
+  ['a_key', 'adv', '風の足', 2, ['a6', 'ar', 'af'], { homeh: 1 }, '飛竜の風切り羽をお守りに。帰り道がいつも半分になる。', 5, 0, 'r_windfeather', 0, null, 4],
+  ['a_ks', 'adv', '長い一日', 3, ['a_key'], { daycap: 4 }, '冒険者が1日に進めるターンが12から16に増える。', 6, 0, 'ch5', 1, null, 5],
+  // 遊戯の道(16): 釣り → クラブ・闘技場 → 竜のレース(当たりの確率と払い戻しは変えない)
+  ['f1', 'play', '釣り人の手 I', 1, ['root'], { fishbar: 6 }, '釣りの追うバーが太くなる(+6)。', 1, -1.5],
+  ['fe', 'play', '魚影の目', 1, ['root'], { bigeye: 1 }, '大物(格3以上)の影が光って見え、「大物」と分かる。', 1, -0.5],
+  ['fpt', 'play', '釣り名人の札', 1, ['f1'], { fishpts: 0.5 }, '魚を釣った時の釣りポイントが1.5倍。', 2, -2.5],
+  ['fj', 'play', '時合い', 2, ['f1'], { jiai: 1 }, '続けて釣ると「時合い」になり、珍しい魚が寄ってくる。この節で、2匹続けば時合いになり(ふだんは3匹)、時合いの間は1度外しても切れない。', 2, -1.5],
+  ['f2', 'play', '釣り人の手 II', 2, ['fpt', 'fj'], { fishbar: 6 }, '追うバーがさらに太くなる(+12。リールと重なる)。', 3, -2.1, null, 0, null, 2],
+  ['fb', 'play', '大物の勘', 2, ['fe'], { bigcap: 1 }, '竿の格より1つ上の魚も掛かる。', 2, -0.5, null, 0, null, 2],
+  ['f_ks', 'play', 'ぬしの気配', 3, ['fb', 'fj'], { lordsense: 1 }, 'ぬし魚が掛かりやすくなり(3倍)、掛かる時は「ぬしの気配」と知らせが出る。', 3, -1.15, null, 1, null, 4],
+  ['x1', 'play', '観客の耳', 1, ['root'], { arread: 1 }, '闘技場で、客の読み(倍率)が甘い闘士に「狙い目」と出る。', 1, 0.5, null, 0, null, 3],
+  ['x5', 'play', '両替の顔', 2, ['root'], { xchg: 10 }, 'コインを買うと、100枚ごとに10枚おまけ。', 1, 1.5, null, 0, null, 3],
+  ['x2', 'play', '負けの保険', 2, ['x1'], { arins: 1 }, '闘技場で、一晩に1回、外れても賭け金の半分が戻る。', 2, 0.5, null, 0, null, 3],
+  ['x3', 'play', '勝ち抜きの祝儀', 1, ['x1'], { arfive: 1 }, '闘技場で5戦勝ち抜いて受け取ると、最初の賭け金と同じ額の祝儀が出る。', 2, 1.5, null, 0, null, 3],
+  ['x7', 'play', '卓の礼儀', 2, ['x5'], { tablegrace: 1 }, 'カードの卓(ブラックジャック・ポーカー・ハイ&ロー・バカラ)で、一晩に1回、負けた賭けが戻る。', 2, 2.5, null, 0, null, 3],
+  ['x4', 'play', '闘技場の常連', 2, ['x3'], { arcap: 1 }, '闘技場で一晩に賭けられる額が2倍になる。', 3, 0.6, null, 0, null, 3],
+  ['rc1', 'play', '竜の目利き', 2, ['x7', 'x4'], { rceye: 1 }, '竜のレースで、パドックの見た目がいつも本当の調子になる(ふだんは4回に3回)。', 3, 1.75, null, 0, null, 5],
+  ['rc2', 'play', '外れ券の保険', 2, ['rc1'], { rcins: 1 }, '竜のレースで、一晩に1回、外れた券の賭け金の半分が戻る。', 4, 1.5, null, 0, null, 5],
+  ['x_ks', 'play', '夜の顔役', 3, ['x2', 'x4'], { tip: 1 }, '毎晩はじめてクラブに入ると、ロザから心づけのコイン(章×50枚)。', 4, 0.25, null, 1, null, 5],
+  // コレクターの道(6・集める物が増えたらここへ足す)
+  ['e_ks', 'col', '手がかりの目', 1, ['root'], { paper: 1, clue: 1 }, '影の品の手がかりが出る(図鑑の影=行き先・朝市の店・釣り場/秘伝の紙の破れた所=取れる行き先/祖父の部屋の影=何章から)。レシピの紙が2倍手に入りやすい。', 1, 0],
+  ['co_nose', 'col', '宝の匂い', 2, ['e_ks'], { lxnose: 1 }, '探索で汚れた贅沢品が見つかりやすい(宝箱 5→10%・ぬし 5割→7割5分)。', 2, -1, null, 0, null, 2],
+  ['co_pol', 'col', '磨きの腕', 2, ['e_ks'], { polish: 1 }, '汚れた品を磨いて出る贅沢品が、贋作であることが減る(25→10%)。', 2, 0, null, 0, null, 2],
+  ['co_rum', 'col', '噂の耳', 2, ['e_ks'], { rumor: 1 }, '灯り亭で聞く「明日の人気★」の噂が、よく当たる(6割→9割)。', 2, 1, null, 0, null, 2],
+  ['co_eye', 'col', '鑑定眼', 2, ['co_pol', 'co_nose'], { apeye: 1 }, '鑑定書のない品に「本物らしい/紛い物の気配」と見立てが出る(帳場の台帳・今夜の目録。たまに外れる)。鑑定料が半分。', 3, -0.45, 'ch3', 0, null, 3],
+  ['co_ks', 'col', '収集家の名声', 3, ['co_eye', 'co_rum'], { collector: 1 }, '祖父の部屋の本物の贅沢品10種ごとに、店のお客が1人増える(+3人まで・上限も上がる)。', 4, 0.2, null, 1, null, 4],
+  // 店舗経営の道(16)
+  ['t1', 'trade', '口上手', 1, ['root'], { bold: 0.08 }, '「強気で売る」が決まりやすくなる。', 1, -1.5],
+  ['t3', 'trade', '棚の工夫 I', 1, ['root'], { shelf: 1 }, '陳列棚が1枠増える。', 1, -0.5],
+  ['t6', 'trade', '常連の信頼', 1, ['root'], { regpay: 0.3 }, '常連さんの頼みの報酬が3割増える。', 1, 0.5],
+  ['e1', 'trade', '仕入れ上手', 1, ['root'], { buy: 0.1 }, '朝市と問屋の仕入れ値が1割安くなる(翌朝から)。', 1, 1.5],
+  ['tm', 'trade', '頼れる腕', 1, ['t6'], { comfee: 0.3 }, '持ち込み依頼の手間賃が3割増える。', 2, 0.6],
+  ['e2', 'trade', '買い取り上手', 1, ['e1'], { haggle: 0.12 }, '持ち込みの「値切る」が決まりやすくなる。', 2, 1.6],
+  ['tf', 'trade', 'お得意さま', 1, ['e1'], { favx: 1 }, '施設の「お目当て」の品を ×1.5 で売れる数が倍になる。', 2, 2.6],
+  ['tb2', 'trade', '強気 II', 2, ['t1'], { boldx: 0.08 }, '「強気で売る」の値段が上がる。', 2, -2.4, null, 0, null, 2],
+  ['t5', 'trade', '特需の読み', 2, ['t1'], { hot: 0.15 }, '特需の品がもっと高く売れる(4割高 → 5割5分高)。', 2, -1.4, null, 0, null, 2],
+  ['t4', 'trade', '棚の工夫 II', 2, ['t3'], { shelf: 1 }, '陳列棚がもう1枠増える。', 2, -0.4, null, 0, null, 2],
+  ['tst', 'trade', '粘り腰', 2, ['t5'], { stubborn: 1 }, '特需の値上げを断られても、そのお客は一度だけ残り、前より低い値で言い直せる。', 3, -1.9, null, 0, null, 2],
+  ['tq', 'trade', 'その場の手際', 2, ['t4'], { quickhand: 1 }, '店で「その場で作る」時、時計の進みが半分(体力1につき30→15分)。', 3, -0.5, null, 0, null, 2],
+  ['tmb', 'trade', 'ついで買い', 2, ['tf', 'e2'], { morebuy: 1 }, '続けて買うお客が、1〜3点から1〜4点買うようになる。', 3, 2.0, null, 0, null, 2],
+  ['t7', 'trade', 'おもてなし', 2, ['t4', 'tm'], { clock: 4 }, '接客が手早くなり、1日に会えるお客さんが増える。', 3, 0.7, null, 0, null, 3],
+  ['t_ks', 'trade', '強気の看板', 3, ['tb2', 'tst'], { boldsafe: 1 }, '「強気で売る」を断られても、相場の1割増しで買ってもらえる。', 4, -1.8, null, 1, null, 4],
+  ['t_key', 'trade', '黄金の看板', 2, ['t7', 'tmb'], { goldsign: 1 }, '竜の財宝で看板を飾る。店のお客が2人増える(上限も上がる)。', 4, 1.0, 'r_hoard', 0, null, 5],
   // 合流(両どなりの道の節から開く)
   ['j_bc', 'join', '職人の食卓', 2, ['b3', 'c0'], { ownfood: 0.5 }, '体力と工房の合流。工房で作れる料理(自分で作った料理)を食べると、体力の戻りが1.5倍。', 5, 0, null, 0, ['body', 'craft']],
   ['j_ca', 'join', '手入れの心得', 2, ['c_grace', 'a4'], { care: 1 }, '工房と探索の合流。工房で作れる武具(自分の店の武具)を持たせると、傷みが半分。', 5, 0, null, 0, ['craft', 'adv']],
-  ['j_af', 'join', '釣り飯', 2, ['a2', 'f1'], { fishfood: 1 }, '探索と釣りの合流。釣った魚(ぬし魚のほか)を道具袋に入れ、休む時・野営の携行食にできる。', 5, 0, null, 0, ['adv', 'fish']],
-  ['j_fx', 'join', '餌のつけ', 2, ['f3', 'x5'], { baitcoin: 1 }, '釣りとカジノの合流。釣りの餌をコインでも買える(1匹=1枚)。', 5, 0, null, 0, ['fish', 'cas']],
-  ['j_xt', 'join', '闘技場の評判', 2, ['x1', 't1'], { arfame: 1 }, 'カジノ・闘技場と店舗の合流。闘技場で勝ち抜いた次の日、店のお客さんが増える。', 5, 0, null, 0, ['cas', 'trade']],
+  ['j_af', 'join', '釣り飯', 2, ['a2', 'f1'], { fishfood: 1 }, '探索と遊戯の合流。釣った魚(ぬし魚のほか)も道具袋の携行食に入り、休む時・野営で料理より先に使う。', 5, 0, null, 0, ['adv', 'play']],
+  ['j_pc', 'join', '港の顔', 2, ['x5', 'e_ks'], { portface: 1 }, '遊戯とコレクターの合流。釣った魚をコインに替えられる(売値の2割増し・ぬし魚は不可)。竿・リール・上の餌をコインでも替えられる(1pt=3枚)。', 5, 0, null, 0, ['play', 'col'], 3],
+  ['j_ct', 'join', '外商の顔', 2, ['e_ks', 'e1'], { outsell: 1 }, 'コレクターと店舗の合流。外商で屋敷に品を見せると、「買わない」がなくなる(いつも値を言ってくれる)。', 5, 0, null, 0, ['col', 'trade'], 2],
   ['j_tb', 'join', '看板の張り', 2, ['t1', 'b1'], { pump: 1 }, '店舗と体力の合流。昼の店で「強気で売る」が3回決まると、その夜の体力の最大+2。', 5, 0, null, 0, ['trade', 'body']],
-].map(([id, br, n, cost, req, fx, t, d, l, key, ks, pair]) => ({ id, br, n, cost, req, fx, t, d, l, key: key || null, ks: !!ks, pair: pair || null }));
+].map(([id, br, n, cost, req, fx, t, d, l, key, ks, pair, ch]) => ({ id, br, n, cost, req, fx, t, d, l, key: key || null, ks: !!ks, pair: pair || null, ch: ch || 1 }));
 const SKM = {}; SKN.forEach(s => SKM[s.id] = s);
 const SK_TOTAL = SKN.reduce((t, s) => t + s.cost, 0);
 const SK_OPEN_LV = 2;
@@ -13422,18 +13456,29 @@ function skSync() {
 }
 const skOpen = () => (G.lv || 1) >= SK_OPEN_LV;
 const skReachable = s => s.req.some(skHas);
+// No.448: 鍵が 'ch3' なら、第3章以降の行き先のレアどれでも1つ。差し出すのは値の一番安い物
+const skKeyCh = s => s.key && /^ch\d$/.test(s.key) ? +s.key.slice(2) : 0;
+const skChOk = s => (G.stage || 0) + 1 >= (s.ch || 1);
+const skKeyName = s => skKeyCh(s) ? `第${skKeyCh(s)}章のレア` : G.found[s.key] !== undefined ? IT[s.key].name : '探索のレア';
+function skKeyPool(s) {
+  const n = skKeyCh(s); if (!n) return invCount(s.key) > 0 ? [s.key] : [];
+  const named = id => SKN.some(x => x.key === id && !skKeyDone(x));   // 名前付きの鍵(泉の雫など)は、ほかの節に要るので最後に回す
+  return Object.keys(RARE).filter(id => AR[RARE[id].area] && AR[RARE[id].area].st + 1 >= n && invCount(id) > 0).sort((a, b) => named(a) - named(b) || IT[a].v - IT[b].v);
+}
+const skKeyDone = s => !s.key || !!(G.skKey || {})[s.id];
 // why a node cannot be learned yet (null = it can)
 function skWhy(s) {
   if (skHas(s.id)) return 'learned';
   if (!skOpen()) return `Lv${SK_OPEN_LV}で開く`;
+  if (!skChOk(s)) return `第${s.ch}章から`;
   if (!skReachable(s)) return 'となりの節を先に';
   if (spFree() < s.cost) return `ポイントが${s.cost - spFree()}足りない`;
-  if (s.key && !(G.skKey || {})[s.id] && invCount(s.key) < 1) return `${G.found[s.key] !== undefined ? IT[s.key].name : '探索のレア'}がひとつ要る`;
+  if (!skKeyDone(s) && !skKeyPool(s).length) return `${skKeyName(s)}がひとつ要る`;
   return null;
 }
 function skLearn(id) {
   const s = SKM[id]; if (!s || skWhy(s)) return false;
-  if (s.key && !(G.skKey || {})[s.id]) { invTake(s.key, 1); G.skKey = G.skKey || {}; G.skKey[s.id] = 1; }
+  if (!skKeyDone(s)) { invTake(skKeyPool(s)[0], 1); G.skKey = G.skKey || {}; G.skKey[s.id] = 1; }
   G.sk[id] = 1; skSync();
   return true;
 }
@@ -13448,19 +13493,35 @@ function skReset() {
 // the old four skills (0-10 each): No.351 から、盤を新しく始めて振り直し1回無料
 function skMigrate() {
   if (G.sk) return;
-  G.sk = { root: 1 }; G.skResetFree = true; G.skVer = 2;
+  G.sk = { root: 1 }; G.skResetFree = true; G.skVer = SK_VER3;
   skSync();
 }
 // No.351: 六つの道に作り変えた。前の節は全部消して、ポイントを全部戻す。振り直しは1回無料に戻す。鍵を開けたレアは開いたまま(鍵の節の id は同じ)
 const SK_VER = 2;
 function skMigrate6() {
-  if (!G.sk || G.skVer === SK_VER) return;
+  if (!G.sk || (G.skVer || 0) >= SK_VER) return;
   const had = Object.keys(G.sk).filter(id => id !== 'root').length;
   G.sk = { root: 1 }; G.skResetFree = true; G.skVer = SK_VER; skSync();
   if (had && G.tut < 0) setTimeout(() => { try { toast(`<div><div class="t1">スキル盤が新しくなりました</div>六つの道に作り変えました。習得していた節は戻し、ポイントを全部返しました(鍵を開けたレアは開いたまま)。店主のスキル盤で選び直して下さい</div>`, 'lv', 7000); } catch (e) { /* 起動の途中 */ } }, 800);
 }
+// No.448: 盤を組み直した。外した節は消す(ポイントは戻る)。一つにまとめた節は、どちらかを持っていれば残す。持っている節は、鍵・章の縛りが付いても取り上げない
+// (新しく鍵の付いた節を持っていたら、鍵は開いたことにする=振り直しても鍵は要らない)。振り直しは1回無料に戻す。お知らせ1つ
+const SK_VER3 = 3;
+const SK_MERGE3 = { c_grace2: 'c_grace', ai2: 'ai1', x6: 'x5' };
+function skMigrate3() {
+  if (!G.sk || G.skVer === SK_VER3) return;
+  const had = Object.keys(G.sk).filter(id => id !== 'root'), out = [];
+  for (const id of had) {
+    if (SK_MERGE3[id]) { G.sk[SK_MERGE3[id]] = 1; delete G.sk[id]; continue; }
+    if (!SKM[id]) { out.push(id); delete G.sk[id]; }
+  }
+  G.skKey = G.skKey || {};
+  for (const id of Object.keys(G.sk)) if (SKM[id] && SKM[id].key) G.skKey[id] = 1;
+  G.skVer = SK_VER3; G.skResetFree = true; skSync();
+  if (had.length && G.tut < 0) setTimeout(() => { try { toast(`<div><div class="t1">スキル盤が新しくなりました</div>遊戯・コレクターの道と新しい節が増え、強い節は章で開くようになりました。習得していた節はそのまま(なくなった節のポイントは返しました)。振り直しは1回無料です</div>`, 'lv', 8000); } catch (e) { /* 起動の途中 */ } }, 900);
+}
 // the bot (and nothing else) spends its points along a fixed road: 体力 first, then the crafts
-const SK_BOT = ['b1', 'b2', 'c0', 'bf1', 'b3', 'bg1', 'c_crit', 'b5', 'c_grace', 't1', 'bf2', 'bg2', 'b4', 'c1', 'ctw', 'j_bc', 'j_tb', 't3', 'a4', 'a1', 'e1', 'b_key', 'c_grace2', 'b_ks', 'c_key', 'c_ks', 't6', 't5', 'tb2', 'e3', 'e_key', 'e_ks', 't4', 't7', 't_key', 't_ks', 'a2', 'ai1', 'a3', 'a5', 'a6', 'ar', 'a_key', 'a_ks', 'af', 'ai2', 'j_ca', 'e2', 'f1', 'fe', 'f3', 'fb', 'fj', 'f2', 'f4', 'fs', 'f_ks', 'j_af', 'x1', 'x5', 'x3', 'x2', 'x4', 'x6', 'x7', 'x8', 'x_ks', 'j_fx', 'j_xt'];
+const SK_BOT = ['b1', 'b2', 'c0', 'bf1', 'b3', 'bg1', 'c_crit', 'c_grace', 'b5', 't1', 'bf2', 'bg2', 'b4', 'c1', 'ctw', 'c_mat', 'j_bc', 'j_tb', 't3', 'tm', 'a4', 'a1', 'e1', 'tf', 'b_key', 'b_ks', 'c_key', 'c_ks', 't6', 't5', 'tb2', 'tst', 'e3', 'e_key', 't4', 'tq', 'e2', 'tmb', 't7', 't_key', 't_ks', 'a2', 'ai1', 'a_trap', 'a3', 'a_wary', 'ar', 'a5', 'a6', 'af', 'a_key', 'a_ks', 'j_ca', 'e_ks', 'co_pol', 'co_nose', 'co_rum', 'co_eye', 'co_ks', 'j_ct', 'f1', 'fe', 'fpt', 'fj', 'fb', 'f2', 'f_ks', 'j_af', 'x1', 'x5', 'x3', 'x2', 'x4', 'x7', 'x_ks', 'rc1', 'rc2', 'j_pc'];
 function skAutoLearn() { let n = 0; for (let k = 0; k < 80; k++) { const id = SK_BOT.find(x => !skHas(x) && !skWhy(SKM[x])); if (!id) break; skLearn(id); n++; } return n; }
 // 一度の余裕: a failed minigame turns into a success (once or twice a night)
 const graceLeft = () => Math.max(0, pk('grace') - (G.graceN || 0));
@@ -13493,8 +13554,9 @@ function skBoard(big) {
     const isz = s.id === 'root' ? 26 : 21, k = isz / 24, tier = skiTier(s.n);
     const icon = `<g class="sic" transform="translate(${(x - isz / 2).toFixed(1)} ${(y - isz / 2 - (tier ? 2 : 0)).toFixed(1)}) scale(${k.toFixed(3)})" fill="none" stroke-width="${(1.8 / k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${SKI[SKI_OF[s.id]] || SKI.star}</g>`;
     const pips = tier ? Array.from({ length: tier }, (_, i) => `<circle class="pip" cx="${(x + (i - (tier - 1) / 2) * 5).toFixed(1)}" cy="${(y + isz / 2 - 1.5).toFixed(1)}" r="1.5"/>`).join('') : '';
+    const chl = !skHas(s.id) && !skChOk(s) ? `<text class="skch" x="${X}" y="${(y + r + 11).toFixed(1)}">第${s.ch}章</text>` : '';   // No.448 章で開く
     const badge = s.cost && st !== 'on' ? `<g class="skb"><circle cx="${(x + r * .78).toFixed(1)}" cy="${(y + r * .78).toFixed(1)}" r="7.5"/><text x="${(x + r * .78).toFixed(1)}" y="${(y + r * .78 + 3).toFixed(1)}">${s.cost}</text></g>` : '';
-    nodes += `<g class="skn ${st}${UI.skSel === s.id ? ' sel' : ''}" style="--c:${c}" data-act="sknode" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.n}">${shape}${icon}${pips}${badge}</g>`;
+    nodes += `<g class="skn ${st}${UI.skSel === s.id ? ' sel' : ''}" style="--c:${c}" data-act="sknode" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.n}">${shape}${icon}${pips}${badge}${chl}</g>`;
   }
   const labels = lab.map(([k, b, x, y]) => `<g class="skl" style="color:${b.c}"><g transform="translate(${(x - 11).toFixed(1)} ${(y - 36).toFixed(1)}) scale(.917)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SKI[SKI_ROAD[k]]}</g><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="fill:${b.c}">${b.n}</text></g>`).join('');
   return `<div class="skboard" id="skboard"${big ? ' data-big="1"' : ''} data-cx="${(-x0).toFixed(0)}" data-cy="${(-y0).toFixed(0)}"><svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" width="${Math.round(w)}" height="${Math.round(h)}">${skMagic(Rm)}${edges}${labels}${nodes}</svg></div>`;
@@ -13520,7 +13582,7 @@ function skList() {
     const xs = SKN.filter(s => s.br === k && s.id !== 'root').sort((a, c) => a.d - c.d || a.l - c.l), got = xs.filter(s => skHas(s.id)).length;
     return `<div class="sec skroad" data-sec="${b.n}"><h2 style="color:${b.c}">${skRoadIcon(k, 'skh')}${b.n}<span class="aside">${got}/${xs.length}・${b.d}</span></h2><div class="rows">` + xs.map(s => {
       const st = skState(s), w = skWhy(s);
-      return `<button class="ri skrow ${st}" data-act="sknode" data-id="${s.id}" style="--c:${k === 'join' ? b.c : b.c}"><span class="skdot">${skIcon(s.id)}</span><span style="min-width:0"><span class="t">${s.n}${s.ks ? '<span class="qtag reg">要</span>' : ''}${s.key ? '<span class="qtag need">鍵</span>' : ''}</span><span class="sub" style="display:block;font-size:12px">${s.t}</span>${st !== 'on' && w && st !== 'can' ? `<span class="sub skwhy">${w}${s.pair ? '' : ''}</span>` : ''}${s.pair ? `<span class="sub skwhy">${s.req.map(q => SKM[q].n).join(' か ')}のとなり</span>` : ''}</span><span class="skc">${st === 'on' ? '<b class="good">習得</b>' : `${s.cost}pt`}</span></button>`;
+      return `<button class="ri skrow ${st}" data-act="sknode" data-id="${s.id}" style="--c:${k === 'join' ? b.c : b.c}"><span class="skdot">${skIcon(s.id)}</span><span style="min-width:0"><span class="t">${s.n}${s.ks ? '<span class="qtag reg">要</span>' : ''}${s.key ? '<span class="qtag need">鍵</span>' : ''}${s.ch > 1 ? `<span class="qtag">第${s.ch}章</span>` : ''}</span><span class="sub" style="display:block;font-size:12px">${s.t}</span>${st !== 'on' && w && st !== 'can' ? `<span class="sub skwhy">${w}${s.pair ? '' : ''}</span>` : ''}${s.pair ? `<span class="sub skwhy">${s.req.map(q => SKM[q].n).join(' か ')}のとなり</span>` : ''}</span><span class="skc">${st === 'on' ? '<b class="good">習得</b>' : `${s.cost}pt`}</span></button>`;
     }).join('') + `</div></div>`;
   }).join('');
 }
@@ -13528,7 +13590,7 @@ function vSkills() {
   const free = spFree(), all = SKN.length - 1, got = Object.keys(G.sk || {}).length - 1;
   let h = `<div class="sec" data-sec="スキル盤"><h2>スキル盤<span class="aside">${got}/${all}節・残り <b class="price">${free}</b> ポイント</span></h2>`;
   if (!skOpen()) return h + `<p class="note">Lv${SK_OPEN_LV}になると、スキル盤が開く。</p></div>`;
-  h += `<p class="note" style="font-size:12.5px">真ん中から六つの道がのびている。習得した節のとなりから選べる。◆は鍵の節(探索のレアをひとつ差し出す)、⬢は遊び方が変わる要の節。</p>`;
+  h += `<p class="note" style="font-size:12.5px">真ん中から六つの道がのびている。習得した節のとなりから選べる。◆は鍵の節(探索のレアをひとつ差し出す)、⬢は遊び方が変わる要の節。「第○章」と出ている節は、その章になると取れる。</p>`;
   const view = UI.skView || 'board';   // v54q: スマホも盤から
   h += `<div class="chips"><button class="chip${view === 'board' ? ' on' : ''}" data-act="skview" data-v="board">盤で見る</button><button class="chip${view === 'list' ? ' on' : ''}" data-act="skview" data-v="list">道ごとに見る</button><button class="chip" data-act="skpts">ポイントの入り方</button>${view === 'board' && typeof isWide === 'function' && isWide() ? `<button class="chip" data-act="skbig">盤を広げる</button>` : ''}</div>`;
   const big = view === 'board' && UI.skBig && typeof isWide === 'function' && isWide();   // No.388: PC だけ、画面の全体を盤に使う
@@ -13552,8 +13614,11 @@ function skSheet(id) {
 function skBody(id) {
   const s = SKM[id];
   const st = skState(s), w = skWhy(s), b = SK_BR[s.br];
-  const keyLine = s.key ? `<div class="callout" style="margin-top:8px"><div style="min-width:0"><div class="t">鍵: ${G.found[s.key] !== undefined ? IT[s.key].name : '探索のレア'}</div><div class="sub">${(G.skKey || {})[s.id] ? 'もう差し出した(振り直しても鍵は開いたまま)' : `習得するとき、ひとつ差し出す(いま ${invCount(s.key)}個)。${AR[RARE[s.key].area].n}のぬしの奥で見つかる。`}</div></div>${ico(s.key, null, { size: 'sm', sil: G.found[s.key] === undefined })}</div>` : '';
-  const body = `<div class="lead"><span class="sknodebig${s.ks ? ' ks' : s.key ? ' key' : ''}" style="--c:${b.c}">${skIcon(s.id)}</span><div style="min-width:0"><div class="sub">${s.pair ? s.pair.map(k => SK_BR[k].n).join('と') + 'の合流' : b.n}${s.ks ? '・要の節' : ''}</div><h2>${s.n}</h2><div class="sub">${s.cost ? `${s.cost}ポイント` : ''}</div></div></div><p>${s.t}</p>${keyLine}` +
+  const kc = skKeyCh(s), kp = s.key ? skKeyPool(s) : [];
+  const keyLine = !s.key ? '' : kc ? `<div class="callout" style="margin-top:8px"><div style="min-width:0"><div class="t">鍵: 第${kc}章のレア ひとつ</div><div class="sub">${skKeyDone(s) ? 'もう差し出した(振り直しても鍵は開いたまま)' : `第${kc}章から先の行き先のレアなら、どれでもよい(ぬしの奥の封印の箱で見つかる)。${kp.length ? `いま持っている物: ${kp.length}種。習得すると${IT[kp[0]].name}を差し出す。` : 'いまは持っていない。'}`}</div></div>${kp.length && !skKeyDone(s) ? ico(kp[0], null, { size: 'sm' }) : ''}</div>`
+    : `<div class="callout" style="margin-top:8px"><div style="min-width:0"><div class="t">鍵: ${skKeyName(s)}</div><div class="sub">${skKeyDone(s) ? 'もう差し出した(振り直しても鍵は開いたまま)' : `習得するとき、ひとつ差し出す(いま ${invCount(s.key)}個)。${AR[RARE[s.key].area].n}のぬしの奥で見つかる。`}</div></div>${ico(s.key, null, { size: 'sm', sil: G.found[s.key] === undefined })}</div>`;
+  const chLine = s.ch > 1 && !skHas(s.id) ? `<p class="note" style="font-size:12px">${skChOk(s) ? `第${s.ch}章から取れる節。` : `<b>第${s.ch}章から</b>取れる(いまは第${(G.stage || 0) + 1}章)。`}</p>` : '';
+  const body = `<div class="lead"><span class="sknodebig${s.ks ? ' ks' : s.key ? ' key' : ''}" style="--c:${b.c}">${skIcon(s.id)}</span><div style="min-width:0"><div class="sub">${s.pair ? s.pair.map(k => SK_BR[k].n).join('と') + 'の合流' : b.n}${s.ks ? '・要の節' : ''}</div><h2>${s.n}</h2><div class="sub">${s.cost ? `${s.cost}ポイント` : ''}</div></div></div><p>${s.t}</p>${chLine}${keyLine}` +
     (s.req.length ? `<p class="note" style="font-size:12px">となり: ${s.req.map(q => `${SKM[q].n}${skHas(q) ? '(習得)' : ''}`).join('・')}</p>` : '') +
     (st === 'on' ? `<p class="good" style="font-weight:700">習得している</p>` : `<button class="btn pri big" data-act="sklearn" data-id="${s.id}"${w ? ' disabled' : ''}>${w || `習得する(残り ${spFree()} → ${spFree() - s.cost})`}</button>`);
   return body;
@@ -18077,10 +18142,10 @@ function hotSlider(c, owned) {
   const q = owned.includes(c.psq) ? c.psq : owned[0], m = c.pm || 1, n = sellQty(c, q), p = hotOdds(c, q, m);
   const chips = owned.length > 1 ? `<span class="ps-q">${owned.map(x => `<button class="chip${x === q ? ' on' : ''}" data-act="psq" data-q="${x}">${QUAL[x].n}</button>`).join('')}</span>` : qtag(q);
   return `<div class="pslide hot" data-kind="hot" data-q="${q}" data-n="${n}"><div class="ps-head"><span class="ps-k">特需の値付け</span>${chips}</div>` +
-    `<div class="ps-row"><span class="ps-end">相場</span><input type="range" class="pslider" min="100" max="${Math.round(HOT_MAX * 100)}" step="5" value="${Math.round(m * 100)}" aria-label="値段"><span class="ps-end">吹っかける</span></div>` +
+    `<div class="ps-row"><span class="ps-end">相場</span><input type="range" class="pslider" min="100" max="${Math.round(hotCapOf(c) * 100)}" step="5" value="${Math.round(Math.min(m, hotCapOf(c)) * 100)}" aria-label="値段"><span class="ps-end">吹っかける</span></div>` +
     `<div class="ps-read"><span class="ps-m">×${m.toFixed(2)}</span>${psOddsBar(p)}</div>` +
     `<button class="btn pri big ps-go" data-act="sellhot" data-q="${q}" data-focus><span>${n > 1 ? n + '個 ' : ''}この値で売る</span><b class="price">${fmt(hotPrice(c, q, m) * n)}G</b></button>` +
-    `<p class="ps-note">相場(×1.0)なら必ず売れる。上げるほど儲かるが、断られるとお客さんは帰ってしまう。</p></div>`;
+    `<p class="ps-note">${c.hotCap ? `<b>粘り腰</b>: お客さんはもう一度だけ聞いてくれる。×${hotCapOf(c).toFixed(2)}までの値で言い直そう。` : '相場(×1.0)なら必ず売れる。上げるほど儲かるが、断られるとお客さんは帰ってしまう。'}</p></div>`;
 }
 function buySlider(c) {
   const f = c.pf || 1, price = buyPrice(c, f), p = buyOdds(c, f);
@@ -18497,7 +18562,7 @@ function paperIns(id, sz) {
 function paperRow(id) {
   const st = paperState(id), it = IT[id], r = RC_BY_OUT[id];
   const tail = st === 'none' ? (paperSrcSt(PAPER[id]) <= G.stage ? paperSrcText(PAPER[id]) : `？？？(${STAGES[paperSrcSt(PAPER[id])].short}になったら)`)
-    : st === 'torn' ? (pk('paper') ? `影の品は${AR[RARE[PAPER[id].shade].area].n}にありそう(秘伝の勘)` : '破れて読めない材料がある。影の形の品を探そう') : hasInputs(r) ? '材料がそろっている' : '作れる(材料を集めよう)';
+    : st === 'torn' ? (pk('paper') ? `影の品は${AR[RARE[PAPER[id].shade].area].n}にありそう(手がかりの目)` : '破れて読めない材料がある。影の形の品を探そう') : hasInputs(r) ? '材料がそろっている' : '作れる(材料を集めよう)';
   return `<button class="ri paperrow ${st}" data-act="paper" data-id="${id}">${ico(id, G.found[id], { size: 'sm', sil: G.found[id] === undefined })}<span style="min-width:0"><span class="t" style="font-size:13.5px;font-weight:700">${st === 'none' ? '？？？' : it.name}</span><span class="sub" style="display:block;font-size:11.5px">${tail}</span></span>${st === 'none' ? '' : paperIns(id)}</button>`;
 }
 function vLab() {
@@ -18629,7 +18694,7 @@ function paperSheet(id, nav) {
     return tornX ? `<div class="pp-i torn">${ico(x, null, { size: 'sm', sil: true })}<span>（破れて読めない）</span></div>`
       : `<button class="pp-i" data-act="goto" data-id="${x}">${ico(x, null, { size: 'sm', sil: G.found[x] === undefined })}<span>${G.found[x] !== undefined ? IT[x].name : IT[x].name}${q > 1 ? ' ×' + q : ''}</span><span class="sub">所持 ${invCount(x)}</span></button>`;
   }).join('') + `</div></div>`;
-  if (st === 'torn') h += `<div class="callout"><div style="min-width:0"><div class="t">破れた所の形</div><div class="sub">この影と同じ形の品を手に入れると、紙の文字が読めるようになる。${pk('paper') ? `<b class="good">秘伝の勘: ${AR[RARE[p.shade].area].n}のぬしの奥で見つかりそうだ(${RARE_T[RARE[p.shade].t].n})。</b>` : '探索のレアの中に、同じ影がないか見比べてみよう。'}</div></div><button class="btn sm" data-act="gorares">探索のレアを見る</button></div>`;
+  if (st === 'torn') h += `<div class="callout"><div style="min-width:0"><div class="t">破れた所の形</div><div class="sub">この影と同じ形の品を手に入れると、紙の文字が読めるようになる。${pk('paper') ? `<b class="good">手がかりの目: ${AR[RARE[p.shade].area].n}のぬしの奥で見つかりそうだ(${RARE_T[RARE[p.shade].t].n})。</b>` : '探索のレアの中に、同じ影がないか見比べてみよう。'}</div></div><button class="btn sm" data-act="gorares">探索のレアを見る</button></div>`;
   else h += (inWork() ? `<button class="btn gold" data-act="gorec" data-id="${r.id}">工房で作る</button>` : `<p class="note" style="font-size:12px">読めた。${CRAFTS[r.craft].n}のレシピとして、夜の工房で作れる(初めての1つはミニゲームで)。</p>`);
   openSheet(h, { nav, cur: UI.sheetCur, crumb: ['秘伝のレシピ', it.name] });
 }
@@ -19081,7 +19146,7 @@ function itemGo(id) {
 function itemSheet(id, nav) {
   const it = IT[id], f = G.found[id];
   UI.sheetCur = { t: 'item', id };
-  if (f === undefined) { openSheet(`${xBtn}<div class="lead">${ico(id, null, { sil: true, size: 'lg' })}<div><div class="sub">${catName(it.cat)}</div><h2>？？？</h2></div></div><p class="note">${dexHint(it)}</p>${it.hidden ? `<div class="gochips"><span class="go-k">ここから</span><button class="gochip" data-act="paper" data-id="${id}">秘伝のレシピの紙</button></div>` : ''}${G.orders.some(o => o.item === id) ? itemWanted(id) : ''}${invCount(id) ? where(id) : ''}`, { nav, cur: UI.sheetCur, crumb: '？？？' }); return; }
+  if (f === undefined) { openSheet(`${xBtn}<div class="lead">${ico(id, null, { sil: true, size: 'lg' })}<div><div class="sub">${catName(it.cat)}</div><h2>？？？</h2></div></div><p class="note">${dexHint(it)}</p>${clueLine(it)}${it.hidden ? `<div class="gochips"><span class="go-k">ここから</span><button class="gochip" data-act="paper" data-id="${id}">秘伝のレシピの紙</button></div>` : ''}${G.orders.some(o => o.item === id) ? itemWanted(id) : ''}${invCount(id) ? where(id) : ''}`, { nav, cur: UI.sheetCur, crumb: '？？？' }); return; }
   let h = `${xBtn}<div class="lead">${ico(id, f, { size: 'lg' })}<div style="min-width:0"><div class="sub">${catName(it.cat)}${it.sub ? '・' + it.sub : ''}</div><h2>${it.name}</h2><div class="sub">${it.seal ? `中身の相場 平均 <span class="price">${fmt(it.v)}G</span>` : `相場 <span class="price">${fmt(it.v * mktMult(it))}G</span>${mkTag(it)}${noQual(id) ? '' : '・最高品質 ' + qtag(f)}`}</div></div></div>` +
     `<div class="itags">${gradeTag(id)}${tierTag(id)}${useChips(id)}</div><p>${it.desc}</p>` + ailCureLine(id) + itemWanted(id) + itemGo(id) + rareSec(id) + diveUseSec(id);
   const a = G.inv[id];
@@ -19112,6 +19177,17 @@ function rareSec(id) {
   if (!RARE[id]) return '';
   const a = AR[RARE[id].area], o = rareOdds(a.id, null).find(x => x.id === id);
   return `<div class="callout" style="margin-top:10px"><div style="min-width:0"><div class="t">${a.n}・${RARE_T[RARE[id].t].n}</div><div class="sub">ぬしの奥の封印された箱から、およそ${Math.round(o.p * 100)}%で出る${(G.clears || {})[a.id] ? `(攻略 ${G.clears[a.id]}回)` : ''}</div></div>${guildOpen() && areaOpen(a) && !G.dive ? `<button class="btn sm" data-act="gaim" data-area="${a.id}" data-v="${id}">狙って依頼</button>` : ''}</div>`;
+}
+// No.448 手がかりの目: 影の品の入手先をくわしく(行き先・朝市の店・釣り場)
+function clueLine(it) {
+  if (!pk('clue') || !it) return '';
+  const xs = [];
+  if (RARE[it.id]) { const a = AR[RARE[it.id].area]; xs.push(`${a.n}(第${a.st + 1}章)`); }
+  if (typeof FISH_BY !== 'undefined' && FISH_BY[it.id]) { const f = FISH_BY[it.id], sp = typeof SPOT !== 'undefined' && SPOT[f.spot]; if (sp) xs.push(`釣り場: ${sp.n}`); }
+  if (it.raw && !it.casOnly) { const m = MERCHANTS.find(x => x.k === MERCH_OF(it)); if (m) xs.push(`朝市: ${m.n}`); }
+  const ar = AREAS.filter(a => a.main.includes(it.id) || (a.bonus || []).includes(it.id)).map(a => a.n);
+  if (ar.length) xs.push(`探索: ${ar.slice(0, 3).join('・')}${ar.length > 3 ? ' ほか' : ''}`);
+  return xs.length ? `<p class="note clue" style="font-size:12.5px">手がかり: ${xs.join(' / ')}(手がかりの目)</p>` : '';
 }
 function dexHint(it) {
   if (RARE[it.id]) { const r = RARE[it.id], a = AR[r.area]; return `${areaOpen(a) ? a.n : 'まだ行けない場所'}の最奥、ぬしの奥の「封印された箱」から出るらしい(${RARE_T[r.t].n})。${r.t === 'c' ? '旅人が持ちこむ謎の品を鑑定すると出ることもある。' : ''}`; }
@@ -19267,11 +19343,12 @@ function showGaugeResult(res, why) {
   const g = UI.gauge; if (!g) return;
   const r = g.r, foot = $('#gfoot'); if (!foot || !res) { closeGauge(); return; }
   const lbl = res.fail ? '失敗…' : res.plain ? '完成!' : QUAL[res.q].n + (res.q === 3 ? '!!' : res.q >= 1 ? '!' : '');
-  const again = !UI.com && hasInputs(r) && workOk(craftTime(r));
-  const failMsg = res.fail && UI.com ? `<div>やり直しはできない。普通の品で渡し、手間賃は半分。</div>` : res.fail ? (res.lost ? `<div class="bad">素材がだめになってしまった…</div><div>${IT[res.id].name}${res.first ? ' <span class="qtag q3">新発見</span>' : ''}</div>` : `<div>体力-1。素材は無事だ。もう一度挑もう。</div>`) : '';
+  const retry = res.fail && res.retry > 0;   // No.448 やり直し
+  const again = !retry && !UI.com && hasInputs(r) && workOk(craftTime(r));
+  const failMsg = res.fail && res.retry > 0 ? `<div>${UI.com ? 'お客さんの素材は無事だ。' : res.grit ? '体力は減らない。素材は無事だ。' : '体力-1。素材は無事だ。'}その場でもう一度だけ挑める(やり直し・今日あと${res.retry}回)。</div>` : res.fail && UI.com ? `<div>${pk('retry') ? 'もうやり直せない。' : 'やり直しはできない。'}普通の品で渡し、手間賃は半分。</div>` : res.fail ? (res.lost ? `<div class="bad">素材がだめになってしまった…</div><div>${IT[res.id].name}${res.first ? ' <span class="qtag q3">新発見</span>' : ''}</div>` : `<div>${res.again ? 'やり直しも失敗。体力は減らない。' : res.grit ? '体力は減らない。' : '体力-1。'}素材は無事だ。もう一度挑もう。</div>`) : '';
   const whyL = res.fail && why ? `<div class="sub">${why}</div>` : '';
   foot.innerHTML = `<div class="gres"><div class="pop">${ico(res.id, res.fail ? null : res.q, { size: 'xl', sil: res.fail && !res.lost })}</div>${res.crit ? '<div class="gcrit">会心!</div>' : ''}<div class="qbig ${res.fail ? 'fail' : 'q' + res.q}">${lbl}</div>${whyL}${failMsg}${res.fail ? '' : `<div>${IT[res.id].name}${res.n > 1 ? ' ×' + res.n : ''}${res.first ? ' <span class="qtag q3">新発見</span>' : ''}</div>${res.inherit ? '<div class="okc" style="font-size:12.5px">材料の品質を引き継いだ</div>' : ''}`}${res.fail ? '' : `<div class="gval">1個 約<span class="price">${fmt(Math.round(fairPrice(IT[res.id], res.q)))}G</span>${res.q ? `(普通の${QUAL[res.q].mult}倍)` : res.plain ? '(素材なので品質はない)' : ''}${hotNow(res.id) || (G.hot && G.hot.id === res.id && G.hot.day === G.day + 1) ? '・明日は特需で4割高' : ''}</div>`}${res.refill ? '<div class="grefill">集中!体力+1</div>' : ''}<div class="sub">残りの体力 ${G.work}</div>` +
-    `<div class="btns" style="justify-content:center;margin-top:6px">${again ? `<button class="btn pri" data-act="gagain" data-focus>もう一度作る</button>` : ''}<button class="btn" data-act="gclose"${again ? '' : ' data-focus'}>閉じる</button></div></div>`;
+    `<div class="btns" style="justify-content:center;margin-top:6px">${retry ? `<button class="btn pri" data-act="gretry" data-focus>やり直す</button>` : ''}${again ? `<button class="btn pri" data-act="gagain" data-focus>もう一度作る</button>` : ''}<button class="btn" data-act="gclose"${again || retry ? '' : ' data-focus'}>${retry && UI.com ? 'やり直さずに渡す' : '閉じる'}</button></div></div>`;
   g.doneAt = performance.now();
   setTimeout(() => { const f = foot.querySelector('[data-focus]'); if (f && document.body.contains(f)) f.focus({ preventScroll: true }); }, 450);
   flushFX();
@@ -19279,7 +19356,9 @@ function showGaugeResult(res, why) {
 }
 function closeGauge() {
   const g = UI.gauge; if (g) cancelAnimationFrame(g.raf);
+  if (UI.com && UI.com.retryPend && !UI.com.com) { UI.com.retryPend = false; comMake(UI.com, 'fail', false); }   // No.448 やり直さずに閉じた=失敗で渡す
   UI.com = null;   // No.397 持ち込み依頼
+  UI.retryGo = false;
 
   UI.gauge = null;
   const v = $('#gveil'); if (v) v.remove();
@@ -19517,6 +19596,7 @@ function act0(a, d) {
       const res = sellHot(c, +d.q, c.pm || 1); if (!res) break;
       UI.scrollAdv = true; UI.typeOnce = true;
       if (res.kind === 'walked') { c.say = custSay(c, 'sour', NEG_LINES.sour); sfx('fail'); autoNext(c); break; }
+      if (res.kind === 'again') { c.say = pick(['うーん、その値はちょっとねえ……。', 'さすがに高すぎるよ。もう少しなんとかならない?']); sfx('hit'); break; }   // No.448 粘り腰
       c.say = res.bold ? custSay(c, 'good', NEG_LINES.bold) : custSay(c, 'thanks', LINES.thanks);
       if (res.chain) c.say = pick(CHAIN_LINES).replace('{item}', IT[c.want].name);
       sfx('coin'); sceneCoin('+' + fmt(res.price) + 'G'); flyCoins(1); if (res.bold) setTimeout(() => sfx('good'), 200);
@@ -19652,6 +19732,7 @@ function act0(a, d) {
     case 'mgbtn': if (UI.gauge && UI.gauge.mg === 'mg2') { mg2Begin(UI.gauge); return; } if (UI.gauge && UI.gauge.mg && !(UI.gauge.lastPD && performance.now() - UI.gauge.lastPD < 700)) { mgDown(); if (UI.gauge && UI.gauge.mg === 'pour') mgUp(); } return;
     case 'mgpick': if (UI.gauge && UI.gauge.mg === 'shadow') MGK.shadow.pick(UI.gauge, +d.i, mgNow()); return;
     case 'craftmode': G.craftEasy = !G.craftEasy; sfx('tap'); break;
+    case 'gretry': { const r = UI.gauge && UI.gauge.r; if (!r || !retryUse()) return; if (UI.com) UI.com.retryPend = false; const g0 = UI.gauge; cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; UI.retryGo = true; startCraftGame(UI.com ? UI.com.rid : r.id); render(); return; }   // No.448 やり直し
     case 'gagain': { const r = UI.gauge && UI.gauge.r; const g0 = UI.gauge; if (g0) cancelAnimationFrame(g0.raf); const v = $('#gveil'); if (v) v.remove(); UI.gauge = null; if (r) startCraftGame(r.id); render(); return; }
     case 'gclose': closeGauge(); gozScene(); return;
     case 'lxpback': { const back = UI.gauge && UI.gauge.lxFrom; closeGauge(); if (back === 'desk') render(); else roomOpen(); return; }   // No.431 汚れた品を磨いた後(No.434: 帳場から来たら帳場へ)
@@ -19700,7 +19781,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   UI.lastBtn = b;
   try {
-    if (UI.gauge && UI.gauge.doneAt && performance.now() - UI.gauge.doneAt < 350 && (b.dataset.act === 'gagain' || b.dataset.act === 'gclose')) return;
+    if (UI.gauge && UI.gauge.doneAt && performance.now() - UI.gauge.doneAt < 350 && (b.dataset.act === 'gagain' || b.dataset.act === 'gretry' || b.dataset.act === 'gclose')) return;
     act(b.dataset.act, b.dataset);
   } catch (err) { console.error(err); try { render(); } catch (e2) { /* ignore */ } toast('<div>うまく処理できなかった。もう一度試してください。</div>'); }
 });
@@ -19979,7 +20060,7 @@ function pubToday() {
 // 皿ごとに少しずつ値段と回復が違う(名前から決まる・毎回同じ)。今日のおすすめは2割引き
 const pubVar = (x, k) => { let h = 2166136261; for (const ch of x.id + k) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return 0.85 + (h % 1000) / 1000 * 0.35; };
 const pubPrice = x => Math.max(5, Math.round(dinnerCost() * PUB_TIER[x.tier][0] * pubVar(x, 'p') * (pubRecIds().includes(x.id) ? 0.8 : 1) / 5) * 5);
-const pubHeal = x => Math.max(x.k === 'drink' && PUB_TIER[x.tier][1] === 0 ? 0 : 1, Math.round(dinnerHeal() * PUB_TIER[x.tier][1] * pubVar(x, 'h')));
+const pubHeal = x => Math.max(x.k === 'drink' && PUB_TIER[x.tier][1] === 0 ? 0 : 1, Math.round(dinnerHeal() * PUB_TIER[x.tier][1] * pubVar(x, 'h') * (1 + pk('pubheal'))));   // No.448 なじみの舌: 1.5倍
 // 品書き: 今の章で出せる料理は全部。飲み物は少し回復する物だけ(回復しない飲み物は外した・作者 10-29)
 function pubMenuNow() { const ok = x => x.st <= G.stage; return { food: PUB_MENU.filter(x => x.k === 'food' && ok(x)), drink: PUB_MENU.filter(x => x.tier === 'D' && ok(x)) }; }
 // 種類(品書きの見出し)
@@ -21800,9 +21881,10 @@ function jobEnd(g, hit) {
 function craftResolve(g, hit, pos, top) {
   if (PRACTICE) return practiceResult(g, hit);
   if (UI.com) return comResolve(g, hit, pos, top);   // No.397 持ち込み依頼
-  // v36: 一度の余裕 — a miss becomes a success once (or twice) a night
-  if (hit === 'fail' && G.tut < 0 && graceUse()) { hit = 'ok'; g.why = '余裕で持ち直した(一度の余裕)'; }
-  const res = hit === 'fail' ? failCraft(g.r) : doCraft(g.r, rollQuality(g.r, hit === 'crit', false), false, hit === 'crit');
+  // No.448 やり直し(前の一度の余裕・三度の余裕): 失敗しても素材は無事・その場でもう一度(1日3回)。やり直しの回の失敗は体力を取らない
+  const again = !!UI.retryGo; UI.retryGo = false;
+  const res = hit === 'fail' ? failCraft(g.r, again) : doCraft(g.r, rollQuality(g.r, hit === 'crit', false), false, hit === 'crit');
+  if (res && res.fail && G.tut < 0 && !again) res.retry = retryLeft();
   if (res && !g.why) g.why = res.grit ? '踏ん張った。体力は減らない(踏ん張り)' : res.twin ? `会心で、同じ品がもう${res.twin}つできた(会心の二つ取り)` : res.gasp ? '最後のひと踏ん張りで作りきった' : g.why;   // No.351
   const q = res && !res.fail ? res.q : -1;
   if (g.mg !== 'mg2') gaugeBurst(hit, pos, noQual(g.r.out), top); // mg2 has its own 判子 and sparks
@@ -21816,7 +21898,14 @@ function craftResolve(g, hit, pos, top) {
 }
 // No.397 持ち込み依頼: 客の素材で作る。倉庫と体力は動かさない。失敗はやり直しなし
 function comResolve(g, hit, pos, top) {
-  const c = UI.com, m = comMake(c, hit, false);
+  const c = UI.com, again = !!UI.retryGo;
+  UI.retryGo = false;
+  if (hit === 'fail' && !again && retryLeft() > 0) {   // No.448 やり直し: 持ち込み依頼も、失敗をその場でもう一度(作ったことにしない)
+    if (g.mg !== 'mg2') gaugeBurst(hit, pos, noQual(g.r.out), top); sfx(g.mg === 'beat' ? 'anvil' : 'craft_' + g.r.craft); setTimeout(() => sfx('fail'), 160);
+    c.say = pick(['……あ。', 'うまくいかなかったか……。']); c.retryPend = true;
+    showGaugeResult({ id: g.r.out, q: 0, n: 0, fail: true, retry: retryLeft(), plain: noQual(g.r.out) }, ''); save(); return;
+  }
+  const m = comMake(c, hit, false);
   const res = m ? { id: g.r.out, q: m.q, n: comN(c), fail: m.fail, crit: m.crit, plain: noQual(g.r.out) } : null;
   if (g.mg !== 'mg2') gaugeBurst(hit, pos, noQual(g.r.out), top);
   if (hit === 'crit') sfx('crit'); else sfx(g.mg === 'beat' ? 'anvil' : 'craft_' + g.r.craft);
@@ -22849,7 +22938,7 @@ function helpScreen() {
     adv: { t: 'ギルドのタブです。冒険者に武具と道具袋を持たせて送り出します。分かれ道とぬしの前では一息ついて、進むか休むか引き返すかを決めます。最後まで行くと封印された箱が手に入りますよ。', k: 'adv' },
     inv: { t: '倉庫です。持ち物と図鑑を切り替えられます。品をタップすると、レア度と使い道、どこで使えるかが分かります。', k: 'collect' },
     town: { t: '街の広場です。建物に品を納品すると建物が建って、村が育ちます。建った施設では、品物を売るほか、頼みごとや治療など、施設ごとにできることがあります。灯り亭の夕食では体力が戻って、噂も聞けます。', k: 'town' },
-    owner: { t: '店主の画面です。肩書とスキル盤、工房の設備があります。スキル盤では五つの道(職人・商い・目利き・冒険・体)の節を習得できます。ポイントはレベル・肩書・探索のレア・常連さんの物語などで増えます。', k: 'skill' },
+    owner: { t: '店主の画面です。肩書とスキル盤、工房の設備があります。スキル盤では六つの道(体力・工房・探索・遊戯・コレクター・店舗経営)の節を習得できます。ポイントはレベル・肩書・探索のレア・常連さんの物語などで増えます。', k: 'skill' },
   }[v] || null;
 }
 const bldTotal = () => BUILDINGS.filter(b => b.st === G.stage && !G.built[b.id]).reduce((t, b) => t + b.needs.reduce((u, [id]) => u + ((G.deliv[b.id] || {})[id] || 0), 0), 0) + Object.keys(G.built).length * 1000;
@@ -22936,7 +23025,7 @@ const DICT = [
   { k: 'quality', n: '品質と熟練', t: ['品質は 普通・良品・上質・傑作 の4つ。良い品ほど高く売れる。良品以上を求める注文もある。', '品質はくじ引きで、スキル・工房の設備・熟練で良い品が出やすくなる。インゴットなどの素材には品質がなく、完成品を材料にすると、その品質が引き継がれる。', '熟練:同じレシピを作るほど上がる(3・10・25・50回で★が増える)。レシピを開くと見られる。'] },
   { k: 'stamina', n: '体力と食事・灯り亭', t: ['工房の作業で体力が減り、毎晩工房に入ると満タンに戻る。はじめは8で、店の増築・村長の増築許可・スキル(体の道)で増える。', '作った料理や薬を食べると回復する(料理と薬を合わせて1日1回まで。スキル「もう一皿」で増える)。', '灯り亭の夕食は別枠で1晩に1回(お金がかかる)。体力が戻り、流行の噂も聞ける。品書きから好きな一皿を選べて、皿ごとに値段と回復がちがう。今日のおすすめは2割引きで、たまに「今夜は出来がいい」と体力がたっぷり戻る。冒険者ギルドができると、ほかの客も座るようになり、品書きの皿を隣の人に御馳走できる。バイトもできる。'] },
   { k: 'appraise', n: '鑑定', t: ['封印された箱や謎の品は、夜の工房の「鑑定」で開ける。箱を開けると中身の影が一瞬だけ映るので、覚えた形の品を選ぶ(影合わせ)。外すと作業1を使い、箱はそのまま残る。2秒以内に当てると会心。', '壊れた武具は、工房の鍛冶で直せる(壊れた武具+インゴット)。街の鍛冶通りでも少し高く引き取ってもらえる。'] },
-  { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 職人・商い・目利き・冒険・体 の五つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す、⬢要の節は遊び方が変わる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
+  { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 体力・工房・冒険者探索・遊戯・コレクター・店舗経営 の六つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す(「第○章のレア」はその章から先の行き先のレアならどれでもよい)、⬢要の節は遊び方が変わる。「第○章」と出ている節は、その章になると取れる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
   { k: 'upgrade', n: '工房の設備と店の増築', t: ['工房の設備(店主の画面):鍛冶・錬金・調理・筆写の道具をお金で良くする。判定が広がり、良い品が出やすくなる。', '店の増築(街の「わが店」):作業力が増え、朝市の入荷(1段ごとに1割)とお客さんも増える。章が進むと、次の増築ができる。'] },
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒すと、次の章へ進む。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
   { k: 'fac', n: '施設で売る', t: ['建った鍛冶通り・診療所・宿屋・教会・冒険者ギルドでは、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。札は「売る・頼み事」の1つで、頼み事があれば上に出る。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '冒険者ギルド・診療所・宿屋は、頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
@@ -23285,6 +23374,7 @@ function diveReportBody(rep) {
   for (const p of rep.hurt || []) notes.push(`<b>${p.n}</b>は${p.days}日療養する(薬や料理で手当てすると早く治る)`);
   // No.415: 帰った時のデバフ(作者「毎回1行」)。治すまで探索に出られない
   for (const x of rep.ail || []) { const A = AIL[x.ail]; if (A) notes.push(`<span class="dvail"><b>${x.n}</b>は<b class="bad">${A.n}${A.hv ? '(重)' : ''}</b>にかかった(治すまで探索に出られない・${A.fac.map(f => AIL_FAC_N[f]).join('か')}で治す${ailItems(x.ail).length ? '・治せる品もある' : ''})</span>`); }
+  for (const n of rep.wary || []) notes.push(`<span class="dvwary"><b>${n}</b>はデバフを免れた(用心深さ)</span>`);   // No.448
   for (const b of rep.broke || []) notes.push(`<b>${b.who}</b>の${IT[b.id].name}が壊れた${b.br ? '(壊れた品は倉庫へ。インゴットで修理できる)' : ''}`);
   if (rep.party && rep.party.length) h += `<div class="sub" style="margin-top:10px">パーティー</div><div class="pmems">${rep.party.map(m => `<span class="pmem sm">${advFace(m)}<b>${m.n}</b></span>`).join('')}</div>` + (notes.length ? `<div class="effs">${notes.map(t => `<div class="eff"><span>${t}</span></div>`).join('')}</div>` : '');
   const ef = effLines(rep);
@@ -24518,15 +24608,15 @@ const TUT = [
   // No.408: PC(盤を広げられる幅)は、ここは説明だけ。次の手順で「盤を広げる」→「朝の体操」→習得
   { day: 1, at: 'work', any: true, sel: () => UI.sheet ? '#veil [data-act=sklearn]' : UI.tab !== 'owner' ? tabSel('owner') : tutBig() ? '.sec[data-sec=スキル盤] h2' : '[data-act=sknode][data-id=b1]',
     next: () => tutBig() && !UI.sheet && UI.tab === 'owner' ? 'なるほど' : '',
-    text: () => UI.sheet ? '「習得」を押しましょう。' : tutBig() ? 'これがスキル盤です。真ん中から六つの道がのびていて、習得した節のとなりから選べます。' : 'これがスキル盤です。真ん中から六つの道がのびていて、習得した節のとなりから選べます。まずは「体の道」の「朝の体操」をタップしましょう。',
+    text: () => UI.sheet ? '「習得」を押しましょう。' : tutBig() ? 'これがスキル盤です。真ん中から六つの道がのびていて、習得した節のとなりから選べます。' : 'これがスキル盤です。真ん中から六つの道がのびていて、習得した節のとなりから選べます。まずは「体力の道」の「朝の体操」をタップしましょう。',
     skip: () => !skOpen() || (spFree() < 1 && !skHas('b1')), done: () => skHas('b1') },
   { day: 1, at: 'work', any: true, skip: () => !tutBig() || !skOpen() || skHas('b1') || spFree() < 1, done: () => skHas('b1'),
     sel: () => UI.sheet ? '#veil [data-act=sklearn]' : UI.tab !== 'owner' ? tabSel('owner') : !UI.skBig ? '[data-act=skbig]' : UI.skInfo === 'b1' ? '.skbig-info [data-act=sklearn]' : '.skbig-ov [data-act=sknode][data-id=b1]',
-    text: () => UI.sheet || (UI.skBig && UI.skInfo === 'b1') ? '「習得する」を押しましょう。' : !UI.skBig ? '「盤を広げる」を押すと、画面いっぱいに盤が見られます。' : '「体の道」の「朝の体操」を押しましょう。説明が左に出ます。' },
+    text: () => UI.sheet || (UI.skBig && UI.skInfo === 'b1') ? '「習得する」を押しましょう。' : !UI.skBig ? '「盤を広げる」を押すと、画面いっぱいに盤が見られます。' : '「体力の道」の「朝の体操」を押しましょう。説明が左に出ます。' },
   { day: 1, at: 'work', any: true, sel: () => UI.tab === 'owner' ? '[data-act=skpts]' : '#daytag', next: 'なるほど', ex: 'smile', skip: () => !skHas('b1'),
     text: '体力の最大が2増えました! スキルポイントは、レベルが上がる・肩書が変わる・探索で珍しい物を初めて見つける・常連さんの物語を見届ける、などで入ります。くわしくは「ポイントの入り方」で見られますよ。' },
   { day: 1, at: 'work', any: true, sel: () => UI.tab === 'owner' ? '.sec[data-sec=スキル盤] h2' : '#daytag', next: 'わかった', ex: 'smile', skip: () => !skHas('b1'),
-    text: 'ほかにも、ミニゲームの「工房の道」、売り値や常連さんの「店舗経営の道」、探索の「冒険者探索の道」、「釣りの道」、「カジノ・闘技場の道」があります。どれを伸ばすかは、お好みでどうぞ。' },
+    text: 'ほかにも、ミニゲームの「工房の道」、売り値や常連さんの「店舗経営の道」、探索の「冒険者探索の道」、釣りやクラブの「遊戯の道」、贅沢品や図鑑の影の「コレクターの道」があります。強い節は、章が進むと取れるようになります。どれを伸ばすかは、お好みでどうぞ。' },
   { day: 1, at: 'work', sel: '#fab .btn', text: '今夜はここまでにしましょう。ほかにすることがなければ、いちばん下のボタンで眠れば、翌朝です。', ex: 'smile',
     done: () => G.day >= 2 },
   { day: 2, at: 'market', sel: () => UI.sheet ? '#veil [data-act=regpay]' : (matchMedia('(min-width: 960px)').matches ? '#side' : '#panel') + ' [data-act=deliver]',
@@ -29933,7 +30023,7 @@ function facSellBody(f) {
   const grp = (h, a) => { a = one(a); return a.length ? `<div class="sub" style="margin-top:8px">${h}</div><div class="facrows">${a.map(rowOne).join('')}</div>` : ''; };
   const w = fcWant(f.id), wit = w && IT[w.id], wn = wit ? fcWantCan(f, wit) : 0, wsell = Math.min(wn, w ? w.left : 0);
   const wbtn = !wit ? '' : w.left <= 0 ? '' : wsell > 0 ? `<span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="1">売る</button>${wsell > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="${wsell}">${wsell}個売る</button>` : ''}</span>` : `<span class="sub">${invCount(wit.id) > 0 ? '買った品は対象外' : '持っていない'}</span>`;
-  const want = wit ? `<div class="fc-want">${ico(wit.id, null, { size: 'sm', sil: G.found[wit.id] === undefined, cnt: invCount(wit.id) || undefined })}<div style="min-width:0;flex:1"><div class="t">今日の${esc(f.who)}のお目当て: <b>${wit.name}</b></div><div class="sub"><b class="fc-eye">お目当て ×${FAC_EYE}</b>・自分で作った物なら出来は問わない・${w.left > 0 ? '1日1個だけ' : '今日はもう買い取った'}${resvNote(wit.id)}</div></div>${wbtn}</div>` : '';
+  const want = wit ? `<div class="fc-want">${ico(wit.id, null, { size: 'sm', sil: G.found[wit.id] === undefined, cnt: invCount(wit.id) || undefined })}<div style="min-width:0;flex:1"><div class="t">今日の${esc(f.who)}のお目当て: <b>${wit.name}</b></div><div class="sub"><b class="fc-eye">お目当て ×${FAC_EYE}</b>・自分で作った物なら出来は問わない・${w.left > 0 ? (pk('favx') ? `今日はあと${w.left}個(お得意さま)` : '1日1個だけ') : '今日はもう買い取った'}${resvNote(wit.id)}</div></div>${wbtn}</div>` : '';
   return want + (goods.length ? grp(`得意な品(${f.fav}・相場どおり)`, fav) + grp('壊れた武具', broken) + grp('そのほかの品(相場の9割)', rest) + grp('素材(基準値の6割)', raw)
     : `<p class="note">いま${f.n}に売れる物を持っていない。${f.fav}などを作って持ってこよう。</p>`);
 }
@@ -31511,7 +31601,7 @@ function casEnter() {
   const c = casSt();
   if (c.lastNight !== G.day) {
     c.lastNight = G.day; c.nights++;
-    if (pk('tip')) { const t = ((G.stage || 0) + 1) * 5; c.coins += t; setTimeout(() => toast(`<div>ロザ「今夜の心づけだよ」コイン +${t}枚(夜の顔役)</div>`), 700); }   // No.351 夜の顔役
+    if (pk('tip')) { const t = ((G.stage || 0) + 1) * 50; c.coins += t; setTimeout(() => toast(`<div>ロザ「今夜の心づけだよ」コイン +${t}枚(夜の顔役)</div>`), 700); }   // No.351 夜の顔役
   }
   const el = document.createElement('div'); el.id = 'casscene'; el.className = 'ar-scene cas-scene';
   el.innerHTML = `<div class="ar-bg cas-bg" id="casbg" style="background-image:url(${IMG_BASE}bg_club_in.webp)"></div><div class="ar-vig"></div>` +
@@ -32658,7 +32748,7 @@ function rcCardView() {
   const tabs = [0, 1, 2].map(i => { const p = rcPlan(i); return `<button class="rc-rtab${i === ri ? ' on' : ''}${s.res[i] ? ' done' : ''}" data-act="rcri" data-v="${i}"><b>${i === 2 ? 'メイン' : `第${i + 1}R`}</b><small>${RC_DIST[p.d].n}${s.res[i] ? '・済' : ''}</small></button>`; }).join('');
   const sel = DRC.sel, ty = DRC.ty, T = RC_TY[ty], mine = rcMineSet(tix);
   const rows = pl.run.map(x => {
-    const dr = RC_DR[x.i], c = RC_COND[x.padd + 2], on = sel.includes(x.i);
+    const dr = RC_DR[x.i], c = RC_COND[(pk('rceye') ? x.cond : x.padd) + 2], on = sel.includes(x.i);
     const fit = dr.d === pl.d ? '<span class="rc-fit up">得意</span>' : (dr.d !== 'm' && pl.d !== 'm') ? '<span class="rc-fit dn">苦手</span>' : '<span class="rc-fit">ふつう</span>';
     const place = done ? done.o.indexOf(x.i) + 1 : 0;
     const ordB = on && T.ord && !DRC.box ? `<em class="rc-ordb">${sel.indexOf(x.i) + 1}着</em>` : '', mk = mine.has(x.i) ? '<em class="rc-mine">券</em>' : '';
@@ -32696,7 +32786,7 @@ function rcResultView() {
   const tl = tix.map(t => { const p = rcPay(t, res.o); return `<span class="rc-tk${p ? ' hit' : ' miss'}">${rcTkName(t)} ${fmt(rcCost(t))}枚 → ${p ? `<b>+${fmt(p)}枚</b>` : 'はずれ'}</span>`; }).join('');
   const next = s.res.findIndex(x => !x);
   return `<div class="rc-card rc-res"><div class="rc-head"><b>${pl.name}・結果</b><small>${RC_DIST[pl.d].n} ${RC_DIST[pl.d].m}</small></div>` +
-    (tix.length ? `<div class="rc-sum${got ? ' hit' : ''}"><b>${got ? `払い戻し +${fmt(got)}枚` : '券は、紙くずになった'}</b><small>賭けた ${fmt(bet)}枚</small></div><div class="rc-tks">${tl}</div>` : '') +
+    (tix.length ? `<div class="rc-sum${got ? ' hit' : ''}"><b>${got ? `払い戻し +${fmt(got)}枚` : '券は、紙くずになった'}</b><small>賭けた ${fmt(bet)}枚${res.ins ? `・外れ券の保険 +${fmt(res.ins)}枚` : ''}</small></div><div class="rc-tks">${tl}</div>` : '') +
     `<div class="rc-rows">${rows}</div><div class="ar-acts">${next >= 0 ? `<button class="ar-go hot" data-act="rcri" data-v="${next}">${next === 2 ? 'メインレースへ' : '次のレースへ'}</button>` : `<button class="ar-go" data-act="rcback">今夜はおしまい</button>`}</div></div>`;
 }
 
@@ -32709,6 +32799,7 @@ function rcStart() {
   const s = rcSt(), ri = DRC.ri, pl = rcPlan(ri), res = rcResult(ri);
   const tix = s.tix[ri], got = tix.reduce((a, t) => a + rcPay(t, res.o), 0), mine = rcMineSet(tix);
   s.res[ri] = res; s.pend += got;   // 結果は先に保存(閉じても払い戻しは残る)
+  if (pk('rcins') && s.insDay !== G.day) { const miss = tix.filter(t => !rcPay(t, res.o)).reduce((a, t) => a + rcCost(t), 0), back = Math.floor(miss / 2); if (back > 0) { s.insDay = G.day; res.ins = back; s.pend += back; } }   // No.448 外れ券の保険: 一晩1回、外れた券の半分
   const bet = tix.reduce((a, t) => a + rcCost(t), 0); s.bet = (s.bet || 0) + bet; s.back = (s.back || 0) + got; if (got) s.hits = (s.hits || 0) + 1; if (got > (s.best || 0)) s.best = got;
   if (typeof achInc === 'function') {   // No.376 実績: 券の種類・竜ごとの単勝・配当の最高倍率・写真判定・人気薄
     const photo = res.g[1] - res.g[0] < 0.25, pop = [...pl.run].sort((a, b) => b.pub - a.pub).map(x => x.i);
@@ -35385,7 +35476,7 @@ function auTonight() {
 function lxNext() {
   const L = lxState(), cats = Object.keys(LX_CAT);
   if (!L.next || L.next.day !== G.day + 1) { const pop = cats[Math.floor(Math.random() * cats.length)], o = cats.filter(c => c !== pop);
-    L.next = { day: G.day + 1, pop, say: Math.random() < 0.6 ? pop : o[Math.floor(Math.random() * o.length)] }; }
+    L.next = { day: G.day + 1, pop, say: Math.random() < (pk('rumor') ? 0.9 : 0.6) ? pop : o[Math.floor(Math.random() * o.length)] }; }
   return L.next;
 }
 function lxRumorLine() {
@@ -35444,7 +35535,7 @@ function auLotCard(L, i) {
   return `<button class="au-lot${L.state !== 'wait' ? ' done' : ''}" data-act="aupick" data-v="${i}"${L.state !== 'wait' ? ' disabled' : ''}>` +
     `<span class="au-lotno">${i + 1}</span><span class="au-lotpic"><img src="${lxPic(it.id)}" alt=""></span>` +
     `<span class="au-lotin"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b>` +
-    `<span class="au-cert${L.cert ? '' : ' no'}">${L.cert ? '鑑定書つき' : '鑑定書なし'}</span>` +
+    `<span class="au-cert${L.cert ? '' : ' no'}">${L.cert ? '鑑定書つき' : '鑑定書なし' + lxEyeTag(L, G.day)}</span>` +
     `<span class="au-start">始め値 <b>${fmt(L.start)}G</b></span>${lxOwned(it.id).length ? '<span class="au-have">持っている</span>' : ''}${st}</span></button>`;
 }
 function auCatalog() {
@@ -35506,7 +35597,7 @@ function auView() {
   const mine = A.high === 'me';
   S.innerHTML = auPop() +
     `<div class="au-podium"><img class="au-dom" src="${chURL('dominic', A.count ? 'normal' : 'smile')}" alt="ドミニク">` +
-    `<div class="au-item"><div class="au-glow"></div><img src="${lxPic(it.id)}" alt="${esc(it.n)}"><div class="au-plate"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b><span class="au-cert${A.L.cert ? '' : ' no'}">${A.L.cert ? '鑑定書つき' : '鑑定書なし'}</span></div></div>` +
+    `<div class="au-item"><div class="au-glow"></div><img src="${lxPic(it.id)}" alt="${esc(it.n)}"><div class="au-plate"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b><span class="au-cert${A.L.cert ? '' : ' no'}">${A.L.cert ? '鑑定書つき' : '鑑定書なし' + lxEyeTag(A.L, G.day)}</span></div></div>` +
     `<div class="au-board"><small>いまの値</small><b id="auprice">${fmt(A.price)}G</b><span class="au-who">${A.high === 'me' ? 'あなた(18番)' : A.high ? `${A.high.no}番 ${esc(A.high.n)}` : '始め値'}</span>` +
     `<div class="au-count">ありませんか……<span>${[1, 2, 3].map(k => `<i class="${k <= A.count ? 'on' : ''}"></i>`).join('')}</span></div></div></div>` +
     `<div class="au-pads">${A.bid.map(pad).join('')}<div class="au-pad me${mine ? ' up' : ''}"><span class="au-padno">18</span><small>あなた</small></div></div>`;
@@ -35726,7 +35817,7 @@ function grView() {
   const cells = cat === 'dirty' ? ((L.dirty || []).map((x, i) => `<button class="gr-cell" data-act="grdirty" data-v="${i}"><img src="${lxPic('lx_dirty_' + x.cat)}" alt=""><span>${LX_DIRTY[x.cat]}</span><i class="gr-fk ap">磨く</i></button>`).join('') || '<p class="gr-none">汚れた品はない。探索で見つかることがある</p>') : (cat === 'fake' || cat === 'unap' ? mine(cat === 'fake' ? lxFake : lxUnap).map(([o, i]) => { const x = LX[o.id];
       return `<button class="gr-cell" data-act="grsel" data-v="i${i}"><img src="${lxPic(x.id)}" alt=""><span>${esc(x.n)}</span>${cat === 'fake' ? '<i class="gr-fk">贋作</i>' : '<i class="gr-fk ap">？</i>'}</button>`; })
     : Object.values(LX).filter(x => x.cat === cat).map(x => { const have = lxGot(x.id), n = lxHave(x.id);
-      return `<button class="gr-cell${have ? '' : ' unk'}" data-act="grsel" data-v="${x.id}"${have ? '' : ' disabled'}><img src="${lxPic(x.id)}" alt=""><span>${have ? esc(x.n) : '？？？'}</span>${have ? (n ? `<i class="gr-fk own">手元${n > 1 ? ' ×' + n : ''}</i>` : '<i class="gr-fk gone">手放した</i>') : ''}</button>`; })).join('') ||
+      return `<button class="gr-cell${have ? '' : ' unk'}" data-act="grsel" data-v="${x.id}"${have ? '' : ' disabled'}><img src="${lxPic(x.id)}" alt=""><span>${have ? esc(x.n) : '？？？'}</span>${!have && pk('clue') ? `<i class="gr-fk clue">第${x.royal ? 5 : x.ch}章〜</i>` : ''}${have ? (n ? `<i class="gr-fk own">手元${n > 1 ? ' ×' + n : ''}</i>` : '<i class="gr-fk gone">手放した</i>') : ''}</button>`; })).join('') ||
     `<p class="gr-none">${cat === 'unap' ? '鑑定を待つ品はない' : 'まだない'}</p>`;
   const disp = (typeof DISP_SETS !== 'undefined' ? DISP_SETS : []).map(s => { const done = dispDone(s.k), pic = dispImg(done ? s.k : 'empty');
     return `<button class="gr-man${done ? '' : ' empty'}" data-act="grman" data-v="${s.k}">${pic ? `<img src="${pic}" alt="">` : ''}<span>${done ? s.n : `${s.m} ${dispCount(s.k)}/6`}</span></button>`; }).join('');
@@ -35754,7 +35845,7 @@ const LX_AREA = { forest: 'paint', mine: 'gem', goblin: 'furn', spring: 'exotic'
   ruins: 'art', moon: 'paint', snowpass: 'gem', dungeon: 'furn', wyvern: 'exotic', worldtree: 'paint', highland: 'gem', crypt: 'art', dragon: 'gem' };
 const LX_POL_P = { fail: 0.25, ok: 0.4, crit: 0.6 };   // 磨いて贅沢品が出る見込み
 function lxDirtyRoll(d, p, where) {   // dive.js の宝箱(5%)・ぬし(5割)から
-  if (!G.built || !G.built.market || Math.random() >= p) return;
+  if (!G.built || !G.built.market || Math.random() >= p * (pk('lxnose') ? (p >= 0.5 ? 1.5 : 2) : 1)) return;   // No.448 宝の匂い: 宝箱 5→10%・ぬし 5割→7割5分
   const a = AR[d.area], cats = Object.keys(LX_CAT), cat = Math.random() < 0.6 && LX_AREA[a.id] ? LX_AREA[a.id] : cats[Math.floor(Math.random() * cats.length)];
   (d.lxd = d.lxd || []).push({ cat, ch: Math.max(2, Math.min(5, (a.st | 0) + 1)) });
   dlog(d, `${where}、${LX_DIRTY[cat]}があった。(祖父の部屋で磨ける)`, 'loot');
@@ -35793,7 +35884,7 @@ function lxPolResult(x, hit) {   // テストからも呼ぶ
   if (Math.random() >= LX_POL_P[hit]) return { coin: Math.round(x.ch * 40 * auRnd(0.7, 1.3)) };
   const pool = Object.values(LX).filter(it => it.cat === x.cat && (!it.royal || lxStageCh() >= 5)), w = () => 1;
   let r = Math.random() * pool.reduce((t, it) => t + w(it), 0), k = 0; for (; k < pool.length - 1; k++) { r -= w(pool[k]); if (r <= 0) break; }
-  return { id: pool[k].id, fake: Math.random() < 0.25 };
+  return { id: pool[k].id, fake: Math.random() < (pk('polish') ? 0.1 : 0.25) };   // No.448 磨きの腕: 贋作 25→10%
 }
 function lxPolEnd(g, hit) {
   const L = lxState(), x = (L.dirty || [])[g.lxp], foot = $('#gfoot'); if (!x) return;
@@ -35842,7 +35933,7 @@ function lxBuySheet() {
 }
 function lxShow(i) {   // 品を見せる → 気に入れば値を言う(売る/やめる)
   const L = lxState(), R = L.req, o = L.own[i]; if (!R || !o || !lxReal(o)) return;
-  if (R.seen[i] === undefined) R.seen[i] = Math.random() < LX_BUY_P ? 1 : 0; save();
+  if (R.seen[i] === undefined) R.seen[i] = pk('outsell') || Math.random() < LX_BUY_P ? 1 : 0; save();
   const x = LX[o.id];
   if (!R.seen[i]) { sfx('fail'); toast(`<div>${esc(R.who)}は${esc(x.n)}をしばらく眺めて、首を振った</div>`); lxBuySheet(); return; }
   const pr = lxPrice(o.id, R.mood); sfx('good');
@@ -35876,7 +35967,14 @@ function dexLux() {
 // ---------- 鑑定(マルグリット・11g) ----------
 // 鑑定書なしで落とした品(cert なし・ap なし)を見る。本物は鑑定書つき(ap)、贋作は紛い物の棚。料金は品の章ごと。
 const AP_FEE = { 2: 80, 3: 200, 4: 500, 5: 1500 };
-const apFee = () => AP_FEE[Math.min(5, Math.max(2, lxStageCh()))];   // 鑑定料は今の章で決まる
+// No.448 鑑定眼: 鑑定書のない品に見立て(8割5分で当たる・品ごとに決まる)
+function lxEyeTag(o, day) {
+  if (!pk('apeye') || !o || o.cert || o.ap) return '';
+  let h = 7; for (const ch of o.id + ':' + (day || 0)) h = (h * 31 + ch.charCodeAt(0)) % 1000003;
+  const fake = (h % 100 < 85) ? !!o.fake : !o.fake;
+  return `<span class="lx-eye ${fake ? 'bad' : 'good'}">・${fake ? '紛い物の気配' : '本物らしい'}</span>`;
+}
+const apFee = () => Math.round(AP_FEE[Math.min(5, Math.max(2, lxStageCh()))] * (pk('apeye') ? 0.5 : 1));   // No.448 鑑定眼: 鑑定料半分   // 鑑定料は今の章で決まる
 const lxUnap = o => !!o && !!o.id && !o.cert && !o.ap;           // 鑑定待ち
 const lxReal = o => !!o && (o.cert || (o.ap && !o.fake)); // 本物と分かっている
 const lxFake = o => !!o && !!o.ap && !!o.fake;          // 贋作と分かっている
@@ -35976,7 +36074,7 @@ function lxDeskBody() {
   const sumV = real.reduce((a, [o]) => a + LX[o.id].v, 0), sumP = real.reduce((a, [o]) => a + (o.paid || 0), 0), dd = sumV - sumP;
   const sum = real.length ? `<div class="lxd-sum"><span>本物の値打ち</span><b>${fmt(sumV)}G</b><small>落とした額 ${fmt(sumP)}G</small><em class="${dd >= 0 ? 'up' : 'dn'}">${dd >= 0 ? '+' : ''}${fmt(dd)}G</em></div>` : '';
   const h = sec('鑑定待ち', wait.length, wait.map(([o, i]) => { const x = LX[o.id];
-      return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '', `<button class="btn sm${G.gold < fee ? '' : ' pri'}" data-act="apgo" data-v="${i}"${G.gold < fee ? ' disabled' : ''}>鑑定 ${fmt(fee)}G</button>${sell(i)}`); }).join('')) +
+      return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}${lxEyeTag(o, o.day)}`, '', `<button class="btn sm${G.gold < fee ? '' : ' pri'}" data-act="apgo" data-v="${i}"${G.gold < fee ? ' disabled' : ''}>鑑定 ${fmt(fee)}G</button>${sell(i)}`); }).join('')) +
     sec('本物', real.length, real.map(([o, i]) => { const x = LX[o.id], d = x.v - (o.paid || 0), fit = R && R.cat === x.cat;
       return row(lxPic(o.id), x.n, `${cat(x)} ${o.cert ? '鑑定書つき' : '鑑定済み'}・${from(o)}`, `<b>${fmt(x.v)}G</b><small class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${fmt(d)}G</small>`,
         (fit ? '<i class="lxd-fit">依頼に合う</i>' : '') + sell(i), fit ? ' fit' : ''); }).join('')) +
@@ -36660,7 +36758,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.5.4';
+const GAME_VER = '2.6';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -36881,6 +36979,7 @@ function fixLoaded() {
   checkStage();   // v39: the chapter rule changed (buildings + boss); an old save may already qualify
   skMigrate();   // v36: the old four skills become nodes on the skill board
   skMigrate6();   // No.351: 六つの道に作り変えた
+  skMigrate3();   // No.448: 遊戯・コレクターの道・章で開く
   if (G.rumors) { for (const rid of Object.keys(G.rumors)) { const r = RC[rid]; if (r && r.hidden && PAPER[r.out] && !G.hidden[rid]) grantPaper(r.out, '旅人の噂', '噂で聞いた材料を書き留めておいた紙。'); } G.rumors = {}; }
   if (!G.mkt || G.trend === undefined) initMarket();
   if (!G.today) G.today = { earned: 0, sold: 0, orders: 0, bought: 0, fame0: G.fame };
@@ -37137,7 +37236,7 @@ function boot(local, fresh) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
   window.__game = {
     makeComCust, comMake, comPay, comFee, comN, buyerChain, buyerStop, counterCraftWhy, dayCraftMin, custCount, makeBuyer, CLASSES, clockText,
-    skMigrate6, casSt, skSheet, workOk, isSnack, snackOf, bagUseB, fishPrice, arCap, casTableGrace, casXchg, casPrizeCost, onAfterglow, focusN, boldPump, skBoard, skList, SKM,
+    skMigrate6, skMigrate3, retryLeft, casSt, skSheet, workOk, isSnack, snackOf, bagUseB, fishPrice, arCap, casTableGrace, casXchg, casPrizeCost, onAfterglow, focusN, boldPump, skBoard, skList, SKM,
     get G() { return G; },
     jobResolve, fishRiverReady, SYNC, syncAll, syncOne, act, render, sceneDraw, sceneWalkers, SCENE, IT, RC, RC_BY_OUT, RECIPES, ITEMS, BUILDINGS, STAGES, METALS, SHOP_LV, FX, UI,
     doCraft, batchCraft, makeVignette, hasInputs, maxCraftable, recUnlocked, curCust, deliverToBuilding, deliverOrder, neededRaws, invCount, orderHave,
