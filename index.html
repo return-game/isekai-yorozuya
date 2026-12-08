@@ -2978,6 +2978,9 @@ body.practice #app { display: none; }
 .ar-tip p{margin:0;text-align:left;line-height:1.75;font-size:14px;background:rgba(30,20,14,.9);border:1px solid rgba(255,215,160,.25);border-radius:14px;padding:14px 16px}
 .ar-entry .fo-bs .btn{display:grid;justify-items:center;line-height:1.25;height:auto;min-height:44px;padding:6px 18px}
 .ar-entry .fo-bs .btn small{font-size:11px;font-weight:600;opacity:.8}
+.au-entry .fo-bs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.au-entry .fo-bs .btn{width:100%;min-height:56px;margin:0}
+.au-entry .fo-bs .btn b{font-size:16px}
 @media (max-width:520px){
   .ar-vs{gap:6px}.ar-vsmark{font-size:20px}
   .ar-cardpic{height:clamp(130px,26vh,220px)}
@@ -3802,8 +3805,6 @@ body.btl-open{overflow:hidden}
 /* No.379 鍛え直し(金床の台) */
 .rf { display: grid; gap: 12px; }
 .rf-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.rf-sw.n3 { grid-template-columns: 1fr 1fr 1fr; } .rf-sw.n3 button b { font-size: 14px; }   /* No.440 ティルダ */
-.tl-sell { margin-bottom: 10px; }
 .rf-sw button { appearance: none; border: 1px solid rgba(217,184,116,.3); background: rgba(20,14,8,.55); color: var(--ink-2); border-radius: 12px; padding: 10px 6px; display: grid; gap: 2px; cursor: pointer; }
 .rf-sw button b { font-size: 15px; } .rf-sw button small { font-size: 11px; opacity: .8; }
 .rf-sw button.on { border-color: var(--brass); background: linear-gradient(180deg, rgba(217,184,116,.28), rgba(120,80,30,.25)); color: #fff3d6; box-shadow: 0 0 0 1px rgba(217,184,116,.4) inset; }
@@ -8521,7 +8522,7 @@ const BUILDINGS = [
   { id: 'guild', st: 0, n: '冒険者ギルド', needs: [['sword_iron', 2], ['nails', 10], ['ration', 4]], fx: 'エマが辺境の出張所を開く。冒険者を探索へ送り出せるようになり、武具もよく売れる' },
   { id: 'clinic', st: 0, n: '診療所', needs: [['p_heal', 5], ['p_anti', 3]], fx: '薬の需要が増える' },
   { id: 'inn', st: 0, n: '宿屋', needs: [['lantern', 2], ['bread', 4], ['rope', 2]], fx: '旅人が泊まるようになり、客が1人増える' },
-  { id: 'market', st: 1, n: '商人ギルド', needs: [['axe_copper', 2], ['stew', 3], ['key_iron', 3]], fx: '夜に競り(オークション)が開く・毎朝、朝市のどこか1店が1割引きになる' }   /* No.431: 市場→商人ギルド(id はセーブのため market のまま) */,
+  { id: 'market', st: 1, n: '商人ギルド', needs: [['axe_copper', 2], ['stew', 3], ['key_iron', 3]], fx: '夜にオークションが開く・毎朝、朝市のどこか1店が1割引きになる' }   /* No.431: 市場→商人ギルド(id はセーブのため market のまま) */,
   { id: 'church', st: 1, n: '教会', needs: [['holy', 3], ['parchment', 6], ['p_def', 2]], fx: '巡礼者が訪れ、名声が上がりやすくなる' },
   { id: 'smithy', st: 1, n: '鍛冶通り', needs: [['ingot_silver', 4], ['pot', 2], ['pick_iron', 2]], fx: '鉱石の仕入れ値が下がる' },
   { id: 'port', st: 2, n: '港', needs: [['rope', 6], ['grilled_fish', 5], ['spear_silver', 2]], fx: '異国の商人が珍しい素材を運んでくる' },
@@ -11090,7 +11091,7 @@ function completion() {
 const FAC_FAV = 1, FAC_OTHER = 0.9, FAC_RAW = 0.6,   // No.228 (作者): 得意な品は相場どおり・そのほかは9割(店で普通に売るより高くならない)
   FAC_DUMMY = 0, FAC_BROKEN = 1.15, FAC_SHOP = 1.3;
 const FACS = [
-  { id: 'smithy', n: '鍛冶通り', who: 'バルド', ch: 'bard', bg: 'bg_smithy', hi: ['打つ手が足りん。お前の剣なら、うちの棚に並べても恥ずかしくない。', '朝市の鉄で打っても、注文に追いつかんのだ。武具があるなら回してくれ。', '壊れたのも持ってこい。打ち直すのは、わしの仕事だ。'], ty: ['…うむ、いい仕事だ。', 'これで明日の客に間に合う。', 'ふん、また腕を上げたな。'], none: '今日は持ってきた物がないのか。武具ができたら顔を出せ。', fav: '武具',
+  { id: 'smithy', n: '鍛冶屋', who: 'バルド', ch: 'bard', bg: 'bg_smithy', hi: ['打つ手が足りん。お前の剣なら、うちの棚に並べても恥ずかしくない。', '朝市の鉄で打っても、注文に追いつかんのだ。武具があるなら回してくれ。', '壊れたのも持ってこい。打ち直すのは、わしの仕事だ。'], ty: ['…うむ、いい仕事だ。', 'これで明日の客に間に合う。', 'ふん、また腕を上げたな。'], none: '今日は持ってきた物がないのか。武具ができたら顔を出せ。', fav: '武具',
     buys: it => (it.cat === 'equip' && !it.lt) || (it.cat === 'mat' && ['鉱石', 'インゴット', '木材', '皮革'].includes(it.sub)) || (it.cat === 'tool' && it.sub === '道具'),   // No.440: 軽装はティルダ
     isFav: it => it.cat === 'equip' && !it.broken && !it.lt, sells: it => it.raw && ['鉱石', '木材', '皮革'].includes(it.sub) },
   { id: 'clinic', n: '診療所', who: 'イルマ', ch: 'irma', bg: 'bg_clinic', hi: ['薬は煎じる暇がなくてね。あんたのが一番効くよ。', 'けが人は待っちゃくれないからね。薬があるなら置いていきな。', '薬草も引き取るよ。あたしが使い切ってやるさね。'], ty: ['助かるよ。これで今夜の患者が楽になる。', 'ふん、ちゃんと効きそうだ。', 'また頼むよ。'], none: '手ぶらかい。薬ができたら持っておいで。', fav: '薬',
@@ -11120,7 +11121,7 @@ const FACS = [
 FACS.push({ id: 'market', n: '商人ギルド', who: 'ドミニク', ch: 'dominic', bg: 'bg_mguild', fav: '贅沢品', none: 'うちは、要らない物しか扱わなくてね。……旦那の店の品は、要る物ばかりだ',
   hi: ['いらっしゃい、旦那。今夜の目録は、もう刷り上がってる', '値はね、旦那。ここにいる誰かが決めるんだ', '旦那、今日は通りが賑やかだった。……今夜は、札がよく上がるよ', 'マルグリットさんが、今夜の品を見終わった。……一つ、笑ったよ'],
   ty: ['まいど'], buys: () => false, isFav: () => false, sells: () => false });
-// No.440: 仕立て屋ティルダ(鍛冶通りの隣の店。施設の一覧には出さず、鍛冶通りのページの札で開く)。軽装と糸・布を引き取る
+// No.440: 仕立て屋ティルダ(鍛冶通りのバルドの店の隣。No.449 で施設の一覧に自分のカード。建物は鍛冶通り=smithy)。軽装と糸・布を引き取る
 FACS.push({ id: 'tailor', n: '仕立て屋', who: 'ティルダ', ch: 'tilda', bg: 'bg_tailor', fav: '軽装', none: 'いま引き取れる物はないね。軽装を仕立てたら、見せにおいで',
   hi: ['いらっしゃい。……ちょっと待って、針を置くから', 'また右で荷物を持ってきたでしょ。肩の線で分かるよ', '布は正直だよ。いい手で裁てば、いい形になる'],
   ty: ['まいど!', 'いい縫い目。うちの棚に並べるね', '助かるよ。ほつれてたら、直しとくから'],
@@ -16667,7 +16668,7 @@ function auVolumes() {
   AU.music.gain.setTargetAtTime(AUS.mute || !AUS.music ? 0 : v.m * 0.55, AU.ctx.currentTime, 0.2);
   AU.sfx.gain.setTargetAtTime(AUS.mute || !AUS.sound ? 0 : v.s, AU.ctx.currentTime, 0.05);
 }
-const TRACK_NAME = { auctionNight: '競りの会場', casinoNight: '港のクラブ', onsenStory: '温泉の曲', fishing: '釣りの曲', songA: '風の通り道', title: '灯のともる場所', songB: '夜更けの鍵盤', songC: 'まだ見ぬ街へ', waterside: '水辺のまどろみ', morning: '朝もやの市場', day: 'にぎわいの広場', night: '工房の灯', distant: '遠い日', warm: '灯をともす', valley: '谷の記憶', prayer: '祈り', pact: '盟約', triumph: '凱旋' };
+const TRACK_NAME = { auctionNight: 'オークションの会場', casinoNight: '港のクラブ', onsenStory: '温泉の曲', fishing: '釣りの曲', songA: '風の通り道', title: '灯のともる場所', songB: '夜更けの鍵盤', songC: 'まだ見ぬ街へ', waterside: '水辺のまどろみ', morning: '朝もやの市場', day: 'にぎわいの広場', night: '工房の灯', distant: '遠い日', warm: '灯をともす', valley: '谷の記憶', prayer: '祈り', pact: '盟約', triumph: '凱旋' };
 document.addEventListener('input', e => {
   const k = e.target && e.target.dataset && e.target.dataset.vol; if (!k) return;
   AUS.vol[k] = (+e.target.value) / 100;
@@ -18760,18 +18761,18 @@ function casRow() {
     chips: n ? [[0, `コイン ${fmt(casSt().coins)}枚`], [0, 'スロット・ルーレット・カード']] : [[0, 'スロット・ルーレット・カード']] });
 }
 function vFacs() {
-  const stOf = id => { const b = BUILDINGS.find(x => x.id === id); return b ? b.st : 99; };
+  const stOf = id => { const b = BUILDINGS.find(x => x.id === (id === 'tailor' ? 'smithy' : id)); return b ? b.st : 99; };   // No.449: 仕立て屋は鍛冶通りの店
   if (!FACS.some(f => stOf(f.id) <= G.stage)) return '';
   const unk = () => '<!--unk-->';
   const fac = id => {
     const f = FAC[id]; if (!f) return '';
-    if (stOf(id) > G.stage) return unk();
+    if (stOf(id) > G.stage || (id === 'tailor' && !facOpen(id))) return unk();   // No.449: ティルダは鍛冶通りが建ってから
     const open = facOpen(id), o = open ? foGet(id) : null, eye = o && !o.done ? `頼み事 ${IT[o.id].name}×${o.qty}` : '';
     const chips = !open ? [[0, '完成すると、買い取りが開く']]
       : id === 'arena' ? [[0, '勝ち抜き戦・闘士に賭ける']]
-      : id === 'market' ? [[0, '夜の競り・贅沢品']]
+      : id === 'market' ? [[0, '夜のオークション・贅沢品']]
       : id === 'guild' ? (eye ? [[1, eye]] : []).concat([[0, '探索の依頼・買い取り']])
-      : (eye ? [[1, eye]] : []).concat([[0, `得意 ${f.fav}`]], id === 'smithy' ? [[0, '隣に仕立て屋ティルダ']] : []);
+      : (eye ? [[1, eye]] : []).concat([[0, `得意 ${f.fav}`]]);
     return facCard({ act: 'fac', v: id, bg: f.bg, ch: f.ch, n: f.n, who: f.who, dis: !open, eye: !!eye, tag: id === 'arena' || id === 'market' ? '夜だけ' : '', chips });
   };
   const rec = typeof pubRecIds === 'function' ? pubRecIds().map(id => PUB_BY[id]).filter(Boolean).map(x => x.n).join('・') : '';
@@ -18780,8 +18781,8 @@ function vFacs() {
   const casC = casRow() || (stOf('port') > G.stage ? unk() : facCard({ act: 'casino', dis: true, bg: BG_FILES.has('bg_club_in') ? 'bg_club_in' : 'bg_port_night', ch: 'madame', n: '港のクラブ', who: 'ロザリンド', tag: '夜だけ', chips: [[0, G.built && G.built.port ? '招待が届くと開く' : '港ができると開く']] }));
   const fishOk = typeof fishOn === 'function' && fishOn(), opened = fishOk ? fishOpenSpots().map(x => x.id) : [];
   const fishC = sp => opened.includes(sp.id) ? facCard({ act: 'fshgo', v: sp.id, bg: 'bg_fish_hut_' + sp.id, ch: sp.ch, n: `釣り:${sp.n}`, who: `${sp.place}・${sp.who}`, eye: G.act === 'fish' && G.fishing && G.fishing.spot === sp.id, chips: [[0, G.act === 'fish' && G.fishing && G.fishing.spot === sp.id ? '釣りをしている' : 'いつでも行ける']] }) : unk();
-  // No.353(作者): 並びと区切り = 灯り亭・宿屋 | ギルド・診療所・教会・鍛冶通り・闘技場・港のクラブ・騎士団詰所・竜騎士の厩舎 | 釣り 川・湖・海
-  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'market', 'arena'].map(fac).concat([casC], ['knights', 'dragon'].map(fac)), FISH_SPOTS.map(fishC)];
+  // No.353(作者): 並びと区切り = 灯り亭・宿屋 | ギルド・診療所・教会・鍛冶屋・仕立て屋(No.449)・闘技場・港のクラブ・騎士団詰所・竜騎士の厩舎 | 釣り 川・湖・海
+  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'tailor', 'market', 'arena'].map(fac).concat([casC], ['knights', 'dragon'].map(fac)), FISH_SPOTS.map(fishC)];
   // No.387(作者): まだ現れていない「？？？」は、区切りごとに1枚にまとめて後ろに置く(第1章の PC で釣りが下に沈んでいた)
   const UNK = '<!--unk-->';
   groups.forEach((g, i) => { const n = g.filter(c => c && c.startsWith(UNK)).length;
@@ -22948,7 +22949,7 @@ function helpStuck() {
   helpTrack();
   const stock = sellableStock();
   if (G.gold < 60 && stock <= 0) return { t: 'お金も売り物も少ないですね…。安い素材を少しだけ仕入れて、鉄インゴットのような手軽な品から作って売りましょう。店先で注文を受けると、報酬が高めです。', to: { tab: 'main', view: G.act === 'market' ? 'market' : undefined } };
-  if (!G.facUsed && G.gold < 150 && FACS.some(f => facOpen(f.id) && facGoods(f).length)) return { t: '店で売れ残った品や、探索で持ち帰った素材は、街の施設でも売れますよ。鍛冶通りやギルドの人たちも、手が足りない時は万事屋の品を仕入れて自分の店で売っているんです。', to: { tab: 'town' } };
+  if (!G.facUsed && G.gold < 150 && FACS.some(f => facOpen(f.id) && facGoods(f).length)) return { t: '店で売れ残った品や、探索で持ち帰った素材は、街の施設でも売れますよ。鍛冶屋やギルドの人たちも、手が足りない時は万事屋の品を仕入れて自分の店で売っているんです。', to: { tab: 'town' } };
   if (G.act === 'shop' && stock <= 0) return { t: '売り物がないと、お客さんは帰ってしまいます。店を閉めて、工房で作りましょう。', to: { tab: 'main', view: 'shop' } };
   if (G.act === 'work' && G.work <= 0 && !edibles().some(it => !ateToday(it.id))) return { t: '今夜の体力は使い切りました。眠れば明日は満タンです。料理や薬を作っておくと、食べて回復できますよ(料理と薬を合わせて1日3種類まで)。', to: { tab: 'main', view: 'work' } };
   if (guildOpen() && !G.dive) { const ro = ensureRoster(); if (ro.length && !ro.some(advReady)) return { t: '冒険者がみんな療養中です。ギルドのタブで、薬や料理で手当てすると1日早く治ります。', to: { tab: 'adv' } }; }
@@ -23028,9 +23029,9 @@ const DICT = [
   { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 体力・工房・冒険者探索・遊戯・コレクター・店舗経営 の六つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す(「第○章のレア」はその章から先の行き先のレアならどれでもよい)、⬢要の節は遊び方が変わる。「第○章」と出ている節は、その章になると取れる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
   { k: 'upgrade', n: '工房の設備と店の増築', t: ['工房の設備(店主の画面):鍛冶・錬金・調理・筆写の道具をお金で良くする。判定が広がり、良い品が出やすくなる。', '店の増築(街の「わが店」):作業力が増え、朝市の入荷(1段ごとに1割)とお客さんも増える。章が進むと、次の増築ができる。'] },
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒すと、次の章へ進む。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
-  { k: 'fac', n: '施設で売る', t: ['建った鍛冶通り・診療所・宿屋・教会・冒険者ギルドでは、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。札は「売る・頼み事」の1つで、頼み事があれば上に出る。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '冒険者ギルド・診療所・宿屋は、頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
+  { k: 'fac', n: '施設で売る', t: ['建った鍛冶屋・仕立て屋・診療所・宿屋・教会・冒険者ギルドでは、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。札は「売る・頼み事」の1つで、頼み事があれば上に出る。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '冒険者ギルド・診療所・宿屋は、頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
   { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなる。賭けの上限は章で上がる(300G→600G→1000G)。'] },
-  { k: 'auction', n: '商人ギルドと競り', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜の競り」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「競る」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高く競り上がる。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
+  { k: 'auction', n: '商人ギルドとオークション', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜のオークション」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「入札」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高値がつく。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
   { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の広場・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
   { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。魚を1匹釣るごとに釣りポイントがたまる(格が上の魚・初めての魚ほど多い)。竿(掛かる魚の格)・リール(緑の幅)は、小屋の「道具・餌」でポイントと交換する。餌はGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、売るか、工房で料理の材料にする。'] },
   { k: 'loan', n: '出世払い', t: ['開店資金3000Gは村長の出世払い。利子も期限もない。返すのは街の「村長の家」から。返すたびに、節目のごほうび(増築の許可・新しい仕入れ先など)がある。'] },
@@ -24872,9 +24873,9 @@ const HINTS = [
     text: 'マネキンに納められる品があります。札を押して、部位を選んで納めてくださいね。納めた品は戻らないので、売りたい品は気をつけて。' },
   // No.431 商人ギルド: 初めて競りの札を見た時と、初めて本物と分かった品を持った時
   { id: 'au1', k: 'auction', sel: '.au-entry', when: () => UI.tab === 'fac' && UI.facId === 'market',
-    text: '商人ギルドの競りは夜だけです。宝石や絵のような贅沢品が壇に上がって、値はその場の誰かが決めます。今夜の人気★の品は高く競り上がりますよ。' },
+    text: '商人ギルドのオークションは夜だけです。宝石や絵のような贅沢品が壇に上がって、値はその場の誰かが決めます。今夜の人気★の品は高値がつきますよ。' },
   { id: 'au2', k: 'auction', sel: '.lxb', when: () => UI.tab === 'fac' && UI.facId === 'market' && hintSeen('au1') && lxState().own.length > 0,
-    text: '鑑定書のない品は、マルグリットさんに鑑定してもらいましょう。本物と分かった品は、依頼の屋敷へ持っていけます。出品すれば、壇で競りにもかけられますよ。' },
+    text: '鑑定書のない品は、マルグリットさんに鑑定してもらいましょう。本物と分かった品は、依頼の屋敷へ持っていけます。出品すれば、オークションにもかけられますよ。' },
   // v54o: 値段の付け方の説明は、ルカの最初の剣ではなく、次に常連さんへ渡す時に
   { id: 'regpay', k: 'order', sel: '#veil .regprice', when: () => !!document.querySelector('#veil .regprice [data-m=fair]'),
     text: '常連さんへの値段の付け方は、物語に影響します。安く譲れば絆が深まり、強気ならもうけは増えます。好きに選んでくださいね。' },
@@ -24930,7 +24931,8 @@ const HINTS = [
       guild: '出張所でも、まとめてお願いする日があります。材料は店主さんに用意していただいて、お代は相場どおり。「売る」からは、ギルドで要る物を買い取りますね。',
       clinic: 'ここは診療所だよ。薬が山ほど要る日は、まとめて頼む。材料はあんたが用意しな。代金は相場どおり払う。「売る」の札からは、あたしが欲しい物を買い取るよ。',
       inn: '宿屋です! 泊まりのお客さんが多い日は、まとめてお願いすることがあります。材料は店主さんに用意していただいて、お代は相場どおりです。「売る」からは、宿で使う物を買い取りますね。',
-      smithy: '……鍛冶通りだ。手が足りん日は、まとめて頼む。材料はそっち持ち、代金は相場どおりだ。要る物は「売る」で買い取る。',
+      smithy: '……鍛冶屋だ。手が足りん日は、まとめて頼む。材料はそっち持ち、代金は相場どおりだ。要る物は「売る」で買い取る。',
+      tailor: '仕立て屋だよ。軽装がたくさん要る日は、まとめて頼むね。材料は万事屋さん持ち、お代は相場どおり。「売る」からは、軽装と糸・布を引き取るよ。',
       church: '教会でございます。施しの品が多く要る日には、まとめてお頼み申す。材料はご用意を願い、お代は相場どおりに。「売る」からは、教会で入用な物を買い取りまする。',
       knights: '騎士団詰所であります。遠征の前には、まとめてお頼みすることがございます。材料はご用意を願い、代金は相場どおりに。入用の品は「売る」で買い取ります。',
       dragon: '……竜舎。竜の世話で、まとめて要る物がある日は頼む。材料はあなたが持ってきて。代金は、相場どおり。要る物は「売る」で買う。',
@@ -24955,7 +24957,7 @@ const HINTS = [
   { id: 'seal', k: 'appraise', sel: '[data-act=ccat][data-v=appraise]', when: () => ownAny(it => it.seal || it.mystery),
     text: '封印された箱や謎の品は、ここの「鑑定」で開けられます。開ける時に、中身の影が一瞬だけ映ります。その形を覚えて選んでくださいね。' },
   { id: 'broken', k: 'appraise', sel: '[data-act=ccat][data-v=smith]', when: () => G.act === 'work' && ownAny(it => it.broken),
-    text: '壊れた武具は、インゴットがあれば鍛冶で直せます。直さずに、街の鍛冶通りへ売ることもできますよ。' },
+    text: '壊れた武具は、インゴットがあれば鍛冶で直せます。直さずに、街の鍛冶屋へ売ることもできますよ。' },
   { id: 'lab', k: 'collect', sel: '[data-act=ccat][data-v=lab]', when: () => true,
     text: 'レシピの紙の品は、ここの「秘伝」で作れます。破れて読めない所は、探索で珍しい物を見つけると読めるようになりますよ。' },
   { id: 'trend', k: 'market', sel: '.trend', when: () => G.trend && G.trend !== 'calm',
@@ -29995,7 +29997,7 @@ function polEnd(g, hit) {
 function facPage(fid) { if (!FAC[fid] || !facOpen(fid)) return; closeSheet(true);
   if (fid === 'guild') { UI.gTab = 'adv'; UI.fcLine = null; UI.tab = 'adv'; render(); return; }   // No.233 (作者): ギルドは「冒険」のページにまとめた
   if (UI.facId !== fid) UI.facTab = 'sell'; UI.facId = fid; UI.fcLine = null; UI.tab = 'fac';
-  if (fid === 'smithy' && typeof storyPlay === 'function') storyPlay('bld_tailor');   // No.440: 前のセーブはここでティルダに会う
+  if ((fid === 'smithy' || fid === 'tailor') && typeof storyPlay === 'function') storyPlay('bld_tailor');   // No.440: 前のセーブはここでティルダに会う
   render();
 }
 // No.215: 注文・建設に使う予定の数(売れるが、目印に出す)
@@ -30043,13 +30045,13 @@ function vFacPage() {
   if (!f || !facOpen(f.id)) { UI.tab = 'town'; return vTown(); }
   if (f.id === 'guild') { UI.tab = 'adv'; return vAdv(); }   // No.233
   const fc = FC[f.id], o = fc ? foGet(f.id) : null;   // No.213 (作者): 朝市は仕入れ、施設は売る(「分けてもらう」はなくした)
-  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'desk' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy') || (tab === 'tailor' && f.id !== 'smithy') || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
+  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'desk' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy' && f.id !== 'tailor') || tab === 'tailor' || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
   if (f.id === 'arena') tab = 'bout';
   if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜の競り', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') + T('tailor', '仕立て屋', foGet('tailor') && !foGet('tailor').done ? '頼み事あり' : 'ティルダ') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && f.id === 'smithy' ? rfTabBody() : tab === 'tailor' && f.id === 'smithy' ? (UI.tlMode === 'sell' ? `<div class="tl-sell">${rfSw()}</div>` + facSellAll(FAC.tailor) : rfTabBody()) : facSellAll(f);   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
-  return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : f.id === 'smithy' && tab === 'tailor' ? 'ティルダ・仕立て屋(隣の店)・得意: 軽装' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
+  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '仕立て直し・重ね縫い') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
 function facSellTab(f, tab, act) {
@@ -30065,7 +30067,6 @@ function facSellAll(f) {
 }
 // No.233: 施設の上の枠(背景と施設の人・ふだんの話)。ギルドのページ(diveui.js の vAdv)も使う
 function facScene(f, tab) {
-  if (f.id === 'smithy' && tab === 'tailor') { f = FAC.tailor; if (UI.tlMode === 'sell') tab = 'sell'; }   // No.440: 仕立ての札はティルダの店
   if (f.id === 'inn' && tab === 'onsen' && typeof onScene === 'function') { const h = onScene(); if (h) return h; }   // No.287: 湯に入った夜は、場面の枠に湯の人が並ぶ
   const cl = f.id === 'church' && tab === 'clara', mg = f.id === 'market' && tab === 'desk', sp = cl ? 'clara' : mg ? 'marguerite' : facSpk(f),   // No.434: 帳場の札はマルグリット
    nm = cl ? 'クララ' : mg ? 'マルグリット' : f.who, q = UI.fcLine && UI.fcLine.fid === f.id ? UI.fcLine : null, cur = q && q.L[q.i], who = cur && cur.who;
@@ -30098,7 +30099,7 @@ const RF_MT = METALS.map(m => m.k);
 const RF_FEE = { iron: 10, copper: 20, silver: 40, gold: 80, mithril: 150, adamant: 250 };
 const RF_EQ = EQ.map(e => e[0]);
 // No.440: 軽装(lt_<部位>_<金属>)はティルダの「仕立て直し・重ね縫い」。バルドは軽装を扱わない
-const rfW = () => UI.facTab === 'tailor' ? 'tilda' : 'bard';
+const rfW = () => UI.facId === 'tailor' ? 'tilda' : 'bard';   // No.449: 仕立て屋は自分のページ
 const rfParse = id => { const s = String(id || ''), l = /^(lt_[a-z]+)_([a-z]+)$/.exec(s); if (l) return IT[s] && RF_MT.includes(l[2]) ? { k: l[1], mt: l[2], lt: true } : null; const m = /^([a-z]+)_([a-z]+)$/.exec(s); return m && RF_EQ.includes(m[1]) && RF_MT.includes(m[2]) ? { k: m[1], mt: m[2] } : null; };
 const rfMine = (id, w) => { const p = rfParse(id); return !!p && !!p.lt === ((w || rfW()) === 'tilda'); };
 const rfMat = tid => (rfParse(tid).lt ? 'thread_' : 'ingot_') + rfParse(tid).mt;
@@ -30152,12 +30153,11 @@ function kwDo(id, q) {
 const QN = ['', '良品', '上質', '傑作'];
 const MT_COL = { iron: '#9aa3ad', copper: '#d0814e', silver: '#dfe6ee', gold: '#f0c64a', mithril: '#7fd6e6', adamant: '#b07be0' };
 // No.379 作り直し(作者「文字だけはNO・親切すぎるくらい・直感で分かる」): 上に金床の台(元 → できる品)、下に絵の格子で品を選ぶ
-// No.440: 切り替え(バルド=打ち直し・重ね打ち/ティルダ=仕立て直し・重ね縫い・売る・頼み事)
+// No.440: 切り替え(バルド=打ち直し・重ね打ち/ティルダ=仕立て直し・重ね縫い。No.449 で売る・頼み事はティルダのページの札へ)
 function rfSw() {
-  const tl = rfW() === 'tilda', m = tl ? (['kw', 'sell'].includes(UI.tlMode) ? UI.tlMode : 're') : (UI.rfMode === 'kw' ? 'kw' : 're');
+  const tl = rfW() === 'tilda', m = (tl ? UI.tlMode : UI.rfMode) === 'kw' ? 'kw' : 're';
   const B = (v, b, s) => `<button class="${m === v ? 'on' : ''}" data-act="rfmode" data-v="${v}"><b>${b}</b><small>${s}</small></button>`;
-  const o = tl && foGet('tailor'), ord = o && !o.done;
-  return `<div class="rf-sw${tl ? ' n3' : ''}">` + (tl ? B('re', '🧵 仕立て直し', '上の段に') + B('kw', '✦ 重ね縫い', '2つで +1') + B('sell', '👗 売る・頼み事', ord ? '頼み事あり' : '軽装・糸・布') : B('re', '🔨 打ち直し', '上の金属に') + B('kw', '✦ 重ね打ち', '2つで +1')) + `</div>`;
+  return `<div class="rf-sw">` + (tl ? B('re', '🧵 仕立て直し', '上の段に') + B('kw', '✦ 重ね縫い', '2つで +1') : B('re', '🔨 打ち直し', '上の金属に') + B('kw', '✦ 重ね打ち', '2つで +1')) + `</div>`;
 }
 function rfTabBody() {
   const tl = rfW() === 'tilda', mode = (tl ? UI.tlMode : UI.rfMode) === 'kw' ? 'kw' : 're';
@@ -35488,10 +35488,10 @@ function lxRumorLine() {
 const auIsNight = () => G.act === 'work' || G.phase === 'night';   // 競りは夜だけ(闘技場と同じ)
 const auDone = () => { const N = lxState().night; return !!(N && N.day === G.day && N.lots.length && N.lots.every(l => l.state !== 'wait')); };
 function auTabBody() {
-  const done = auDone(), night = auIsNight(), L = lxState(), have = L.own.length;
-  return `<div class="fo-card ar-entry au-entry"><div class="fo-in"><div class="t"><b>今夜の競り</b> <span class="sub">${done ? '今夜の競りは終わった' : !night ? '競りは夜だけ(夜の工房の時間)' : '今夜の目録が出ている'}</span></div>` +
-    `<div class="sub">宝石・古美術・絵画・調度品・異国の珍品が壇に上がる。欲しい品だけ「競る」。値は、その場の誰かが決める。体力は使わない。</div>` +
-    `<div class="fo-bs"><button class="btn pri" data-act="auopen"${done || !night ? ' disabled' : ''}><b>会場に入る</b><small>${done ? 'また明日' : !night ? '競りは夜だけ' : '体力は使わない'}</small></button>` +
+  const done = auDone(), night = auIsNight(), L = lxState(), have = L.own.filter(o => !auWonToday(o)).length;   // No.450: 今夜落とした品は数えない
+  return `<div class="fo-card ar-entry au-entry"><div class="fo-in"><div class="t"><b>今夜のオークション</b> <span class="sub">${done ? '' : !night ? 'オークションは夜だけ(夜の工房の時間)' : '今夜の目録が出ている'}</span></div>` +
+    `<div class="sub">宝石・古美術・絵画・調度品・異国の珍品が壇に上がる。欲しい品だけ「入札」。値は、その場の誰かが決める。体力は使わない。</div>` +
+    `<div class="fo-bs"><button class="btn pri" data-act="auopen"${done || !night ? ' disabled' : ''}><b>会場に入る</b><small>${done ? 'また明日' : !night ? '夜だけ' : '体力は使わない'}</small></button>` +
     `<button class="btn" data-act="ausell"${done || auMine() || !have ? ' disabled' : ''}><b>出品する</b><small>${auMine() ? `今夜は${esc(LX[auMine().id].n)}` : done ? 'また明日' : !have ? '出せる品がない' : '今夜の最後に壇へ'}</small></button></div></div></div>`;
 }
 // ---------- 会場 ----------
@@ -35505,13 +35505,13 @@ function auResize() {
 }
 async function auctionOpen() {
   if (AUN.on) return;
-  if (!auIsNight()) { toast('<div>競りは夜だけ。日が落ちたら、また来てくれ</div>'); return; }
-  if (auDone()) { toast('<div>今夜の競りは終わった。また明日</div>'); return; }
+  if (!auIsNight()) { toast('<div>オークションは夜だけ。日が落ちたら、また来てくれ</div>'); return; }
+  if (auDone()) { toast('<div>今夜のオークションは終わった。また明日</div>'); return; }
   await lxLoad();
   closeSheet(true);
   const el = document.createElement('div'); el.id = 'auscene'; el.className = 'ar-scene au-scene';
   el.innerHTML = `<div class="ar-bg au-bg" style="background-image:url(${imgU('bg_auction')})"></div><div class="ar-vig au-vig"></div>` +
-    `<div class="ar-top"><div class="ar-where"><b>今夜の競り</b><small id="ausub"></small></div><div class="au-wallet"><small>所持金 </small><b id="augold">${fmt(G.gold)}G</b></div><button class="ar-x" data-act="auclose">席を立つ</button></div>` +
+    `<div class="ar-top"><div class="ar-where"><b>今夜のオークション</b><small id="ausub"></small></div><div class="au-wallet"><small>所持金 </small><b id="augold">${fmt(G.gold)}G</b></div><button class="ar-x" data-act="auclose">席を立つ</button></div>` +
     `<div class="au-stage" id="austage"></div><div class="ar-panel au-panel" id="aupanel"></div>`;
   document.body.appendChild(el);
   Object.assign(AUN, { on: true, el, t: 0, lot: null });
@@ -35526,7 +35526,7 @@ function auctionClose() {
   if (typeof musicFor === 'function' && AUS.music) musicFor(musicKey());
 }
 const auGold = () => { const g = $('#augold'); if (g) g.textContent = fmt(G.gold) + 'G'; };
-const auPop = () => { const N = auTonight(), c = LX_CAT[N.pop]; return `<div class="au-popular">今夜の人気 <b style="--c:${c.c}">${c.n}★</b><small>★の品は高く競り上がる</small></div>`; };
+const auPop = () => { const N = auTonight(), c = LX_CAT[N.pop]; return `<div class="au-popular">今夜の人気 <b style="--c:${c.c}">${c.n}★</b><small>★の品は高値がつく</small></div>`; };
 const auMc = (t, ex) => `<div class="ar-mc"><img src="${chURL('dominic', ex || 'normal')}" alt="ドミニク"><div><b>ドミニク</b><p>${t}</p></div></div>`;
 function auLotCard(L, i) {
   const it = LX[L.id], c = LX_CAT[it.cat], N = auTonight(), hot = it.cat === N.pop;
@@ -35553,18 +35553,20 @@ function auMineEnd(t) {
   const P = $('#aupanel'); if (!P) return;
   P.querySelector('.ar-acts').outerHTML = `<div class="ar-acts"><div class="au-watch done">${t}</div><button class="ar-go" data-act="aucat">目録へ戻る</button></div>`;
 }
+// No.450 (作者): その日に競りで落とした品は、その日のうちには出品できない(席を立ってすぐ出し直せた)
+const auWonToday = o => !!o && o.src !== 'pol' && !!o.paid && o.day === G.day;
 function auSellSheet() {
   const L = lxState(); auTonight();
   const tag = o => o.cert ? '鑑定書つき' : o.ap ? (o.fake ? '贋作' : '鑑定済み・本物') : '鑑定書なし';
   const rows = L.own.map((o, i) => { const x = LX[o.id], c = LX_CAT[x.cat], hot = x.cat === L.night.pop;
     return `<div class="ap-row"><img src="${lxPic(o.id)}" alt=""><span><b>${esc(x.n)}</b><small><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span> ${tag(o)}・${o.src === 'pol' ? '磨いて出た' : fmt(o.paid || 0) + 'G で落とした'}</small></span>` +
-      `<button class="btn sm pri" data-act="ausellgo" data-v="${i}">出品</button></div>`; }).join('');
+      (auWonToday(o) ? `<button class="btn sm" disabled>出品は明日から</button></div>` : `<button class="btn sm pri" data-act="ausellgo" data-v="${i}">出品</button></div>`); }).join('');
   openSheet(`${xBtn}<h2>出品する</h2><p class="note">今夜の目録の最後に、1点だけ壇に上がる。値はその場の客が決め、落ちた値から手数料 ${AU_FEE * 100}% を引いて受け取る。声がなければ品は戻る。` +
     `今夜の人気は <b>${LX_CAT[L.night.pop].n}★</b>。</p><div class="ap-list">${rows}</div>`);
   if (!window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG && $('#veil .ap-list')) auSellSheet(); });
 }
 function auSellGo(i) {
-  const L = lxState(), N = auTonight(), o = L.own[i]; if (!o || auMine() || auDone()) return;
+  const L = lxState(), N = auTonight(), o = L.own[i]; if (!o || auMine() || auDone() || auWonToday(o)) return;
   lxGot(o.id); L.own.splice(i, 1);
   N.lots.push({ id: o.id, cert: !!o.cert, fake: !!o.fake, mine: true, o, start: Math.round(LX[o.id].v * (o.cert || (o.ap && !o.fake) ? 0.5 : 0.3) / 50) * 50, state: 'wait' });
   save(); closeSheet(); sfx('good'); toast(`<div>${esc(LX[o.id].n)}を出品した。今夜の目録の最後に上がる</div>`); render();
@@ -35609,7 +35611,7 @@ function auView() {
   }
   const next = A.high ? A.price + A.step : A.price, can = !mine && G.gold >= next;
   P.innerHTML = auMc(A.say || `さて、お次は${esc(it.n)}。${fmt(A.price)}Gから、参ります`, A.count >= 2 ? 'surprise' : 'normal') +
-    `<div class="ar-acts two"><button class="ar-go hot" data-act="aubid"${can ? '' : ' disabled'}><b>競る</b><small>${mine ? 'いまはあなたが一番' : G.gold < next ? '所持金が足りない' : `${fmt(next)}G で札を上げる`}</small></button>` +
+    `<div class="ar-acts two"><button class="ar-go hot" data-act="aubid"${can ? '' : ' disabled'}><b>入札</b><small>${mine ? 'いまはあなたが一番' : G.gold < next ? '所持金が足りない' : `${fmt(next)}G で札を上げる`}</small></button>` +
     `<button class="ar-go calm" data-act="aupass"><b>降りる</b><small>この品は見送る</small></button></div>`;
 }
 function auTick() {
@@ -35644,7 +35646,7 @@ function auHammer() {
   if (L.mine) {
     const fee = Math.round(A.price * AU_FEE), net = A.price - fee;
     G.gold += net; L.state = 'sold'; L.paid = A.price; L.who = `${A.high.no}番`; lxState().consN = (lxState().consN || 0) + 1;
-    if (L.o && (L.o.cert || (L.o.ap && !L.o.fake))) { lxGot(L.o.id); lxState().got[L.o.id] = 1; lxState().gone[L.o.id] = { to: `競りの${A.high.no}番`, pr: A.price, day: G.day }; }
+    if (L.o && (L.o.cert || (L.o.ap && !L.o.fake))) { lxGot(L.o.id); lxState().got[L.o.id] = 1; lxState().gone[L.o.id] = { to: `オークションの${A.high.no}番`, pr: A.price, day: G.day }; }
     A.say = `……みっつ。${A.high.no}番、${esc(A.high.n)}に。${fmt(A.price)}G!`;
     save(); auGold(); auView(); sfx('coin'); setTimeout(() => sfx('au_clap'), 350);   // No.434: 自分の品が落ちたら拍手
     auMineEnd(`<b>${fmt(A.price)}G</b> − 手数料 ${fmt(fee)}G = <b class="au-net">${fmt(net)}G</b> を受け取った`);
@@ -35959,7 +35961,7 @@ function dexLux() {
   if (!G.built || !G.built.market) return '';
   if (!window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG) render(); });
   const S = lxState().seen;
-  return `<div class="sec dexlux" data-sec="贅沢品"><h2>贅沢品<span class="aside">${lxDexN()}/${Object.keys(LX).length}・商人ギルドの競りと、探索の汚れた品から(図鑑の種類には数えない)</span></h2><div class="rows">` +
+  return `<div class="sec dexlux" data-sec="贅沢品"><h2>贅沢品<span class="aside">${lxDexN()}/${Object.keys(LX).length}・商人ギルドのオークションと、探索の汚れた品から(図鑑の種類には数えない)</span></h2><div class="rows">` +
     Object.entries(LX_CAT).map(([k, c]) => { const all = Object.values(LX).filter(x => x.cat === k);
       return `<div class="ri rarerow"><div class="rr-a"><b style="color:${c.c}">${c.n}</b><span class="sub" style="font-size:11px">${all.filter(x => S[x.id]).length}/${all.length}</span></div><div class="rr-c">` +
         all.map(x => `<span class="cell sm lxdex${S[x.id] ? '' : ' unk'}" title="${S[x.id] ? esc(x.n) : '？？？'}"><img data-lx="${x.id}" alt=""></span>`).join('') + `</div></div>`; }).join('') + `</div></div>`;
@@ -36068,7 +36070,7 @@ function lxDeskBody() {
   const wait = all.filter(([o]) => lxUnap(o)), real = all.filter(([o]) => lxReal(o)).sort((a, b) => LX[b[0].id].v - LX[a[0].id].v), fake = all.filter(([o]) => lxFake(o));
   const cat = x => `<span class="au-cat" style="--c:${LX_CAT[x.cat].c}">${LX_CAT[x.cat].n}${pop === x.cat ? '★' : ''}</span>`;
   const from = o => o.src === 'pol' ? '磨いて出た' : `${fmt(o.paid || 0)}G で落とした`;
-  const sell = i => night ? `<button class="btn sm" data-act="ausellgo" data-v="${i}">今夜に出品</button>` : '';
+  const sell = i => !night ? '' : auWonToday(L.own[i]) ? `<button class="btn sm" disabled>出品は明日から</button>` : `<button class="btn sm" data-act="ausellgo" data-v="${i}">今夜に出品</button>`;   // No.450
   const row = (pic, name, sub, val, btn, cls = '') => `<div class="lxd-row${cls}"><img src="${pic}" alt=""><span class="lxd-n"><b>${esc(name)}</b><small>${sub}</small></span><span class="lxd-v">${val}</span><span class="lxd-b">${btn}</span></div>`;
   const sec = (t, n, rows) => n ? `<div class="lxd-h">${t}<small>${n}点</small></div>${rows}` : '';
   const sumV = real.reduce((a, [o]) => a + LX[o.id].v, 0), sumP = real.reduce((a, [o]) => a + (o.paid || 0), 0), dd = sumV - sumP;
@@ -36081,8 +36083,8 @@ function lxDeskBody() {
     sec('汚れた品', dirty.length, dirty.map((x, i) => row(lxPic('lx_dirty_' + x.cat), LX_DIRTY[x.cat], '探索で見つけた。磨くと贅沢品が出ることがある', '', `<button class="btn sm pri" data-act="lxdesk" data-v="${i}">磨く</button>`))) +
     sec('紛い物', fake.length, fake.map(([o, i]) => { const x = LX[o.id]; return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '<small>贋作</small>', sell(i), ' fk'); }).join(''));
   return `<div class="fo-card lxd"><div class="fo-in"><div class="t"><b>手持ちの品</b> <span class="sub">マルグリットの帳面</span></div>${sum}` +
-    (h ? `<div class="lxd-list">${h}</div>` : `<div class="sub ap-none">まだ品がない。夜の競りで落とすか、探索で見つけた汚れた品を磨くと、ここに並ぶ</div>`) +
-    `<div class="sub lxd-foot">${night ? '「今夜に出品」で、今夜の目録の最後に1点だけ壇へ上がる。' : '出品は夜(競りの時間)だけ。'}品の棚は祖父の部屋(店のディスプレイの札・倉庫の「陳列室」)</div></div></div>` + lxBuyCard();
+    (h ? `<div class="lxd-list">${h}</div>` : `<div class="sub ap-none">まだ品がない。夜のオークションで落とすか、探索で見つけた汚れた品を磨くと、ここに並ぶ</div>`) +
+    `<div class="sub lxd-foot">${night ? '「今夜に出品」で、今夜の目録の最後に1点だけ壇へ上がる。' : '出品は夜(オークションの時間)だけ。'}品の棚は祖父の部屋(店のディスプレイの札・倉庫の「陳列室」)</div></div></div>` + lxBuyCard();
 }
 
 // ---- ach.js ----
@@ -36184,10 +36186,10 @@ function achBuild() {
   for (const s of DISP_SETS) add('shop', 'dp_' + s.k, `飾る: ${s.n}`, `ディスプレイに${s.n}を飾る`, 's', () => DISP_PARTS.length, () => G.disp ? dispCount(s.k) : 0);
   add('shop', 'dp_all', '店の甲冑の間', 'ディスプレイを全部飾る', 'm', () => DISP_SETS.length, () => dispDoneN());
   { const X = k => (G.lux || {})[k] || 0;   // No.431 商人ギルド
-    add('shop', 'lx_win', '初めての落札', '商人ギルドの競りで品を落とす', 's', () => 1, () => Math.min(1, X('wonN')));
+    add('shop', 'lx_win', '初めての落札', '商人ギルドのオークションで品を落とす', 's', () => 1, () => Math.min(1, X('wonN')));
     add('shop', 'lx_ap', '鑑定の目', 'マルグリットに品を鑑定してもらう', 's', () => 1, () => Math.min(1, X('apN')));
     add('shop', 'lx_pol', '汚れの下の宝', '探索の汚れた品を磨いて、贅沢品を出す', 's', () => 1, () => Math.min(1, X('polHit')));
-    add('shop', 'lx_cons', '壇に立つ品', '出品した品が競りで売れる', 's', () => 1, () => Math.min(1, X('consN')));
+    add('shop', 'lx_cons', '壇に立つ品', '出品した品がオークションで売れる', 's', () => 1, () => Math.min(1, X('consN')));
     steps('shop', 'lx_sell', k => `贅沢品の商い ${k}`, k => `依頼で贅沢品を${k}点売る`, 'm', [1, 10, 30], () => X('soldN'));
     steps('shop', 'lx_col', k => `祖父の部屋 ${k}種`, k => `祖父の部屋に本物の贅沢品を${k}種そろえる(手放しても数える)`, 'm', [10, 25, 50], () => typeof lxRealN === 'function' && G.lux ? lxRealN() : 0); }
   steps('shop', 'bld', k => `建物 ${k}`, k => `王都の建物を${k}建てる`, 'm', [5, 10, 15], () => Object.keys(G.built || {}).filter(k => G.built[k]).length);
@@ -36758,7 +36760,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.6';
+const GAME_VER = '2.6.3';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
