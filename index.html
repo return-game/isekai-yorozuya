@@ -2342,7 +2342,7 @@ body.practice #app { display: none; }
 }
 
 @media(max-width:560px){
- #panel[data-v="main-market"] .sec > h2{display:none}
+ #panel[data-v="main-market"] > .stack > .sec:not(.orders-sec) > h2{display:none}   /* No.454: 昨日からのできごと・受けている注文の見出しは隠さない */
  #panel[data-v="main-market"] .subtabs{margin-bottom:0;padding:3px}
  #panel[data-v="main-market"] .stab{padding:4px 2px}
  #panel[data-v="main-market"] .stab b{font-size:13px;line-height:1.3}
@@ -2483,7 +2483,7 @@ body.practice #app { display: none; }
  .wk-recs .rec .tb{position:absolute;top:6px;right:2px;font-size:10px;line-height:1.2}
  .wk-recs .recgrp{margin:8px 2px 4px;font-size:13px}
  .wk-recs .cfold-bar{position:sticky;top:0;z-index:2;justify-content:flex-end;padding:0 0 2px;background:linear-gradient(180deg,rgba(13,16,23,.92),rgba(13,16,23,.7))}
- .wk-recs .cfold-bar .btn{height:26px;padding:0 6px;font-size:12px}
+ .wk-recs .cfold-bar .btn{height:32px;padding:0 6px;font-size:12px}
  .wk-recs .sec{margin-top:8px}
  .wk-recs .locked{grid-template-columns:1fr 1fr}
 }
@@ -2717,7 +2717,7 @@ body.practice #app { display: none; }
 /* No.193: 工房の並べ替えを札で選ぶ・修理の札 */
 .qtag.rep { color: #e08a6a; }
 .cfold-bar .recsorts { display: flex; gap: 4px; flex-wrap: wrap; margin: 0; }
-.cfold-bar .recsorts .chip { height: 26px; padding: 0 9px; font-size: 12px; }
+.cfold-bar .recsorts .chip { height: 32px; padding: 0 9px; font-size: 12px; }
 /* No.198: 灯り亭のカウンターと品書き */
 .ss-back.pub { background: #1c130c url(img/bg_pub.webp) 50% 60% / cover no-repeat; }
 .pub-head { display: grid; gap: 0; margin: 0 0 6px; }
@@ -12580,7 +12580,8 @@ function appraiseDraw(id, peek) {
     return { id: out, area: it.seal, t: r.t, aim: e && e.aim, hit: !!(e && e.aim === out), recs };
   }
   // 謎の箱・巻物・石: one of the 出やすい rares of the places open now (a first look at what the far ends hold)
-  const pool = AREAS.filter(areaOpen).flatMap(a => RARES_OF[a.id].filter(x => RARE[x].t === 'c'));
+  const cOf = a => RARES_OF[a.id].filter(x => RARE[x].t === 'c'), open = AREAS.filter(areaOpen).flatMap(cOf);
+  const pool = open.length ? open : cOf(AREAS[0]);   // No.453: 行き先がまだ1つも開いていない時(練習場)は最初の行き先から
   const unseen = pool.filter(x => G.found[x] === undefined);
   const out = unseen.length && Math.random() < 0.65 ? pick(unseen) : pick(pool);
   return { id: out, area: RARE[out].area, t: 'c', recs: RECIPES.filter(x => x.rare === out && G.found[out] === undefined).map(x => x.out), mystery: true };
@@ -24814,10 +24815,13 @@ function tutPlace(el, blocked) {
   }
   // re-pick the spot only when the target actually moves (avoids jitter)
   const rk = [r.left, r.top, r.width, r.height, vw, vh, bw, bh].map(v => Math.round(v / 8)).join(',');
+  // No.453: 避ける物(お客さんの顔・返事のボタン)が後から出てきた時も、置き場所を選び直す
+  const avCur = G.tut >= 0 ? TUT[G.tut] : HINTS.find(h => h.id === UI.hintCur), avSel = [vw < 900 ? '.adv .offer [data-act]' : '', (avCur && resolve(avCur.avoid)) || ''].filter(Boolean).join(', ');
+  const avK = avSel ? [...document.querySelectorAll(avSel)].map(e => { const q = e.getBoundingClientRect(); return q.width > 0 ? Math.round(q.top / 8) + ':' + Math.round(q.height / 8) : ''; }).join(',') : '';
   // No.415: 窓の中の行を指す吹き出しは、スマホでは上に置く(行を隠さない)
   const hTop = G.tut < 0 && UI.hintCur && (HINTS.find(h => h.id === UI.hintCur) || {}).top;
   if (hTop && !UI.tutMin) { if (dragged()) return; bub.style.left = Math.max(12, (vw - bw) / 2) + 'px'; bub.style.top = '12px'; return; }
-  if (!UI.tutPos || UI.tutPos.k !== rk) UI.tutPos = Object.assign({ k: rk }, tutBestSpot(r, bw, bh, vw, vh));
+  if (!UI.tutPos || UI.tutPos.k !== rk + '|' + avK) UI.tutPos = Object.assign({ k: rk + '|' + avK }, tutBestSpot(r, bw, bh, vw, vh));
   if (dragged()) return;
   bub.style.left = UI.tutPos.left + 'px'; bub.style.top = UI.tutPos.top + 'px';
 }
@@ -24969,7 +24973,7 @@ const HINTS = [
     text: '今週は流行があります。流行りの品は高く売れて、仕入れ値も変わります。流行は1週間ごとに変わって、灯り亭の噂で来週の流行が分かることもありますよ。' },
   { id: 'report', k: 'day', sel: '.card.report h2', when: () => !!G.report,
     text: '朝は、ここに昨日からのできごとが出ます。お客さんからのお礼や、村の行事も。行事の日は、求められる品が変わるので、仕入れの前に見てくださいね。' },
-  { id: 'vign', k: 'cust', sel: '.adv .msgwin', when: () => G.act === 'shop' && view() === 'shop' && curCust() && curCust().type === 'story',
+  { id: 'vign', k: 'cust', sel: '.adv .msgwin', avoid: '.adv [data-act=custpic]', when: () => G.act === 'shop' && view() === 'shop' && curCust() && curCust().type === 'story',
     text: 'ちょっと変わったお客さんですね。どう応えるかで、後でお礼が届いたり、名声が上がったりします。正解はないので、お好きにどうぞ。' },
   { id: 'ccraft', k: 'auto', sel: '[data-act=ccraft]:not([disabled])', when: () => true,
     text: '在庫がなくても、素材があれば、ここで作って渡せます。体力は使いませんが、作る手間のぶんだけ時計が進みます。' },
@@ -36765,7 +36769,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.6.4';
+const GAME_VER = '2.6.6';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
