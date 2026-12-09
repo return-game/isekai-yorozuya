@@ -24767,6 +24767,7 @@ function tutDock(bub, vh, el) {
   const q = $('#quest'), qb = q ? q.getBoundingClientRect().bottom + 8 : 8, bh = bub.offsetHeight;
   const top = Math.max(qb, Math.min(r.top, vh - 12 - bh));
   if (el) { const e = el.getBoundingClientRect(); if (e.right > r.left && e.left < r.right && e.bottom > top && e.top < top + bh) return off(); }   // 指す所に重なるなら座らない
+  if (top + bh > vh - 4) return off();   // No.455: 左の列が長い(探索の判断が窓の下に出た)と、いまの目標が画面の下に押し出される。その時は座らずにそばへ出る
   document.body.classList.add('tutdock');
   bub.style.left = r.left + 'px'; bub.style.top = top + 'px'; bub.style.maxHeight = (vh - 12 - top) + 'px';
   return true;
@@ -24992,6 +24993,13 @@ const HINTS = [
   { id: 'tools', k: 'upgrade', sel: '.toolsec h2', when: () => UI.tab === 'owner' && G.gold >= TOOL_COST[0],
     text: '道具を良くすると、その作業の判定が広がって、良い品が出やすくなります。' },
 ];
+// No.455: 広い PC(isWide)では探索の判断が左の探索の窓(#divewin)に出るので、g7・g8・g11 と同じ吹き出しをそちらに出す(どちらかを見たらもう片方は出ない)
+[['g7', p => isBreath(p) && p.k !== 'boss'], ['g8', p => p.k === 'boss'], ['g11', p => p.k === 'fight']].forEach(([id, ok]) => {
+  const h = HINTS.find(x => x.id === id); if (!h) return;
+  const w0 = h.when; h.when = () => !hintSeen(id + 'w') && w0();
+  HINTS.splice(HINTS.indexOf(h) + 1, 0, { id: id + 'w', k: h.k, sel: '#divewin .dw-dec .dvopts', text: h.text,
+    when: () => !hintSeen(id) && typeof isWide === 'function' && isWide() && !!(G.dive && G.dive.pending && !G.dive.done && ok(G.dive.pending)) });
+});
 const hintSeen = id => !!(G.hints && G.hints[id] !== undefined);
 function hintPick() {
   if (G.hintsOff || UI.story || UI.gauge || (typeof FX !== 'undefined' && FX.length) || $('#phasecard') || $('#helpbub')) return null;
@@ -36769,7 +36777,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '2.6.6';
+const GAME_VER = '2.6.7';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
