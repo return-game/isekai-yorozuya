@@ -8330,7 +8330,7 @@ const rareEV = area => { const ids = RARES_OF[area], W = ids.reduce((t, x) => t 
 // 封印された箱: one per place; opened (鑑定) at the workshop
 Object.keys(RARES_OF).forEach(area => {
   const id = 'sb_' + area;
-  addItem(id, '封印された箱', 'relic', { sh: 'chest', m: 'dark', a: 'gold', fx: ['spark'] }, { v: Math.round(rareEV(area)), st: 0, sub: RARE_AREA_N[area], mystery: true, keep: true, seal: area, nodex: true,
+  addItem(id, '封印された箱', 'relic', { sh: 'chest', m: 'dark', a: 'gold', fx: ['spark'] }, { v: Math.round(rareEV(area)), st: 0, sub: RARE_AREA_N[area], mystery: true, keep: true, seal: area, nodex: true, pxKey: 'item_sb_forest',   // No.462: どこの箱も同じ絵(No.401 で足した8か所は絵がなく、コードで描いた箱が出ていた)
     desc: `${RARE_AREA_N[area]}のぬしの奥で見つかった、封印された箱。夜の工房で鑑定すると開く。中にはこの場所でしか手に入らないレアが入っている。` });
   addRec('APPRAISE', [[id, 1]], 'appraise', 1, 1, { id: 'app_' + id, appraise: id });
 });
@@ -36801,7 +36801,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.0.1';
+const GAME_VER = '3.0.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
