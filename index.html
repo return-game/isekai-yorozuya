@@ -4205,6 +4205,10 @@ html.gr-on #veil{z-index:960}
 .sk-tag { cursor: pointer; background: rgba(0,0,0,.25); border: 1px solid; font-size: 11px; }
 .sk-line.off { opacity: .7; }
 @media (max-width: 560px) { .facpage .pubswitch .stab small { overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; } .facpage .pubswitch .stab { min-width: 0; } }   /* No.440: 鍛冶通りの札が3つ */
+/* No.460: 会場・部屋・水辺が出ている間は、裏の画面の道しるべを隠し、窓と知らせを会場の上に出す */
+html:has(body > .ar-scene.docked) #crumbs,html:has(body > .fsh-scene.docked) #crumbs{visibility:hidden}
+html:has(body > .ar-scene) #veil,html:has(body > .fsh-scene) #veil{z-index:960}
+html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:990}
 
 </style>
 <div id="app">
@@ -17964,6 +17968,44 @@ function vHome() {
     `</div></div>`;
 }
 // 戻る: the open sheet first, then the screens you came through, and at the end ホーム
+// ---------- No.460 (作者): 祖父の部屋・釣り・競り・カジノ・闘技場・レース場は、切り替えたらそこを出る。失う物がある間は移らない ----------
+function venueOn() {
+  return GR.on ? 'room' : AUN.on ? 'auction' : CAS.on ? 'casino' : ARN.on ? 'arena' : DRC.on ? 'race' : G && G.act === 'fish' && G.fishing ? 'fish' : null;
+}
+const auBusy = () => !!(AUN.on && AUN.lot && AUN.lot.L.state === 'wait');
+// 出られたら true。出られない時は知らせを出して false
+function venueLeave() {
+  const k = venueOn(), no = t => { toast(`<div>${t}</div>`); return false; };
+  if (k === 'room') roomClose();
+  else if (k === 'auction') { if (auBusy()) return no(AUN.lot.L.mine ? '競りの途中です。木槌が鳴るまでお待ち下さい' : '競りの途中です。やめる時は「降りる」'); auctionClose(); }
+  else if (k === 'casino') {
+    if (CAS.anim || (CAS.sl && CAS.sl.busy)) return no('勝負の途中です。最後まで');
+    casinoClose(); if (CAS.on) return false;   // 札の勝負の途中は casinoClose が知らせを出す
+    CAS.auto = null;
+  } else if (k === 'arena') {
+    if (ARN.anim) return no('試合の途中です');
+    if (ARN.run && ARN.run.fought && (G.arena || {}).endDay !== G.day) return no('席を立つと、今夜の興行は終わりです。終える時は「席を立つ」');
+    arenaClose(); if (ARN.on) return false;
+  } else if (k === 'race') { if (DRC.run && !DRC.run.over) return no('レースの途中です'); raceClose(); }
+  else if (k === 'fish') {
+    if (!G.fishing.back) return true;   // 時間帯を使っていた前の版のセーブは、小屋のボタンで帰る
+    const lord = G.fishing.lordPend;
+    fishSceneClose(); fishLeave(); UI.shopView = null; sceneWalkers(); sfx('door'); save(); render();
+    if (lord) setTimeout(() => storyPlay('fish_lord_' + lord), 0);   // 移った後に、ぬしの場面
+  }
+  return true;
+}
+// 画面の枠の札(下の札・左の列・進むボタン)を押した時。false なら、そのボタンは何もしない
+const VENUE_SIDE = new Set(['goto', 'gotab', 'gpick', 'stagego', 'dvview', 'hgo', 'quest']);
+function venueGate(b) {
+  const k = venueOn(); if (!k) return true;
+  const a = b.dataset.act;
+  if (a === 'fshleave' || (a === 'nback' && (UI.sheet || UI.help))) return true;
+  const nav = b.closest('#tabs') ? a !== 'help' : b.closest('#fab') ? true : b.closest('#quest,#side,#hud') ? VENUE_SIDE.has(a) : false;
+  if (!nav) return true;
+  if (!venueLeave()) return false;
+  return !(k !== 'room' && k !== 'fish' && a === 'sleep');   // 会場の「眠って翌日へ」は、1回目は会場を出るだけ
+}
 const navSpot = () => ({ tab: UI.tab, view: UI.shopView, inv: UI.invView });
 const sameSpot = (a, b) => a.tab === b.tab && (a.tab !== 'main' || (a.view || null) === (b.view || null)) && (a.tab !== 'inv' || a.inv === b.inv);
 function navBack() {
@@ -18914,7 +18956,7 @@ function townPanel() {
   const ps = plazaPlaces(), p = ps.find(x => x.k === UI.pzSel), b = p && BUILDINGS.find(x => x.id === p.k);
   const head = (n, sub) => `<div class="tp-head"><button class="btn sm ghost" data-act="pzsel" data-v="">‹ いまの町</button><h2>${n}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
   if (p && p.bld && b) return head(b.n, '建設中') + bldCard(b);
-  if (p && p.k === 'chief') return head('村長の家', loanLeft() > 0 ? 'あと ' + fmt(loanLeft()) + 'G' : '完済した') + `<div class="shophead">${portrait(CHIEF_P)}<p style="margin:0">${loanLeft() > 0 ? '「おお、店主さん。商いは順調かの? 返済は急がんでよいぞ」' : '「立派になったのう。この村の誇りじゃ」'}</p></div>` + vLoan() + (loanLeft() > 0 ? '' : '<p class="note">出世払いは返し終えた。村長は今日も、ヨハンと盤を囲んでいる。</p>');
+  if (p && p.k === 'chief') return head('村長の家', loanLeft() > 0 ? 'あと ' + fmt(loanLeft()) + 'G' : '完済した') + `<div class="shophead">${portrait(CHIEF_P)}<p style="margin:0">${loanLeft() > 0 ? '「おお、店主さん。商いは順調かの? 返済は急がんでよいぞ」' : '「立派になったのう。この村の誇りじゃ」'}</p></div>` + vLoan(true) + (loanLeft() > 0 ? '' : '<p class="note">出世払いは返し終えた。村長は今日も、ヨハンと盤を囲んでいる。</p>');
   if (p && p.k === 'shop') return head(esc(G.name || '万事屋'), '店') + shopPanel();
   if (p && p.k === 'asaichi') return head('朝市', G.act === 'market' ? '仕入れの時間' : '朝に開く') + `<p class="note">旅商人と町の店の露店。相場は日で動く。</p><button class="btn${G.act === 'market' ? ' gold' : ''}" ${p.attrs}>朝市へ</button>`;
   if (p && p.lm && b) return head(b.n, '完成') + `<p class="note">完成すると: ${b.fx}</p>`;
@@ -19026,10 +19068,10 @@ function settingsSheet(howto) {   // No.456: 設定は「ゲームの外」。�
   h += '</div>';
   openSheet(h, { crumb: ['設定'], settings: true });
 }
-function vLoan() {
+function vLoan(noFace) {   // noFace: 村長の家の窓は、上の挨拶に村長の顔がある(No.460)
   const L = G.loan || { paid: 0, ms: 0 }, left = loanLeft(), nm = LOAN_MS[L.ms];
   let h = `<div class="sec loan"><h2>村長への返済<span class="aside">開店資金 ${fmt(LOAN_TOTAL)}G・利子も期限もない</span></h2>`;
-  h += `<div class="row" style="gap:14px">${portrait(CHIEF_P)}<div class="grow stat2"><div class="row between"><span class="sub">返した額</span><span class="num">${fmt(L.paid)} / ${fmt(LOAN_TOTAL)}G</span></div>` +
+  h += `<div class="row" style="gap:14px">${noFace ? '' : portrait(CHIEF_P)}<div class="grow stat2"><div class="row between"><span class="sub">返した額</span><span class="num">${fmt(L.paid)} / ${fmt(LOAN_TOTAL)}G</span></div>` +
     `<div class="meter brass loanbar"><i style="width:${L.paid / LOAN_TOTAL * 100}%"></i>${LOAN_MS.map(m => `<b style="left:${m.at / LOAN_TOTAL * 100}%" class="${L.paid >= m.at ? 'on' : ''}"></b>`).join('')}</div>` +
     (nm ? `<div class="sub">あと <b class="price">${fmt(nm.at - L.paid)}G</b> で「${nm.n}」</div>` : `<div class="sub" style="color:var(--brass-hi)">完済した。店の呼び名「村の誇り」</div>`) + `</div></div>`;
   h += `<div class="rows msl">` + LOAN_MS.map((m, i) => `<div class="ri"><span class="ms${L.ms > i ? ' on' : ''}">${fmt(m.at)}</span><div style="min-width:0"><div class="t">${m.n}${L.ms > i ? '<span class="qtag need">済</span>' : ''}</div><div class="sub" style="font-size:12px">${m.d}</div></div></div>`).join('') + `</div>`;
@@ -19480,8 +19522,9 @@ function regPriceSheet(oid) {
 function act(a, d) {
   if (d && d.crjump) { UI.treeOpen = false; UI.jumpSec = '*chips'; }
   // cloud v1: remember where you were, so 戻る can go back screen by screen
-  const spot0 = navSpot();
-  try { return act0(a, d); } finally { if (a !== 'nback' && !sameSpot(spot0, navSpot())) { UI.navHist = (UI.navHist || []).concat([spot0]).slice(-30); } updateNavBack(); }
+  const spot0 = navSpot(), ven0 = venueOn();
+  try { return act0(a, d); } finally { if (ven0 && venueOn() === ven0 && !sameSpot(spot0, navSpot()) && !(ven0 === 'fish' && UI.tab === 'main' && !UI.shopView)) venueLeave();   // No.460: 窓(エマに聞く など)から移った時
+    if (a !== 'nback' && !sameSpot(spot0, navSpot())) { UI.navHist = (UI.navHist || []).concat([spot0]).slice(-30); } updateNavBack(); }
 }
 function act0(a, d) {
   if (a === 'synckeep') { syncKeep(d.v); return; } // タイトル画面(店がまだ無い)でも押せるように、店のデータを見る前に処理する(No.174)
@@ -19787,6 +19830,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   UI.lastBtn = b;
   try {
+    if (!venueGate(b)) return;   // No.460
     if (UI.gauge && UI.gauge.doneAt && performance.now() - UI.gauge.doneAt < 350 && (b.dataset.act === 'gagain' || b.dataset.act === 'gretry' || b.dataset.act === 'gclose')) return;
     act(b.dataset.act, b.dataset);
   } catch (err) { console.error(err); try { render(); } catch (e2) { /* ignore */ } toast('<div>うまく処理できなかった。もう一度試してください。</div>'); }
@@ -35680,7 +35724,7 @@ function auHammer() {
 }
 function auAct(a, v) {
   const A = AUN.lot;
-  if (a === 'auclose') { auctionClose(); return; }
+  if (a === 'auclose') { venueLeave(); return; }   // No.460: 競りの途中は立てない(入り直して始め値からやり直せた)
   if (a === 'aupick') { auLotStart(+v); sfx('tap'); return; }
   if (a === 'aucat') { clearTimeout(AUN.t); auCatalog(); return; }
   if (a === 'auap') { sfx('tap'); apOpen(+v, () => { if (AUN.on) auCatalog(); }); return; }
@@ -36757,7 +36801,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.0';
+const GAME_VER = '3.0.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
