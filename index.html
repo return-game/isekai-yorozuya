@@ -4210,6 +4210,18 @@ html:has(body > .ar-scene.docked) #crumbs,html:has(body > .fsh-scene.docked) #cr
 html:has(body > .ar-scene) #veil,html:has(body > .fsh-scene) #veil{z-index:960}
 html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:990}
 
+/* No.490: 灯り亭の卓 */
+.tbl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:8px}
+.tbl-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:14px;border:2px solid #b98a45;background:#2a1c12;color:#f6e7cc;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+.tbl-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 2px #e8c070 inset}
+.tbl-pic{display:block;aspect-ratio:16/9;background:#140d08 center/cover no-repeat}
+.tbl-b{display:flex;flex-direction:column;gap:3px;padding:10px 14px 12px}
+.tbl-b b{font-size:22px;letter-spacing:.08em;color:#ffe3a8}
+.tbl-d{font-size:14px;opacity:.9}.tbl-n{font-size:12px;opacity:.7}
+#tblv{position:fixed;inset:0;z-index:9000;background:#000}
+#tblv iframe{width:100%;height:100%;border:0;display:block}
+.subtabs.pubswitch.four{grid-template-columns:repeat(4,1fr)}   /* No.490: 卓で遊ぶ */
+
 </style>
 <div id="app">
   <div class="side-col">
@@ -18883,7 +18895,7 @@ function gozJobHead() {
 }
 function vPubPage() {
   const night = G.act === 'work', dined = G.dined === G.day, drank = G.drank === G.day, full = night && G.work >= workMax();
-  const tab = UI.pubTab === 'job' ? 'job' : UI.pubTab === 'guest' ? 'guest' : 'goz', rec = pubRecIds(), tonight = pubTonightAll();
+  const tab = UI.pubTab === 'job' ? 'job' : UI.pubTab === 'guest' ? 'guest' : UI.pubTab === 'table' && tblOpen() ? 'table' : 'goz', rec = pubRecIds(), tonight = pubTonightAll();
   const pick2 = typeof pgDishPick === 'function' && pgDishPick() && !pgS().night.treat;
   const favK = id => night && pgOpen() ? pgSeats().ks.find(k => k !== 'adv' && PG[k] && PG[k].fav === id && pgS().fav[k]) : null;   // No.209 (作者): その夜座っている客の好物で、好物を知っていれば印   // No.208: 客がいる夜は、料理を隣の人に御馳走できる
   const card = x => { const isF = x.k === 'food', done = isF ? dined : drank, price = pubPrice(x), heal = pubHeal(x), bn = x.bonus ? PUB_BONUS[x.bonus] : null, isRec = rec.includes(x.id);
@@ -18901,9 +18913,10 @@ function vPubPage() {
   const gl = tab === 'guest' ? pgGozLine() : line;
   const scene = `<div class="cbox market pubc">` + pgScene(`<div class="msgwin"><div class="nameplate"><b>${PUB.master.n}</b><span>${PUB.master.sub}</span></div><p class="say">${gl}</p>${tab === 'guest' ? '' : talk}</div>`, tab) + `</div>`;
   // No.200b (作者): 札は右上へ(店の「市場・店先・工房」と同じ形)。下を広く使う。「ほかの客」もここに並べる予定
-  const tabs = `<div class="subtabs pubswitch" role="tablist" aria-label="灯り亭の中"><button class="stab${tab === 'goz' ? ' on' : ''}" data-act="pubtab" data-v="goz" role="tab" aria-selected="${tab === 'goz'}"><b>品書き</b><small>ゴズの料理</small></button><button class="stab${tab === 'job' ? ' on' : ''}" data-act="pubtab" data-v="job" role="tab" aria-selected="${tab === 'job'}"><b>バイト</b><small>体力1</small></button><button class="stab${tab === 'guest' ? ' on' : ''}" data-act="pubtab" data-v="guest" role="tab" aria-selected="${tab === 'guest'}"><b>ほかの客</b><small>${!pgOpen() ? 'ギルドの後' : night ? pgSeats().ks.length + '人' + (pgTieTonight() >= 0 && !pgS().night.tie ? '・話し声' : '') : '夜に来る'}</small></button></div>`;
+  const tabs = `<div class="subtabs pubswitch${tblOpen() ? ' four' : ''}" role="tablist" aria-label="灯り亭の中"><button class="stab${tab === 'goz' ? ' on' : ''}" data-act="pubtab" data-v="goz" role="tab" aria-selected="${tab === 'goz'}"><b>品書き</b><small>ゴズの料理</small></button><button class="stab${tab === 'job' ? ' on' : ''}" data-act="pubtab" data-v="job" role="tab" aria-selected="${tab === 'job'}"><b>バイト</b><small>体力1</small></button><button class="stab${tab === 'guest' ? ' on' : ''}" data-act="pubtab" data-v="guest" role="tab" aria-selected="${tab === 'guest'}"><b>ほかの客</b><small>${!pgOpen() ? 'ギルドの後' : night ? pgSeats().ks.length + '人' + (pgTieTonight() >= 0 && !pgS().night.tie ? '・話し声' : '') : '夜に来る'}</small></button>${tblOpen() ? `<button class="stab${tab === 'table' ? ' on' : ''}" data-act="pubtab" data-v="table" role="tab" aria-selected="${tab === 'table'}"><b>卓で遊ぶ</b><small>麻雀・撞球</small></button>` : ''}</div>`;   // No.490
   let body = '';
   if (tab === 'guest') body = vPgBody();
+  else if (tab === 'table') body = vTblBody();   // No.490
   else if (tab === 'goz') {
     const favL = tonight.filter(x => x.k === 'food' && favK(x.id)), recL = rec.map(id => PUB_BY[id]).filter(Boolean).filter(x => !favL.includes(x)), rest = tonight.filter(x => !rec.includes(x.id) && !favL.includes(x));
     const drinks = rest.filter(x => x.k !== 'food'), foods = rest.filter(x => x.k === 'food'), byCat = L => PUB_CATS.flatMap(([k]) => L.filter(x => pubCat(x) === k));
@@ -18922,7 +18935,7 @@ function vPubPage() {
   return `<div class="stack pubpage"><div class="phead"><div><h1>灯り亭</h1><p class="sub" style="margin:0">${PUB.master.n}の酒場${night ? '' : '・夜に開く'}</p></div>${tabs}</div><div class="sec pubdesk" data-sec="カウンター">` + scene + `<div class="pub-body">` + body + `</div></div></div>`;
 }
 // No.198b (2026-11-01 作者): 灯り亭は窓ではなく、店先や朝市と同じように右の画面に出す
-function pubSheet() { closeSheet(true); UI.tab = 'pub'; render(); }
+function pubSheet() { closeSheet(true); UI.tab = 'pub'; render(); try { tblKick(); } catch (e) { console.error(e); } }   // No.490: 第2章の最初の夜に「卓の来た夜」
 // the chief's house and your own shop open as their own pages, like the inn
 function vUpgrade() {
   const nx = SHOP_LV[G.shop + 1];
@@ -19715,6 +19728,7 @@ function act0(a, d) {
     case 'sview': storyView(d.id); return;
     case 'pubback': closeSheet(true); pubSheet(); return;
     case 'pubtab': UI.pubTab = d.v; sfx('tap'); if (d.v === 'guest') setTimeout(() => { try { pgGozCheck(); } catch (e) { console.error(e); } }, 0); break;
+    case 'tblgo': sfx('door'); tblStart(d.v); return;   // No.490
     case 'pgtalk': sfx('tap'); pgTalk(d.v); return;
     case 'pgbuy': sfx('tap'); pgBuySheet(d.v); return;
     case 'pgbuyd': closeSheet(true); sfx('coin'); pgBuy(d.v, d.id); return;   // No.399: 飲み物を選んでおごる
@@ -20243,6 +20257,57 @@ function jobResolve(j, hit) {
   playerTurn();
   save();
   return { pay, meal, hit, up };
+}
+
+// ===== No.490 (2026-12-16): 灯り亭の卓 — 遊技場の台(games/<台>.html)を本編から開く =====
+// 型: TBL_GAMES に1行足し、games/<k>.html の頭で games/bridge.js を読み、相手を TBL.ok(id) で絞り、結果を TBL.result・閉じるを TBL.close で返す。
+// 賭けはしない(G・コイン・体力・時計は動かない)。結果は G.tbl.r[k] に数だけ残す(後でメダルを足す口)。
+const TBL_GAMES = [
+  { k: 'mahjong', n: '麻雀', d: '東風戦・半荘。住人三人と卓を囲む', pic: 'games/a/card_mahjong.webp' },
+  { k: 'billiards', n: '撞球', d: '魔球の夜・住人と勝負・ひとりで突く', pic: 'games/a/card_billiards.webp' },
+];
+const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor'];
+const TBL_SPK = { knight: 'victor' };   // 台本の名札 → 台の住人 id
+// 会った住人 = 見た場面(G.story.seen)に台詞のある人 + 灯り亭の客で会った人(G.pg.met)
+function tblMet() {
+  const m = new Set(), seen = (G && G.story && G.story.seen) || {};
+  for (const id in seen) { const d = STORY[id]; if (d) for (const l of d.lines) if (l.who) m.add(TBL_SPK[l.who] || l.who); }
+  const pm = (G && G.pg && G.pg.met) || {}; for (const k in pm) if (pm[k]) m.add(TBL_SPK[k] || k);
+  return TBL_PPL.filter(k => m.has(k));
+}
+const tblCan = () => !!G && G.stage >= 1 && typeof window !== 'undefined' && !window.__IMGP && !window.__practice;   // claude.ai 版・練習場には games/ が無い
+const tblOpen = () => tblCan() && storySeen('pub_table');
+function tblKick() { if (tblCan() && G.act === 'work' && !storySeen('pub_table') && !storyQueued('pub_table')) storyPlay('pub_table'); }
+let TBL_V = null;
+function tblStart(k) {
+  const g = TBL_GAMES.find(x => x.k === k); if (!g || TBL_V || !tblOpen()) return;
+  G.tbl = G.tbl || { r: {} }; const first = !G.tbl.first && k === 'mahjong' ? ['chief', 'johan', 'gozu'] : null;
+  if (first) G.tbl.first = G.day;
+  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first }));
+  const v = document.createElement('div'); v.id = 'tblv'; v.innerHTML = `<iframe src="games/${k}.html#${arg}" title="${g.n}" allow="autoplay; fullscreen"></iframe>`;
+  document.body.appendChild(v); TBL_V = v;
+  try { if (AU && AU.ctx) AU.ctx.suspend(); } catch (e) { }
+  setTimeout(() => { try { v.querySelector('iframe').focus(); } catch (e) { } }, 50);
+}
+function tblEnd() {
+  if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
+  try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
+  UI.tab = 'pub'; UI.pubTab = 'table'; render();
+}
+window.addEventListener('message', e => {
+  if (!TBL_V || !e.data || !e.data.tbl) return; const f = TBL_V.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
+  if (e.data.type === 'close') return tblEnd();
+  if (e.data.type === 'result' && G) {
+    const r = e.data.r || {}, k = e.data.tbl; G.tbl = G.tbl || { r: {} }; const R = G.tbl.r[k] = G.tbl.r[k] || { n: 0, w: 0 };
+    R.n++; if (r.rank === 1 || r.win === true) R.w++; G.tbl.last = { k, day: G.day, r };
+    try { if (typeof save === 'function') save(); } catch (er) { }
+  }
+});
+function vTblBody() {
+  const met = tblMet();
+  return `<div class="tbl-list">${TBL_GAMES.map(g => { const R = (G.tbl && G.tbl.r && G.tbl.r[g.k]) || null;
+    return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
+    `<p class="note" style="font-size:12px">卓で遊んでも、お金・体力・時間は動かない。相手は、これまでに会った住人(${met.length}人)。</p>`;
 }
 
 // ---- meal.js ----
@@ -26845,6 +26910,27 @@ borg trouble 「俺の船を沈めたのも、こいつの年だった。……�
 borg smile 「はっ! 参った。今日から、この浜の一番の釣り師はお前だ」
 owner normal 「・・・」
 (店主は首を振ったが、ボルグはもう、港じゅうに聞こえる声で笑っていた。)
+`);
+
+// No.490 (2026-12-16 作者了承・台詞はメイン): 第2章になって最初に灯り亭を開いた夜。終わると灯り亭に「卓」の札が出る(pub.js tblKick)
+S('pub_table', { when: 'never', end: () => { if (typeof UI !== 'undefined') { UI.pubTab = 'table'; if (typeof render === 'function') render(); } } }, `
+@bg bg_pub
+(灯り亭。奥の物置の戸が開いていて、ゴズが大きな台に布をかけ直している)
+gozu normal 「おう、万事屋。ちょうどいい、そっち持ってくれ」
+owner normal 「……これは」
+gozu normal 「撞球台だ。先代が王都の酒場から引き取ってきた。村が寂れてからは、物置の主だったがな」
+gozu normal 「街道の客が増えた。飯ができるまで待たせる間の遊びも要る」
+(戸口からハル。木の箱を抱えている)
+hal normal 「おやじ、頼まれてた物。王都の牌、一揃い」
+gozu normal 「悪いな。代はいつもの豆でいいか」
+hal smile 「おやじの豆なら、三杯でいいよ」
+(箱を開ける音。奥の席から村長とヨハンがのぞきこむ)
+johan smile 「ふふ。これは盤より手が早いですよ、村長」
+chief normal 「三十年かけて、お前に勝ち越せとらん盤よりはましじゃろ」
+johan normal 「勝ち越しは数えない約束でしょう」
+chief normal 「……坊、座れ。四人おらんと始まらん」
+gozu normal 「俺も入る。万事屋、いつもの一杯は手元に置いとくぞ」
+owner normal 「……一局だけだ」
 `);
 
 // No.409 (作者): 灯り亭のバイトでゴズの段が上がった夜(pub.js GOZ_RANKS)
@@ -36802,7 +36888,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.0.3';
+const GAME_VER = '3.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
