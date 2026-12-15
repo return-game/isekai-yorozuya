@@ -21865,8 +21865,9 @@ function mg2Begin(g) {
   if (g.job) {   // a shift: the job's dish and what goes into it
     const j = g.job, rec = RC_BY_OUT[j.dish], ins = rec ? rec.ins.map(x => x[0]) : [], items = {};
     for (const id of [j.dish, ...ins].concat(shuffle(Object.keys(G.found).filter(id => IT[id] && IT[id].cat === 'food')).slice(0, 10))) if (IT[id]) items[IT[id].name] = itemIconURL(id);
+    if (!IT[j.dish] && PUB_BY[j.dish]) items[PUB_BY[j.dish].n] = pubIconURL(PUB_BY[j.dish]);   // No.487: 樽運びの d_ale は品書きの飲み物(IT に無い)
     const game = MG2.GAMES.find(x => x.sk === j.sk);
-    const run = MG2.play({ game, out: IT[j.dish].name, mats: ins.map(id => IT[id].name), items, place: j.long ? undefined : '灯り亭', title: j.n, words: { crit: 'お客さんから拍手が起きた!', ok: 'ゴズが満足そうにうなずいた', fail: 'ゴズが苦笑いしている' },
+    const run = MG2.play({ game, out: IT[j.dish] ? IT[j.dish].name : (PUB_BY[j.dish] || {}).n || j.n, mats: ins.map(id => IT[id].name), items, place: j.long ? undefined : '灯り亭', title: j.n, words: { crit: 'お客さんから拍手が起きた!', ok: 'ゴズが満足そうにうなずいた', fail: 'ゴズが苦笑いしている' },
       D: MG2.DIFF.normal, bg: s => j.long ? (BG_FILES.has(s) ? `${IMG_BASE}${s}.webp` : '') : BG_FILES.has('bg_pub') ? `${IMG_BASE}bg_pub.webp` : '', resultSfx: true, endDelay: 900, onEnd: (hit, why) => mg2End(g, hit, why) });
     const how = $('#mghow'); if (how) how.textContent = run.g.G.hint;
     const foot = $('#gfoot'); if (foot) foot.innerHTML = '';
@@ -21921,7 +21922,7 @@ function jobEnd(g, hit) {
   const res = jobResolve(g.job, hit), foot = $('#gfoot'); if (res.up) UI.gozSc = res.up.r.sc; if (!foot) return;
   const left = jobsToday().filter(jobOk).length;
   foot.innerHTML = `<div class="gres"><div class="qbig ${hit === 'fail' ? 'fail' : hit === 'crit' ? 'q3' : 'q1'}">${hit === 'crit' ? '大好評!' : hit === 'ok' ? 'おつかれさん' : 'まあ、こんな日もある'}</div>` +
-    `<div>お礼 <b class="price">+${fmt(res.pay)}G</b></div>${res.meal ? `<div class="okc">まかないに${IT[res.meal].name}をもらった ${ico(res.meal, 0, { size: 'xs' })}</div>` : ''}${res.up ? `<div class="okc goz-up">ゴズの${res.up.r.n}になった(お礼 +${res.up.r.b}G)・${res.up.learned ? `「${IT[res.up.r.dish].name}」の作り方を教わった` : `「${IT[res.up.r.dish].name}」は覚えていたので +50G`}</div>` : ''}<div class="sub">残りの体力 ${G.work}${left ? `・今夜のバイトはあと${left}つ` : ''}</div>` +
+    `<div>お礼 <b class="price">+${fmt(res.pay)}G</b></div>${res.meal ? `<div class="okc">まかないに${(IT[res.meal] || {}).name || ''}をもらった ${ico(res.meal, 0, { size: 'xs' })}</div>` : ''}${res.up ? `<div class="okc goz-up">ゴズの${res.up.r.n}になった(お礼 +${res.up.r.b}G)・${res.up.learned ? `「${IT[res.up.r.dish].name}」の作り方を教わった` : `「${IT[res.up.r.dish].name}」は覚えていたので +50G`}</div>` : ''}<div class="sub">残りの体力 ${G.work}${left ? `・今夜のバイトはあと${left}つ` : ''}</div>` +
     `<div class="btns" style="justify-content:center;margin-top:6px"><button class="btn pri" data-act="jobback" data-focus>灯り亭に戻る</button><button class="btn" data-act="gclose">閉じる</button></div></div>`;
   if (g.job.long && hit !== 'fail') { mealReveal({ dish: res.meal || g.job.dish }, hit); }   // 川釣り: 釣れた料理を浮かび上がらせる
   g.doneAt = performance.now();
@@ -35496,11 +35497,11 @@ Object.entries(LX_RAW).forEach(([cat, list]) => list.forEach(([no, n, ch, note, 
 }));
 const lxFrom = o => o.src === 'pol' ? `汚れた品を磨いて出た(${o.day}日目)` : o.paid ? `${fmt(o.paid)}G で落とした(${o.day}日目)` : '';
 const LX_DIRTY = { gem: '黒ずんだ小箱', art: '土まみれの古物', paint: '煤けた額縁', furn: '錆びた燭台', exotic: '縛られた包み' };
-// ---------- 絵(lux.js) ----------
+// ---------- 絵(lux.js) ----------  No.487: lux.js?v=<印> で古い lux.js を取り直させる
 let lxLoading = null;
 function lxLoad() {
   if (window.LX_IMG) return Promise.resolve();
-  if (!lxLoading) lxLoading = new Promise(ok => { const s = document.createElement('script'); s.src = 'lux.js'; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
+  if (!lxLoading) lxLoading = new Promise(ok => { const s = document.createElement('script'); s.src = 'lux.js?v=995aeb2e'; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
   return lxLoading;
 }
 const lxPic = id => (window.LX_IMG && window.LX_IMG[id]) || '';
@@ -36801,7 +36802,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.0.2';
+const GAME_VER = '3.0.3';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
