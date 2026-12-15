@@ -33267,10 +33267,11 @@ const ON_LS = 'manbanya_onsen_seen_v1';
 function onSeenAll() { try { return JSON.parse(localStorage.getItem(ON_LS) || '{}') || {}; } catch (e) { return {}; } }
 function onMarkSeen(id) { const a = onSeenAll(); a[id] = 1; try { localStorage.setItem(ON_LS, JSON.stringify(a)); } catch (e) { /* 覚えられない時は、その周だけ */ } (G.onsen.seen = G.onsen.seen || {})[id] = 1; }
 const onSeen = id => !!(onSeenAll()[id] || (G.onsen && G.onsen.seen && G.onsen.seen[id]));
+const onSeenG = id => !!(G.onsen && G.onsen.seen && G.onsen.seen[id]);
 // 今夜の1本: まだ見ていない会話(いつまでがある物が先)→ 全部見たら、いつもの と見た会話を混ぜる。男湯・女湯は残りの多い方に寄る
 function onPick(kinds, last) {
   const can = ON_TALK.filter(c => kinds.includes(c.kind) && onCan(c));
-  const fresh = can.filter(c => !c.usual && !onSeen(c.id));
+  const fresh = can.filter(c => !c.usual && !onSeenG(c.id));
   const pick = a => a[Math.floor(Math.random() * a.length)];
   if (fresh.length) { const due = fresh.filter(c => c.until); return pick(due.length ? due : fresh); }
   const pool = can.filter(c => c.id !== last);
@@ -33300,7 +33301,7 @@ function onBath() {
     const side = c.kind === 'w' ? (c.side || 'm') : c.kind, cast = [], names = [];
     for (const l of c.lines) if (l.who && !l.wall && !cast.includes(l.who)) { cast.push(l.who); names.push(l.nm); }
     s.tonight = { day: G.day, id: c.id, side, cast: cast.slice(0, 5), names: names.slice(0, 5), played: false };
-    s.last = c.id; if (!c.usual && !onSeen(c.id)) s.heard = (s.heard || 0) + 1;
+    s.last = c.id; if (!c.usual && !onSeenG(c.id)) s.heard = (s.heard || 0) + 1;
     onMarkSeen(c.id);
   }
   sfx && sfx('door'); save(); render();
@@ -35110,7 +35111,7 @@ ON_TXT += `
 ルカ1「……『様』って呼ばれないの、湯だけなんだよな」(肩まで沈む)
 
 #u_m11 男 いつもの
-@when oB('church') && onSeen('m_tran_chief')
+@when oB('church') && onSeenG('m_tran_chief')
 @until !oSn('c3_tran')
 (人のいない時刻に、司祭が一人で背中を流している。)
 村長1「……わしは目が悪いでの」
@@ -36934,7 +36935,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.1.1';
+const GAME_VER = '3.1.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
