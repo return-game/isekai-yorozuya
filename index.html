@@ -18776,7 +18776,7 @@ function plazaPlaces() {
     const id = b.id;
     if (id === 'guild') { add(id, '冒険者ギルド', G.dive ? (G.dive.pending ? '判断待ち' : '探索中') : '探索の依頼', 'data-act="tab" data-v="adv"', { cls: G.dive && G.dive.pending ? 'hot' : '', face: { cls: 'villager', ch: 'guild' } }); continue; }
     if (id === 'port' && typeof casOpenOK === 'function' && casOpenOK()) { add(id, '港のクラブ', casNight() ? 'カジノ' : '夜だけ', 'data-act="casino"', { cls: casNight() ? 'lit' : '', face: { cls: 'villager', ch: 'madame' } }); continue; }
-    if (PLAZA_LM.includes(id)) { add(id, b.n, '', '', { lm: 1 }); continue; }
+    if (PLAZA_LM.includes(id)) { const tb = typeof tblAtCan === 'function' && TBL_AT[id] && tblAtCan(id); add(id, b.n, tb ? '遊ぶ' : '', '', tb ? { lm: 1, tbl: 1, face: { cls: 'villager', ch: TBL_AT[id].face } } : { lm: 1 }); continue; }   // No.492: 遊べる建物はスマホにも印
     if (!FAC[id]) continue;
     const f = FAC[id];
     let sub, cls = '';
@@ -18797,7 +18797,7 @@ function plaza(big) {   // No.456: PC=顔(か印)+名前の札/スマホ=顔だ�
   let pins = '';
   for (const p of ps) {
     const on = UI.pzSel === p.k ? ' sel' : '', act = `data-act="pzsel" data-v="${p.k}" data-pz="${p.k}"`;   // No.456: 押すと地図の窓にその場所
-    if (PH) { if (!p.lm) pins += `<button class="pzdot ${p.cls || ''}${on}" style="left:${p.x}%;top:${p.y}%" ${act} aria-label="${p.n}">${pzPic(p)}</button>`; continue; }
+    if (PH) { if (!p.lm || p.tbl) pins += `<button class="pzdot ${p.cls || ''}${on}" style="left:${p.x}%;top:${p.y}%" ${act} aria-label="${p.n}">${pzPic(p)}</button>`; continue; }
     pins += p.lm ? `<button class="pin lm${side(p)}${on}" style="left:${p.x}%;top:${p.y}%" ${act}><b>${p.n}</b></button>`
       : `<button class="pin cp ${p.cls || ''}${side(p)}${on}" style="left:${p.x}%;top:${p.y}%" ${act} title="${p.n}${p.sub ? '・' + p.sub : ''}">${pzPic(p)}<b>${p.n}</b>${p.bld ? `<small>${p.sub.replace('建設 ', '')}</small>` : ''}</button>`;
   }
@@ -18972,8 +18972,9 @@ function townPanel() {
   if (p && p.k === 'chief') return head('村長の家', loanLeft() > 0 ? 'あと ' + fmt(loanLeft()) + 'G' : '完済した') + `<div class="shophead">${portrait(CHIEF_P)}<p style="margin:0">${loanLeft() > 0 ? '「おお、店主さん。商いは順調かの? 返済は急がんでよいぞ」' : '「立派になったのう。この村の誇りじゃ」'}</p></div>` + vLoan(true) + (loanLeft() > 0 ? '' : '<p class="note">出世払いは返し終えた。村長は今日も、ヨハンと盤を囲んでいる。</p>');
   if (p && p.k === 'shop') return head(esc(G.name || '万事屋'), '店') + shopPanel();
   if (p && p.k === 'asaichi') return head('朝市', G.act === 'market' ? '仕入れの時間' : '朝に開く') + `<p class="note">旅商人と町の店の露店。相場は日で動く。</p><button class="btn${G.act === 'market' ? ' gold' : ''}" ${p.attrs}>朝市へ</button>`;
-  if (p && p.lm && b) return head(b.n, '完成') + `<p class="note">完成すると: ${b.fx}</p>`;
-  if (p) { const c = vFacs(p.k); if (c) return head(p.n, p.sub) + `<div class="faccards one">${c}</div>`; }
+  const tbx = p && typeof tblPlaceBox === 'function' ? tblPlaceBox(p.k) : '';   // No.492: 港・図書館の「遊ぶ」
+  if (p && p.lm && b) return head(b.n, '完成') + `<p class="note">完成すると: ${b.fx}</p>` + tbx;
+  if (p) { const c = vFacs(p.k); if (c) return head(p.n, p.sub) + `<div class="faccards one">${c}</div>` + tbx; }
   // いまの町
   const sp = stageProgress(), cur = BUILDINGS.filter(x => x.st === G.stage).sort((a, c) => (c.id === 'guild' && !G.built.guild) - (a.id === 'guild' && !G.built.guild));
   let h = `<div class="tp-head"><h2>いまの町</h2><span class="sub">地図の場所を押すと、その中身が出る</span></div>` + townChap();
@@ -19729,6 +19730,7 @@ function act0(a, d) {
     case 'pubback': closeSheet(true); pubSheet(); return;
     case 'pubtab': UI.pubTab = d.v; sfx('tap'); if (d.v === 'guest') setTimeout(() => { try { pgGozCheck(); } catch (e) { console.error(e); } }, 0); break;
     case 'tblgo': sfx('door'); tblStart(d.v); return;   // No.490
+    case 'tblplace': sfx('tap'); tblPlace(d.v); return;   // No.492
     case 'pgtalk': sfx('tap'); pgTalk(d.v); return;
     case 'pgbuy': sfx('tap'); pgBuySheet(d.v); return;
     case 'pgbuyd': closeSheet(true); sfx('coin'); pgBuy(d.v, d.id); return;   // No.399: 飲み物を選んでおごる
@@ -20265,7 +20267,17 @@ function jobResolve(j, hit) {
 const TBL_GAMES = [
   { k: 'mahjong', n: '麻雀', d: '東風戦・半荘。住人三人と卓を囲む', pic: 'games/a/card_mahjong.webp' },
   { k: 'billiards', n: '撞球', d: '魔球の夜・住人と勝負・ひとりで突く', pic: 'games/a/card_billiards.webp' },
+  // No.492: 港(荷積み)・王立図書館(一人で並べる台)。at=遊ぶ場所
+  { k: 'cargo', at: 'port', n: '荷積み', d: '落ちる荷を船倉に積む・航海・嵐・住人と船くらべ', pic: 'games/a/card_cargo.webp' },
+  { k: 'solitaire', at: 'library', n: 'ソリティア', d: '札を並べて片付ける', pic: 'games/a/card_solitaire.webp' },
+  { k: 'shanghai', at: 'library', n: '上海', d: '同じ牌を二つずつ崩す', pic: 'games/a/card_shanghai.webp' },
+  { k: 'picross', at: 'library', n: 'ピクロス', d: '升目を塗って、品の絵を写す', pic: 'games/a/card_picross.webp' },
 ];
+TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
+const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan' } };
+const tblAtCan = at => at === 'pub' ? tblCan() : !!TBL_AT[at] && tblCan() && !!(G.built && G.built[at]);   // 港・図書館は建った後
+const tblAtOK = at => at === 'pub' ? tblOpen() : tblAtCan(at) && storySeen(TBL_AT[at].scene);
+let TBL_CUR = 'pub';
 const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor'];
 const TBL_SPK = { knight: 'victor' };   // 台本の名札 → 台の住人 id
 // 会った住人 = 見た場面(G.story.seen)に台詞のある人 + 灯り亭の客で会った人(G.pg.met)
@@ -20280,7 +20292,7 @@ const tblOpen = () => tblCan() && storySeen('pub_table');
 function tblKick() { if (tblCan() && G.act === 'work' && !storySeen('pub_table') && !storyQueued('pub_table')) storyPlay('pub_table'); }
 let TBL_V = null;
 function tblStart(k) {
-  const g = TBL_GAMES.find(x => x.k === k); if (!g || TBL_V || !tblOpen()) return;
+  const g = TBL_GAMES.find(x => x.k === k); if (!g || TBL_V || !tblAtOK(g.at)) return; TBL_CUR = g.at;
   G.tbl = G.tbl || { r: {} }; const first = !G.tbl.first && k === 'mahjong' ? ['chief', 'johan', 'gozu'] : null;
   if (first) G.tbl.first = G.day;
   const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first }));
@@ -20292,7 +20304,21 @@ function tblStart(k) {
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  UI.tab = 'pub'; UI.pubTab = 'table'; render();
+  if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
+  render();
+}
+// No.492: 港・図書館の地図の窓の「遊ぶ」
+function tblPlace(at) {
+  const A = TBL_AT[at]; if (!A || !tblAtCan(at)) return;
+  if (!storySeen(A.scene)) { storyPlay(A.scene); return; }
+  const gs = TBL_GAMES.filter(g => g.at === at);
+  if (gs.length === 1) { tblStart(gs[0].k); return; }
+  UI.tblAt = UI.tblAt === at ? null : at; render();
+}
+function tblPlaceBox(at) {
+  if (at === 'pub' || !tblAtCan(at)) return '';
+  const open = UI.tblAt === at && tblAtOK(at);
+  return `<button class="btn gold" data-act="tblplace" data-v="${at}" style="margin-top:8px">${open ? '閉じる' : '遊ぶ'}</button>` + (open ? vTblBody(at) : '');
 }
 window.addEventListener('message', e => {
   if (!TBL_V || !e.data || !e.data.tbl) return; const f = TBL_V.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
@@ -20303,11 +20329,11 @@ window.addEventListener('message', e => {
     try { if (typeof save === 'function') save(); } catch (er) { }
   }
 });
-function vTblBody() {
+function vTblBody(at = 'pub') {
   const met = tblMet();
-  return `<div class="tbl-list">${TBL_GAMES.map(g => { const R = (G.tbl && G.tbl.r && G.tbl.r[g.k]) || null;
+  return `<div class="tbl-list">${TBL_GAMES.filter(g => g.at === at).map(g => { const R = (G.tbl && G.tbl.r && G.tbl.r[g.k]) || null;
     return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
-    `<p class="note" style="font-size:12px">卓で遊んでも、お金・体力・時間は動かない。相手は、これまでに会った住人(${met.length}人)。</p>`;
+    `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
 }
 
 // ---- meal.js ----
@@ -26962,6 +26988,26 @@ gozu normal 「右腕なんざ、要らねえと思ってたんだがな」
 gozu smile 「ゴズの気まぐれ一皿だ。作り方なんてねえ。その日の仕入れで、うまいと思った物を出す。……それが作り方だ」
 owner2 normal 「・・・」(杯を、軽く合わせた)
 gozu smile 「へっ。……閉めねえでおいた甲斐が、あったってもんだ」
+`);
+
+// No.492 (2026-12-16 作者了承・台詞はメイン): 港・王立図書館の「遊ぶ」を初めて押した時。終わると台へ(港=荷積み)/台の選びへ(図書館)
+S('port_cargo', { when: 'never', end: () => { if (typeof tblPlace === 'function') setTimeout(() => tblPlace('port'), 300); } }, `
+@bg bg_fish_sea_pier_evening
+(港の夕暮れ。荷を積む声。人足が木箱を前に頭をかいている)
+borg normal 「……そこじゃねえ。重いのは下、樽は寝かせて隙間に噛ませろ」
+(人足が言われたとおりに積み直すと、木箱が一つ余らずに収まる)
+owner normal 「……慣れてるな」
+borg normal 「沖を降りても、船倉の形は膝より先に覚えてる」
+borg smile 「万事屋、暇なら手伝え。積み残した船は、港の恥だ」
+`);
+S('lib_table', { when: 'never', end: () => { if (typeof UI !== 'undefined') { UI.tblAt = 'library'; UI.pzSel = 'library'; if (typeof render === 'function') render(); } } }, `
+@bg bg_royallib_night
+(王立図書館。灯りを落とした閲覧室。避難の人たちが寝静まっている)
+johan smile 「おや、店主さん。眠れませんか」
+(机の上に、札と、牌と、升目を引いた紙)
+johan smile 「ふふ。一人で並べる遊びは、隣を起こしませんからね」
+johan normal 「札も牌も、片付けば、片付いた分だけ気が晴れます。今夜は、それで十分ですよ」
+owner soft 「……一つだけ、並べていく」
 `);
 
 // ---- pubguests.js ----
@@ -36888,7 +36934,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.1';
+const GAME_VER = '3.1.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
