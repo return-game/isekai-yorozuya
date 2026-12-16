@@ -35896,6 +35896,12 @@ function auctionClose() {
 const auGold = () => { const g = $('#augold'); if (g) g.textContent = fmt(G.gold) + 'G'; };
 const auPop = () => { const N = auTonight(), c = LX_CAT[N.pop]; return `<div class="au-popular">今夜の人気 <b style="--c:${c.c}">${c.n}★</b><small>★の品は高値がつく</small></div>`; };
 const auMc = (t, ex) => `<div class="ar-mc"><img src="${chURL('dominic', ex || 'normal')}" alt="ドミニク"><div><b>ドミニク</b><p>${t}</p></div></div>`;
+// No.528: 目録・競りの札。自分の出品で鑑定済みの品(o.ap)は「鑑定済み・本物」/贋作と分かった品は「鑑定済み・贋作」
+function auCertTag(L) {
+  if (L.cert) return '<span class="au-cert">鑑定書つき</span>';
+  if (L.mine && L.o && L.o.ap) return L.fake ? '<span class="au-cert no">鑑定済み・贋作</span>' : '<span class="au-cert">鑑定済み・本物</span>';
+  return `<span class="au-cert no">鑑定書なし${lxEyeTag(L, G.day)}</span>`;
+}
 function auLotCard(L, i) {
   const it = LX[L.id], c = LX_CAT[it.cat], N = auTonight(), hot = it.cat === N.pop;
   const st = L.mine ? (L.state === 'sold' ? `<span class="au-tag won">${fmt(L.paid)}G で売れた</span>` : L.state === 'back' ? '<span class="au-tag gone">声がなく、戻った</span>' : '<span class="au-tag mine">あなたの出品</span>') :
@@ -35903,7 +35909,7 @@ function auLotCard(L, i) {
   return `<button class="au-lot${L.state !== 'wait' ? ' done' : ''}" data-act="aupick" data-v="${i}"${L.state !== 'wait' ? ' disabled' : ''}>` +
     `<span class="au-lotno">${i + 1}</span><span class="au-lotpic"><img src="${lxPic(it.id)}" alt=""></span>` +
     `<span class="au-lotin"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b>` +
-    `<span class="au-cert${L.cert ? '' : ' no'}">${L.cert ? '鑑定書つき' : '鑑定書なし' + lxEyeTag(L, G.day)}</span>` +
+    auCertTag(L) +
     `<span class="au-start">始め値 <b>${fmt(L.start)}G</b></span>${lxOwned(it.id).length ? '<span class="au-have">持っている</span>' : ''}${st}</span></button>`;
 }
 function auCatalog() {
@@ -35967,7 +35973,7 @@ function auView() {
   const mine = A.high === 'me';
   S.innerHTML = auPop() +
     `<div class="au-podium"><img class="au-dom" src="${chURL('dominic', A.count ? 'normal' : 'smile')}" alt="ドミニク">` +
-    `<div class="au-item"><div class="au-glow"></div><img src="${lxPic(it.id)}" alt="${esc(it.n)}"><div class="au-plate"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b><span class="au-cert${A.L.cert ? '' : ' no'}">${A.L.cert ? '鑑定書つき' : '鑑定書なし' + lxEyeTag(A.L, G.day)}</span></div></div>` +
+    `<div class="au-item"><div class="au-glow"></div><img src="${lxPic(it.id)}" alt="${esc(it.n)}"><div class="au-plate"><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span><b>${esc(it.n)}</b>${auCertTag(A.L)}</div></div>` +
     `<div class="au-board"><small>いまの値</small><b id="auprice">${fmt(A.price)}G</b><span class="au-who">${A.high === 'me' ? 'あなた(18番)' : A.high ? `${A.high.no}番 ${esc(A.high.n)}` : '始め値'}</span>` +
     `<div class="au-count">ありませんか……<span>${[1, 2, 3].map(k => `<i class="${k <= A.count ? 'on' : ''}"></i>`).join('')}</span></div></div></div>` +
     `<div class="au-pads">${A.bid.map(pad).join('')}<div class="au-pad me${mine ? ' up' : ''}"><span class="au-padno">18</span><small>あなた</small></div></div>`;
@@ -37108,7 +37114,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.3';
+const GAME_VER = '3.3.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
