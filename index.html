@@ -19582,7 +19582,8 @@ function act0(a, d) {
     case 'ontalk': onTalk(); return;
     case 'rfpick': case 'rfmode': case 'rfto': case 'kwpick': case 'rfgo2': case 'kwgo2': rfAct(a, d.v); return;   // No.379 鍛え直し
     case 'facopen': UI.facOpen = UI.facOpen === d.id ? null : d.id; sfx('tap'); render(); return;
-    case 'factab': UI.rfPick = null; UI.facTab = d.v; UI.fcLine = null; sfx('tap'); render(); return;
+    case 'factab': if (d.v === 'play' && typeof tblPlace === 'function') { UI.rfPick = null; UI.fcLine = null; sfx('tap'); tblPlace(UI.facId); return; }   // No.499: 初めては場面から
+      UI.rfPick = null; UI.facTab = d.v; UI.fcLine = null; sfx('tap'); render(); return;
     case 'fctalk': sfx('tap'); fcTalk(d.v); return;
     case 'cltalk': sfx('tap'); clTalk(); return;
     case 'mgtalk': sfx('tap'); mgTalk(); return;   // No.434 帳場のマルグリット
@@ -20272,10 +20273,15 @@ const TBL_GAMES = [
   { k: 'solitaire', at: 'library', n: 'ソリティア', d: '札を並べて片付ける', pic: 'games/a/card_solitaire.webp' },
   { k: 'shanghai', at: 'library', n: '上海', d: '同じ牌を二つずつ崩す', pic: 'games/a/card_shanghai.webp' },
   { k: 'picross', at: 'library', n: 'ピクロス', d: '升目を塗って、品の絵を写す', pic: 'games/a/card_picross.webp' },
+  // No.499: 騎士団詰所・仕立て屋(施設のページの札「遊ぶ」)・王家の宝物庫(地図の窓の「遊ぶ」)
+  { k: 'hyaku', at: 'knights', n: '魔物百人斬り', d: '技を決めて、三体ずつ斬り進む・百体斬り・力尽きるまで', pic: 'games/a/card_hyaku.webp' },
+  { k: 'itomaki', at: 'tailor', n: '糸巻きそろえ', d: '糸を移して、一本に一色ずつそろえる', pic: 'games/a/card_itomaki.webp' },
+  { k: 'mekiki', at: 'treasury', n: '宝の目利き', d: '宝の札で役を作って競り落とす・贋作を見破る', pic: 'games/a/card_mekiki.webp' },
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
-const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan' } };
-const tblAtCan = at => at === 'pub' ? tblCan() : !!TBL_AT[at] && tblCan() && !!(G.built && G.built[at]);   // 港・図書館は建った後
+const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan' },
+  knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', bg: 'bg_treasury' } };
+const tblAtCan = at => at === 'pub' ? tblCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
 const tblAtOK = at => at === 'pub' ? tblOpen() : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
 const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor'];
@@ -20301,22 +20307,40 @@ function tblStart(k) {
   try { if (AU && AU.ctx) AU.ctx.suspend(); } catch (e) { }
   setTimeout(() => { try { v.querySelector('iframe').focus(); } catch (e) { } }, 50);
 }
+// No.502: 宝の目利きは本編の贅沢品をそのまま使う(写しを持たない)。台の bridge.js の TBL.lux() から呼ばれる。
+window.TBL_LUX = () => lxLoad().then(() => ({ cat: LX_CAT, items: Object.values(LX).map(x => ({ id: x.id, n: x.n, cat: x.cat, d: x.d, note: x.note, royal: x.royal })), img: window.LX_IMG || {} }));
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
+  if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
   render();
 }
 // No.492: 港・図書館の地図の窓の「遊ぶ」
 function tblPlace(at) {
   const A = TBL_AT[at]; if (!A || !tblAtCan(at)) return;
-  if (!storySeen(A.scene)) { storyPlay(A.scene); return; }
-  const gs = TBL_GAMES.filter(g => g.at === at);
-  if (gs.length === 1) { tblStart(gs[0].k); return; }
-  UI.tblAt = UI.tblAt === at ? null : at; render();
+  if (!storySeen(A.scene)) { tblScene(at); return; }
+  if (A.fac) { UI.facTab = 'play'; render(); return; }
+  UI.tblAt = UI.tblAt === at ? null : at; render();   // No.499: 台が1つでも札の一覧を出してから開く
+}
+// No.499: 初めて「遊ぶ」を押した時の場面。背景は今の時間の絵(施設と同じ: 夜の工房・夜は _night、夕方は _evening)
+function tblBgNow(b) { const n = b + '_night', e = b + '_evening';
+  if ((G.act === 'work' || G.phase === 'night') && BG_FILES.has(n)) return n;
+  if (G.act === 'shop' && G.phase !== 'day' && BG_FILES.has(e)) return e;
+  return b; }
+function tblScene(at) {
+  const A = TBL_AT[at], d = STORY[A.scene]; if (!d) return;
+  const b0 = A.fac ? FAC[at].bg : A.bg; if (b0) { const b = tblBgNow(b0); d.lines.forEach(l => { if (l.bg) l.bg = b; }); }
+  storyPlay(A.scene);
+}
+// 場面の終わり: 台の選び(施設=札「遊ぶ」・地図=窓の札の一覧)
+function tblAfterScene(at) {
+  if (typeof UI === 'undefined') return;
+  if (TBL_AT[at] && TBL_AT[at].fac) { UI.tab = 'fac'; UI.facId = at; UI.facTab = 'play'; UI.fcLine = null; }
+  else { UI.tab = 'town'; UI.townView = 'map'; UI.tblAt = at; UI.pzSel = at; }
+  if (typeof render === 'function') render();
 }
 function tblPlaceBox(at) {
-  if (at === 'pub' || !tblAtCan(at)) return '';
+  if (at === 'pub' || !tblAtCan(at) || TBL_AT[at].fac) return '';
   const open = UI.tblAt === at && tblAtOK(at);
   return `<button class="btn gold" data-act="tblplace" data-v="${at}" style="margin-top:8px">${open ? '閉じる' : '遊ぶ'}</button>` + (open ? vTblBody(at) : '');
 }
@@ -20333,7 +20357,7 @@ function vTblBody(at = 'pub') {
   const met = tblMet();
   return `<div class="tbl-list">${TBL_GAMES.filter(g => g.at === at).map(g => { const R = (G.tbl && G.tbl.r && G.tbl.r[g.k]) || null;
     return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
-    `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
+    `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : at === 'knights' ? '斬っても' : at === 'tailor' ? 'そろえても' : at === 'treasury' ? '目利きしても' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' || at === 'knights' || at === 'tailor' || at === 'treasury' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
 }
 
 // ---- meal.js ----
@@ -26991,7 +27015,7 @@ gozu smile 「へっ。……閉めねえでおいた甲斐が、あったって
 `);
 
 // No.492 (2026-12-16 作者了承・台詞はメイン): 港・王立図書館の「遊ぶ」を初めて押した時。終わると台へ(港=荷積み)/台の選びへ(図書館)
-S('port_cargo', { when: 'never', end: () => { if (typeof tblPlace === 'function') setTimeout(() => tblPlace('port'), 300); } }, `
+S('port_cargo', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('port'); } }, `   // No.499: 台が1つでも札の一覧を出す
 @bg bg_fish_sea_pier_evening
 (港の夕暮れ。荷を積む声。人足が木箱を前に頭をかいている)
 borg normal 「……そこじゃねえ。重いのは下、樽は寝かせて隙間に噛ませろ」
@@ -27009,6 +27033,40 @@ johan smile 「ふふ。一人で並べる遊びは、隣を起こしません�
 johan normal 「札も牌も、片付けば、片付いた分だけ気が晴れます。今夜は、それで十分ですよ」
 owner soft 「……一つだけ、並べていく」
 `);
+// No.499 (2026-12-16 作者了承・台詞はメイン): 騎士団詰所・仕立て屋・王家の宝物庫の「遊ぶ」を初めて押した時。終わると台の選びへ。背景は tblScene が今の時間の絵にする
+S('tbl_knights_wara', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('knights'); } }, `
+@bg bg_knights
+(詰所の前庭。藁を束ねた的が、ずらりと並んでいる。魔物の形に、板の角や布の耳がくくりつけてある)
+victor normal 「店主殿。……見苦しいところを」
+victor normal 「近衛では、新入りに百体斬らせました。一体ずつ、止まらずに」
+(若い騎士が一人、三十体目のあたりで膝に手をついている)
+victor normal 「止まると、次の一体が立ち上がって見えるのです。戦場と同じに」
+victor normal 「……わたしは、四十で止まりました。ベルトラン殿に、城壁を三周させられましたな」
+victor normal 「お手すきの夜に、一太刀いかがです。的の藁は、店主殿の店から買ったものですので」
+(店主は、立てかけてあった木剣を一本、手に取った)
+`);
+S('tbl_tailor_iro', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('tailor'); } }, `
+@bg bg_tailor
+(仕立て屋の奥。糸の棚に、色の混ざった糸巻きが詰め込まれている)
+tilda trouble 「あ、万事屋さん。……見ないで。棚、散らかってるでしょ」
+tilda normal 「一座の頃は、衣装の箱ごとに色を分けてたの。町に住んだら、箱がなくなっちゃって」
+(紅の糸巻きの上に、藍の糸が二重に巻かれていた)
+tilda normal 「縫ってる間は、手の届く所に置きたいんだよね。で、気づくとこう」
+tilda smile 「ねえ、手、空いてる? 一本に一色ずつ。並べ直すだけでいいから」
+(店主が棚に向かっている間に、ティルダは店主の袖口のほつれを、黙って一針すくった)
+`);
+S('tbl_treasury_moku', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('treasury'); } }, `
+@bg bg_treasury
+(王家の宝物庫。燭台の下に宝が並び、片眼鏡の女が一つずつ札を付けている)
+marguerite normal 「店主。……陛下のお許しで、目録を作っております」
+bertrand normal 「王都から運び出す時に、箱が混ざりましてな。本物と、宿場で買った土産物と」
+marguerite normal 「土産物ではありません。贋作です。……出来は、悪くありませんが」
+(マルグリットが、宝を三つ、店主の前に並べた)
+marguerite normal 「一つだけ、贋作があります。……見てみますか」
+(店主が一つを指さす)
+marguerite smile 「外れです。……でも、迷い方が良い。目は、迷った数だけ良くなります」
+`);
+
 
 // ---- pubguests.js ----
 // ===== 2026-11-02: 灯り亭「ほかの客」 (プロジェクトの「案_灯り亭のほかの客」「台本案_灯り亭のほかの客」・作者と決めた) =====
@@ -30246,12 +30304,12 @@ function vFacPage() {
   if (!f || !facOpen(f.id)) { UI.tab = 'town'; return vTown(); }
   if (f.id === 'guild') { UI.tab = 'adv'; return vAdv(); }   // No.233
   const fc = FC[f.id], o = fc ? foGet(f.id) : null;   // No.213 (作者): 朝市は仕入れ、施設は売る(「分けてもらう」はなくした)
-  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'desk' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy' && f.id !== 'tailor') || tab === 'tailor' || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length)) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
+  let tab = UI.facTab || 'sell'; if (tab === 'ord' || tab === 'buy' || (tab === 'bout' && f.id !== 'arena') || (tab === 'auc' && f.id !== 'market') || (tab === 'desk' && f.id !== 'market') || (tab === 'forge' && f.id !== 'smithy' && f.id !== 'tailor') || tab === 'tailor' || (tab === 'onsen' && !(f.id === 'inn' && typeof onOpen === 'function' && onOpen())) || (tab === 'clara' && !(f.id === 'church' && clOpen())) || (tab === 'ail' && !ailSick(f.id).length) || (tab === 'play' && !(typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id)))) tab = 'sell';   // No.233 (作者): 売ると頼まれごとは1つの札に
   if (f.id === 'arena') tab = 'bout';
   if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '仕立て直し・重ね縫い') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '仕立て直し・重ね縫い') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
@@ -36935,7 +36993,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.1.2';
+const GAME_VER = '3.1.5';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
