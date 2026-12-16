@@ -240,7 +240,7 @@ const SK='gantz_mine_v1';
 let SV={best:{},cur:null,opt:{snd:true},bagAll:{}};
 try{const s=JSON.parse(localStorage.getItem(SK));if(s)SV=Object.assign(SV,s);}catch(e){}
 function save(){try{localStorage.setItem(SK,JSON.stringify(SV));}catch(e){}}
-const LV=[{k:'a',n:'坑口',d:'浅い所。落盤の岩 10',W:9,H:9,M:10},{k:'b',n:'中層',d:'鉄と銀の層。落盤の岩 40',W:16,H:16,M:40},{k:'c',n:'深層',d:'金と宝石の眠る底。落盤の岩 99',W:30,H:16,M:99}];
+const LV=[{k:'a',n:'坑口',d:'浅い層。落盤の岩 10',W:9,H:9,M:10},{k:'b',n:'中層',d:'深い層。落盤の岩 40',W:16,H:16,M:40},{k:'c',n:'深層',d:'いちばん深い底。落盤の岩 99',W:30,H:16,M:99}];
 // ===== 音 =====
 let AC=null;const BUF={};let bgmEl=null;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();for(const k in SND)fetch(SND[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>BUF[k]=d).catch(()=>{});

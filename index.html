@@ -20280,6 +20280,10 @@ const TBL_GAMES = [
   // No.518: 魔法学院の遊技場(地図の窓の「遊ぶ」)・ガンツの穴掘り(朝市のガンツの店。品が手に入る)。lux=開く前に贅沢品の絵を読む
   { k: 'drop', at: 'academy', n: '落として繋ぐ', d: '同じ宝をくっつけて育てる・競りの夜・住人と宝くらべ', pic: 'games/a/card_drop.webp' },
   { k: 'bubble', at: 'academy', n: '魔石はじき', d: '同じ色の魔石を三つそろえて割る・三十の面', pic: 'games/a/card_bubble.webp', lux: 1 },
+  // No.523: 魔法学院の遊技場に大きな台3つ(立体)。音は本編の bgm/ を読む(TBL.snd)。クレーンのお宝の山は本編の贅沢品
+  { k: 'pinball', at: 'academy', n: '竜のピンボール', d: '三階建ての台で玉をはじく・魔物の谷・竜の巣', pic: 'games/a/card_pinball.webp' },
+  { k: 'coin', at: 'academy', n: '竜の宝物庫', d: 'メダルを撃ち込み押し出す・竜の口・大当たり', pic: 'games/a/card_coin.webp' },
+  { k: 'crane', at: 'academy', n: 'クレーンゲーム', d: '爪でつかむ・迷宮もぐり・お宝の山・橋渡し', pic: 'games/a/card_crane.webp', lux: 1 },
   { k: 'mine', at: 'mine', n: 'ガンツの穴掘り', d: '数字を読んで落盤を避け、鉱石と宝石を掘り出す', lux: 1 },
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
@@ -37084,7 +37088,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.2';
+const GAME_VER = '3.2.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
