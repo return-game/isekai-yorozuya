@@ -20284,13 +20284,19 @@ const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', 
 const tblAtCan = at => at === 'pub' ? tblCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
 const tblAtOK = at => at === 'pub' ? tblOpen() : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
-const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor'];
-const TBL_SPK = { knight: 'victor' };   // 台本の名札 → 台の住人 id
+// No.506: 台(games/)に顔・名前・相棒・相手として出る住人の全員(百人斬りの全員集合が一番多い28人)。台の id は絵の名前
+const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor',
+  'eir', 'tilda', 'marguerite', 'bard', 'guild', 'borg', 'zen', 'mina', 'hal', 'noel', 'gantz', 'mire', 'licorice', 'pom', 'lute', 'jin'];
+const TBL_SPK = { knight: 'victor', dragoon: 'eir', emma: 'guild' };   // 台本の名札・灯り亭の客の id → 台の住人 id(エマの絵は guild)
 // 会った住人 = 見た場面(G.story.seen)に台詞のある人 + 灯り亭の客で会った人(G.pg.met)
 function tblMet() {
   const m = new Set(), seen = (G && G.story && G.story.seen) || {};
   for (const id in seen) { const d = STORY[id]; if (d) for (const l of d.lines) if (l.who) m.add(TBL_SPK[l.who] || l.who); }
   const pm = (G && G.pg && G.pg.met) || {}; for (const k in pm) if (pm[k]) m.add(TBL_SPK[k] || k);
+  // No.506: 台詞の場面・灯り亭の外で会う人(湯の会話の「会った後」と同じ印: onsen.js の oD2・oF・oV)
+  if (G && G.day >= 2) MERCHANTS.forEach(x => { if (x.k !== 'caravan' && x.ch) m.add(x.ch); });   // 朝市の7人(2日目から)
+  [['river', 'zen'], ['lake', 'mina'], ['sea', 'borg']].forEach(([s, k]) => { if (typeof pgFish === 'function' && pgFish(s)) m.add(k); });   // 釣り場の主
+  const vl = (G && G.vigLast) || {}; [['minstrel', 'lute'], ['wounded', 'jin'], ['scholar', 'noel']].forEach(([v, k]) => { if (vl[v]) m.add(k); });   // 店先の小話
   return TBL_PPL.filter(k => m.has(k));
 }
 const tblCan = () => !!G && G.stage >= 1 && typeof window !== 'undefined' && !window.__IMGP && !window.__practice;   // claude.ai 版・練習場には games/ が無い
@@ -36993,7 +36999,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.1.6';
+const GAME_VER = '3.1.7';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
