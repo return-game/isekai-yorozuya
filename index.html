@@ -4252,7 +4252,7 @@ const IMG_BASE = 'img/';
 const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p + '.webp'; if (v.startsWith('data:')) { try { const b = atob(v.slice(v.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); P[p] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })); } catch (e) { return v; } } return P[p]; };
 const imgU = n => assetU(IMG_BASE + n);
 const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_tilda_normal", "ch_tilda_smile", "ch_tilda_surprise", "ch_tilda_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
-const BG_FILES = new Set(["bg_academy", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
+const BG_FILES = new Set(["bg_academy", "bg_academy_hall", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gantz_mine", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
 const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
@@ -18119,7 +18119,7 @@ function vMarket() {
   const manim = UI.merchAnim !== m.k; UI.merchAnim = m.k;
   const sp = merchSpec(m);
   h += `<div class="cbox adv market" data-merchant="${m.k}">` + counterScene({ img: chibiURL(sp, manim ? 'smile' : 'normal'), ch: hasCh(sp), alt: m.who, goods: mg, back: 'stall', anim: manim }) +
-    `<div class="msgwin"><div class="nameplate"><b>${m.who}</b><span>${m.n}</span></div><span class="market-summary"><span>${m.k === 'book' ? 'レシピ本' : cur.rows.length + '品'}</span>${mkShopOff(m.k) ? `<b class="need">今日は${offLabel(mkShopOff(m.k))}</b>` : ''}${cur.need ? `<b class="need">必要${cur.need}</b>` : ''}</span><p class="speech">${pgMkLine(m) || m.line}</p></div><div class="ss-front"><div class="rows">`;
+    `<div class="msgwin"><div class="nameplate"><b>${m.who}</b><span>${m.n}</span></div><span class="market-summary"><span>${m.k === 'book' ? 'レシピ本' : cur.rows.length + '品'}</span>${mkShopOff(m.k) ? `<b class="need">今日は${offLabel(mkShopOff(m.k))}</b>` : ''}${cur.need ? `<b class="need">必要${cur.need}</b>` : ''}</span><p class="speech">${pgMkLine(m) || m.line}</p>${m.k === 'ore' && tblAtCan('mine') ? `<button class="btn gold sm mk-dig" data-act="tblplace" data-v="mine">穴掘り<small>${digLeft() ? `今日あと${digLeft()}回` : '今日は掘り尽くした'}</small></button>` : ''}</div><div class="ss-front"><div class="rows">`;
   if (innerWidth <= 560) return h + vMarketShelf(cur, need) + `</div></div></div></div>`;
   if (m.k === 'book') {
     const b = BK[G.stallBook], n = RECIPES.filter(r => r.book === b.id).length;
@@ -20277,11 +20277,16 @@ const TBL_GAMES = [
   { k: 'hyaku', at: 'knights', n: '魔物百人斬り', d: '技を決めて、三体ずつ斬り進む・百体斬り・力尽きるまで', pic: 'games/a/card_hyaku.webp' },
   { k: 'itomaki', at: 'tailor', n: '糸巻きそろえ', d: '糸を移して、一本に一色ずつそろえる', pic: 'games/a/card_itomaki.webp' },
   { k: 'mekiki', at: 'treasury', n: '宝の目利き', d: '宝の札で役を作って競り落とす・贋作を見破る', pic: 'games/a/card_mekiki.webp' },
+  // No.518: 魔法学院の遊技場(地図の窓の「遊ぶ」)・ガンツの穴掘り(朝市のガンツの店。品が手に入る)。lux=開く前に贅沢品の絵を読む
+  { k: 'drop', at: 'academy', n: '落として繋ぐ', d: '同じ宝をくっつけて育てる・競りの夜・住人と宝くらべ', pic: 'games/a/card_drop.webp' },
+  { k: 'bubble', at: 'academy', n: '魔石はじき', d: '同じ色の魔石を三つそろえて割る・三十の面', pic: 'games/a/card_bubble.webp', lux: 1 },
+  { k: 'mine', at: 'mine', n: 'ガンツの穴掘り', d: '数字を読んで落盤を避け、鉱石と宝石を掘り出す', lux: 1 },
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
 const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan' },
-  knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', bg: 'bg_treasury' } };
-const tblAtCan = at => at === 'pub' ? tblCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
+  knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', bg: 'bg_treasury' },
+  academy: { n: '魔法学院', scene: 'tbl_academy_hall', face: 'noel', bg: 'bg_academy_hall' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
+const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
 const tblAtOK = at => at === 'pub' ? tblOpen() : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
 // No.506: 台(games/)に顔・名前・相棒・相手として出る住人の全員(百人斬りの全員集合が一番多い28人)。台の id は絵の名前
@@ -20301,10 +20306,14 @@ function tblMet() {
 }
 const tblCan = () => !!G && G.stage >= 1 && typeof window !== 'undefined' && !window.__IMGP && !window.__practice;   // claude.ai 版・練習場には games/ が無い
 const tblOpen = () => tblCan() && storySeen('pub_table');
+// No.518: ガンツの穴掘りは朝市が開いている間だけ(章は問わない)
+const tblMineCan = () => !!G && typeof window !== 'undefined' && !window.__IMGP && !window.__practice && typeof inMarket === 'function' && inMarket();
 function tblKick() { if (tblCan() && G.act === 'work' && !storySeen('pub_table') && !storyQueued('pub_table')) storyPlay('pub_table'); }
 let TBL_V = null;
 function tblStart(k) {
-  const g = TBL_GAMES.find(x => x.k === k); if (!g || TBL_V || !tblAtOK(g.at)) return; TBL_CUR = g.at;
+  const g = TBL_GAMES.find(x => x.k === k); if (!g || TBL_V || !tblAtOK(g.at)) return;
+  if (g.lux && !window.LX_IMG && typeof lxLoad === 'function') { lxLoad().then(() => tblStart(k)); return; }   // No.518: 台が贅沢品の絵を本編から読む
+  TBL_CUR = g.at;
   G.tbl = G.tbl || { r: {} }; const first = !G.tbl.first && k === 'mahjong' ? ['chief', 'johan', 'gozu'] : null;
   if (first) G.tbl.first = G.day;
   const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first }));
@@ -20314,17 +20323,20 @@ function tblStart(k) {
   setTimeout(() => { try { v.querySelector('iframe').focus(); } catch (e) { } }, 50);
 }
 // No.502: 宝の目利きは本編の贅沢品をそのまま使う(写しを持たない)。台の bridge.js の TBL.lux() から呼ばれる。
+// No.518: 台が品のアイコンを本編から読む(写しを持たない)。bridge.js の TBL.px
+window.TBL_PX = n => (typeof PX_IMG !== 'undefined' && PX_IMG[n]) || '';
 window.TBL_LUX = () => lxLoad().then(() => ({ cat: LX_CAT, items: Object.values(LX).map(x => ({ id: x.id, n: x.n, cat: x.cat, d: x.d, note: x.note, royal: x.royal })), img: window.LX_IMG || {} }));
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
+  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
   render();
 }
 // No.492: 港・図書館の地図の窓の「遊ぶ」
 function tblPlace(at) {
   const A = TBL_AT[at]; if (!A || !tblAtCan(at)) return;
   if (!storySeen(A.scene)) { tblScene(at); return; }
+  if (A.mkt) { tblStart('mine'); return; }   // No.518: 穴掘りは台が1つ。そのまま開く
   if (A.fac) { UI.facTab = 'play'; render(); return; }
   UI.tblAt = UI.tblAt === at ? null : at; render();   // No.499: 台が1つでも札の一覧を出してから開く
 }
@@ -20341,12 +20353,13 @@ function tblScene(at) {
 // 場面の終わり: 台の選び(施設=札「遊ぶ」・地図=窓の札の一覧)
 function tblAfterScene(at) {
   if (typeof UI === 'undefined') return;
+  if (TBL_AT[at] && TBL_AT[at].mkt) { if (typeof render === 'function') render(); tblStart('mine'); return; }
   if (TBL_AT[at] && TBL_AT[at].fac) { UI.tab = 'fac'; UI.facId = at; UI.facTab = 'play'; UI.fcLine = null; }
   else { UI.tab = 'town'; UI.townView = 'map'; UI.tblAt = at; UI.pzSel = at; }
   if (typeof render === 'function') render();
 }
 function tblPlaceBox(at) {
-  if (at === 'pub' || !tblAtCan(at) || TBL_AT[at].fac) return '';
+  if (at === 'pub' || !tblAtCan(at) || TBL_AT[at].fac || TBL_AT[at].mkt) return '';
   const open = UI.tblAt === at && tblAtOK(at);
   return `<button class="btn gold" data-act="tblplace" data-v="${at}" style="margin-top:8px">${open ? '閉じる' : '遊ぶ'}</button>` + (open ? vTblBody(at) : '');
 }
@@ -20359,11 +20372,50 @@ window.addEventListener('message', e => {
     try { if (typeof save === 'function') save(); } catch (er) { }
   }
 });
+// ===== No.518: ガンツの穴掘り — 盤に埋める品(本編が決める)と持ち帰り。1日3回(品を持ち帰った回)。指示書 2026-12-16 =====
+const DIG_MAX = 3;
+const digLeft = () => { const D = G.tbl && G.tbl.dig; return D && D.day === G.day ? Math.max(0, DIG_MAX - (D.n | 0)) : DIG_MAX; };
+function digRoll(li) {
+  const ok = it => rawAvail(it) && !casDerived(it.id), ores = ITEMS.filter(it => it.sub === '鉱石' && ok(it)), gems = ITEMS.filter(it => it.sub === '宝石' && ok(it));
+  if (!ores.length) return [];
+  const pick = a => a[Math.floor(Math.random() * a.length)], rec = (it, rare) => ({ id: it.id, n: it.name, px: it.pxKey || 'item_' + it.id, rare: !!rare });
+  const out = [], minSt = Math.min(...ores.map(o => o.st)), maxSt = Math.max(...ores.map(o => o.st));
+  if (li <= 0) {   // やさしい: その日の章より下の段の鉱石 1〜2(第1章は一番下の段)
+    const low = ores.filter(o => o.st < G.stage); const L = low.length ? low : ores.filter(o => o.st === minSt);
+    for (let i = ri(1, 2); i--;) out.push(rec(pick(L)));
+  } else if (li === 1) {   // ふつう: 今の章までの鉱石 2〜3・宝石 2割で1
+    for (let i = ri(2, 3); i--;) out.push(rec(pick(ores)));
+    if (gems.length && Math.random() < 0.2) out.push(rec(pick(gems), 1));
+  } else {   // むずかしい: 今の章の一番上の鉱石 3〜4・宝石 1・汚れた贅沢品 5%
+    const top = ores.filter(o => o.st === maxSt).sort((a, b) => b.v - a.v)[0];
+    for (let i = ri(3, 4); i--;) out.push(rec(top));
+    if (gems.length) out.push(rec(pick(gems), 1));
+    if (G.built && G.built.market && typeof LX_CAT !== 'undefined' && Math.random() < 0.05) {   // auction.js の lxDirtyRoll と同じ作り(区分は散らす・ch は章)
+      const cats = Object.keys(LX_CAT), cat = cats[Math.floor(Math.random() * cats.length)];
+      out.push({ id: 'lxd_' + cat, n: LX_DIRTY[cat], px: 'lx_dirty_' + cat, rare: true });
+    }
+  }
+  return out;
+}
+window.TBL_DIG = li => { if (!G) return null; const left = digLeft(); return { left, items: li < 0 || left <= 0 ? [] : digRoll(li) }; };
+window.TBL_DIGEND = ids => {
+  if (!G || !Array.isArray(ids) || !ids.length) return { ok: [], left: G ? digLeft() : 0 };
+  const left = digLeft(); if (left <= 0) return { ok: [], left: 0 };
+  const ok = [];
+  for (const id of ids) {
+    if (typeof id !== 'string') continue;
+    if (id.startsWith('lxd_')) { const cat = id.slice(4); if (typeof LX_DIRTY === 'undefined' || !LX_DIRTY[cat]) continue; const L = lxState(); (L.dirty = L.dirty || []).push({ cat, ch: Math.max(2, Math.min(5, (G.stage | 0) + 1)) }); ok.push(id); }
+    else if (IT[id] && (IT[id].sub === '鉱石' || IT[id].sub === '宝石')) { invAdd(id, 0, 1); ok.push(id); }
+  }
+  if (ok.length) { G.tbl = G.tbl || { r: {} }; const D = G.tbl.dig && G.tbl.dig.day === G.day ? G.tbl.dig : (G.tbl.dig = { day: G.day, n: 0 }); D.n++; }
+  try { if (typeof save === 'function') save(); } catch (e) { }
+  return { ok, left: digLeft() };
+};
 function vTblBody(at = 'pub') {
   const met = tblMet();
   return `<div class="tbl-list">${TBL_GAMES.filter(g => g.at === at).map(g => { const R = (G.tbl && G.tbl.r && G.tbl.r[g.k]) || null;
     return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
-    `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : at === 'knights' ? '斬っても' : at === 'tailor' ? 'そろえても' : at === 'treasury' ? '目利きしても' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' || at === 'knights' || at === 'tailor' || at === 'treasury' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
+    `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : at === 'knights' ? '斬っても' : at === 'tailor' ? 'そろえても' : at === 'treasury' ? '目利きしても' : at === 'academy' ? '遊んでも' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' || at === 'knights' || at === 'tailor' || at === 'treasury' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
 }
 
 // ---- meal.js ----
@@ -27071,6 +27123,39 @@ marguerite normal 「土産物ではありません。贋作です。……出�
 marguerite normal 「一つだけ、贋作があります。……見てみますか」
 (店主が一つを指さす)
 marguerite smile 「外れです。……でも、迷い方が良い。目は、迷った数だけ良くなります」
+`);
+// No.518 (2026-12-17 作者了承): 魔法学院の遊技場・ガンツの穴掘りの「遊ぶ」を初めて押した時。終わると台の選び/穴掘りへ
+S('tbl_academy_hall', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('academy'); } }, `
+@bg bg_academy_hall
+(学院の地下。階段を降りた先に、灯りのともる部屋があった。ガラスの器や、色とりどりの魔石を吊るした台が並んでいる)
+noel normal 「店主さん、こちらです。……足元に気をつけてください。段が一つだけ、低いのです」
+owner normal 「……ここは」
+noel normal 「魔法仕掛けの、遊戯の間です。学生の息抜きに、と先生方が作られました」
+noel normal 「……息抜きのはずが、先生方の方が夢中なのですが」
+(ガラスの器の中で、小さな宝石が二つ触れ合い、ひとつの大きな宝に変わった)
+noel normal 「器に宝を落として、同じものどうしを重ねると、育ちます。魔力の流れを見る練習、という名目です」
+noel smile 「名目です」
+noel normal 「あちらは、魔石はじき。同じ色を三つそろえると、割れて落ちます」
+noel normal 「字を読むのと、少し似ています。色の並びにも、くせがあるのです」
+noel smile 「……ここだけの話、わたしはまだ、二十の面までしか行けていません」
+owner normal 「・・・」
+noel normal 「店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから」
+(店主は、魔石を一つ、台に込めた)
+`);
+S('tbl_gantz_dig', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('mine'); } }, `
+@bg bg_gantz_mine
+(朝の山。坑道の入口に木の枠が組まれ、手押し車に掘りたての石が積まれている)
+gantz normal 「……来たか」
+gantz normal 「浅い掘り場だ。若いのに、最初に掘らせる穴だ」
+gantz normal 「落盤の岩が混じってる。周りの岩の数を、数字で読め。数字は、嘘をつかねえ」
+(ガンツが、つるはしの柄で地面に升目を引いた。いくつかの升に、小さく数字を刻む)
+gantz normal 「隅で、一。触ってる升は三つ。……二つ掘れて空なら、残りが岩だ」
+owner normal 「……分かった」
+gantz normal 「鉱石が出たら、持ってけ。宝石が出ても、持ってけ」
+gantz normal 「ただし、一日に三度までだ。山にも、休ませる日がいる」
+owner normal 「・・・」
+gantz smile 「……掘った石が、お前の店で剣になる。悪くねえ」
+(店主は、渡されたつるはしを握った)
 `);
 
 
@@ -36999,7 +37084,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.1.9';
+const GAME_VER = '3.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ja"><head><script src="bridge.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ガンツの坑道</title>
+<style>
+:root{--mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif CJK SC",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0806;font-family:var(--mincho);color:#f1dfb4}
+#bg{position:fixed;inset:-12px;background:url(a/64e4d9187340.webp) center/cover no-repeat;filter:brightness(.62) saturate(.95)}
+#glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 52%,rgba(255,170,80,.16),rgba(0,0,0,0) 70%),radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.78) 100%)}
+.prop{display:none;position:fixed;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7)) brightness(.8)}
+#wrap{position:fixed;left:0;top:0}
+#frame{position:absolute;border-style:solid;border-image:url(../img/pz_frame.webp) 64 fill / 1 / 0 stretch;filter:drop-shadow(0 18px 30px rgba(0,0,0,.8))}
+#cv{position:absolute;touch-action:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:none;background:url(../img/obj_cas_ui_btn_off.webp) center/100% 100% no-repeat;color:#f3dca2;font-family:var(--mincho);font-weight:700;letter-spacing:.1em;cursor:pointer;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6);padding:0 1.1em;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.18)}.btn:active{transform:translateY(2px) scale(.98)}
+.btn.on{background-image:url(../img/obj_cas_ui_btn.webp);color:#fff6da}
+.plq{display:flex;flex-direction:column;align-items:center;justify-content:center;background:url(../img/obj_cas_ui_btn_off.webp) center/100% 100% no-repeat;color:#e9c77b;text-shadow:0 1px 2px #000;padding:0 1.2em}
+.plq b{color:#fff3d2;font-variant-numeric:tabular-nums}
+#hud{position:fixed;display:flex;gap:10px;align-items:center;justify-content:center;z-index:10}
+#side{position:fixed;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:10}
+#bag{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:100%}
+#bag .it{position:relative;width:54px;height:54px}
+@media (max-aspect-ratio:95/100){#bag .it{width:36px;height:36px}#bag .it span{font-size:12px}}
+#bag .it img{width:100%;height:100%;filter:drop-shadow(0 2px 3px #000)}
+#bag .it span{position:absolute;right:-2px;bottom:-4px;font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#menu{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,10,4,.35),rgba(0,0,0,.75))}
+.lv{width:min(560px,92vw);height:min(120px,22vw);margin:8px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(28px,6vw)}
+.lv small{font-size:min(15px,3.4vw);color:#d8bf8a;font-weight:400;letter-spacing:.06em;margin-top:4px}
+#dlg{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#dlg .card{width:min(620px,92vw);padding:30px 34px 24px;text-align:center;background:url(../img/obj_cas_ui_btn_off.webp) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.8)}
+#toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-10px);opacity:0;transition:all .25s;z-index:45;font-weight:700;font-size:28px;color:#ffe6a6;text-shadow:0 0 12px rgba(255,150,40,.8),0 2px 6px #000;letter-spacing:.14em;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<div id="bg"></div>
+<img class="prop" id="pCart" alt=""><img class="prop" id="pRock" alt=""><img class="prop" id="pPostL" alt=""><img class="prop" id="pPostR" alt="">
+<div id="glow"></div>
+<div id="wrap"><div id="frame"></div><canvas id="cv"></canvas></div>
+<div id="hud"></div><div id="side"></div>
+<canvas id="fx"></canvas>
+<div id="menu"></div><div id="dlg"><div class="card" id="dlgc"></div></div><div id="toast"></div>
+<script>
+const AS={"i_crystal": TBL.px("item_crystal"), "i_emerald": TBL.px("item_emerald"), "i_crys_water": TBL.px("item_crys_water"), "i_ore_iron": TBL.px("item_ore_iron"), "prop_mine_3": TBL.px("prop_mine_3"), "rock2": "a/7b988b1fb0c1.webp", "item_dg_ore": TBL.px("item_dg_ore"), "bg": "a/64e4d9187340.webp", "item_pick_iron": TBL.px("item_pick_iron"), "i_crys_light": TBL.px("item_crys_light"), "item_lantern": TBL.px("item_lantern"), "cavein": "a/3f1721526ac5.webp", "floor1": "a/0a911d4fdfa3.webp", "i_crys_wind": TBL.px("item_crys_wind"), "i_ruby": TBL.px("item_ruby"), "floor0": "a/9e4905958fb1.webp", "i_ore_silver": TBL.px("item_ore_silver"), "i_diamond": TBL.px("item_diamond"), "i_ore_gold": TBL.px("item_ore_gold"), "i_ore_copper": TBL.px("item_ore_copper"), "i_crys_fire": TBL.px("item_crys_fire"), "i_crys_earth": TBL.px("item_crys_earth"), "i_crys_dark": TBL.px("item_crys_dark"), "i_ore_adamant": TBL.px("item_ore_adamant"), "prop_mine_2": TBL.px("prop_mine_2"), "prop_mine_1": TBL.px("prop_mine_1"), "item_sb_mine": TBL.px("item_sb_mine"), "i_sapphire": TBL.px("item_sapphire"), "i_r_firestone": TBL.px("item_r_firestone"), "i_ore_mithril": TBL.px("item_ore_mithril"), "i_r_frostcrystal": TBL.px("item_r_frostcrystal"), "rock0": "a/37a552755e37.webp", "rock1": "a/c3df648776c4.webp", "frame": "../img/pz_frame.webp", "btn": "../img/obj_cas_ui_btn_off.webp", "btn_on": "../img/obj_cas_ui_btn.webp"};
+const SND={"dig": "a/283921d35431.mp3", "cascade": "a/5036257e2533.mp3", "post": "a/5b819dd75401.mp3", "chip": "a/99a6274b3e1b.mp3", "rare": "a/d38d806be8ed.mp3", "stomp": "a/636e1feea35f.mp3", "bomb": "a/57f7ca59d657.mp3", "win": "a/cc013d760f16.mp3", "clap": "a/7d1232888f28.mp3", "flip": "a/54b96e3ed323.mp3", "nope": "a/a7fba463d64a.mp3", "rumble": "a/d9de2a2157f7.mp3"};
+const BGM="a/e3493b4117e2.mp3";
+const MS=(()=>{// マインスイーパーの解き手と、当て推量なしの盤の作り手
+// mines: Uint8Array(W*H) 1=落盤の岩
+function nbrs(W, H) {
+  const N = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const X = x + dx, Y = y + dy;
+      if (X >= 0 && Y >= 0 && X < W && Y < H) a.push(Y * W + X);
+    }
+    N.push(a);
+  }
+  return N;
+}
+function counts(mines, NB) { const c = new Int8Array(mines.length); for (let i = 0; i < mines.length; i++) { let s = 0; for (const j of NB[i]) s += mines[j]; c[i] = s; } return c; }
+// 解く: 最初に start を開けた所から、推理だけで全部開けられるか
+// 戻り値 {ok, open(Uint8Array: 1=開いた), stuckUnknown:[...]}
+function solve(W, H, mines, start, NB, total, trace) {
+  const n = W * H; const C = counts(mines, NB);
+  const open = new Uint8Array(n), flag = new Uint8Array(n);
+  let opened = 0;
+  function reveal(i) {
+    const st = [i];
+    while (st.length) {
+      const k = st.pop(); if (open[k] || flag[k]) continue;
+      if (mines[k]) throw new Error('mine');
+      open[k] = 1; opened++;
+      if (C[k] === 0) for (const j of NB[k]) if (!open[j]) st.push(j);
+    }
+  }
+  reveal(start);
+  const safeCount = n - total;
+  let guard = 0;
+  while (opened < safeCount) {
+    if (++guard > 5000) break;
+    let prog = false;
+    // 1) 単純な規則
+    const cons = []; // {cells:[], m}
+    for (let i = 0; i < n; i++) {
+      if (!open[i] || C[i] === 0) continue;
+      const unk = []; let f = 0;
+      for (const j of NB[i]) { if (flag[j]) f++; else if (!open[j]) unk.push(j); }
+      if (!unk.length) continue;
+      const m = C[i] - f;
+      if (m === 0) { for (const j of unk) { if (trace && !open[j]) trace.push(['d', j]); reveal(j); } prog = true; }
+      else if (m === unk.length) { for (const j of unk) { if (trace && !flag[j]) trace.push(['f', j]); flag[j] = 1; } prog = true; }
+      else cons.push({ cells: unk, m });
+    }
+    if (prog) continue;
+    // 2) 部分集合の規則
+    const key = c => c.cells.slice().sort((a, b) => a - b);
+    for (const c of cons) c.s = new Set(c.cells);
+    outer:
+    for (let a = 0; a < cons.length; a++) for (let b = 0; b < cons.length; b++) {
+      if (a === b) continue; const A = cons[a], B = cons[b];
+      if (A.cells.length >= B.cells.length) continue;
+      if (!A.cells.every(x => B.s.has(x))) continue;
+      const rest = B.cells.filter(x => !A.s.has(x)), m = B.m - A.m;
+      if (m === 0) { for (const j of rest) { if (trace && !open[j]) trace.push(['d', j]); reveal(j); } prog = true; break outer; }
+      if (m === rest.length) { for (const j of rest) { if (trace && !flag[j]) trace.push(['f', j]); flag[j] = 1; } prog = true; break outer; }
+    }
+    if (prog) continue;
+    // 3) 境目を全部並べて調べる(残りの岩の数も使う)
+    const r = enumerate(cons, n, open, flag, total);
+    if (r) {
+      for (const j of r.safe) { if (trace && !open[j]) trace.push(['d', j]); reveal(j); }
+      for (const j of r.mine) { if (trace && !flag[j]) trace.push(['f', j]); flag[j] = 1; }
+      if (r.safe.length || r.mine.length) continue;
+    }
+    break;
+  }
+  return { ok: opened >= safeCount, open, flag, opened };
+}
+// 境目の升を、制約でつながった塊ごとに全通り並べる
+function enumerate(cons, n, open, flag, total) {
+  const front = new Map(); // cell -> idx
+  for (const c of cons) for (const x of c.cells) if (!front.has(x)) front.set(x, front.size);
+  const F = [...front.keys()]; if (!F.length) return null;
+  if (F.length > 64) return null;
+  const cellCons = F.map(() => []);
+  cons.forEach((c, ci) => c.cells.forEach(x => cellCons[front.get(x)].push(ci)));
+  // 塊に分ける
+  const comp = new Int32Array(F.length).fill(-1); let nc = 0;
+  for (let i = 0; i < F.length; i++) {
+    if (comp[i] >= 0) continue; const st = [i]; comp[i] = nc;
+    while (st.length) { const k = st.pop(); for (const ci of cellCons[k]) for (const x of cons[ci].cells) { const j = front.get(x); if (comp[j] < 0) { comp[j] = nc; st.push(j); } } }
+    nc++;
+  }
+  let flagged = 0, unknownAll = 0; for (let i = 0; i < n; i++) { if (flag[i]) flagged++; else if (!open[i]) unknownAll++; }
+  const left = total - flagged; const interior = unknownAll - F.length;
+  // 塊ごとに: 岩の数 k ごとの解の数 と、升ごとに岩である解の数
+  const comps = [];
+  for (let c = 0; c < nc; c++) {
+    const cells = []; for (let i = 0; i < F.length; i++) if (comp[i] === c) cells.push(i);
+    if (cells.length > 30) return null;
+    const ci = new Set(); for (const i of cells) for (const k of cellCons[i]) ci.add(k);
+    const CS = [...ci].map(k => ({ cells: cons[k].cells.map(x => front.get(x)), m: cons[k].m }));
+    const asg = new Int8Array(F.length).fill(-1);
+    const byK = new Map(); // k -> {cnt, per: Float64Array}
+    // 順に決める。制約を途中で確かめる
+    const cellC = new Map(); for (const i of cells) cellC.set(i, []);
+    CS.forEach((c, k) => c.cells.forEach(i => cellC.get(i).push(k)));
+    const sum = new Int32Array(CS.length), unk = CS.map(c => c.cells.length);
+    let nodes = 0;
+    function rec(t, k) {
+      if (++nodes > 400000) throw new Error('big');
+      if (t === cells.length) {
+        let e = byK.get(k); if (!e) { e = { cnt: 0, per: new Float64Array(cells.length) }; byK.set(k, e); }
+        e.cnt++; for (let q = 0; q < cells.length; q++) if (asg[cells[q]] === 1) e.per[q]++;
+        return;
+      }
+      const i = cells[t];
+      for (const v of [0, 1]) {
+        let okk = true;
+        for (const c of cellC.get(i)) { sum[c] += v; unk[c]--; if (sum[c] > CS[c].m || sum[c] + unk[c] < CS[c].m) okk = false; }
+        if (okk) { asg[i] = v; rec(t + 1, k + v); asg[i] = -1; }
+        for (const c of cellC.get(i)) { sum[c] -= v; unk[c]++; }
+      }
+    }
+    try { rec(0, 0); } catch (e) { return null; }
+    comps.push({ cells, byK });
+  }
+  // 全体の数と合わせる: 組み合わせの重み(内側に残りを置く通り数)
+  const lnC = (a, b) => { if (b < 0 || b > a) return -Infinity; let s = 0; for (let i = 0; i < b; i++) s += Math.log(a - i) - Math.log(i + 1); return s; };
+  // 塊ごとの k の分布を畳み込む
+  let dist = new Map([[0, 1]]);
+  for (const cp of comps) { const nd = new Map(); for (const [k0, w0] of dist) for (const [k, e] of cp.byK) { const kk = k0 + k; if (kk > left) continue; nd.set(kk, (nd.get(kk) || 0) + w0 * e.cnt); } dist = nd; }
+  // 有効な合計 K (内側に left-K を置ける)
+  const valid = [...dist.keys()].filter(K => left - K >= 0 && left - K <= interior);
+  if (!valid.length) return null;
+  const safe = [], mine = [];
+  // 升ごと: 岩である通りが 0 なら安全、全部なら岩(重みは確率でなく有無だけで十分)
+  comps.forEach((cp, ci) => {
+    // 他の塊の分布
+    let od = new Map([[0, 1]]);
+    comps.forEach((o, oi) => { if (oi === ci) return; const nd = new Map(); for (const [k0, w0] of od) for (const [k, e] of o.byK) nd.set(k0 + k, (nd.get(k0 + k) || 0) + w0 * e.cnt); od = nd; });
+    const hit = new Float64Array(cp.cells.length); let tot = 0;
+    for (const [k, e] of cp.byK) {
+      let possible = false;
+      for (const [k2] of od) { const K = k + k2; if (left - K >= 0 && left - K <= interior) { possible = true; break; } }
+      if (!possible) continue;
+      tot += e.cnt; for (let q = 0; q < cp.cells.length; q++) hit[q] += e.per[q];
+    }
+    cp.cells.forEach((i, q) => { if (tot > 0 && hit[q] === 0) safe.push(F[i]); else if (tot > 0 && hit[q] === tot) mine.push(F[i]); });
+  });
+  // 内側: 全ての有効な K で内側の岩が 0 / 全部 なら決まる
+  if (interior > 0) {
+    const inMines = valid.map(K => left - K);
+    if (inMines.every(v => v === 0) || inMines.every(v => v === interior)) {
+      const isF = new Set(F);
+      for (let i = 0; i < n; i++) if (!open[i] && !flag[i] && !isF.has(i)) (inMines[0] === 0 ? safe : mine).push(i);
+    }
+  }
+  return { safe, mine };
+}
+// 盤を作る: 最初の升 s の周り3×3は空。推理だけで解ける盤だけを返す
+function generate(W, H, M, s, rnd = Math.random, maxTry = 4000) {
+  const NB = nbrs(W, H); const n = W * H;
+  const sx = s % W, sy = (s / W) | 0;
+  const banned = new Uint8Array(n); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = sx + dx, Y = sy + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) banned[Y * W + X] = 1; }
+  const cand = []; for (let i = 0; i < n; i++) if (!banned[i]) cand.push(i);
+  let tries = 0, perturbs = 0;
+  let mines = null;
+  const fresh = () => { mines = new Uint8Array(n); const a = cand.slice(); for (let k = 0; k < M; k++) { const r = k + Math.floor(rnd() * (a.length - k)); [a[k], a[r]] = [a[r], a[k]]; mines[a[k]] = 1; } };
+  fresh();
+  while (tries < maxTry) {
+    tries++;
+    const r = solve(W, H, mines, s, NB, M);
+    if (r.ok) return { mines, tries, perturbs };
+    // 行き詰まった所を少し動かす(Simon Tatham の Mines と同じ考え): 境目の閉じた升の岩を、まだ遠い閉じた所へ移す
+    const unknown = []; for (let i = 0; i < n; i++) if (!r.open[i] && !r.flag[i]) unknown.push(i);
+    const front = unknown.filter(i => NB[i].some(j => r.open[j]));
+    const far = unknown.filter(i => !banned[i] && !NB[i].some(j => r.open[j]) && !mines[i]);
+    if (!front.length || perturbs > 60) { fresh(); perturbs = 0; continue; }
+    // 境目で岩の物を1〜2個、遠い所へ。遠い所が無ければ作り直し
+    const fm = front.filter(i => mines[i]); const fs = front.filter(i => !mines[i] && !banned[i]);
+    let moved = false;
+    if (fm.length && far.length) { const a = fm[Math.floor(rnd() * fm.length)], b = far[Math.floor(rnd() * far.length)]; mines[a] = 0; mines[b] = 1; moved = true; }
+    else if (fs.length) { // 遠い所が無い: 境目の安全な升に岩を置き、別の境目の岩を…ではなく作り直す
+      fresh(); perturbs = 0; continue;
+    }
+    if (!moved) { fresh(); perturbs = 0; continue; }
+    perturbs++;
+  }
+  return null;
+}
+return { solve, generate, nbrs, counts };
+})();
+
+'use strict';
+const $=id=>document.getElementById(id);
+// ===== 保存 =====
+const SK='gantz_mine_v1';
+let SV={best:{},cur:null,opt:{snd:true},bagAll:{}};
+try{const s=JSON.parse(localStorage.getItem(SK));if(s)SV=Object.assign(SV,s);}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(SV));}catch(e){}}
+const LV=[{k:'a',n:'坑口',d:'浅い所。落盤の岩 10',W:9,H:9,M:10},{k:'b',n:'中層',d:'鉄と銀の層。落盤の岩 40',W:16,H:16,M:40},{k:'c',n:'深層',d:'金と宝石の眠る底。落盤の岩 99',W:30,H:16,M:99}];
+// ===== 音 =====
+let AC=null;const BUF={};let bgmEl=null;
+function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();for(const k in SND)fetch(SND[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>BUF[k]=d).catch(()=>{});
+ bgmEl=new Audio(BGM);bgmEl.loop=true;bgmEl.volume=.33;if(SV.opt.snd)bgmEl.play().catch(()=>{});}catch(e){}}
+let lastSe={};
+function se(k,vol=1,rate=1,gap=0){if(!SV.opt.snd||!AC||!BUF[k])return;const t=performance.now();if(gap&&lastSe[k]&&t-lastSe[k]<gap)return;lastSe[k]=t;const s=AC.createBufferSource();s.buffer=BUF[k];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=vol;s.connect(g).connect(AC.destination);s.start();}
+addEventListener('pointerdown',audioInit,{once:true});
+// ===== 絵 =====
+const IMG={};for(const k in AS){if(k==='bg')continue;const i=new Image();i.src=AS[k];IMG[k]=i;}
+$('pCart').src=AS.prop_mine_1;$('pRock').src=AS.prop_mine_3;$('pPostL').src=AS.prop_mine_2;$('pPostR').src=AS.prop_mine_2;
+// No.518: 本編の中では、埋める品を本編が決める(TBL.dig)。持ち帰りは本編の倉庫へ(TBL.digEnd)。1日3回まで
+const DIG=!!(window.TBL&&TBL.inT&&TBL.dig(-1));
+SV.dreg=SV.dreg||{};
+function digReg(x){ORE_N[x.id]=x.n;AS['i_'+x.id]=x.px.startsWith('lx_')?TBL.lx(x.px):TBL.px(x.px);const i=new Image();i.src=AS['i_'+x.id];IMG['i_'+x.id]=i;if(x.rare)RARE.add(x.id);SV.dreg[x.id]={id:x.id,n:x.n,px:x.px,rare:x.rare};}
+const ORES=[ // [id, 名前, 重み(浅い,中,深)]
+ ['ore_copper','銅鉱石',[40,22,10]],['ore_iron','鉄鉱石',[34,26,14]],['ore_silver','銀鉱石',[10,20,16]],['ore_gold','金鉱石',[3,9,14]],
+ ['crystal','水晶',[8,10,8]],['crys_fire','火の結晶',[2,5,7]],['crys_water','水の結晶',[2,5,7]],['crys_wind','風の結晶',[2,4,6]],['crys_earth','土の結晶',[2,5,7]],
+ ['ore_mithril','ミスリル鉱石',[0,3,8]],['ruby','ルビー',[0,2,5]],['sapphire','サファイア',[0,2,5]],['emerald','エメラルド',[0,2,5]],['crys_light','光の結晶',[0,1,3]],['crys_dark','闇の結晶',[0,1,3]],
+ ['ore_adamant','アダマン鉱石',[0,0,3]],['diamond','ダイヤモンド',[0,0,2]]];
+const ORE_N=Object.fromEntries(ORES.map(o=>[o[0],o[1]]));
+const RARE=new Set(DIG?[]:['ore_gold','ore_mithril','ruby','sapphire','emerald','crys_light','crys_dark','ore_adamant','diamond']);
+if(DIG)Object.values(SV.dreg).forEach(digReg);
+// ===== 盤 =====
+let G=null; // {lv,W,H,M,mines,st,ore,NB,t,started,saved,bag,over,won}
+let mode='menu',tool='dig';
+function newGame(li){ZOOM.px=0;ZOOM.py=0;lastNum=-1;
+ const L=LV[li];let W=L.W,H=L.H;const portrait=innerWidth/innerHeight<0.95;if(portrait&&W>H){[W,H]=[H,W];}
+ G={li,W,H,M:L.M,mines:null,st:new Uint8Array(W*H),ore:null,NB:nbrs(W,H),t:0,started:false,saved:0,bag:{},over:false,won:false,openT:new Float64Array(W*H),dug:0};
+ mode='play';$('menu').style.display='none';buildHud();layout();storeCur();
+}
+function storeCur(){if(!G||G.over)return;SV.cur={li:G.li,W:G.W,H:G.H,M:G.M,mines:G.mines?Array.from(G.mines).join(''):null,st:Array.from(G.st).join(''),ore:G.ore?G.ore.join(','):null,t:elapsed(),saved:G.saved,bag:G.bag,started:G.started};save();}
+function loadCur(){const c=SV.cur;G={li:c.li,W:c.W,H:c.H,M:c.M,mines:c.mines?Uint8Array.from(c.mines,ch=>+ch):null,st:Uint8Array.from(c.st,ch=>+ch),ore:c.ore?c.ore.split(','):null,NB:nbrs(c.W,c.H),t:c.t||0,started:c.started,saved:c.saved||0,bag:c.bag||{},over:false,won:false,openT:new Float64Array(c.W*c.H),dug:0};
+ if(G.mines)G.cnt=MS.counts(G.mines,G.NB);G.t0=performance.now();mode='play';$('menu').style.display='none';buildHud();layout();}
+let t0=0;
+function elapsed(){if(!G)return 0;return G.started&&!G.over?(G.t+(performance.now()-G.t0)/1000):G.t;}
+function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+setInterval(()=>{if(mode==='play'&&G){const e=$('hT');if(e)e.textContent=fmt(elapsed());}},250);
+setInterval(()=>{if(mode==='play'&&G&&G.started)storeCur();},4000);
+addEventListener('visibilitychange',()=>{if(!G)return;if(document.hidden){if(G.started&&!G.over){G.t=elapsed();G.t0=performance.now();}storeCur();}else G.t0=performance.now();});
+// ===== 画面 =====
+const cv=$('cv'),ctx=cv.getContext('2d');let C={};
+function placeProps(){const vw=innerWidth,vh=innerHeight,portrait=vw/vh<0.95;const ph=Math.min(vh*0.2,240);
+ Object.assign($('pCart').style,{display:'none',left:'1.5vw',bottom:'2vh',height:ph+'px'});
+ Object.assign($('pRock').style,{display:'none',right:'1.5vw',bottom:'2vh',height:ph+'px'});}
+addEventListener('resize',()=>{placeProps();if(mode==='menu')showMenu();});
+const ZMIN=34,ZDEF=42,ZMAX=60,ZOOM={c:0,px:0,py:0,told:false};
+function layout(){
+ const vw=innerWidth,vh=innerHeight,portrait=vw/vh<0.95;
+ if(!G){return;}
+ const W=G.W,H=G.H;
+ let hudH,sideW,fr;
+ if(!portrait){hudH=0;sideW=Math.max(240,Math.min(360,vw*0.14));fr=Math.max(18,Math.min(40,vh*0.03));}
+ else{hudH=74;sideW=0;fr=14;}
+ const availW=vw-sideW*2-fr*2-(portrait?12:40),availH=vh-hudH-fr*2-(portrait?150:40);
+ const cFit=Math.floor(Math.min(availW/W,availH/H,110));
+ // スマホで升が小さすぎる時(深層): 拡大して指でずらす。見える窓は盤の枠の中だけ
+ const zoomable=portrait&&cFit<ZMIN;
+ let c=cFit,x0,y0,vx0,vy0,vW,vH;
+ if(zoomable){c=Math.round(Math.max(cFit,Math.min(ZMAX,ZOOM.c||ZDEF)));
+  vW=Math.min(Math.floor(availW),c*W);vH=Math.min(Math.floor(availH),c*H);vx0=Math.round((vw-vW)/2);vy0=hudH+fr+4;
+  ZOOM.px=Math.min(0,Math.max(vW-c*W,ZOOM.px));ZOOM.py=Math.min(0,Math.max(vH-c*H,ZOOM.py));
+  x0=vx0+Math.round(ZOOM.px);y0=vy0+Math.round(ZOOM.py);}
+ else{x0=null;}
+ const bw=c*W,bh=c*H;
+ if(!zoomable){x0=Math.round((vw-bw)/2);y0=Math.round(portrait?hudH+fr+4:(vh-bh)/2);vx0=x0;vy0=y0;vW=bw;vH=bh;}
+ C={c,x0,y0,bw,bh,portrait,fr,zoomable,cFit,vx0,vy0,vW,vH};
+ const dpr=Math.min(3,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(bw*dpr)||cv.height!==Math.round(bh*dpr)){cv.width=Math.round(bw*dpr);cv.height=Math.round(bh*dpr);}
+ cv.style.width=bw+'px';cv.style.height=bh+'px';cv.style.left=x0+'px';cv.style.top=y0+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+ cv.style.clipPath=zoomable?`inset(${vy0-y0}px ${x0+bw-(vx0+vW)}px ${y0+bh-(vy0+vH)}px ${vx0-x0}px)`:'none';
+ Object.assign($('frame').style,{left:(vx0-fr)+'px',top:(vy0-fr)+'px',width:(vW+fr*2)+'px',height:(vH+fr*2)+'px',borderWidth:fr+'px'});
+ if(zoomable&&!ZOOM.told){ZOOM.told=true;setTimeout(()=>toast('指でずらす・二本指で大きさ'),400);}
+ const hud=$('hud'),side=$('side');
+ if(portrait){Object.assign(hud.style,{display:'flex',flexDirection:'row',left:'0',right:'0',top:'8px',height:(hudH-12)+'px',width:'auto',bottom:'auto'});
+  Object.assign(side.style,{left:'8px',right:'8px',top:(vy0+vH+fr+8)+'px',width:'auto'});}
+ else{const lx=x0-fr-sideW-10;Object.assign(hud.style,{display:'flex',flexDirection:'column',left:Math.max(8,lx)+'px',width:sideW+'px',top:(y0)+'px',height:'auto',right:'auto'});
+  Object.assign(side.style,{left:(x0+bw+fr+10)+'px',width:sideW+'px',top:(y0)+'px',right:'auto'});}
+ placeProps();
+ buildHud();buildSide();
+}
+addEventListener('resize',layout);
+function buildHud(){
+ const rest=G.M-G.st.reduce((s,v)=>s+(v===2||v===4?1:0),0);const p=C.portrait;
+ const h=p?'100%':'96px',w=p?'auto':'100%';
+ $('hud').innerHTML=`<div class="plq" style="height:${h};width:${w};min-width:150px"><span style="font-size:14px">落盤の岩 残り</span><b id="hR" style="font-size:${p?26:36}px">${rest}</b></div>
+ <div class="plq" style="height:${h};width:${w};min-width:140px"><span style="font-size:14px">${LV[G.li].n}　${G.W}×${G.H}</span><b id="hT" style="font-size:${p?26:36}px">${fmt(elapsed())}</b></div>
+ ${p?'':`<div style="height:14px"></div><button class="btn ${tool==='dig'?'on':''}" id="tD" style="height:70px;width:100%;font-size:22px">⛏ 掘る</button>
+ <button class="btn ${tool==='post'?'on':''}" id="tP" style="height:70px;width:100%;font-size:22px">支柱を立てる</button>
+ <div style="font-size:14px;color:#cdb68a;line-height:1.8;text-align:center;margin-top:6px;text-shadow:0 1px 3px #000">右クリックでも支柱<br>数字を<b>二度</b>押すと 周りをまとめて掘る</div>
+ <button class="btn" id="bHowP" style="height:46px;width:60%;font-size:15px;margin-top:6px">遊び方</button>`}`;
+ if($('tD')){$('tD').onclick=()=>{tool='dig';se('flip',.6);buildHud();};$('tP').onclick=()=>{tool='post';se('flip',.6);buildHud();};}
+ if($('bHowP'))$('bHowP').onclick=()=>{se('flip',.7);howTo(true);};
+}
+function buildSide(){
+ if(!G)return;const p=C.portrait;
+ const bagH=Object.keys(G.bag).length?Object.entries(G.bag).map(([k,n])=>`<div class="it" title="${ORE_N[k]}"><img src="${AS['i_'+k]}"><span>${n}</span></div>`).join(''):'<div style="color:#bfa67a;font-size:14px">まだ空</div>';
+ $('side').innerHTML=p?`<div style="display:flex;gap:8px;justify-content:center;width:100%"><button class="btn ${tool==='dig'?'on':''}" id="tD" style="height:56px;width:46%;font-size:17px">⛏ 掘る</button><button class="btn ${tool==='post'?'on':''}" id="tP" style="height:56px;width:46%;font-size:17px">支柱</button></div>
+  <div style="display:flex;gap:8px;align-items:center;justify-content:center;width:100%"><div style="font-size:13px;color:#d8bf8a;white-space:nowrap">袋</div><div id="bag" style="flex:1;justify-content:flex-start">${bagH}</div><button class="btn" id="bHowS" style="height:44px;font-size:13px;padding:0 .8em">遊び方</button><button class="btn" id="bM" style="height:44px;font-size:14px">坑口へ</button></div>`
+ :`<div class="plq" style="height:58px;width:100%;font-size:18px;letter-spacing:.3em">袋の中</div><div id="bag" style="min-height:120px;padding:8px 0">${bagH}</div>
+  <div style="flex:1"></div>
+  <button class="btn" id="bN" style="height:56px;width:90%;font-size:17px">掘り直す</button>
+  <button class="btn" id="bM" style="height:56px;width:90%;font-size:17px">坑口へ戻る</button>
+  <button class="btn" id="bS" style="height:46px;width:60%;font-size:15px">音 ${SV.opt.snd?'入':'切'}</button>`;
+ if(p){$('tD').onclick=()=>{tool='dig';se('flip',.6);buildSide();};$('tP').onclick=()=>{tool='post';se('flip',.6);buildSide();};}
+ $('bM').onclick=()=>{storeCur();showMenu();};
+ if($('bHowS'))$('bHowS').onclick=()=>{se('flip',.7);howTo(true);};
+ if($('bN'))$('bN').onclick=()=>{se('flip',.7);newGame(G.li);};
+ if($('bS'))$('bS').onclick=()=>{audioInit();SV.opt.snd=!SV.opt.snd;save();if(bgmEl){SV.opt.snd?bgmEl.play().catch(()=>{}):bgmEl.pause();}buildSide();};
+}
+function showMenu(){mode='menu';const m=$('menu');m.style.display='flex';placeProps();
+ const cur=SV.cur&&SV.cur.started?SV.cur:null;
+ let total=0;for(const k in SV.bagAll)total+=SV.bagAll[k];
+ m.innerHTML=`<div style="font-size:min(64px,11vw);font-weight:700;letter-spacing:.25em;color:#f6dfa4;text-shadow:0 0 24px rgba(255,150,40,.55),0 4px 8px #000">ガンツの坑道</div>
+ <div style="font-size:min(17px,3.8vw);color:#d8bf8a;letter-spacing:.14em;margin:6px 0 22px;text-shadow:0 2px 4px #000">数字を読み、落盤の岩を避けて掘り進む</div>
+ <div style="display:flex;gap:10px;margin:-10px 0 12px"><button class="btn" id="bHowM" style="height:46px;font-size:16px;padding:0 1.6em">遊び方</button>${window.TBL&&TBL.inT?'<button class="btn" id="bBack" style="height:46px;font-size:16px;padding:0 1.6em">朝市に戻る</button>':''}</div>
+ ${LV.map((l,i)=>`<button class="btn lv" data-i="${i}">${l.n}　${l.W}×${l.H}<small>${l.d}${SV.best[l.k]?'　／　最速 '+fmt(SV.best[l.k]):''}</small></button>`).join('')}
+ ${cur?`<button class="btn" id="bC" style="height:60px;width:min(360px,80vw);font-size:20px;margin-top:14px">続きを掘る(${LV[cur.li].n})</button>`:''}
+ ${DIG?(()=>{const lf=(TBL.dig(-1)||{}).left|0;return `<div style="margin-top:18px;color:${lf?'#f0d89a':'#bfa67a'};font-size:16px;letter-spacing:.08em">${lf?`今日はあと <b>${lf}</b> 回、品が出る(深いほど良い物)`:'今日はもう掘り尽くした(品は出ない)'}</div>`;})():`<div style="margin-top:18px;color:#bfa67a;font-size:14px;letter-spacing:.08em">これまでに掘り出した物 ${total} 個</div>`}
+ <div style="display:${DIG?'none':'flex'};flex-wrap:wrap;gap:4px;justify-content:center;max-width:min(760px,94vw);margin-top:6px">${ORES.map(o=>{const n=SV.bagAll[o[0]]||0;return `<div title="${o[1]}" style="position:relative;width:min(50px,10vw);height:min(50px,10vw)"><img src="${AS['i_'+o[0]]}" style="width:100%;height:100%;${n?'filter:drop-shadow(0 2px 3px #000)':'filter:brightness(0) opacity(.35)'}">${n?`<span style="position:absolute;right:-2px;bottom:-4px;font-weight:700;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${n}</span>`:''}</div>`;}).join('')}</div>
+ <div style="margin-top:10px;color:#9f8a64;font-size:13px;max-width:90vw;text-align:center;line-height:1.7">どの坑道も、最初のひと掘りは必ず安全。そこから先は、数字を読めば必ず掘り切れる。</div>`;
+ m.innerHTML='<div id="mi" style="display:flex;flex-direction:column;align-items:center">'+m.innerHTML+'</div>';$('mi').style.zoom=Math.max(.6,Math.min(1.8,innerHeight/860,innerWidth/800));
+ m.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{audioInit();se('dig',.7);newGame(+b.dataset.i);});
+ if($('bC'))$('bC').onclick=()=>{audioInit();se('dig',.7);loadCur();};
+ $('bHowM').onclick=()=>{audioInit();se('flip',.7);howTo(true);};if($('bBack'))$('bBack').onclick=()=>TBL.close();
+}
+// ===== 描く =====
+const chips=[];let shakeT=0,shakeA=0,hover=-1,lightX=-1,lightY=-1,lightTX=-1,lightTY=-1,peek=null;
+function hash(i){let x=(i*2654435761)>>>0;x^=x>>>15;return x;}
+function draw(){
+ requestAnimationFrame(draw);
+ if(!G||!C.c)return;const {c}=C,W=G.W,H=G.H;const T=performance.now();
+ ctx.clearRect(0,0,C.bw,C.bh);
+ const sh=shakeT>T?(shakeT-T)/500*shakeA:0;
+ ctx.save();if(sh)ctx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
+ const nums=['','#7cc0ff','#8ed96c','#ff8a6a','#c79bff','#ffc15a','#6fe3d2','#f2f2f2','#b9b9b9'];
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${c*0.62}px ${getComputedStyle(document.body).fontFamily}`;
+ for(let j=0;j<W*H;j++){const x=j%W,y=(j/W)|0,X=x*c,Y=y*c;const v=G.st[j];const ot=G.openT[j];
+  const opened=v===1||v===3;const showOpen=opened&&(!ot||T>=ot);
+  if(showOpen||v===5){ctx.drawImage(IMG['floor'+(hash(j)&1)],X,Y,c,c);
+   if(v===1){const n=G.cnt[j];
+    if(G.ore&&G.ore[j]&&G.ore[j]!=='-'){const k=Math.min(1,(T-ot)/400);if(k<1){const s=c*(0.4+0.9*Math.sin(k*Math.PI));ctx.globalAlpha=1-k*k;ctx.drawImage(IMG['i_'+G.ore[j]],X+(c-s)/2,Y+(c-s)/2-k*c*.6,s,s);ctx.globalAlpha=1;}}
+    if(n>0){const k=ot?Math.min(1,(T-ot)/160):1;ctx.globalAlpha=k;ctx.lineWidth=Math.max(2,c*0.09);ctx.strokeStyle='rgba(10,5,2,.9)';ctx.strokeText(n,X+c/2,Y+c*0.54);ctx.fillStyle=nums[n];ctx.fillText(n,X+c/2,Y+c*0.54);ctx.globalAlpha=1;}}
+   if(v===5){ctx.drawImage(IMG.cavein,X-c*.06,Y-c*.06,c*1.12,c*1.12);}
+   if(v===3){ctx.drawImage(IMG.cavein,X-c*.06,Y-c*.06,c*1.12,c*1.12);}
+   if(opened&&ot&&T-ot<140){const k=(T-ot)/140;const s=c*(1-k*.35);ctx.globalAlpha=1-k;ctx.drawImage(IMG['rock'+((hash(j)>>>0)%3)],X+(c-s)/2,Y+(c-s)/2,s,s);ctx.globalAlpha=1;}
+  }else{
+   if(v===4){ctx.drawImage(IMG['floor'+(hash(j)&1)],X,Y,c,c);ctx.drawImage(IMG.cavein,X-c*.06,Y-c*.06,c*1.12,c*1.12);}
+   else ctx.drawImage(IMG['rock'+((hash(j)>>>0)%3)],X,Y,c,c);
+   if(j===hover&&mode==='play'&&!G.over){ctx.fillStyle='rgba(255,200,120,.18)';ctx.fillRect(X,Y,c,c);}
+  }
+  if(v===2||v===4){const h=c*0.98,w=h*0.4;ctx.drawImage(IMG.prop_mine_2,X+c*.5-w*.45,Y+c*.02,w,h);}
+ }
+ // 掘った時の欠片
+ for(let i=chips.length-1;i>=0;i--){const p=chips[i];if(T<p.t0)continue;p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l-=.035;if(p.l<=0){chips.splice(i,1);continue;}ctx.globalAlpha=p.l;ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.s,p.s);}
+ ctx.globalAlpha=1;
+ // ランタンの明かり(指している所が明るく、遠くは暗い)
+ if(lightTX>=0&&!G.won){if(lightX<0){lightX=lightTX;lightY=lightTY;}lightX+=(lightTX-lightX)*.2;lightY+=(lightTY-lightY)*.2;const R=Math.max(C.bw,C.bh);const g=ctx.createRadialGradient(lightX,lightY,c*1.2,lightX,lightY,R*.55);g.addColorStop(0,'rgba(255,190,110,.07)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=g;ctx.fillRect(0,0,C.bw,C.bh);}
+ // 数字を押した時の周り
+ if(peek&&T-peek.t<260){ctx.fillStyle=`rgba(255,210,130,${.25*(1-(T-peek.t)/260)})`;for(const k of G.NB[peek.j])if(G.st[k]===0)ctx.fillRect((k%W)*c,((k/W)|0)*c,c,c);}
+ // 勝った時の光
+ if(G.won){const k=(T-G.wonT)/1400;if(k<1.2){const g=ctx.createLinearGradient(0,0,C.bw,C.bh);const p=k*1.6-.3;g.addColorStop(Math.max(0,Math.min(1,p-.15)),'rgba(255,210,120,0)');g.addColorStop(Math.max(0,Math.min(1,p)),'rgba(255,225,150,.55)');g.addColorStop(Math.max(0,Math.min(1,p+.15)),'rgba(255,210,120,0)');ctx.fillStyle=g;ctx.fillRect(0,0,C.bw,C.bh);}}
+ ctx.restore();
+}
+requestAnimationFrame(draw);
+// 画面全体の粒
+const fx=$('fx'),fc=fx.getContext('2d');const parts=[];
+(function pl(){if(fx.width!==innerWidth||fx.height!==innerHeight){fx.width=innerWidth;fx.height=innerHeight;}fc.clearRect(0,0,fx.width,fx.height);
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];
+  if(p.fall){p.vy+=.9;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y>=p.yEnd){p.y=p.yEnd;p.vy*=-.25;p.vx*=.5;p.l-=.04;}if(p.l<=0||p.y>innerHeight){parts.splice(i,1);continue;}fc.save();fc.globalAlpha=Math.min(1,p.l*2);fc.translate(p.x,p.y);fc.rotate(p.r);fc.drawImage(p.img,-p.s/2,-p.s/2,p.s,p.s);fc.restore();continue;}
+  if(p.fly){p.k+=p.sp;const k=Math.min(1,p.k);const e=k*k*(3-2*k);const x=p.x0+(p.x1-p.x0)*e,y=p.y0+(p.y1-p.y0)*e-Math.sin(k*Math.PI)*p.arc;fc.globalAlpha=1;const s=p.s*(1-k*.4);
+   if(p.rare){fc.globalAlpha=1-k*.7;const g=fc.createRadialGradient(x,y,0,x,y,s*1.1);g.addColorStop(0,'rgba(255,235,170,.9)');g.addColorStop(1,'rgba(255,200,100,0)');fc.globalCompositeOperation='lighter';fc.fillStyle=g;fc.fillRect(x-s*1.2,y-s*1.2,s*2.4,s*2.4);fc.globalCompositeOperation='source-over';}
+   fc.globalAlpha=1;fc.drawImage(p.img,x-s/2,y-s/2,s,s);if(k>=1){parts.splice(i,1);p.done&&p.done();}continue;}
+  p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.98;p.l-=p.d;if(p.l<=0){parts.splice(i,1);continue;}fc.globalAlpha=p.l*p.a;fc.fillStyle=p.c;fc.beginPath();fc.arc(p.x,p.y,p.s,0,7);fc.fill();}
+ fc.globalAlpha=1;requestAnimationFrame(pl);})();
+function dust(x,y,n,col='160,130,100',spd=1,g=-.02){for(let i=0;i<n;i++){const a=Math.random()*7,v=Math.random()*3*spd;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,g,l:1,d:.008+Math.random()*.01,s:3+Math.random()*9*spd,c:`rgb(${col})`,a:.35});}}
+function sparks(x,y,n,spd=1){for(let i=0;i<n;i++){const a=Math.random()*7,v=(2+Math.random()*8)*spd;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,g:.2,l:1,d:.015,s:1.5+Math.random()*3,c:Math.random()<.6?'rgb(255,210,120)':'rgb(255,250,230)',a:1});}}
+let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1300);}
+// ===== 操作 =====
+function nbrs(W,H){const N=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H)a.push(Y*W+X);}N.push(a);}return N;}
+function cellAt(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/C.c),y=Math.floor((e.clientY-r.top)/C.c);if(x<0||y<0||x>=G.W||y>=G.H)return -1;return y*G.W+x;}
+function scr(j){const r=cv.getBoundingClientRect();return [r.left+(j%G.W+.5)*C.c,r.top+(((j/G.W)|0)+.5)*C.c];}
+function ensureBoard(s){
+ if(G.mines)return;
+ const g=MS.generate(G.W,G.H,G.M,s);G.mines=g.mines;G.genTries=g.tries;
+ G.cnt=MS.counts(G.mines,G.NB);
+ // 鉱石: 安全な升のうち約1割
+ const lvW=G.li;const tot=ORES.reduce((s,o)=>s+o[2][lvW],0);G.ore=new Array(G.W*G.H).fill('-');
+ if(DIG){const D=TBL.dig(G.li)||{left:0,items:[]};const safe=[];for(let i=0;i<G.W*G.H;i++)if(!G.mines[i])safe.push(i);
+  D.items.forEach(x=>{digReg(x);if(safe.length)G.ore[safe.splice((Math.random()*safe.length)|0,1)[0]]=x.id;});save();
+  if(!D.left)setTimeout(()=>toast('今日はもう掘り尽くした'),400);}
+ else for(let i=0;i<G.W*G.H;i++){if(G.mines[i])continue;if(Math.random()<(G.li===0?.12:.1)){let r=Math.random()*tot;for(const o of ORES){r-=o[2][lvW];if(r<=0){G.ore[i]=o[0];break;}}}}
+ G.started=true;G.t=0;G.t0=performance.now();
+}
+let press=null,lastNum=-1; // lastNum: 直前に押した数字の升。同じ数字を続けて二度押した時だけ周りを掘る
+const ptrs=new Map();let pan=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function relayoutFast(){const s=C;layout();}
+cv.addEventListener('pointermove',e=>{if(!G)return;
+ if(ptrs.has(e.pointerId)){const q=ptrs.get(e.pointerId);q.x=e.clientX;q.y=e.clientY;}
+ if(C.zoomable&&e.pointerType!=='mouse'){
+  if(ptrs.size>=2&&pan&&pan.pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+   const nc=Math.max(C.cFit,Math.min(ZMAX,pan.c0*d/pan.d0));const k=nc/pan.c0;
+   ZOOM.c=nc;ZOOM.px=(pan.px0+pan.vx0-pan.mx0)*k+mx-C.vx0;ZOOM.py=(pan.py0+pan.vy0-pan.my0)*k+my-C.vy0;layout();return;}
+  if(ptrs.size===1&&pan&&!pan.pinch){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(pan.on||Math.hypot(dx,dy)>12){pan.on=true;if(press){clearTimeout(press.lp);press=null;}ZOOM.px=pan.px0+dx;ZOOM.py=pan.py0+dy;layout();return;}}
+ }
+ hover=cellAt(e);const rr=cv.getBoundingClientRect();lightTX=e.clientX-rr.left;lightTY=e.clientY-rr.top;if(press&&e.pointerType!=='mouse'&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>14){clearTimeout(press.lp);press=null;}});
+cv.addEventListener('pointerleave',()=>hover=-1);
+function ptrEnd(e){ptrs.delete(e.pointerId);if(!ptrs.size)pan=null;else if(pan&&pan.pinch&&ptrs.size===1){const [a]=[...ptrs.values()];pan={x:a.x,y:a.y,px0:ZOOM.px,py0:ZOOM.py,on:true};}}
+cv.addEventListener('pointercancel',e=>{ptrEnd(e);if(press){clearTimeout(press.lp);press=null;}});
+cv.addEventListener('pointerdown',e=>{
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(C.zoomable&&e.pointerType!=='mouse'){
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];if(press){clearTimeout(press.lp);press=null;}
+   pan={pinch:true,d0:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),c0:C.c,mx0:(a.x+b.x)/2,my0:(a.y+b.y)/2,px0:C.x0-C.vx0,py0:C.y0-C.vy0,vx0:C.vx0,vy0:C.vy0};return;}
+  if(ptrs.size===1)pan={x:e.clientX,y:e.clientY,px0:C.x0-C.vx0,py0:C.y0-C.vy0,on:false};}
+ if(ptrs.size>1)return;
+ if(mode!=='play'||!G||G.over)return;const j=cellAt(e);if(j<0)return;{const rr=cv.getBoundingClientRect();lightTX=e.clientX-rr.left;lightTY=e.clientY-rr.top;}
+ if(e.button===2){lastNum=-1;togglePost(j);return;}
+ press={j,x:e.clientX,y:e.clientY,long:false};
+ if(e.pointerType!=='mouse'){press.lp=setTimeout(()=>{if(press&&press.j===j){press.long=true;lastNum=-1;togglePost(j);if(navigator.vibrate)navigator.vibrate(20);}},380);}
+});
+cv.addEventListener('pointerup',e=>{const wasPan=pan&&(pan.on||pan.pinch);ptrEnd(e);if(!press)return;clearTimeout(press.lp);const p=press;press=null;if(p.long||wasPan)return;const j=cellAt(e);if(j!==p.j)return;
+ if(G.st[j]===1){
+  // 掘ったばかりで、まだ開いて見えていない升は数字として扱わない
+  if(G.openT[j]&&performance.now()<G.openT[j]){return;}
+  if(lastNum===j){lastNum=-1;chord(j);}else{lastNum=j;peek={j,t:performance.now()};}
+  return;}
+ lastNum=-1;
+ if(tool==='post'){togglePost(j);return;}
+ dig(j);});
+function togglePost(j){const v=G.st[j];if(v===0){if(!G.mines&&!G.started)return;G.st[j]=2;se('post',.8,1+Math.random()*.1);const [x,y]=scr(j);dust(x,y+C.c*.3,5,'120,90,60',.4);}else if(v===2){G.st[j]=0;se('flip',.5);}else return;updRest();storeCur();}
+function updRest(){const e=$('hR');if(e)e.textContent=G.M-G.st.reduce((s,v)=>s+(v===2||v===4?1:0),0);}
+function dig(j){
+ if(G.st[j]!==0)return;
+ ensureBoard(j);
+ if(G.mines[j]){collapse(j);return;}
+ openFrom([j]);
+}
+function chord(j){peek={j,t:performance.now()};const n=G.cnt[j];let f=0;const cl=[];for(const k of G.NB[j]){if(G.st[k]===2||G.st[k]===4||G.st[k]===3||G.st[k]===5)f++;else if(G.st[k]===0)cl.push(k);}
+ if(!cl.length)return;
+ if(f!==n){se('nope',.5);const [x,y]=scr(j);toast(f<n?'支柱が足りない':'支柱が多すぎる');return;}
+ const bad=cl.find(k=>G.mines[k]);if(bad!=null){collapse(bad);return;}
+ openFrom(cl);}
+function openFrom(list){
+ const T=performance.now();const q=[];const seen=new Set();
+ for(const s of list){q.push([s,0]);seen.add(s);}
+ const opened=[];let maxd=0;
+ while(q.length){const [k,d]=q.shift();if(G.st[k]!==0)continue;G.st[k]=1;G.openT[k]=T+d*22;opened.push(k);maxd=Math.max(maxd,d);
+  if(G.cnt[k]===0)for(const m of G.NB[k])if(!seen.has(m)&&G.st[m]===0&&!G.mines[m]){seen.add(m);q.push([m,d+1]);}}
+ G.dug+=opened.length;
+ // 音と欠片
+ if(opened.length===1)se('dig',.7,.95+Math.random()*.1);else{se('dig',.8,.9);se('cascade',.55+Math.min(.4,opened.length/120),1);}
+ for(const k of opened){const t=G.openT[k];const x=(k%G.W+.5)*C.c,y=(((k/G.W)|0)+.5)*C.c;
+  for(let i=0;i<(opened.length>40?2:4);i++){const a=Math.random()*7,v=1+Math.random()*3;chips.push({t0:t,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,s:Math.max(2,C.c*.07*(1+Math.random())),col:Math.random()<.5?'#7b6a58':'#4b3e33'});}
+  if(G.ore[k]!=='-'){const id=G.ore[k];setTimeout(()=>getOre(k,id),Math.max(0,t-performance.now())+260);}
+ }
+ if(opened.length>=30){setTimeout(()=>{toast(opened.length>=80?'大きく抜けた!':'ひと息に抜けた');se('rumble',.6,.9);shake(opened.length>=80?10:6,500);const r=cv.getBoundingClientRect();dust(r.left+r.width/2,r.top+r.height/2,30,'140,115,90',2.5,-.01);},maxd*22*.5);}
+ checkWin();storeCur();
+}
+function getOre(k,id){const [x,y]=scr(k);const b=$('bag').getBoundingClientRect();const rare=RARE.has(id);
+ parts.push({fly:true,img:IMG['i_'+id],x0:x,y0:y,x1:b.left+b.width/2,y1:b.top+b.height/2,k:0,sp:rare?.018:.03,s:C.c*(rare?1.6:1.1),arc:120,rare,done:()=>{G.bag[id]=(G.bag[id]||0)+1;buildSide();se('chip',.7,rare?.8:1.1);}});
+ if(rare){se('rare',.6);sparks(x,y,40,.8);toast(ORE_N[id]+'!');}else se('chip',.35,1.3,40);
+}
+function shake(a,ms){shakeA=a;shakeT=performance.now()+ms;}
+function collapse(j){
+ G.st[j]=3;G.openT[j]=performance.now();const [x,y]=scr(j);
+ se('stomp',.9);se('bomb',.7,.8);shake(22,900);
+ for(let i=0;i<14;i++){const sz=C.c*(.3+Math.random()*.6);parts.push({fall:true,img:IMG.item_dg_ore,x:x+(Math.random()-.5)*C.c*2.4,y:y-C.c*(2+Math.random()*4),vy:2+Math.random()*3,vx:(Math.random()-.5)*2,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:sz,yEnd:y+(Math.random()-.3)*C.c*.8,l:1});}dust(x,y,60,'150,125,100',2.2,.01);
+ document.body.animate([{filter:'brightness(1)'},{filter:'brightness(.45)'},{filter:'brightness(.8)'}],{duration:900});
+ G.t=elapsed();G.t0=performance.now();
+ setTimeout(()=>{
+  const can=G.saved<1;
+  dlg(`<div style="font-size:40px;font-weight:700;letter-spacing:.3em;color:#ffb38a;text-shadow:0 0 14px rgba(255,80,30,.6),0 2px 4px #000">落 盤</div>
+  <div style="font-size:16px;color:#ead2a0;margin:10px 0 18px;line-height:1.8">岩が崩れた。${can?'急いで支柱を入れれば、まだ持ちこたえられる。':'もう支えきれない。'}</div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${can?'<button class="btn on" id="dS" style="height:58px;font-size:18px">支え直して続ける(残り1回)</button>':''}<button class="btn" id="dQ" style="height:58px;font-size:18px">${can?'坑道を出る':'坑道を出る(袋はそのまま)'}</button></div>`);
+  if($('dS'))$('dS').onclick=()=>{G.saved++;G.st[j]=4;G.openT[j]=0;closeDlg();se('post',.9,.9);updRest();storeCur();G.t0=performance.now();};
+  $('dQ').onclick=()=>{closeDlg();endGame(false);};
+ },800);
+}
+function dlg(h){$('dlgc').innerHTML=h;$('dlgc').style.zoom=Math.max(1,Math.min(1.8,innerHeight/760,innerWidth/700));$('dlg').style.display='flex';}
+function closeDlg(){$('dlg').style.display='none';}
+function checkWin(){let left=0;for(let i=0;i<G.st.length;i++)if(!G.mines[i]&&G.st[i]!==1)left++;if(left>0)return;
+ G.t=elapsed();G.over=true;G.won=true;const last=Math.max(...G.openT);G.wonT=Math.max(performance.now(),last)+200;
+ for(let i=0;i<G.st.length;i++)if(G.mines[i]&&G.st[i]===0)G.st[i]=2;updRest();
+ setTimeout(()=>{se('win',.8);se('clap',.5);const r=cv.getBoundingClientRect();for(let k=0;k<6;k++)setTimeout(()=>sparks(r.left+Math.random()*r.width,r.top+Math.random()*r.height,40,1.2),k*160);},G.wonT-performance.now());
+ setTimeout(()=>endGame(true),G.wonT-performance.now()+1500);
+}
+function endGame(won){
+ G.over=true;const L=LV[G.li];let dTxt='';
+ if(DIG){const ids=[];for(const k in G.bag)for(let i=0;i<G.bag[k];i++)ids.push(k);const r=ids.length?TBL.digEnd(ids):null;
+  if(ids.length&&!(r&&r.ok&&r.ok.length)){G.bag={};dTxt='今日はもう掘り尽くした';}
+  else{const lf=r?r.left:(TBL.dig(-1)||{}).left|0;dTxt=ids.length?'倉庫に入れた。'+(lf>0?'今日はあと '+lf+' 回掘れる':'今日はもう掘り尽くした'):(lf>0?'今日はあと '+lf+' 回掘れる':'今日はもう掘り尽くした');}
+  TBL.result({win:won,n:ids.length});}
+ for(const k in G.bag)SV.bagAll[k]=(SV.bagAll[k]||0)+G.bag[k];
+ let best=null,isBest=false;if(won){best=SV.best[L.k];if(!best||G.t<best){SV.best[L.k]=G.t;isBest=true;}}
+ SV.cur=null;save();
+ const items=Object.entries(G.bag).sort((a,b)=>RARE.has(b[0])-RARE.has(a[0])||b[1]-a[1]);
+ dlg(`<div style="font-size:36px;font-weight:700;letter-spacing:.24em;color:${won?'#ffe1a0':'#e8c9a0'};text-shadow:0 0 16px rgba(255,170,60,.7),0 2px 4px #000">${won?'掘り抜いた!':'坑道を出た'}</div>
+ <div style="font-size:16px;color:#ead2a0;margin:8px 0 4px">${L.n} ${G.W}×${G.H}　${won?'時間 '+fmt(G.t)+(isBest?'　<b style="color:#ffcf6a">最速!</b>':best?'　(最速 '+fmt(best)+')':''):'掘った升 '+G.dug}</div>
+ <div style="font-size:14px;color:#cdb68a;margin:10px 0 6px;letter-spacing:.2em">${DIG?'持ち帰った物':'掘り出した物'}</div>
+ <div id="res" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:70px">${items.length?'':'<div style="color:#9f8a64;align-self:center">何も無かった</div>'}</div>${dTxt?`<div style="font-size:14px;color:#e8cf9a;margin-top:10px">${dTxt}</div>`:''}
+ <div style="display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap"><button class="btn on" id="dA" style="height:56px;font-size:18px">もう一度 掘る</button><button class="btn" id="dB" style="height:56px;font-size:18px">坑口へ</button></div>`);
+ items.forEach(([k,n],i)=>setTimeout(()=>{const d=document.createElement('div');d.style.cssText='position:relative;width:'+(DIG?84:64)+'px;'+(DIG?'':'height:64px;')+'transform:scale(0);transition:transform .3s cubic-bezier(.2,1.8,.5,1)';d.innerHTML=`<img src="${AS['i_'+k]}" style="width:${DIG?'64px;height:64px;display:block;margin:0 auto':'100%;height:100%'};filter:drop-shadow(0 0 ${RARE.has(k)?10:3}px ${RARE.has(k)?'rgba(255,210,120,.9)':'#000'})"><span style="position:absolute;right:-2px;bottom:-4px;font-weight:700;font-size:16px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;${DIG?'right:6px;top:44px;bottom:auto':''}">${n}</span>${DIG?`<div style="font-size:12px;color:#ead2a0;line-height:1.3;margin-top:3px">${ORE_N[k]||''}</div>`:''}`;$('res').appendChild(d);requestAnimationFrame(()=>d.style.transform='scale(1)');se('chip',.6,1+i*.05);},300+i*120));
+ $('dA').onclick=()=>{closeDlg();newGame(G.li);};$('dB').onclick=()=>{closeDlg();showMenu();};
+}
+// ===== 遊び方(いつでも開ける。初めて開いた時だけ自動で) =====
+function howPic(kind){const w=220,h=96,d=2;const c=document.createElement('canvas');c.width=w*d;c.height=h*d;c.style.cssText='width:min(220px,38vw);flex:none';const x=c.getContext('2d');x.scale(d,d);
+ const q=30,ff=getComputedStyle(document.body).fontFamily;
+ const rock=(X,Y,i)=>x.drawImage(IMG['rock'+(i%3)],X,Y,q,q),floor=(X,Y,i)=>x.drawImage(IMG['floor'+(i&1)],X,Y,q,q);
+ const num=(n,X,Y,col)=>{x.font=`900 ${q*.62}px ${ff}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=3;x.strokeStyle='rgba(10,5,2,.9)';x.strokeText(n,X+q/2,Y+q*.54);x.fillStyle=col;x.fillText(n,X+q/2,Y+q*.54);};
+ const post=(X,Y)=>{const hh=q*.98,ww=hh*.4;x.drawImage(IMG.prop_mine_2,X+q*.5-ww*.45,Y+q*.02,ww,hh);};
+ const arrow=(X,Y)=>{x.fillStyle='#e9c77b';x.beginPath();x.moveTo(X,Y-8);x.lineTo(X+12,Y);x.lineTo(X,Y+8);x.fill();};
+ const oy=(h-q*3)/2;
+ imgsReady.then(()=>{
+ if(kind==='dig'){rock(40,(h-q)/2,0);arrow(84,h/2);floor(110,(h-q)/2,0);num(1,110,(h-q)/2,'#7cc0ff');x.globalAlpha=.6;floor(140,(h-q)/2,1);floor(170,(h-q)/2,0);x.globalAlpha=1;}
+ if(kind==='num'){const m=[1,0,0,0,9,0,0,0,1];m.forEach((v,i)=>{const X=60+(i%3)*q,Y=oy+((i/3)|0)*q;if(v===9){floor(X,Y,0);num(2,X,Y,'#8ed96c');}else{rock(X,Y,i);if(v===1){x.drawImage(IMG.cavein,X+2,Y+2,q-4,q-4);x.strokeStyle='rgba(255,120,80,.9)';x.lineWidth=2;x.setLineDash([3,3]);x.strokeRect(X+1,Y+1,q-2,q-2);x.setLineDash([]);}}});}
+ if(kind==='post'){rock(50,(h-q)/2,1);arrow(94,h/2);rock(120,(h-q)/2,1);post(120,(h-q)/2);}
+ if(kind==='chord'){const m=[2,0,0,0,9,0,0,0,0];m.forEach((v,i)=>{const X=60+(i%3)*q,Y=oy+((i/3)|0)*q;if(v===9){floor(X,Y,1);num(1,X,Y,'#7cc0ff');x.strokeStyle='rgba(255,215,130,.95)';x.lineWidth=2.5;x.strokeRect(X+1,Y+1,q-2,q-2);}else if(v===2){rock(X,Y,i);post(X,Y);}else{floor(X,Y,i);}});}
+ if(kind==='cave'){x.drawImage(IMG.cavein,56,(h-56)/2,56,56);arrow(124,h/2);rock(146,(h-q)/2,0);post(146,(h-q)/2);x.font=`700 12px ${ff}`;x.fillStyle='#ffb38a';x.textAlign='center';x.fillText('1回だけ',161,(h-q)/2-8);}
+ if(kind==='ore'){floor(40,(h-q)/2,0);x.drawImage(IMG.i_ore_gold,74,(h-44)/2-8,44,44);arrow(128,h/2);x.drawImage(IMG.i_ruby,150,(h-40)/2,40,40);}
+ });
+ return c;}
+const imgsReady=Promise.all(Object.values(IMG).map(i=>i.decode().catch(()=>{})));
+function howTo(force){if(!force&&SV.seenHow)return;SV.seenHow=1;save();
+ const touch=matchMedia('(pointer:coarse)').matches||innerWidth/innerHeight<0.95;
+ const rows=[['dig','岩盤の升を押して<b>掘る</b>。最初のひと掘りは必ず安全。'],
+  ['num','<b>数字</b>は、周りの8升に埋まっている<b>落盤の岩</b>の数。'],
+  ['post',touch?'落盤の岩だと分かった升には<b>支柱</b>。<b>長押し</b>か、「支柱」に切り替えて押す。':'落盤の岩だと分かった升には<b>支柱</b>。<b>右クリック</b>か「支柱を立てる」。'],
+  ['chord','支柱の数が数字と合ったら、<b>同じ数字を二度押す</b>と周りをまとめて掘る。'],
+  ['cave','落盤の岩を掘ると<b>落盤</b>。1つの坑道で<b>1回だけ</b>支え直して続けられる。2回目は坑道を出る(袋の中身は持ち帰る)。'],
+  ['ore','掘ると時々、<b>鉱石や宝石</b>が出て袋に入る。深い坑道ほど珍しい物。']];
+ const ov=document.createElement('div');ov.id='how';ov.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)';
+ ov.innerHTML=`<div id="howc" style="width:min(680px,96vw);padding:${touch?'22px 16px 16px':'30px 34px 22px'};text-align:center;background:url(${AS.btn}) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.8)">
+ <div style="font-size:30px;font-weight:700;letter-spacing:.3em;color:#f6dfa4;text-shadow:0 0 14px rgba(255,150,40,.5),0 2px 4px #000">遊び方</div>
+ <div id="howr" style="display:flex;flex-direction:column;gap:${touch?4:8}px;margin:10px 0 12px"></div>
+ <button class="btn on" style="height:54px;font-size:19px;width:60%">掘りに行く</button></div>`;
+ const box=ov.querySelector('#howr');
+ for(const [k,t] of rows){const r=document.createElement('div');r.style.cssText=`display:flex;align-items:center;gap:12px;text-align:left;border-top:1px solid rgba(233,199,123,.18);padding-top:${touch?4:8}px`;r.appendChild(howPic(k));
+  const d=document.createElement('div');d.style.cssText=`font-size:${touch?13:16}px;line-height:1.6;color:#ead2a0;flex:1;text-shadow:0 1px 2px #000`;d.innerHTML=t.replace(/<b>/g,'<b style="color:#ffe1a0">');r.appendChild(d);box.appendChild(r);}
+ document.body.appendChild(ov);const c=ov.querySelector('#howc');const k=Math.min(touch?1:Math.max(1,Math.min(1.7,innerHeight/820)),(innerHeight-12)/c.offsetHeight);c.style.zoom=k;
+ ov.querySelector('button').onclick=()=>{se('flip',.8);ov.remove();};}
+// ===== はじめ =====
+showMenu();howTo(false);
+</script></body></html>

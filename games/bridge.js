@@ -11,6 +11,13 @@
     result: function (r) { send({ type: 'result', r: r }); },
     close: function () { send({ type: 'close' }); },
     // No.502: 本編の贅沢品(絵・名前・区分・d・王家)。親(本編)の TBL_LUX から受け取る。親が無い時(単体で開いた時)は ../lux.js の絵だけ({img})。
+    // No.518: 本編の絵を写さずに読む。品のアイコン(px)=親の __PX/贅沢品(lx)=親の LX_IMG(開く前に本編が読み込む)。
+    //   単体で開いた時は正本の assets を見る(本編の dist には無い)。
+    px: function (n) { try { var P = inT && window.parent.__PX; if (P && P[n]) return P[n]; } catch (e) { } return '../assets/px/' + n + '.png'; },
+    lx: function (n) { try { var L = inT && window.parent.LX_IMG; if (L && L[n]) return L[n]; } catch (e) { } return '../assets/lux/' + n + '.webp'; },
+    // No.518: ガンツの穴掘り。dig(段)=その盤に埋める品 {left, items:[{id,n,img,rare}]}・digEnd(品のid)=持ち帰り(倉庫へ){ok:[…], left}
+    dig: function (li) { try { if (inT && window.parent.TBL_DIG) return window.parent.TBL_DIG(li); } catch (e) { } return null; },
+    digEnd: function (ids) { try { if (inT && window.parent.TBL_DIGEND) return window.parent.TBL_DIGEND(ids); } catch (e) { } return null; },
     lux: function () {
       try { if (inT && window.parent.TBL_LUX) return Promise.resolve(window.parent.TBL_LUX()).catch(function () { return null; }); } catch (e) { }
       return new Promise(function (ok) { var s = document.createElement('script'); s.src = '../lux.js'; s.onload = s.onerror = function () { ok(window.LX_IMG ? { img: window.LX_IMG } : null); }; document.head.appendChild(s); });
