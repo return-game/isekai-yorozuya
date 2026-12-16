@@ -16,6 +16,8 @@
     px: function (n) { try { var P = inT && window.parent.__PX; if (P && P[n]) return P[n]; } catch (e) { } return '../assets/px/' + n + '.png'; },
     // No.523: 本編の音(効果音 se_…・曲)を写さずに読む。本編の bgm/ は games/ の隣(PC 直下・GitHub Pages とも)
     snd: function (n) { return '../bgm/' + n; },
+    // No.526: 港のクラブのカジノ(竜のパチンコ)。親(本編)の TBL_CAS: coins()・lend(枚)=借りられたら true・pay(玉, 差し引き)=戻した枚数・set()=今夜の設定・save()/keep(o)=途中の台
+    cas: (function () { try { return inT && window.parent.TBL_CAS || null; } catch (e) { return null; } })(),
     lx: function (n) { try { var L = inT && window.parent.LX_IMG; if (L && L[n]) return L[n]; } catch (e) { } return '../assets/lux/' + n + '.webp'; },
     // No.518: ガンツの穴掘り。dig(段)=その盤に埋める品 {left, items:[{id,n,img,rare}]}・digEnd(品のid)=持ち帰り(倉庫へ){ok:[…], left}
     dig: function (li) { try { if (inT && window.parent.TBL_DIG) return window.parent.TBL_DIG(li); } catch (e) { } return null; },

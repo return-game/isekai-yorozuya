@@ -20284,6 +20284,8 @@ const TBL_GAMES = [
   { k: 'pinball', at: 'academy', n: '竜のピンボール', d: '三階建ての台で玉をはじく・魔物の谷・竜の巣', pic: 'games/a/card_pinball.webp' },
   { k: 'coin', at: 'academy', n: '竜の宝物庫', d: 'メダルを撃ち込み押し出す・竜の口・大当たり', pic: 'games/a/card_coin.webp' },
   { k: 'crane', at: 'academy', n: 'クレーンゲーム', d: '爪でつかむ・迷宮もぐり・お宝の山・橋渡し', pic: 'games/a/card_crane.webp', lux: 1 },
+  // No.526: 港のクラブのカジノの竜のパチンコ(コインを賭ける。カジノの広間の札から開く)
+  { k: 'pachinko', at: 'casino', n: '竜のパチンコ', d: 'コインで玉を借りて打つ・竜の刻' },
   { k: 'mine', at: 'mine', n: 'ガンツの穴掘り', d: '数字を読んで落盤を避け、鉱石と宝石を掘り出す', lux: 1 },
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
@@ -20291,7 +20293,7 @@ const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', 
   knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', bg: 'bg_treasury' },
   academy: { n: '魔法学院', scene: 'tbl_academy_hall', face: 'noel', bg: 'bg_academy_hall' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
 const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
-const tblAtOK = at => at === 'pub' ? tblOpen() : tblAtCan(at) && storySeen(TBL_AT[at].scene);
+const tblAtOK = at => at === 'pub' ? tblOpen() : at === 'casino' ? tblCan() && typeof CAS !== 'undefined' && CAS.on : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
 // No.506: 台(games/)に顔・名前・相棒・相手として出る住人の全員(百人斬りの全員集合が一番多い28人)。台の id は絵の名前
 const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor',
@@ -20333,7 +20335,7 @@ window.TBL_LUX = () => lxLoad().then(() => ({ cat: LX_CAT, items: Object.values(
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
+  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
   render();
 }
 // No.492: 港・図書館の地図の窓の「遊ぶ」
@@ -32035,6 +32037,22 @@ function casCoinRain(n) {
 function casFlash(col) { const f = $('#casfx'); if (!f) return; f.style.background = col || '#fff'; f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
 function casWinRecord(n) { const c = casSt(); if (n > c.best) c.best = n; if (c.lastWinDay !== G.day) { c.lastWinDay = G.day; c.lastWin = 0; } c.lastWin += Math.max(0, n); }
 
+// ===== No.526: 竜のパチンコ(games/pachinko.html・遊技場の台の型で開く)。コインで玉を借り(50枚=100発)、残った玉を2発1枚に戻す =====
+// 設定(渋・普・甘)は見えない日替わり。分け方は試作の pickSet と同じ 渋2・普5・甘3(スロットには日替わりの設定がまだ無い)。
+// 戻す割合は PK_BACK。使ったコインは会員の格(c.used)に数える(スロットと同じ)。積立には入れない(積立はスロットの王冠の物)。途中の台は G.casino.pk。
+function casPkSet() { let x = (Math.imul((G.day | 0) + 7919, 2654435761) ^ 0x5bd1e995) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; x = Math.imul(x, 3266489917) >>> 0; x ^= x >>> 16; const r = x / 4294967296; return r < .2 ? '渋' : r < .7 ? '普' : '甘'; }
+const PK_BACK = 4;   // 残った玉を何発で1枚に戻すか(借りるのは 50枚=100発)。作者が戻りの数字を見て 4 に決めた(2026-12-17・報告_1)
+let casPkSaved = 0;
+window.TBL_CAS = {
+  coins: () => G ? casSt().coins : 0,
+  lend(n) { const c = casSt(); n = n | 0; if (n <= 0 || c.coins < n) return false; c.coins -= n; c.used += n; casRankCheck(); save(); casPkSaved = Date.now(); return true; },
+  pay(balls, d) { const c = casSt(), n = Math.max(0, Math.floor((balls | 0) / PK_BACK)), net = Math.floor((d | 0) / PK_BACK); c.coins += n; if (net > 0) casWinRecord(net); c.pk = null; casRefreshBar(); save(); return n; },
+  back: PK_BACK,
+  set: () => casPkSet(),
+  save: () => (G && casSt().pk) || null,
+  keep(o) { if (!G) return; casSt().pk = o ? JSON.parse(JSON.stringify(o)) : null; if (Date.now() - casPkSaved > 30000) { casPkSaved = Date.now(); save(); } },
+};
+const casPkCan = () => typeof tblCan === 'function' && tblCan();   // claude.ai 版・練習場には games/ が無い
 function casHallView() {
   const c = casSt();
   const lines = c.coins ? ['今夜はどの卓に?', '顔に出さないのは、血筋かね', `スロットの積立、${fmt(casPot())}枚。そろそろ誰かが持っていく頃だよ`, '景品の棚、見ていくかい', 'ジルの卓は手ごわいよ。……あたしが仕込んだからね'] : ['まずはコインを。一枚5Gだよ'];
@@ -32044,6 +32062,7 @@ function casHallView() {
     `<div class="cas-hall-r"><div class="cas-bub big"><b>ロザリンド</b><span>${esc(t)}</span></div>` +
     `<div class="cas-menu">` +
     B('slot', 'スロット', `積立 ${fmt(casPot())}枚`, casImg('sym_seven'), 'hot') +
+    (casPkCan() ? B('pachi', '竜のパチンコ', c.pk && c.pk.balls ? `台に ${fmt(c.pk.balls)}発` : '50枚で100発', casImg('sym_dragon'), 'hot') : '') +
     B('rl', 'ルーレット', 'アメリカ式', casImg('chip_red')) +
     B('bj', 'ブラックジャック', '21に近い方が勝ち', casImg('suit_spade')) +
     B('pk', 'ドローポーカー', 'ジョーカー入り・ダブルアップ', casImg('card_joker')) +
@@ -32669,6 +32688,7 @@ function casAct(a, v) {
   if (a === 'cs_spin') { casSpin(); return; }
   if (CAS.anim) return;
   if (a === 'cs_mach') { const s = casSt().slot, i = +v, S = casSl(); if (!SL_MACH[i] || SL_MACH[i].rank > casRankI() || (S && S.busy) || ((s.kaku || s.carry || s.free || s.replay) && i !== casMachI())) return; casAutoSet('off'); s.mach = i; CAS.sl = null; sfx('tap'); save(); casDraw(); return; }
+  if (a === 'cs_go' && v === 'pachi') { if (casPkCan()) { sfx('tap'); tblStart('pachinko'); } return; }   // No.526
   if (a === 'cs_go') { CAS.view = v; if (v === 'book') CAS.book = null; if (v === 'slot') CAS.sl = null; sfx('tap'); casDraw(); return; }
   if (a === 'cs_buy') { const n = +v, g = n * CAS_PRICE; if (G.gold < g) return; G.gold -= g; casSt().coins += n + casXchg(n); sfx('ar_bet'); save(); casDraw(); casPopWin(n); return; }
   if (a === 'cs_prize') { casPrize(v); return; }
@@ -32728,7 +32748,7 @@ zen normal 「最後の勝負は、じいさまの勝ちじゃった。あやつ
 zen smile 「夜の川にも、魚はおるでな。……この札を見せれば、ロザが通してくれる」
 (古い紹介状をもらった。港のクラブは毎晩開いている。夜に町の「施設」から行ける。)
 `);
-try { window.__cas = { storyHook, storyPlay, STORY, CAS, casSt, casinoOpen, casinoClose, casAct, casEnter, rlKeyAt, rlBet, bjTotal, casSpin, casStopReel, casRlSpin, casBj, casSl, slChoose, slSym, slLinesFor, slAligned, SL_ROLE, musicKey, casPrizes, IT }; } catch (e) { /* tests only */ }
+try { window.__cas = { storyHook, storyPlay, STORY, CAS, casSt, casinoOpen, casinoClose, casAct, casEnter, rlKeyAt, rlBet, bjTotal, casSpin, casStopReel, casRlSpin, casBj, casSl, slChoose, slSym, slLinesFor, slAligned, SL_ROLE, musicKey, casPrizes, IT, casPkSet, casDraw }; } catch (e) { /* tests only */ }
 
 // ---- cascard.js ----
 // ---------- カードゲーム第2弾(No.302): ドローポーカー・ハイ&ロー・バカラ ----------
@@ -37088,7 +37108,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.2.1';
+const GAME_VER = '3.3';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
