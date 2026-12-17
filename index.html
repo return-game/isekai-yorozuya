@@ -36003,7 +36003,7 @@ function auView() {
   if (A.L.mine) {
     S.querySelector('.au-pads').lastElementChild.outerHTML = '<div class="au-pad me"><span class="au-padno">18</span><small>出品者</small></div>';
     P.innerHTML = auMc(A.say || `さて、お次は${esc(it.n)}。${fmt(A.price)}Gから、参ります`, A.count >= 2 ? 'surprise' : 'normal') +
-      A.ask ? A.askHtml : `<div class="ar-acts"><div class="au-watch">あなたの出品。値が上がるのを見守る<small>落ちた値から、ギルドの手数料 ${AU_FEE * 100}% を引いて受け取る${A.L.o && (A.L.o.cert || (A.L.o.ap && !A.L.o.fake)) ? `・最低値 ${fmt(LX[A.L.id].v)}G` : ''}</small></div></div>`;
+      (A.ask ? A.askHtml : `<div class="ar-acts"><div class="au-watch">あなたの出品。値が上がるのを見守る<small>落ちた値から、ギルドの手数料 ${AU_FEE * 100}% を引いて受け取る${A.L.o && (A.L.o.cert || (A.L.o.ap && !A.L.o.fake)) ? `・最低値 ${fmt(LX[A.L.id].v)}G` : ''}</small></div></div>`);
     return;
   }
   const next = A.high ? A.price + A.step : A.price, can = !mine && G.gold >= next;
@@ -37154,7 +37154,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.4';
+const GAME_VER = '3.4.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
