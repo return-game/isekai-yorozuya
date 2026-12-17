@@ -11210,9 +11210,11 @@ function facPrice(f, it, q) {
   return Math.max(1, Math.round(fairPrice(it, q) * (fav ? FAC_FAV : FAC_OTHER)));
 }
 const facFavNow = (f, it, q) => !it.raw && !it.broken && f.isFav(it) && !(q === 0 && boughtN(it.id) > 0) && !facEyeNow(f, it, q);
+// No.534: 重ね打ち・重ね縫いの +品(id に __p)は ITEMS に無いので、倉庫にある分を一覧に足す
+const kwInvItems = () => Object.keys(G.inv || {}).filter(id => id.includes('__p') && IT[id]).map(id => IT[id]);
 function facGoods(f) {   // [{ it, q, n }] — what this place will take from you right now
   const out = [];
-  for (const it of ITEMS) {
+  for (const it of ITEMS.concat(kwInvItems())) {
     const a = G.inv[it.id]; if (!a || it.keep || it.cat === 'relic' || it.cat === 'junk' || !f.buys(it)) continue;
     // No.215 (作者): 施設では、注文・建設に取っておく分も売れる(行に「使う予定」と出すだけ)
     for (const q of [3, 2, 1, 0]) { const n = a[q]; if (n > 0) out.push({ it, q, n }); }
@@ -17464,7 +17466,7 @@ function ico(id, q, o = {}) {
   const it = IT[id]; if (!it) return '';
   const sil = !!o.sil;
   const cls = 'ic ' + (o.size || '') + (sil ? ' sil' : '') + (q != null && q >= 0 && !sil ? ' q' + q : '');
-  return `<span class="${cls}"><img data-item-icon="${esc(id)}" data-item-sil="${sil ? 1 : 0}" src="${itemIconURL(id, sil)}" style="image-rendering:${itemIconRendering(id)}" alt="${sil ? '未発見' : it.name}">${o.cnt != null ? `<b class="cnt${o.cnt === 0 ? ' z' : ''}">${o.cnt}</b>` : ''}${o.isNew ? '<b class="new">NEW</b>' : ''}${o.grade ? `<b class="grd g${o.grade}" aria-label="レア度${o.grade}">${o.grade}</b>` : ''}</span>`;
+  return `<span class="${cls}"><img data-item-icon="${esc(id)}" data-item-sil="${sil ? 1 : 0}" src="${itemIconURL(String(id).split('__p')[0], sil)}" style="image-rendering:${itemIconRendering(String(id).split('__p')[0])}" alt="${sil ? '未発見' : it.name}">${o.cnt != null ? `<b class="cnt${o.cnt === 0 ? ' z' : ''}">${o.cnt}</b>` : ''}${o.isNew ? '<b class="new">NEW</b>' : ''}${o.grade ? `<b class="grd g${o.grade}" aria-label="レア度${o.grade}">${o.grade}</b>` : ''}</span>`;
 }
 // small round portrait: a standing picture is zoomed onto the face
 function portrait(c, size, ex) {
@@ -18369,7 +18371,7 @@ function vShelf() {
 const onShelfCount = () => G.shelf.filter(Boolean).length;
 function shelfPicker(i) {
   const list = [];
-  for (const it of ITEMS) if (invCount(it.id) > 0 && shelfOk(it.id)) list.push(it);
+  for (const it of ITEMS.concat(kwInvItems())) if (invCount(it.id) > 0 && shelfOk(it.id)) list.push(it);   // No.534
   const cats = ['equip', 'alch', 'magic', 'food', 'tool', 'relic', 'mat'];
   const top = it => fairPrice(it, Math.max(0, bestOwnedQ(it.id)));
   list.sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || top(b) - top(a));
@@ -18608,7 +18610,7 @@ function vInv() {
   h += `<div class="chips"><button class="chip${UI.invCat === 'all' ? ' on' : ''}" data-act="icat" data-v="all">すべて<span class="n">${kinds}</span></button>` +
     CATS.map(c => { const n = ids.filter(id => IT[id].cat === c.k).length; return n ? `<button class="chip${UI.invCat === c.k ? ' on' : ''}" data-act="icat" data-v="${c.k}">${c.n}<span class="n">${n}</span></button>` : ''; }).join('') + `</div>`;
   // v32: 使い道で絞る (消耗品・道具・調合素材・売り物・コレクション・鑑定)
-  const inCat = ITEMS.filter(it => G.inv[it.id] && (UI.invCat === 'all' || it.cat === UI.invCat));
+  const inCat = ITEMS.concat(kwInvItems()).filter(it => G.inv[it.id] && (UI.invCat === 'all' || it.cat === UI.invCat));
   const uc = {}; for (const it of inCat) for (const k of itemUses(it.id)) uc[k] = (uc[k] || 0) + 1;
   if (UI.invUse && !uc[UI.invUse]) UI.invUse = null;
   h += `<div class="chips usefilter" aria-label="使い道で絞る"><span class="sub" style="font-size:11px;align-self:center;white-space:nowrap;flex:none">使い道</span>` + USE_ORDER.filter(k => uc[k]).map(k => `<button class="chip sm u-${k}${UI.invUse === k ? ' on' : ''}" data-act="iuse" data-v="${k}">${USE_N[k]}<span class="n">${uc[k]}</span></button>`).join('') + `</div>`;
@@ -18625,7 +18627,7 @@ const INV_SORTS = [['def', '通常'], ['price', '価格'], ['grade', 'ランク'
 function sortInv(list) {
   const so = G.invSort || 'def', rev = !!G.invSortRev;
   if (so === 'def') return rev ? list.slice().reverse() : list;
-  const pos = new Map(ITEMS.map((it, i) => [it.id, i])), ci = new Map(CATS.map((c, i) => [c.k, i]));
+  const pos = new Map(ITEMS.map((it, i) => [it.id, i])); for (const it of kwInvItems()) pos.set(it.id, (pos.get(it.base) || 0) + 0.5); const ci = new Map(CATS.map((c, i) => [c.k, i]));
   const key = {
     price: it => -fairPrice(it, 0),
     grade: it => -GRADES.indexOf(itemGrade(it)),
@@ -37131,7 +37133,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.3.3';
+const GAME_VER = '3.3.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
