@@ -4221,6 +4221,8 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 #tblv{position:fixed;inset:0;z-index:9000;background:#000}
 #tblv iframe{width:100%;height:100%;border:0;display:block}
 .subtabs.pubswitch.four{grid-template-columns:repeat(4,1fr)}   /* No.490: 卓で遊ぶ */
+.rf-rsv { position: absolute; top: 2px; left: 2px; background: #3d6a9a; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 8px; line-height: 1.3; }
+.rf-cell { position: relative; }
 
 </style>
 <div id="app">
@@ -30407,7 +30409,7 @@ function vFacPage() {
   if (f.id === 'arena') tab = 'bout';
   if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '打ち直し・重ね打ち') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '仕立て直し・重ね縫い') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '焼き入れ・打ち直し') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '手直し・仕立て直し') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
   const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
 }
@@ -30451,12 +30453,12 @@ function vFacWork(off) {
 // 確かめ用
 try { window.__fcw = fcWant; window.__fc = { FC, foGet, foPay, foRecs, foNeed, foHave, foStart, foEnd, foDeliver, polResult, polStart, polEnd, digStall, digPrice, digPool, digGems, facPage, fcTalk, fcNext, fcGreet }; } catch (e) { }
 
-// ===== No.379 (作者 2026-11-24): 鍛冶通りの「鍛え直し」= 打ち直し(上の金属へ)・重ね打ち(同じ品2つ → +1) =====
+// ===== No.379 (作者 2026-11-24): 鍛冶通りの「鍛え直し」= 打ち直し(上の金属へ)・焼き入れ(No.536: 同じ金属で品質を1段上げる) =====
 // 決まったこと: claude/00_手慣れと鍛冶通り_決まったこと(2026-11-24).md の 3。体力は使わない・いつでもできる・ミニゲームなし。
 const RF_MT = METALS.map(m => m.k);
 const RF_FEE = { iron: 10, copper: 20, silver: 40, gold: 80, mithril: 150, adamant: 250 };
 const RF_EQ = EQ.map(e => e[0]);
-// No.440: 軽装(lt_<部位>_<金属>)はティルダの「仕立て直し・重ね縫い」。バルドは軽装を扱わない
+// No.440: 軽装(lt_<部位>_<金属>)はティルダの「仕立て直し・手直し」。バルドは軽装を扱わない
 const rfW = () => UI.facId === 'tailor' ? 'tilda' : 'bard';   // No.449: 仕立て屋は自分のページ
 const rfParse = id => { const s = String(id || ''), l = /^(lt_[a-z]+)_([a-z]+)$/.exec(s); if (l) return IT[s] && RF_MT.includes(l[2]) ? { k: l[1], mt: l[2], lt: true } : null; const m = /^([a-z]+)_([a-z]+)$/.exec(s); return m && RF_EQ.includes(m[1]) && RF_MT.includes(m[2]) ? { k: m[1], mt: m[2] } : null; };
 const rfMine = (id, w) => { const p = rfParse(id); return !!p && !!p.lt === ((w || rfW()) === 'tilda'); };
@@ -30489,37 +30491,51 @@ function rfDo(src, tid) {
   rfSay(tl ? `はい、${IT[src.id].name}が${IT[tid].name}になったよ。${src.who ? src.who + 'の寸法は、そのままにしといた' : '袖の長さは、そのままにしといた'}` : `${IT[src.id].name}が、${IT[tid].name}に生まれ変わった。${src.who ? src.who + 'も喜ぶだろう' : 'まだまだ使える'}`);
   UI.rfPick = null; save(); render(); return true;
 }
-// 重ね打ち: 同じ品・同じ出来を2つ → +1(売値は2つ分)。+1 同士で +2(4つ分)。戦闘の数値は変わらない(冒険者には持たせない)
+// No.536 焼き入れ・手直し(重ね打ち・重ね縫いの代わり): 同じ金属(糸)を ceil(作り方の数/4) 個+料金で、品質を1段上げる(普通→良品→上質まで。傑作は手で打った時だけ)
+// kwBase・kwP・kwItem は、前のセーブの +品(__p)を戻す処理(main.js migrate)で使う
 const kwBase = id => String(id).split('__p')[0];
 const kwP = id => +((String(id).split('__p')[1]) || 0);
 function kwItem(base, p) {
   const id = p ? base + '__p' + p : base; if (IT[id] || !p) return IT[id];
   const b = IT[base]; if (!b) return null;
-  IT[id] = Object.assign({}, b, { id, name: b.name + '+' + p, v: b.v * Math.pow(2, p), plus: p, base, desc: b.desc + (b.lt ? `(重ね縫い +${p}。売値は${Math.pow(2, p)}つ分)` : `(重ね打ち +${p}。売値は${Math.pow(2, p)}本分)`) });
+  IT[id] = Object.assign({}, b, { id, name: b.name + '+' + p, v: b.v * Math.pow(2, p), plus: p, base, desc: b.desc });
   return IT[id];
 }
-const kwFee = id => Math.round((RF_FEE[(rfParse(kwBase(id)) || {}).mt] || 10) * (kwP(id) + 1));
-function kwSources() { const out = []; for (const id in G.inv) { if (!rfMine(kwBase(id))) continue; const a = G.inv[id]; for (let q = 0; q < 4; q++) if (a[q] >= 2) out.push({ id, q, n: a[q] }); } return out; }
-function kwDo(id, q) {
-  const fee = kwFee(id), a = G.inv[id]; if (!a || a[q] < 2 || G.gold < fee) return false;
-  const nid = kwItem(kwBase(id), kwP(id) + 1).id;
-  a[q] -= 2; G.gold -= fee; const b = G.inv[nid] || (G.inv[nid] = [0, 0, 0, 0]); b[q] += 1;   // discover は通さない(図鑑の数を変えない)
-  const tl = rfW() === 'tilda'; sfx(tl ? 'craft_scribe' : 'craft_smith'); setTimeout(() => sfx('great'), 300);
-  rfSay(tl ? `二枚を一枚に縫い重ねた。${IT[nid].name}。……触ってみて。手ざわりが違うでしょ` : `重ねて打った。${IT[nid].name}だ。逸品より高く売れるぞ`);
+const upNeed = id => Math.max(1, Math.ceil(rfIngots(id) / 4));
+const upFee = id => RF_FEE[(rfParse(id) || {}).mt] || 10;
+function upSources() {
+  const out = [], rs = reservedNeeds();
+  for (const id in G.inv) { if (id.includes('__p') || !rfMine(id) || !IT[id]) continue; const a = G.inv[id]; for (let q = 0; q < 2; q++) if (a[q] > 0) out.push({ id, q, n: a[q], rsv: !!rs[id] }); }
+  for (const m of (G.roster || [])) { if (advOut(m)) continue; for (const s of GSL) { const g = m[s]; if (g && rfMine(g.id) && (g.q || 0) < 2) out.push({ id: g.id, q: g.q || 0, mid: m.id, slot: s, who: m.n }); } }
+  return out;
+}
+function upDo(src) {
+  const ing = rfMat(src.id), n = upNeed(src.id), fee = upFee(src.id), tl = rfW() === 'tilda';
+  if (G.gold < fee || invCount(ing) < n || src.q >= 2) return false;
+  if (src.mid) {
+    const m = advById(src.mid); if (!m || advOut(m) || !m[src.slot] || m[src.slot].id !== src.id || (m[src.slot].q || 0) !== src.q) return false;
+    invTake(ing, n); G.gold -= fee; m[src.slot].q = src.q + 1;
+  } else {
+    if (invCount(src.id, src.q) < 1) return false;
+    invTake(ing, n); invTake(src.id, 1, src.q); G.gold -= fee; invAdd(src.id, src.q + 1, 1);
+  }
+  sfx(tl ? 'craft_scribe' : 'craft_smith'); setTimeout(() => sfx('great'), 300);
+  const nm = IT[src.id].name, qn = QN[src.q + 1];
+  rfSay(tl ? `縫い目を詰めて、形を整えた。${nm}、${qn}になったよ。……着てみて、違いが分かるから` : `焼きを入れ直した。${nm}、${qn}だ。${src.who ? src.who + 'に持たせてやれ' : '刃の通りが違うぞ'}`);
   save(); render(); return true;
 }
 const QN = ['', '良品', '上質', '傑作'];
 const MT_COL = { iron: '#9aa3ad', copper: '#d0814e', silver: '#dfe6ee', gold: '#f0c64a', mithril: '#7fd6e6', adamant: '#b07be0' };
 // No.379 作り直し(作者「文字だけはNO・親切すぎるくらい・直感で分かる」): 上に金床の台(元 → できる品)、下に絵の格子で品を選ぶ
-// No.440: 切り替え(バルド=打ち直し・重ね打ち/ティルダ=仕立て直し・重ね縫い。No.449 で売る・頼み事はティルダのページの札へ)
+// No.440: 切り替え(バルド=焼き入れ・打ち直し/ティルダ=手直し・仕立て直し。No.449 で売る・頼み事はティルダのページの札へ)
 function rfSw() {
-  const tl = rfW() === 'tilda', m = (tl ? UI.tlMode : UI.rfMode) === 'kw' ? 'kw' : 're';
+  const tl = rfW() === 'tilda', m = (tl ? UI.tlMode : UI.rfMode) === 're' ? 're' : 'up';
   const B = (v, b, s) => `<button class="${m === v ? 'on' : ''}" data-act="rfmode" data-v="${v}"><b>${b}</b><small>${s}</small></button>`;
-  return `<div class="rf-sw">` + (tl ? B('re', '🧵 仕立て直し', '上の段に') + B('kw', '✦ 重ね縫い', '2つで +1') : B('re', '🔨 打ち直し', '上の金属に') + B('kw', '✦ 重ね打ち', '2つで +1')) + `</div>`;
+  return `<div class="rf-sw">` + (tl ? B('up', '🪡 手直し', '品質を上げる') + B('re', '🧵 仕立て直し', '上の段に') : B('up', '🔥 焼き入れ', '品質を上げる') + B('re', '🔨 打ち直し', '上の金属に')) + `</div>`;
 }
 function rfTabBody() {
-  const tl = rfW() === 'tilda', mode = (tl ? UI.tlMode : UI.rfMode) === 'kw' ? 'kw' : 're';
-  const W = tl ? { re: '仕立て直し', reV: '✂ 仕立て直す', kw: '重ね縫い', kwV: '✂ 重ね縫い', what: '軽装', reS: '上の段に' } : { re: '打ち直し', reV: '⚒ 打ち直す', kw: '重ね打ち', kwV: '⚒ 重ね打ち', what: '武具', reS: '上の金属に' };
+  const tl = rfW() === 'tilda', mode = (tl ? UI.tlMode : UI.rfMode) === 're' ? 're' : 'up';
+  const W = tl ? { re: '仕立て直し', reV: '✂ 仕立て直す', kw: '手直し', kwV: '🪡 手直し', what: '軽装', reS: '上の段に' } : { re: '打ち直し', reV: '⚒ 打ち直す', kw: '焼き入れ', kwV: '🔥 焼き入れ', what: '武具', reS: '上の金属に' };
   const big = (id, q, cnt) => id ? `<div class="rf-big">${ico(kwBase(id), q, { size: 'lg', cnt })}<b>${IT[id].name}${q ? `<em class="q${q}">${QN[q]}</em>` : ''}</b></div>` : '';
   const empty = t => `<div class="rf-big rf-empty"><span>?</span><b>${t}</b></div>`;
   const mat = (id, need) => { const h = invCount(id), ok = h >= need; return `<span class="rf-chip${ok ? '' : ' ng'}">${ico(id, 0, { size: 'xs' })}${IT[id].name}<b>${h}/${need}</b></span>`; };
@@ -30543,13 +30559,18 @@ function rfTabBody() {
     pickH = `<div class="rf-sec">📦 倉庫</div>` + (inv.length ? `<div class="grid rf-grid">${inv.map(cell).join('')}</div>` : `<p class="rf-hint">${W.re}できる${W.what}が倉庫にない</p>`)
       + (adv.length ? `<div class="rf-sec">⚔ 冒険者が持っている物</div>` + Object.keys(byM).map(mid => { const m = advById(mid); return `<div class="rf-adv"><div class="rf-advn">${advFace(m, 'sm')}<b>${esc(m.n)}</b></div><div class="grid rf-grid">${byM[mid].map(cell).join('')}</div></div>`; }).join('') : '');
   } else {
-    const kw = kwSources(), key = x => x.id + ':' + x.q;
-    const cur = kw.find(x => key(x) === UI.kwPick) || null;
-    const nx = cur ? kwItem(kwBase(cur.id), kwP(cur.id) + 1) : null, fee = cur ? kwFee(cur.id) : 0;
-    stage = `<div class="rf-anvil"><div class="rf-row">${cur ? `<div class="rf-two">${big(cur.id, cur.q)}<span class="rf-x">×2</span></div>` : empty('下から選ぶ')}<div class="rf-arrow">➜</div>${nx ? big(nx.id, cur.q) : empty('+1 の品')}</div>`
-      + (cur ? `<div class="rf-price">売値 <s>${fmt(Math.round(fairPrice(IT[cur.id], cur.q)))}G</s> ➜ <b>${fmt(Math.round(fairPrice(nx, cur.q)))}G</b><small>(2つ分)</small></div><div class="rf-chips">${gold(fee)}</div>` : `<p class="rf-hint">同じ品が2つあると、重ねて +1 にできる(売値が2つ分になる)</p>`)
-      + `<button class="btn primary rf-go" data-act="kwgo2" ${cur && G.gold >= fee ? '' : 'disabled'}><b>${W.kwV}</b></button></div>`;
-    pickH = `<div class="rf-sec">📦 倉庫(同じ品が2つ以上)</div>` + (kw.length ? `<div class="grid rf-grid">${kw.map(x => `<button class="cell rf-cell${key(x) === UI.kwPick ? ' on' : ''}" data-act="kwpick" data-v="${key(x)}">${ico(kwBase(x.id), x.q, { cnt: x.n })}<span class="lb">${IT[x.id].name}</span></button>`).join('')}</div>` : `<p class="rf-hint">同じ品が2つ以上ある${W.what}がない</p>`);
+    const src = upSources(), key = x => x.mid ? x.mid + ':' + x.slot : x.id + ':' + x.q;
+    const cur = src.find(x => key(x) === UI.kwPick) || null;
+    const fee = cur ? upFee(cur.id) : 0, ing = cur ? rfMat(cur.id) : null, n = cur ? upNeed(cur.id) : 0;
+    const ok = cur && G.gold >= fee && invCount(ing) >= n;
+    stage = `<div class="rf-anvil"><div class="rf-row">${cur ? big(cur.id, cur.q) : empty('下から選ぶ')}<div class="rf-arrow">➜</div>${cur ? big(cur.id, cur.q + 1) : empty('品質が上がる')}</div>`
+      + (cur ? `<div class="rf-who">${cur.who ? advFace(advById(cur.mid)) + esc(cur.who) + 'が持っている' : '倉庫の品'}${cur.rsv ? '(使う予定。数は減らない)' : ''}</div><div class="rf-chips">${mat(ing, n)}${gold(fee)}</div>` : `<p class="rf-hint">同じ${tl ? '糸' : '金属'}を足して、${W.what}の品質を1段上げる(上質まで)</p>`)
+      + `<button class="btn primary rf-go" data-act="kwgo2" ${ok ? '' : 'disabled'}><b>${W.kwV}</b></button></div>`;
+    const cell = x => `<button class="cell rf-cell${key(x) === UI.kwPick ? ' on' : ''}" data-act="kwpick" data-v="${key(x)}">${ico(x.id, x.q, x.n > 1 ? { cnt: x.n } : {})}<span class="lb">${IT[x.id].name}${x.rsv ? '<small class="rf-rsv">使う予定</small>' : ''}</span></button>`;
+    const inv = src.filter(x => !x.mid), adv = src.filter(x => x.mid), byM = {};
+    adv.forEach(x => (byM[x.mid] = byM[x.mid] || []).push(x));
+    pickH = `<div class="rf-sec">📦 倉庫(普通・良品)</div>` + (inv.length ? `<div class="grid rf-grid">${inv.map(cell).join('')}</div>` : `<p class="rf-hint">品質を上げられる${W.what}が倉庫にない</p>`)
+      + (adv.length ? `<div class="rf-sec">⚔ 冒険者が持っている物</div>` + Object.keys(byM).map(mid => { const m = advById(mid); return `<div class="rf-adv"><div class="rf-advn">${advFace(m, 'sm')}<b>${esc(m.n)}</b></div><div class="grid rf-grid">${byM[mid].map(cell).join('')}</div></div>`; }).join('') : '');
   }
   const sw = rfSw();
   return `<div class="rf"><div class="rf-l">${sw}${stage}</div><div class="rf-r">${pickH}<p class="note" style="font-size:12px">体力は使わない。所持金 <span class="price">${fmt(G.gold)}G</span></p></div></div>`;
@@ -30560,7 +30581,7 @@ function rfAct(act, v) {
   if (act === 'rfto') { UI.rfTo = v; sfx('tap'); render(); return; }
   if (act === 'kwpick') { UI.kwPick = UI.kwPick === v ? null : v; sfx('tap'); render(); return; }
   if (act === 'rfgo2') { const s = rfSources().find(x => (x.mid ? x.mid + ':' + x.slot : x.id + ':' + x.q) === UI.rfPick); if (!s) return; const tg = rfTargets(s.id, s.mid ? advById(s.mid) : null); const t = tg.includes(UI.rfTo) ? UI.rfTo : tg[0]; if (t) rfDo(s, t); UI.rfTo = null; return; }
-  if (act === 'kwgo2') { const [id, q] = String(UI.kwPick || '').split(':'); if (kwDo(id, +q)) { const a = G.inv[id]; if (!a || a[+q] < 2) UI.kwPick = null; } }
+  if (act === 'kwgo2') { const k = x => x.mid ? x.mid + ':' + x.slot : x.id + ':' + x.q; const sr = upSources().find(x => k(x) === UI.kwPick); if (sr && upDo(sr)) { if (!upSources().some(x => k(x) === UI.kwPick)) UI.kwPick = null; render(); } }
 }
 // 読み込んだセーブの +品を IT に戻す(main.js migrate の後)
 
@@ -37133,7 +37154,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.3.4';
+const GAME_VER = '3.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -37284,6 +37305,20 @@ function migrate(s) {
   if (!s.vol) s.vol = { m: 0.5, s: 0.7 };
   for (const k in base) if (s[k] === undefined) s[k] = base[k];
   for (const k in base.stats) if (s.stats[k] === undefined) s.stats[k] = 0;
+  try {   // No.536(IT に無い品を消す前に): 重ね打ち・重ね縫いはなくなった。+品(__p)を元の品 n×2^p 個に戻し、重ねた料金を返す。全部0の行も消す
+    let back = 0, any = false;
+    for (const id of Object.keys(s.inv || {})) {
+      const a = s.inv[id];
+      if (id.includes('__p')) {
+        const base = kwBase(id), p = kwP(id), mt = (rfParse(base) || {}).mt, f = RF_FEE[mt] || 10;
+        let per = 0; for (let k = 0; k < p; k++) per += Math.pow(2, p - 1 - k) * f * (k + 1);
+        if (Array.isArray(a)) { const b = s.inv[base] || (s.inv[base] = [0, 0, 0, 0]); for (let q = 0; q < 4; q++) if (a[q] > 0) { b[q] += a[q] * Math.pow(2, p); back += a[q] * per; } }
+        delete s.inv[id]; any = true;
+      }
+    }
+    for (const id of Object.keys(s.inv || {})) { const a = s.inv[id]; if (Array.isArray(a) && a.every(x => !x)) delete s.inv[id]; }
+    if (any) { s.gold = (s.gold || 0) + back; s._kwBack = back; }
+  } catch (e) {}
   for (const id of Object.keys(s.inv)) if (!IT[id]) delete s.inv[id];
   for (const id of Object.keys(s.found)) if (!IT[id]) delete s.found[id];
   s.orders = s.orders.filter(o => IT[o.item]);
@@ -37331,12 +37366,12 @@ function migrate(s) {
   if (!Array.isArray(s.paperQ)) s.paperQ = [];
   if (!Array.isArray(s.dexNew)) s.dexNew = [];
   if (!TOD.includes(s.phase)) s.phase = s.act === 'shop' ? 'day' : TOD[s.slot];
-  try { for (const id in s.inv) if (id.includes('__p') && typeof kwItem === 'function') kwItem(kwBase(id), kwP(id)); } catch (e) {}   // No.379 重ね打ちの +品
   return s;
 }
 // fill in what needs the live game state (call right after G is replaced)
 function fixLoaded() {
   if (!G) return;
+  if (G._kwBack != null) { const g = G._kwBack; delete G._kwBack; setTimeout(() => { try { toast(`<div>重ね打ち・重ね縫いはなくなりました。重ねた品は元に戻し、料金(${fmt(g)}G)をお返ししました</div>`, '', 5000); } catch (e) {} }, 800); }
   fixShelf();
   if (!Array.isArray(G.exp)) G.exp = [];
   // materials no longer carry quality: fold old stock into 普通
