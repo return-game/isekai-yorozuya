@@ -11792,7 +11792,8 @@ function advUnbench(id) {
 }
 const advOut = m => !!(G.dive && G.dive.party.some(p => p.id === m.id));
 const advHurt = m => Math.max(0, (m.hurt || 0) - G.day);   // days left in bed
-const advReady = m => !advOut(m) && advHurt(m) === 0 && !m.ail;   // No.403: デバフは治すまで出られない
+const advTired = m => typeof m.tired === 'number' && m.tired >= G.day;   // No.549 強行軍の疲れ: 帰った日の翌朝まで(別の隊が帰っても消える)
+const advReady = m => !advOut(m) && advHurt(m) === 0 && !m.ail && !advTired(m);   // No.403: デバフは治すまで出られない
 const partyFee = (a, ms) => Math.round(ms.reduce((t, m) => t + questFee(a, m.rk), 0) * FEE_K);
 // party size: damage is shared out, the haul grows a little
 const SPREAD = [1, 1, 0.56, 0.42], HAULX = [1, 1, 1.5, 1.85];
@@ -11967,14 +11968,18 @@ function wear(d, kind, n) {
 // ---------- a step ----------
 function diveTurn() { const r = diveTurn0(); flushShows(G.dive); if (G.dive && G.dive.last && G.dive.wc) { G.dive.last.wc = G.dive.wc; G.dive.wc = null; } return r; }
 function diveTurn0() {
-  const d = G.dive; if (!d || d.done || d.pending) return false;
+  const d = G.dive; if (!d || d.done) return false;
+  if (d.pending && d.pending.k === 'rush' && d.day !== G.day) { d.pending = null; dlog(d, '今日はここまで。安全な場所を見つけて休むことにした。', 'rest'); d.last = { k: 'rest' }; }   // No.549: 決めないまま日が変わったら、休んだことにする
+  if (d.pending) return false;
   if (d.day !== G.day) { d.day = G.day; d.today = 0; }
-  if (d.today >= diveCap()) return false;
+  if (d.today >= diveCap() && d.rush !== G.day) { if (d.rushAsk === G.day) return false; d.rushAsk = G.day; d.pending = { k: 'rush' }; return true; }   // No.549: 上限で止まっていた隊(判断の後など)にも聞く
   d.today++; d.seq++;
   if (d.wait > 0) { d.wait--; if (d.restPend) restNow(d); else { dlog(d, '回り道を進んでいる。'); d.last = { k: 'walk' }; } }
   else if (d.st === 'back') stepHome(d); else enterRoom(d);
   if (d.pending && G.diveMinorAuto && minorPending(d.pending)) autoResolve(d);
-  if (!d.done && !d.pending && d.today >= diveCap()) { dlog(d, '今日はここまで。安全な場所を見つけて休むことにした。', 'rest'); d.last = { k: 'rest' }; }
+  if (!d.done && !d.pending && d.today >= diveCap() && d.rush !== G.day) {
+    if (d.rushAsk !== G.day) { d.rushAsk = G.day; d.pending = { k: 'rush' }; }   // No.549 強行軍: 上限に届いたら、冒険者が先を急ぐかを聞く(おまかせでは決めない)
+  }
   return true;
 }
 // scenes that 「おまかせ」 may decide (the master of the place and a weakened party always ask)
@@ -12349,6 +12354,9 @@ function diveSettle() {
     G.diveWipes = (G.diveWipes || 0) + 1;
     if (a.id === CH_BOSS[G.stage]) { G.chFail = G.chFail || {}; G.chFail[a.id] = (G.chFail[a.id] || 0) + 1; }
   }
+  // No.549 強行軍の疲れ: 出ていない人の疲れは、この探索が帰ったので消える。急いだ隊は全員に付く
+  for (const m of G.roster || []) if (m.tired != null && !d.party.some(p => p.id === m.id)) delete m.tired;
+  if (d.rushed) { const ns = []; for (const p of d.party) { if (p.guest) continue; const m = advById(p.id); if (m) { m.tired = G.day; ns.push(m.n); } } if (ns.length) rep.rush = ns; }
   // back to the roster: worn gear, experience, rank, and rest
   for (const p of d.party) {
     if (p.guest) { for (const g of GSL.map(s => p[s])) if (g) invAdd(g.id, g.q, 1, true); continue; }
@@ -12441,6 +12449,7 @@ function riskWord(d, big, mult = 1) {
 const hurtWord = (d, foe, boss, mult) => { const e = blow(d, foe, boss) * mult, r = e / Math.max(1, d.hp); return r < 0.18 ? ['被害 小', 'ok'] : r < 0.4 ? ['被害 中', 'mid'] : r < 0.85 ? ['被害 大', 'bad'] : ['命が危ない', 'bad']; };
 function diveOptions(d) {
   const p = d.pending; if (!p) return [];
+  if (p.k === 'rush') return [{ k: 'rush', n: '先を急ぐ', s: '帰った後、次の探索に出られない(翌朝まで)', c: 'mid' }, { k: 'camp', n: '休む', s: '今日はここまで。明日また進む' }];   // No.549
   const pot = bestPotion(d), o = [];
   if (p.k === 'fight') {
     const foe = MON[p.foe], boss = !!p.boss, bf = BUFF_FOR(d, foe, boss);
@@ -12478,6 +12487,11 @@ function diveChoose(k) { const r = diveChoose0(k); flushShows(G.dive); if (G.div
 function diveChoose0(k) {
   const d = G.dive; if (!d || !d.pending) return null;
   const p = d.pending; d.seq++;
+  if (p.k === 'rush') {   // No.549 強行軍
+    if (k === 'rush') { d.pending = null; d.rush = G.day; d.rushed = 1; dlog(d, '休まずに、先を急ぐことにした。', 'warn'); d.last = { k: 'push' }; return k; }
+    if (k === 'camp') { d.pending = null; dlog(d, '今日はここまで。安全な場所を見つけて休むことにした。', 'rest'); d.last = { k: 'rest' }; return k; }
+    return null;
+  }
   if (p.k === 'fight') {
     if (p.btl) return k === 'battle' ? k : null;   // No.262: 手動の戦闘の途中は、戦闘の窓だけ
     if (k === 'battle') { btlStart(d); return k; }   // 2回目: ぬし・中ボスは必ず、道中は選べばパズル
@@ -12516,6 +12530,7 @@ function diveChoose0(k) {
 // a sensible party leader: the guild's estimate, 「おまかせ」 and the test bot use it
 function diveAuto(d) {
   const p = d.pending; if (!p) return null;
+  if (p.k === 'rush') return 'camp';   // No.549: 見積もり・試し回しは今と同じ(休む)
   const pot = bestPotion(d);
   if (p.k === 'secret') return d.hp < 70 || d.dl > 0 ? 'cut' : 'skip';
   const kid = bestOf(d, KEY_EXTRA);
@@ -23375,6 +23390,7 @@ const HP_WORD = hp => hp >= 75 ? '元気' : hp >= 50 ? 'やや疲れ' : hp >= 30
 const hpBar = hp => `<span class="hpbar"><i class="${hp < 35 ? 'low' : hp < 60 ? 'mid' : ''}" style="width:${Math.max(0, Math.min(100, hp))}%"></i></span>`;
 const DEC_HEAD = {
   low: ['一息', '足取りが重い。ここでひと息'],
+  rush: ['強行軍', ''],
   fork: ['一息', '分かれ道でひと息'],
   secret: ['隠し通路', '壁の奥に隠し通路を見つけた'],
   boss: ['一息', ''],
@@ -23606,10 +23622,17 @@ function openDecision() {
 }
 function attachSheetCv() { const c = document.querySelector('#veil canvas.dvbig'); if (c) dvAttach(c); }
 // ---------- a decision ----------
+// No.549 強行軍: 隊の冒険者の一言と、残りの部屋
+function rushHead(d) {
+  const m = d.party.find(x => !x.guest) || d.party[0], back = d.st !== 'go';
+  const line = back ? '急げば、今日のうちにギルドへ帰れるぞ' : d.N - d.i <= 3 ? 'もう少しで奥だ、行けるぞ' : 'まだ動ける。今日のうちに奥まで行こう';
+  const left = back ? `帰り道 あと${d.back}ターン` : `ぬしまで あと${Math.max(0, d.N - d.i)}部屋`;
+  return `${m.n}「${line}」<span class="sub" style="display:block;font-size:.72em;font-weight:400">${left}・今の元気 ${HP_WORD(d.hp)}</span>`;
+}
 function diveDecisionHtml(d) {
   const p = d.pending, a = AR[d.area];
   const [k1, k2] = DEC_HEAD[p.k] || ['', ''];
-  const head = p.k === 'boss' ? `${MON[p.foe].n}の部屋の前でひと息` : p.k === 'fight' ? (p.boss ? `${MON[p.foe].n}・${p.round === 2 ? '2' : '1'}合目` : `${MON[p.foe].n}が現れた`) : p.k === 'chest' ? (p.hunch ? '鍵穴に嫌な気配がする' : '何の変哲もない宝箱') : p.k === 'trap' ? `${trapName(p)}に気づいた` : k2;
+  const head = p.k === 'rush' ? rushHead(d) : p.k === 'boss' ? `${MON[p.foe].n}の部屋の前でひと息` : p.k === 'fight' ? (p.boss ? `${MON[p.foe].n}・${p.round === 2 ? '2' : '1'}合目` : `${MON[p.foe].n}が現れた`) : p.k === 'chest' ? (p.hunch ? '鍵穴に嫌な気配がする' : '何の変哲もない宝箱') : p.k === 'trap' ? `${trapName(p)}に気づいた` : k2;
   const opts = diveOptions(d);
   const minor = minorPending(p);
   return `<div class="dvdec"><canvas class="dvbig" width="576" height="324"></canvas>` +
@@ -23686,6 +23709,7 @@ function diveReportBody(rep) {
     const sk = BTL_SK[p.cls]; if (sk && p.cls !== 'hero' && btlSkMax(p) > btlSkMax({ ...p, rk: p.rk - 1 })) notes.push(`スキル「${sk.n}」が ×${btlSkMax(p)} 回使えるようになった`); }
   for (const p of rep.hurt || []) notes.push(`<b>${p.n}</b>は${p.days}日療養する(薬や料理で手当てすると早く治る)`);
   // No.415: 帰った時のデバフ(作者「毎回1行」)。治すまで探索に出られない
+  if (rep.rush && rep.rush.length) notes.push(`<span class="dvail dvrush"><b>${rep.rush.join('・')}</b>${rep.rush.length > 1 ? 'たちは' : 'は'}急いだので、次の探索は休む</span>`);   // No.549
   for (const x of rep.ail || []) { const A = AIL[x.ail]; if (A) notes.push(`<span class="dvail"><b>${x.n}</b>は<b class="bad">${A.n}${A.hv ? '(重)' : ''}</b>にかかった(治すまで探索に出られない・${A.fac.map(f => AIL_FAC_N[f]).join('か')}で治す${ailItems(x.ail).length ? '・治せる品もある' : ''})</span>`); }
   for (const n of rep.wary || []) notes.push(`<span class="dvwary"><b>${n}</b>はデバフを免れた(用心深さ)</span>`);   // No.448
   for (const b of rep.broke || []) notes.push(`<b>${b.who}</b>の${IT[b.id].name}が壊れた${b.br ? '(壊れた品は倉庫へ。インゴットで修理できる)' : ''}`);
@@ -23752,13 +23776,13 @@ const UP_MARK = '<i class="gup" aria-label="倉庫にもっと良い品がある
 function advRow(m, gq) {
   const a = gqArea(gq), out = advOut(m), hurt = advHurt(m), sel = (gq.party || []).includes(m.id), open = gq.open === m.id && !out, ml = mealOf(m.id);
   const ail = !out && m.ail && AIL[m.ail];
-  const st = ail ? ailTag(m) : !out && !hurt && gq.area && AR[gq.area] && !diveRankOk(AR[gq.area], m) ? `<span class="tag hurt">ランク不足</span>` : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
+  const st = ail ? ailTag(m) : !out && !hurt && gq.area && AR[gq.area] && !diveRankOk(AR[gq.area], m) ? `<span class="tag hurt">ランク不足</span>` : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : advTired(m) ? '<span class="tag hurt">休み(明日の朝まで)</span>' : '<span class="tag ok">待機中</span>';
   const gm = (out && G.dive && (G.dive.party || []).find(p => p.id === m.id)) || m;   // No.397: 探索中は武具が隊の側にあるので、そちらを見せる(「武器なし」と出ていた)
   const gearS = ['wpn', 'arm'].map(k => { const gs = gearsOf(gm, k), up = !out && gearBetter(m, k, a) ? UP_MARK : '';
     return gs.length ? gs.map((g, i) => `<span class="in gsm">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}${i === gs.length - 1 ? up : ''}</span>`).join('') : `<span class="in gsm none">${k === 'wpn' ? '武器なし' : '防具なし'}${up}</span>`; }).join('');
   const bag = advBag(m).filter(b => b.qs.length), bagS = bag.length ? bag.map(b => `<span class="in gsm">${ico(b.id, b.qs[0], { size: 'xs', cnt: b.qs.length > 1 ? b.qs.length : 0 })}</span>`).join('') : '<span class="sub gsm-e">袋は空</span>';
   const mealS = ml ? `<span class="tag ok">${MEAL_B[ml.buff].n}</span>` : '';
-  const pick = ail ? '' : !out && !hurt ? `<button class="btn sm${sel ? ' pri' : ''}" data-act="dvmem" data-v="${m.id}" aria-pressed="${sel}">${sel ? '同行' : '選ぶ'}</button>` : '';
+  const pick = ail ? '' : !out && !hurt && !advTired(m) ? `<button class="btn sm${sel ? ' pri' : ''}" data-act="dvmem" data-v="${m.id}" aria-pressed="${sel}">${sel ? '同行' : '選ぶ'}</button>` : '';
   const fee = gq.area && !out && !hurt && !ail ? `<span class="sub" style="font-size:11px">${fmt(questFee(AR[gq.area], m.rk))}G</span>` : '';
   let h = `<div class="gmem gm2${sel ? ' sel' : ''}${open ? ' open' : ''}${out || hurt || ail ? ' off' : ''}" data-mem="${m.id}">` +
     `<button class="gm2-h" data-act="gopen" data-v="${m.id}"${out ? ' disabled' : ''} aria-expanded="${open}">${advFace(m, 'sm')}<span class="gmem-b"><span class="row" style="gap:6px;flex-wrap:wrap"><b>${m.n}</b>${rankTag(m.rk)}${skTag(m)}${st}${mealS}${fee}</span>${advJob(m)}` +
@@ -23990,7 +24014,7 @@ function advChibi(m) {
 const clsName = k => (CLASSES.find(x => x.k === k) || {}).n || '';
 function rosRow(m, benched) {
   const out = advOut(m), hurt = advHurt(m);
-  const st = benched ? '<span class="tag">預けている</span>' : !out && m.ail && AIL[m.ail] ? ailTag(m) : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : '<span class="tag ok">待機中</span>';
+  const st = benched ? '<span class="tag">預けている</span>' : !out && m.ail && AIL[m.ail] ? ailTag(m) : out ? '<span class="tag out">探索中</span>' : hurt ? `<span class="tag hurt">療養 あと${hurt}日</span>` : advTired(m) ? '<span class="tag hurt">休み(明日の朝まで)</span>' : '<span class="tag ok">待機中</span>';
   const gear = benched ? '' : gearsOf(m).map(g => `<span class="in">${ico(g.id, g.q, { size: 'xs' })}${durBar(g)}</span>`).join('') || '<span class="sub">装備なし</span>';
   const can = skLine(m) + (WPN_OF[m.cls] ? `<div class="sub" style="font-size:11.5px">持てる武器: ${wpnListOf(m.cls)}・防具: ${armListOf(m.cls)}</div>` : '');
   const full = rosterCount() >= ROSTER_CAP();
@@ -37314,7 +37338,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.5.3';
+const GAME_VER = '3.6';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
