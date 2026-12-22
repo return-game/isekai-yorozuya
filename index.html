@@ -23402,7 +23402,9 @@ const advFace = (m, size = 'xs') => portrait({ cls: m.cls, sex: m.sex, name: m.n
 const durBar = g => g && g.max < 999 ? `<span class="durbar" title="耐久 ${Math.ceil(g.dur)}/${g.max}"><i class="${g.dur / g.max < 0.25 ? 'low' : g.dur / g.max < 0.5 ? 'mid' : ''}" style="width:${Math.round(Math.max(0, g.dur) / g.max * 100)}%"></i></span>` : '';
 const partyFaces = d => `<span class="pfaces">${d.party.map(m => advFace(m)).join('')}</span>`;
 const daysWord = a => { const n = daysOf(a); return n <= 1 ? '日帰り' : n + '日がかり'; };
-const restingToday = d => d.day === G.day && d.today >= diveCap() && !d.pending && !d.done;
+const rushToday = d => d.rush === G.day;   // No.550 強行軍の日: 上限がないので「休息中」にも「今日 ○/12」にもしない
+const turnToday = (d, u = '') => { const n = d.day === G.day ? d.today : 0; return rushToday(d) ? `今日 ${n}ターン・強行軍` : `今日 ${n}/${diveCap()}${u}`; };
+const restingToday = d => d.day === G.day && d.today >= diveCap() && !rushToday(d) && !d.pending && !d.done;
 function diveStatus(d) {
   if (d.pending) return '<b class="dw-wait">判断を待っている</b>';
   if (d.done) return d.done === 'home' ? '帰ってきた' : '全滅';
@@ -23491,7 +23493,7 @@ function renderDive() {
   if (d) {
     const a = AR[d.area];
     info.innerHTML = (wait ? `<div class="dw-ask${UI.askFlash && Date.now() - UI.askFlash < 3200 ? ' flash' : ''}"><b>${DEC_HEAD[d.pending.k] ? DEC_HEAD[d.pending.k][0] : '判断'}</b><span>パーティーが指示を待っている</span><i>タップで指示 ›</i></div>` : '') + `<div class="dw-h">${partyFaces(d)}<b>${a.n}</b><span class="dw-st">${diveStatus(d)}</span></div>` +
-      `<div class="dw-hp">${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span><span class="dw-turn" title="今日進んだターン">今日 ${d.day === G.day ? d.today : 0}/${diveCap()}</span></div>` +
+      `<div class="dw-hp">${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span><span class="dw-turn" title="今日進んだターン">${turnToday(d)}</span></div>` +
       `<div class="dw-last">${lastLine(d)}</div>${showRow(d)}<div class="dw-haul ins">${haulIcons(d.haul, 5)}</div>`;
     if (inl) {
       const t = document.createElement('template'); t.innerHTML = diveDecisionHtml(d);
@@ -23660,7 +23662,7 @@ function diveViewHtml() {
   const bag = d.bag.filter(b => b.qs.length).map(b => `<span class="in">${ico(b.id, b.qs[0], { size: 'xs' })}${IT[b.id].name}×${b.qs.length}</span>`).join('') || '<span class="sub">空っぽ</span>';
   return `${xBtn}<div class="dvview"><canvas class="dvbig" width="576" height="324"></canvas>` +
     `<div class="dw-h"><b style="font-size:17px">${a.n}</b><span class="dw-st">${diveStatus(d)}</span></div>` +
-    `<div class="dw-hp big">${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span><span class="dw-turn">今日 ${d.day === G.day ? d.today : 0}/${diveCap()}ターン</span></div>` +
+    `<div class="dw-hp big">${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span><span class="dw-turn">${turnToday(d, 'ターン')}</span></div>` +
     routeBar(d) + (d.aim ? `<div class="sub" style="margin-top:4px">狙い: ${ico(d.aim, null, { size: 'xs', sil: G.found[d.aim] === undefined })} ${G.found[d.aim] !== undefined ? IT[d.aim].name : '？？？'}(ぬしの奥の封印された箱)</div>` : '') + showRow(d, 'big') +
     `<p class="note" style="font-size:12px">接客1人・工房の作業1回・灯り亭の夕食で、冒険者も1ターン進む(1日${diveCap()}ターンまで)。道のりは自動で進み、魔物や宝箱に<b>遭遇</b>するとあなたの指示を待つ。分かれ道とぬしの部屋の前では<b>一息</b>ついて、進むか・休むか・引き返すかを決める。最奥の${MON[dg.boss].n}の奥に、封印された箱が眠っている。</p>` +
     `<label class="dvauto"><input type="checkbox" data-act="dvauto"${G.diveMinorAuto ? ' checked' : ''}><span>${AUTO_TXT}</span></label>` +
@@ -24070,7 +24072,7 @@ function advBody() {
     const a = AR[d.area], dg = DG[a.id];
     const bag = d.bag.filter(b => b.qs.length).map(b => `<span class="in">${ico(b.id, b.qs[0], { size: 'xs' })}${IT[b.id].name}×${b.qs.length}</span>`).join('') || '<span class="sub">空っぽ</span>';
     h += `<div class="sec gxnow gtop" data-sec="探索の様子"><h2>${a.n}<span class="aside">${diveStatus(d)}</span></h2><div class="gxview"><button class="dw-view big" data-act="${d.pending ? 'dvask' : 'dvview'}" aria-label="探索を大きく見る"><canvas class="dvbig" width="576" height="324"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button>` +
-      `<div class="gxside"><div class="dw-hp big">${partyFaces(d)}${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span></div><div class="sub">今日 ${d.day === G.day ? d.today : 0}/${diveCap()}ターン・最奥に${MON[dg.boss].n}</div>` +
+      `<div class="gxside"><div class="dw-hp big">${partyFaces(d)}${hpBar(d.hp)}<span>${HP_WORD(d.hp)}</span></div><div class="sub">${turnToday(d, 'ターン')}・最奥に${MON[dg.boss].n}</div>` +
       `<div class="sub" style="margin-top:6px">道具袋</div><div class="ins">${bag}</div><div class="sub" style="margin-top:6px">収穫</div><div class="ins">${haulIcons(d.haul, 12)}${d.gold ? `<span class="in price">${d.gold}G</span>` : ''}</div></div></div>` +
       routeBar(d) + (d.aim ? `<div class="sub" style="margin-top:4px">狙い: ${ico(d.aim, null, { size: 'xs', sil: G.found[d.aim] === undefined })} ${G.found[d.aim] !== undefined ? IT[d.aim].name : '？？？'}(ぬしの奥の封印された箱)</div>` : '') +
       `<label class="dvauto"><input type="checkbox" data-act="dvauto"${G.diveMinorAuto ? ' checked' : ''}><span>${AUTO_TXT}</span></label>` +
@@ -37338,7 +37340,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.6';
+const GAME_VER = '3.6.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。

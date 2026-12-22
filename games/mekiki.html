@@ -2809,6 +2809,7 @@ Lv.${S.handLv[I.k]} \u2192 ${S.handLv[I.k] + 1}  \u5024 ${bb.c}\u2192${bb.c + h.
       } catch (e) {
       }
     };
+    if (window.TBL && TBL.inT && U.mode !== "title") button(P ? x + 22 : x + w - 270, y + (P ? 12 : 26), P ? 200 : 240, P ? 64 : 78, "宝物庫に戻る", () => TBL.close(), { size: P ? 24 : 27, sub: "今の競りは終わり" });   // No.550: 遊んでいる途中の出口(遊び方 → 宝物庫に戻る)
     if (pg > 0) button(x + 40, by, bw, bh, "\u524D\u3078", () => {
       U.helpPage = pg - 1;
     }, { size: 28 });
