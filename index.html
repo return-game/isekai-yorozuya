@@ -37156,7 +37156,7 @@ function grAct(a, v) {
   if (a === 'grsel') { sfx('tap'); grCert(v); return; }
   if (a === 'grdirty') { sfx('tap'); lxDirtySheet(+v); return; }
   if (a === 'grman') { sfx('tap'); dispSheet(v); return; }
-  if (a === 'grcab') { sfx('tap'); if (!grLetter()) toast('<div>古い木の棚。鍵がかかっている。……鍵は村長さんが持っているらしい</div>'); else if (grDiaryScene()) { roomClose(); storyPlay('gr_diary1'); } else grDiary(false); return; }
+  if (a === 'grcab') { sfx('tap'); if (!grLetter()) toast('<div>古い木の棚。鍵がかかっている。……鍵は村長さんが持っているらしい</div>'); else if (grDiaryScene()) { roomClose(); storyPlay('gr_diary1'); } else if (!storySeen('gr_diary2') && !storyOff()) { roomClose(); grDiary(true); } else grDiary(false); return; }   // No.558: 日記の途中で閉じた店は、読み終えると gr_diary2 へ進む
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#grscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); grAct(b.dataset.act, b.dataset.v); }, true);
 // ---------- 帳場(No.434・作者: ギルドの中に祖父の部屋の入口は違和感 → 札を分けてマルグリットの持ち場に) ----------
@@ -37881,7 +37881,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.10.1';
+const GAME_VER = '3.10.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
