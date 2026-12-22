@@ -4258,6 +4258,12 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 .alb-warn { color: #f0a080 !important; font-weight: bold; }
 @media (max-width: 560px) { .alb-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .alb-t b { font-size: 13.5px; } .alb-t small { font-size: 11px; } .alb-open img { width: 104px; height: 60px; } .alb-q { font-size: 34px; } }
 
+/* No.554 学院の贋作の棚 */
+.aca-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:4px}
+.aca-shelf .gr-cell{cursor:default}
+.aca-fk .lxd-row{background:rgba(255,230,170,.06)}
+@media (max-width:600px){.aca-shelf{grid-template-columns:repeat(3,1fr)}}
+
 </style>
 <div id="app">
   <div class="side-col">
@@ -4288,7 +4294,7 @@ const IMG_BASE = 'img/';
 const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p + '.webp'; if (v.startsWith('data:')) { try { const b = atob(v.slice(v.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); P[p] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })); } catch (e) { return v; } } return P[p]; };
 const imgU = n => assetU(IMG_BASE + n);
 const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_tilda_normal", "ch_tilda_smile", "ch_tilda_surprise", "ch_tilda_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
-const BG_FILES = new Set(["bg_academy", "bg_academy_hall", "bg_academy_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gantz_mine", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
+const BG_FILES = new Set(["bg_academy", "bg_academy_evening", "bg_academy_hall", "bg_academy_night", "bg_academy_yard", "bg_academy_yard_evening", "bg_academy_yard_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gantz_mine", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
 const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
@@ -8626,7 +8632,7 @@ const BUILDINGS = [
   { id: 'church', st: 1, n: '教会', needs: [['holy', 3], ['parchment', 6], ['p_def', 2]], fx: '巡礼者が訪れ、名声が上がりやすくなる' },
   { id: 'smithy', st: 1, n: '鍛冶通り', needs: [['ingot_silver', 4], ['pot', 2], ['pick_iron', 2]], fx: '鉱石の仕入れ値が下がる' },
   { id: 'port', st: 2, n: '港', needs: [['rope', 6], ['grilled_fish', 5], ['spear_silver', 2]], fx: '異国の商人が珍しい素材を運んでくる' },
-  { id: 'academy', st: 2, n: '魔法学院', needs: [['sc1_fire', 3], ['sc1_wind', 2], ['p_mana', 3]], fx: '魔術師が増え、魔法の品が高く売れる' },
+  { id: 'academy', st: 2, n: '魔法学院', needs: [['sc1_fire', 3], ['sc1_wind', 2], ['p_mana', 3]], fx: '生徒が巻物を買いに来る。魔法の品が高く売れる' },
   { id: 'arena', st: 2, n: '闘技場', needs: [['greatsword_silver', 1], ['shield_silver', 2], ['p_str', 3]], fx: '腕自慢が集まり、上質な武具が高く売れる' },
   { id: 'cathedral', st: 3, n: '大聖堂', needs: [['crys_light', 2], ['holy', 5], ['ring_gold', 1]], fx: '名声が上がりやすくなる' },
   { id: 'library', st: 3, n: '王立図書館', needs: [['sc2_water', 2], ['ink', 4], ['key_gold', 2]], fx: 'レシピ本が朝市に並びやすくなる' },
@@ -8655,6 +8661,8 @@ const CLASSES = [
   { k: 'elf', n: 'エルフ', st: 2, p: 'p_long', pref: { magic: 4, equip: 2, alch: 2 }, tier: 3, sell: 0.5, likes: ['bow', 'staff'] },
   { k: 'hero', n: '勇者', st: 3, p: 'p_band', pref: { equip: 6, alch: 3, magic: 2 }, tier: 5, sell: 0.4 },
   { k: 'dragoon', n: '竜騎士', st: 4, p: 'p_horn', pref: { equip: 5, food: 2, alch: 2 }, tier: 5, sell: 0.6 },
+  // No.554 学院の生徒: st 99 = ふつうの抽選・閉店後の注文・章の案内には入れない。来るのは engine.js の makeStudent だけ。wt=品ごとの欲しさ(0 は買わない)
+  { k: 'student', n: '学院の生徒', st: 99, p: 'p_wizard', pref: { magic: 5, alch: 1 }, tier: 1, sell: 0, wt: it => it.cat === 'magic' ? ({ 'スクロール': 6, '属性結晶': 2, '魔導書': 0.8 }[it.sub] || 0) : it.id === 'p_mana' ? 1.5 : 0 },
   // v52: 王族の客は外した(絵はクララの両親に使う。貴族の客がいる)
 ];
 const HAIRS = ['hairK', 'hairB', 'hairY', 'hairR', 'hairW', 'hairG', 'hairP'];
@@ -8681,6 +8689,8 @@ const RETURNS = [
   '{name}から手紙が届いた。「{item}で魔物の群れを退けました」',
   '{name}が顔を出した。「あの{item}、仲間にも自慢してるんだ」',
 ];
+// No.554 スクロールを買った生徒の、次の朝の一言(良品以上/普通の品)
+const STU_RETURNS = ['{name}が顔を出した。「{item}、真ん中に当たりました!」', '{name}が顔を出した。「{item}、的に当たりました。……端っこですけど」'];
 const EVENTS = [
   { k: 'caravan', n: '商隊がやって来た', d: '朝市のどこか1店が2割引き' },
   { k: 'harvest', n: '豊作の日', d: '食材が安い' },
@@ -9415,6 +9425,7 @@ const PERSONA = {
   peddler: { tol: [0.92, 1.05], tag: '値切り上手', shrewd: true },
   warrior: { tol: [1.05, 1.24] },
   mage: { tol: [1.04, 1.2] },
+  student: { tol: [0.96, 1.14] },   // No.554
   dwarf: { tol: [1.0, 1.18], tag: '品質にうるさい', qual: true },
   knight: { tol: [1.14, 1.34] },
   noble: { tol: [1.32, 1.6], tag: '気前がいい' },
@@ -9523,9 +9534,10 @@ const NAMES_M = ['アルト', 'フィン', 'オリバー', 'イオ', 'ケイン'
 // No.386: ダリア・エマ=住人/セラ=闘士/ニナ・ジーナ~ニーナ/フラン~ブラン/ティア~ティオ/ベル~ベルトラン
 const NAMES_F = ['ナディア', 'グレタ', 'マーサ', 'ハンナ', 'ステラ', 'リタ', 'ヒルダ', 'ピア', 'クロエ', 'ソフィ', 'エルザ', 'アデル', 'シエル', 'ヴィオ', 'リリ', 'アンナ', 'マリー', 'ロザ', 'ユナ', 'ルーシー'];
 // standing pictures: img/ch_<id>_<normal|smile|trouble>.webp (mobs: ch_mob_<job>_<m|f>.webp)
-const MOB_OF = { villager: 'villager', rookie: 'novice', hunter: 'hunter', peddler: 'peddler', warrior: 'warrior', mage: 'mage', dwarf: 'dwarf', knight: 'knight', noble: 'noble', elf: 'elf', hero: 'hero', dragoon: 'dragoon' };   // v52: 王族の絵はクララの両親に使う(客の種類から外した)
+const MOB_OF = { villager: 'villager', rookie: 'novice', hunter: 'hunter', peddler: 'peddler', warrior: 'warrior', mage: 'mage', student: 'mage', dwarf: 'dwarf', knight: 'knight', noble: 'noble', elf: 'elf', hero: 'hero', dragoon: 'dragoon' };   // v52: 王族の絵はクララの両親に使う(客の種類から外した)
 const MOB_SEXES = { villager: 'mf', novice: 'mf', hunter: 'mf', peddler: 'mf', warrior: 'mf', mage: 'mf', dwarf: 'mf', knight: 'mf', noble: 'mf', elf: 'mf', hero: 'mf', dragoon: 'mf', royal: 'mf' };   // v53h: 一般客26人を全部使う(ユーザー 2026-10-15)
-function mobSex(cls) { const s = MOB_SEXES[MOB_OF[cls]] || 'mf'; return s.length === 1 ? s : pick(['m', 'f']); }
+const CLS_SEX = { student: 'f' };   // No.554: 学院の生徒は mob_mage_f だけ(m は大人に見える)
+function mobSex(cls) { if (CLS_SEX[cls]) return CLS_SEX[cls]; const s = MOB_SEXES[MOB_OF[cls]] || 'mf'; return s.length === 1 ? s : pick(['m', 'f']); }
 
 // ---------- v54: 朝市の店主も、街の住人として店に来る(ユーザー決定 2026-10-15) ----------
 // 特別なお得はなし。一般客と同じくランダムに来て、セリフだけがその人のもの。買う品・持ちこむ品はその人の商売に合わせる。
@@ -10187,7 +10199,7 @@ function makeablePool() {
 }
 const armBan = (cls, it) => !!(cls && it && it.cat === 'equip' && typeof clsArmOk === 'function' && !clsArmOk(cls.k, it));   // No.440
 function catWeight(cls, it) {
-  let w = cls.pref[it.cat] || 0;
+  let w = cls.wt ? cls.wt(it) : cls.pref[it.cat] || 0;   // No.554 生徒は品ごと
   if (!w) return 0;
   if (cls.likes && cls.likes.some(k => it.icon.sh === k)) w *= 2.5;
   if (it.cat === 'equip') {
@@ -10332,10 +10344,27 @@ function makeHotCust() {
   c.type = 'buy'; c.want = id; c.shelf = true; c.hot = true; c.hotx = true; c.line = pick(HOT_LINES).replace('{item}', it.name);
   return c;
 }
+// No.554 学院の生徒: 学院が建ち、場面 aca_scroll を見た後だけ。ふつうの客1人の代わりに来る(客の数は増えない)
+const STU_P = 0.09, STU_P_EXAM = 0.19;   // 1人ごとの割合(平均で1日1人・試験の週は2〜3人。test/no554_sim.py で数えた)
+const stuOn = () => !!G.built.academy && G.tut < 0 && storySeen('aca_scroll');
+const stuExam = () => G.trend === 'exams';
+function stuLine(it) {
+  if (stuExam()) return '明日、試験なんです。{item}、一番いいのをください!';
+  if (it.sub !== 'スクロール') return '{item}、ありますか。';   // 的・巻物の話は、巻物の時だけ
+  return pick(['{item}、ありますか。……あの、的に当たる方の', '先生が、良い巻物で練習しなさいって'].concat(G.stage >= 4 ? ['ミラ先輩が、巻物はここで買いなさいって'] : []));
+}
+function makeStudent() {
+  const cls = CLASSES.find(c => c.k === 'student'), look = { m: 'hairR', s: 'clothB', a: 'sapphire', k: 'skin0' };
+  const c = applyPersona({ cls: 'student', sex: 'f', name: pick(NAMES_F), look, done: false });
+  makeBuyer(c, cls);
+  if (!c.type && normalOrders() < orderCap() && Math.random() < 0.4) makeOrderCust(c, cls);   // 在庫が無い時はスクロールの注文(来る割合は4割: 店の売り上げを下げないため)
+  return c.type ? c : null;
+}
 function makeCustomer(allowStory) {
   if (allowStory && G.hotx && G.hotx.day === G.day && G.hotx.left > 0 && Math.random() < 0.35) { const h = makeHotCust(); if (h) return h; }
   if (allowStory && G.tut < 0 && G.day >= 3 && Math.random() < 0.075) { const v = makeVignette(); if (v) return v; }
   if (allowStory && G.tut < 0 && G.day >= 2 && G.mkDay !== G.day && Math.random() < 0.07) { const m = makeMkCust(); if (m) return m; }
+  if (allowStory && stuOn() && Math.random() < (stuExam() ? STU_P_EXAM : STU_P)) { const s = makeStudent(); if (s) return s; }
   const classes = CLASSES.filter(c => c.st <= G.stage);
   const B = SHOP_BANDS[shopBand()];
   const cls = wpick(classes, c => (c.st === G.stage ? 1.6 : 1) * (c.k === 'villager' && G.stage > 1 ? 0.5 : 1) * (B.cls[c.k] || 1));
@@ -10439,6 +10468,7 @@ function makeBuyer(c, cls) {
   const rich = cls.tier >= 3 && Math.random() < 0.5;
   c.line = pick(fromShelf ? SHELF_LINES : rich ? LINES.buyRich : LINES.buy).replace('{item}', it.name);
   if (hotNow(it.id)) { c.hot = true; c.line = pick(HOT_LINES).replace('{item}', it.name); }
+  if (cls.k === 'student') c.line = stuLine(it).replace('{item}', it.name);
 }
 function makeSeller(c, cls) {
   const raws = ITEMS.filter(rawAvail);
@@ -10470,7 +10500,7 @@ function makeSeller(c, cls) {
   c.haggled = false;
 }
 function makeOrderCust(c, cls) {
-  const pool = makeablePool();
+  const pool = makeablePool().filter(x => cls.k !== 'student' || x.sub === 'スクロール');
   const it = wpick(pool, x => (armBan(cls, x) ? 0 : catWeight(cls, x) || 0.3) * genrePull(x) * foodShare(pool, x));
   if (!it) return;
   c.type = 'order';
@@ -10530,6 +10560,7 @@ function makeVignette() {
     if (v.need === 'p_heal') { if (!invCount('p_heal')) return null; item = 'p_heal'; }
     if (v.need === 'rare') { const xs = inv.filter(it => it.cat === 'relic' || it.v >= 150); if (!xs.length) return null; item = pick(xs).id; }
     if (v.k === 'shady' && G.gold < 60) return null;
+    if (v.k === 'scholar' && !G.built.academy) return null;   // No.554: ノエルは学院が建ってから来る
     return { v, item };
   }).filter(Boolean);
   if (!opts.length) return null;
@@ -10619,7 +10650,9 @@ function sellBase(c, q) {
   if (typeof dispSellBonus === 'function') b *= 1 + dispSellBonus();   // No.360 ディスプレイ: 完成1体ごとに +2%
   return b;
 }
-const sellQty = (c, q) => Math.min(c.qty || 1, invCount(c.want, q));
+// No.554 生徒は、同じ品なら一番良い出来の物から買う
+const stuBestQ = c => [3, 2, 1, 0].find(q => invCount(c.want, q) > 0);
+const sellQty = (c, q) => c.cls === 'student' && q !== stuBestQ(c) ? 0 : Math.min(c.qty || 1, invCount(c.want, q));
 const sellPrice = (c, q) => Math.max(1, Math.round(sellBase(c, q)));
 // 強気: better work lets you ask more, and the better it is the more people will pay
 const BOLD = [0, 1.15, 1.25, 1.35], QTOL = [1, 1.08, 1.16, 1.24];
@@ -10646,7 +10679,7 @@ function completeSale(c, q, unit, emote, bold) {
   if (bold) { G.combo = (G.combo || 0) + 1; bonus = Math.min(4, G.combo); }
   gainXp(2 + price / 30);
   gainFame(1 + (q >= 2 ? 1 : 0) + (q >= 3 ? 2 : 0) + (it.legend ? 5 : 0) + bonus);
-  if (it.gear) G.soldGear.push({ name: c.name, cls: c.cls, item: it.id, look: c.look, reg: c.reg });
+  if (it.gear || (c.cls === 'student' && it.sub === 'スクロール')) G.soldGear.push({ name: c.name, cls: c.cls, item: it.id, look: c.look, reg: c.reg, q });
   shelfClean();
   if (G.shelfAutoOn !== false) shelfAuto();
   c.done = true; c.emote = emote; c.result = { kind: 'sold', price, q, n, bold: !!bold, combo: G.combo, bonus };
@@ -10785,7 +10818,7 @@ function deliverOrder(oid, mode) {
   if (G.today) { G.today.earned += pay; G.today.orders++; }
   gainXp(8 + pay / 25);
   gainFame(late ? 1 : 3 + G.stage);
-  if (IT[o.item].gear) G.soldGear.push({ name: o.name, cls: o.cls, item: o.item, look: o.look, reg: o.reg });
+  if (IT[o.item].gear || (o.cls === 'student' && IT[o.item].sub === 'スクロール')) G.soldGear.push({ name: o.name, cls: o.cls, item: o.item, look: o.look, reg: o.reg, q: pk[0][0] });
   G.orders = G.orders.filter(x => x !== o);
   shelfClean();
   if (o.reg) {
@@ -11047,7 +11080,7 @@ function startMorning(first) {
     const back = G.soldGear.slice(-6).sort(() => Math.random() - 0.5).slice(0, 2);
     for (const s of back) {
       if (Math.random() > 0.5) continue;
-      rep.lines.push({ look: s.look, cls: s.cls, name: s.name, reg: s.reg, text: pick(RETURNS).replace('{name}', s.name).replace('{item}', IT[s.item].name) });
+      rep.lines.push({ look: s.look, cls: s.cls, name: s.name, reg: s.reg, text: (s.cls === 'student' && IT[s.item].sub === 'スクロール' ? STU_RETURNS[s.q >= 1 ? 0 : 1] : pick(RETURNS)).replace('{name}', s.name).replace('{item}', IT[s.item].name) });
       if (Math.random() < 0.6) {
         const raws = ITEMS.filter(it => rawAvail(it) && it.sub !== '食材');
         const g = wpick(raws, x => 1 / (1 + x.v / 20));
@@ -11227,6 +11260,12 @@ FACS.push({ id: 'tailor', n: '仕立て屋', who: 'ティルダ', ch: 'tilda', b
   ty: ['まいど!', 'いい縫い目。うちの棚に並べるね', '助かるよ。ほつれてたら、直しとくから'],
   buys: it => (it.cat === 'equip' && !!it.lt) || (it.cat === 'mat' && ['糸', '布'].includes(it.sub)),
   isFav: it => it.cat === 'equip' && !!it.lt && !it.broken, sells: () => false });
+// No.554: 魔法学院(ノエル)。魔法の品と、売る物の遺物(it.relic)を引き取る。relic=遺物を通す所(ほかの施設には出ない)。贋作は facility.js の acaFakeBox
+FACS.push({ id: 'academy', n: '魔法学院', who: 'ノエル', ch: 'noel', bg: 'bg_academy', fav: 'スクロール・魔導書・結晶・遺物', relic: true, none: 'ようこそ。……すみません、その椅子は、本が先に座っています',
+  hi: ['荷物の音で、店主さんだと分かりました。……何か、入っていますね', '寝るところでしたが、先に見せてください', 'ようこそ。……すみません、その椅子は、本が先に座っています'],
+  ty: ['ありがとうございます。……一つだけ、先に見てもいいですか'],
+  buys: it => it.cat === 'magic' || (!!it.relic && !it.keep) || it.id === 'p_mana' || (it.cat === 'equip' && !it.broken && it.icon.sh === 'staff') || (it.cat === 'mat' && ['魔石', '紙'].includes(it.sub)),
+  isFav: it => (it.cat === 'magic' && ['スクロール', '魔導書', '属性結晶', '魔道具'].includes(it.sub)) || !!it.relic, sells: () => false });
 const FAC = Object.fromEntries(FACS.map(f => [f.id, f]));
 const facOpen = id => !!G.built[id === 'tailor' ? 'smithy' : id];
 // bought goods (from the stall or a customer) never get the 得意 bonus, so buying and selling back can't make money
@@ -11248,20 +11287,21 @@ function fcWant(fid) {   // { id, left } — その日の目の色が変わる�
   return w;
 }
 const facEyeNow = (f, it, q) => { const w = fcWant(f.id); return !!(w && w.id === it.id && w.left > 0 && !it.raw && !it.broken && !(q === 0 && boughtN(it.id) > 0)); };
+const facRaw = (f, it) => it.raw && !(f.relic && it.relic);   // No.554: 遺物は素材の扱い(6割)にしない
 function facPrice(f, it, q) {
   if (it.broken) return Math.max(1, Math.round(it.v * FAC_BROKEN));
-  if (it.raw) return Math.max(1, Math.round(it.v * FAC_RAW));
+  if (facRaw(f, it)) return Math.max(1, Math.round(it.v * FAC_RAW));
   if (facEyeNow(f, it, q)) return Math.max(1, Math.round(fairPrice(it, q) * FAC_EYE));
   const fav = f.isFav(it) && !(q === 0 && boughtN(it.id) > 0);
   return Math.max(1, Math.round(fairPrice(it, q) * (fav ? FAC_FAV : FAC_OTHER)));
 }
-const facFavNow = (f, it, q) => !it.raw && !it.broken && f.isFav(it) && !(q === 0 && boughtN(it.id) > 0) && !facEyeNow(f, it, q);
+const facFavNow = (f, it, q) => !facRaw(f, it) && !it.broken && f.isFav(it) && !(q === 0 && boughtN(it.id) > 0) && !facEyeNow(f, it, q);
 // No.534: 重ね打ち・重ね縫いの +品(id に __p)は ITEMS に無いので、倉庫にある分を一覧に足す
 const kwInvItems = () => Object.keys(G.inv || {}).filter(id => id.includes('__p') && IT[id]).map(id => IT[id]);
 function facGoods(f) {   // [{ it, q, n }] — what this place will take from you right now
   const out = [];
   for (const it of ITEMS.concat(kwInvItems())) {
-    const a = G.inv[it.id]; if (!a || it.keep || it.cat === 'relic' || it.cat === 'junk' || !f.buys(it)) continue;
+    const a = G.inv[it.id]; if (!a || it.keep || (it.cat === 'relic' && !(f.relic && it.relic)) || it.cat === 'junk' || !f.buys(it)) continue;
     // No.215 (作者): 施設では、注文・建設に取っておく分も売れる(行に「使う予定」と出すだけ)
     for (const q of [3, 2, 1, 0]) { const n = a[q]; if (n > 0) out.push({ it, q, n }); }
   }
@@ -16245,6 +16285,7 @@ const CLASS_LOOK = {
   peddler: { styles: ['short', 'bob'], hats: ['cap'] },
   warrior: { styles: ['spiky', 'short'], hats: ['helmet', 'bandana'] },
   mage: { styles: ['long', 'bob', 'short'], hats: ['wizard'] },
+  student: { styles: ['long', 'bob'], hats: ['wizard'] },
   dwarf: { styles: ['short'], hats: ['none', 'bandana'], beard: true },
   knight: { styles: ['short', 'pony'], hats: ['helmet'] },
   noble: { styles: ['long', 'bun', 'twin'], hats: ['circlet', 'none'] },
@@ -16265,7 +16306,7 @@ const REG_LOOK = {
 // illustrated faces per class (customers get one picked by name)
 const CLASS_FACES = {
   villager: [5, 19, 28, 23, 41], rookie: [39, 25, 5, 8], hunter: [6, 37, 40], peddler: [10, 19, 22],
-  warrior: [20, 8, 35], mage: [30, 41, 23], knight: [8, 25, 39], noble: [30, 18, 37],
+  warrior: [20, 8, 35], mage: [30, 41, 23], student: [23], knight: [8, 25, 39], noble: [30, 18, 37],
   elf: [22, 24, 38], hero: [25, 8, 39], dragoon: [26, 35, 21], royal: [18, 30, 41],
 };
 function chibiFor(c) {
@@ -16273,7 +16314,7 @@ function chibiFor(c) {
   if (c.spec) return c.spec;
   const mob = MOB_OF[c.cls];
   if (mob) {
-    const sx = c.sex || (_h(c.name || '') % 2 ? 'f' : 'm');
+    const sx = CLS_SEX[c.cls] || c.sex || (_h(c.name || '') % 2 ? 'f' : 'm');
     for (const s2 of [sx, sx === 'm' ? 'f' : 'm']) if (CH_FILES.has('ch_mob_' + mob + '_' + s2)) return { ch: 'mob_' + mob + '_' + s2 };
   }
   const pool = CLASS_FACES[c.cls];
@@ -18333,7 +18374,8 @@ function custCard(c) {
   if (c.type === 'com') h += comCard(c);
   if (c.type === 'buy') {
     const it = IT[c.want];
-    const owned = [3, 2, 1, 0].filter(q => invCount(c.want, q) > 0);
+    let owned = [3, 2, 1, 0].filter(q => invCount(c.want, q) > 0);
+    if (c.cls === 'student') owned = owned.slice(0, 1);   // No.554 生徒は良い出来の物から
     const resv = reservedNeeds()[c.want];
     if (owned.length && hotNow(c.want)) {
       if (resv) h += `<p class="warn">${G.orders.some(o => o.item === c.want) ? '受けている注文' : '街の建設'}にあと${resv}個必要な品(所持${invCount(c.want)})</p>`;
@@ -18828,7 +18870,7 @@ const PLAZA_POS = [
   { shop: [28, 65], chief: [10, 55], pub: [40, 57], asaichi: [53, 61], fish: [91, 78], guild: [75, 54], clinic: [27, 49], inn: [48, 49], church: [62, 27], market: [63, 46], smithy: [85, 62], tailor: [67, 64], port: [70, 84], academy: [31, 34], arena: [17, 41], knights: [46, 76], cathedral: [43, 31], library: [84, 43] },
   { shop: [28, 65], chief: [10, 59], pub: [33, 51], asaichi: [41, 67], fish: [91, 82], guild: [57, 51], clinic: [19, 51], inn: [41, 43], church: [53, 32], market: [48, 59], smithy: [65, 59], tailor: [56, 67], port: [70, 86], academy: [20, 35], arena: [11, 43], knights: [82, 58], cathedral: [64, 39], library: [80, 42], dragon: [90, 50], treasury: [39, 24], gate: [43, 79] },
 ];
-const PLAZA_LM = ['port', 'academy', 'cathedral', 'library', 'treasury', 'gate'];   // ページのない建物: PC だけ、押せない名前の札
+const PLAZA_LM = ['port', 'cathedral', 'library', 'treasury', 'gate'];   // ページのない建物: PC だけ、押せない名前の札
 function plazaPlaces() {
   const night = G.act === 'work', ps = [], add = (k, n, sub, attrs, o = {}) => ps.push(Object.assign({ k, n, sub, attrs }, o));
   const facSub = (id, def) => { const o = facOpen(id) ? foGet(id) : null, sick = typeof ailSick === 'function' && ['clinic', 'church', 'knights'].includes(id) ? ailSick(id).length : 0;
@@ -18923,7 +18965,7 @@ function vFacs(only) {
   const tblC = at => window.__IMGP ? '' : stOf(at) > G.stage ? unk() : tblFacCard(at);
   // No.353(作者): 並びと区切り = 灯り亭・宿屋 | ギルド・診療所・教会・鍛冶屋・仕立て屋(No.449)・闘技場・港のクラブ・騎士団詰所・竜騎士の厩舎 | 釣り 川・湖・海
   if (only) return only === 'pub' ? pubC : only === 'port' ? casC : only === 'fish' ? FISH_SPOTS.map(fishC).filter(c => c && !c.startsWith('<!--unk-->')).join('') : fac(only);   // No.456: 地図の窓に1枚だけ
-  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'tailor', 'market', 'arena'].map(fac).concat([casC, tblC('port'), tblC('academy'), fac('knights'), tblC('library'), fac('dragon'), tblC('treasury')]), FISH_SPOTS.map(fishC)];
+  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'tailor', 'market', 'arena'].map(fac).concat([casC, tblC('port'), fac('academy'), fac('knights'), tblC('library'), fac('dragon'), tblC('treasury')]), FISH_SPOTS.map(fishC)];
   // No.387(作者): まだ現れていない「？？？」は、区切りごとに1枚にまとめて後ろに置く(第1章の PC で釣りが下に沈んでいた)
   const UNK = '<!--unk-->';
   groups.forEach((g, i) => { const n = g.filter(c => c && c.startsWith(UNK)).length;
@@ -19686,7 +19728,7 @@ function act0(a, d) {
       UI.rfPick = null; UI.facTab = d.v; UI.fcLine = null; sfx('tap'); render(); return;
     case 'fctalk': sfx('tap'); fcTalk(d.v); return;
     case 'cltalk': sfx('tap'); clTalk(); return;
-    case 'lxtake': lxTake(+d.v); return;   // No.551 贋作の引き取り
+    case 'acafake': acaGive(+d.v); return;   // No.554 贋作をノエルに譲る
     case 'mgtalk': sfx('tap'); mgTalk(); return;   // No.434 帳場のマルグリット
     case 'lxdesk': sfx('tap'); lxDirtySheet(+d.v); return;   // No.434 帳場から汚れた品を磨く   // No.385: 教会の「クララと話す」
     case 'fcnext': sfx('tap'); fcNext(); return;
@@ -20393,7 +20435,7 @@ TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
 // No.551: who・say(場面の台詞から)・pbg=カードとページの背景(初めての場面の背景 bg は変えない)
 const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg', who: 'ボルグ', pbg: 'bg_port', say: '万事屋、暇なら手伝え。積み残した船は、港の恥だ' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan', who: 'ヨハン', pbg: 'bg_royallib', say: '札も牌も、片付けば、片付いた分だけ気が晴れます' },
   knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', who: 'マルグリット', bg: 'bg_treasury', say: '一つだけ、贋作があります。……見てみますか' },
-  academy: { n: '魔法学院', scene: 'tbl_academy_hall', face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
+  academy: { n: '魔法学院', scene: 'tbl_academy_hall', fac: 1, face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
 const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
 const tblAtOK = at => at === 'pub' ? tblOpen() : at === 'casino' ? tblCan() && typeof CAS !== 'undefined' && CAS.on : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
@@ -20455,7 +20497,7 @@ function tblBgNow(b) { const n = b + '_night', e = b + '_evening';
   return b; }
 function tblScene(at) {
   const A = TBL_AT[at], d = STORY[A.scene]; if (!d) return;
-  const b0 = A.fac ? FAC[at].bg : A.bg; if (b0) { const b = tblBgNow(b0); d.lines.forEach(l => { if (l.bg) l.bg = b; }); }
+  const b0 = A.bg || (A.fac ? FAC[at].bg : ''); if (b0) { const b = tblBgNow(b0); d.lines.forEach(l => { if (l.bg) l.bg = b; }); }
   storyPlay(A.scene);
 }
 // 場面の終わり: 台の選び(施設=札「遊ぶ」・地図=窓の札の一覧)
@@ -23513,9 +23555,9 @@ const DICT = [
   { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 体力・工房・冒険者探索・遊戯・コレクター・店舗経営 の六つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す(「第○章のレア」はその章から先の行き先のレアならどれでもよい)、⬢要の節は遊び方が変わる。「第○章」と出ている節は、その章になると取れる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
   { k: 'upgrade', n: '工房の設備と店の増築', t: ['工房の設備(街の地図の「万事屋」。スマホはホームの「店主」からも):鍛冶・錬金・調理・筆写の道具をお金で良くする。判定が広がり、良い品が出やすくなる。', '店の増築(街の地図の「万事屋」):体力の最大が増え、朝市の入荷(1段ごとに1割)とお客さんも増える。章が進むと、次の増築ができる。'] },
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒したら、街の「次の章へ」(いまやることからも)で次の章へ進む。急がなくてよい。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
-  { k: 'fac', n: '施設で売る', t: ['建った宿屋・冒険者ギルド・診療所・教会・鍛冶屋・仕立て屋・騎士団詰所・竜騎士の厩舎では、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。「売る・頼み事」の札のほかに、施設ごとの札がある(治す・鍛え直し・仕立て直し・温泉・クララ・レース場など)。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '品物を売れる施設は、どこも頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
+  { k: 'fac', n: '施設で売る', t: ['建った宿屋・冒険者ギルド・診療所・教会・鍛冶屋・仕立て屋・魔法学院・騎士団詰所・竜騎士の厩舎では、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。「売る・頼み事」の札のほかに、施設ごとの札がある(治す・鍛え直し・仕立て直し・温泉・クララ・レース場など)。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '品物を売れる施設は、どこも頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
   { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなるが、次の試合でまた賭けられる。賭けられるのは1試合ごとに第3章まで1,500G・第4章3,000G・第5章5,000Gまで、一晩に5試合まで(見るだけは数えない)。'] },
-  { k: 'auction', n: '商人ギルドとオークション', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜のオークション」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「入札」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高値がつく。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。贋作と分かった品は出品できず、帳場でマルグリットに値打ちの3割で引き取ってもらえる。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割・本物と分かっている品は値打ちに届かなければ売るか引き取るか選べる)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
+  { k: 'auction', n: '商人ギルドとオークション', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜のオークション」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「入札」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高値がつく。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。贋作と分かった品は出品できない。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割・本物と分かっている品は値打ちに届かなければ売るか引き取るか選べる)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
   { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の地図・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
   { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。魚を1匹釣るごとに釣りポイントがたまる(格が上の魚・初めての魚ほど多い)。竿(掛かる魚の格)・リール(緑の幅)は、小屋の「道具・餌」でポイントと交換する。餌はGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、売るか、工房で料理の材料にする。'] },
   { k: 'loan', n: '出世払い', t: ['開店資金3000Gは村長の出世払い。利子も期限もない。返すのは、街の地図の「村長の家」から(スマホはホームの「店主」からも)。返すたびに、節目のごほうび(増築の許可・新しい仕入れ先など)がある。'] },
@@ -25433,7 +25475,7 @@ const HINTS = [
   { id: 'g11', k: 'adv', sel: '#veil .dvdec .dvopts', when: () => !!(UI.sheet && UI.sheet.dive && G.dive && G.dive.pending && G.dive.pending.k === 'fight'),
     text: '魔物です! 「おまかせで戦う」なら冒険者さんにまかせて、「自分で戦う」なら盤を解いて仲間を選んで打ちます。スキル・道具・逃げるも選べます。スキルは職業ごとの技で、使える回数は道中とぬし戦で合わせての数。ランクが上がると増えますよ。' },
   { id: 'fcp', k: 'fac', get sel() { return UI.tab === 'adv' ? '[data-act=gtab][data-v=sell]' : '[data-act=factab][data-v=sell]'; },
-    when: () => (UI.tab === 'fac' && UI.facId && UI.facId !== 'arena' && !!FC[UI.facId]) || (UI.tab === 'adv' && UI.gTab === 'sell'),
+    when: () => (UI.tab === 'fac' && UI.facId && UI.facId !== 'arena' && UI.facId !== 'academy' && !!FC[UI.facId]) || (UI.tab === 'adv' && UI.gTab === 'sell'),
     who: () => { const f = UI.tab === 'fac' && FAC[UI.facId]; return f ? { n: f.who, sub: f.n, pv: { cls: 'villager', ch: f.ch } } : null; },
     text: () => ({
       guild: '出張所でも、まとめてお願いする日があります。材料は店主さんに用意していただいて、お代は相場どおり。「売る」からは、ギルドで要る物を買い取りますね。',
@@ -25554,7 +25596,8 @@ const SPK = {
   luca: { n: 'ルカ', ch: 'luca' }, mira: { n: 'ミラ', ch: 'mira' }, bard: { n: 'バルド', ch: 'bard' }, colette: { n: 'コレット', ch: 'colette' },
   irma: { n: 'イルマ', ch: 'irma' }, clara: { n: 'クララ', ch: 'clara' }, queen: { n: '女王', ch: 'queen' },
   priest: { n: 'トラン司祭', ch: 'priest' }, bertrand: { n: 'ベルトラン', ch: 'chancellor' },
-  gozu: { n: 'ゴズ', ch: 'gozu' }, dahlia: { n: 'ダリア', ch: 'dahlia' }, dominic: { n: 'ドミニク', ch: 'dominic' }, marguerite: { n: 'マルグリット', ch: 'marguerite' }, tilda: { n: 'ティルダ', ch: 'tilda' },   /* No.440 */   /* No.431 */ victor: { n: 'ヴィクトル', ch: 'victor' }, eir: { n: 'エイル', ch: 'eir' },   /* No.211 */ hal: { n: 'ハル', ch: 'hal' }, noel: { n: 'ノエル', ch: 'noel' },
+  gozu: { n: 'ゴズ', ch: 'gozu' }, dahlia: { n: 'ダリア', ch: 'dahlia' }, dominic: { n: 'ドミニク', ch: 'dominic' }, marguerite: { n: 'マルグリット', ch: 'marguerite' }, tilda: { n: 'ティルダ', ch: 'tilda' },   /* No.440 */   /* No.431 */ victor: { n: 'ヴィクトル', ch: 'victor' }, eir: { n: 'エイル', ch: 'eir' },   /* No.211 */ hal: { n: 'ハル', ch: 'hal' }, noel: { n: 'ノエル', ch: 'noel' }, student: { n: '生徒', ch: 'mob_mage_f' },   /* No.554 */
+ 
   peddler: { n: '行商人', ch: 'mob_peddler_m' }, knight: { n: '騎士', ch: 'victor' }   /* 2026-11-02 No.206: 騎士団の副長ヴィクトルの絵(名札は「騎士」のまま) */, villager: { n: '村人', ch: 'mob_villager_m' },
   zen: { n: 'ゼンじい', ch: 'zen' }, madame: { n: 'ロザリンド', ch: 'madame' }, dealer: { n: 'ジル', ch: 'dealer' }, mina: { n: 'ミナ', ch: 'mina' }, borg: { n: 'ボルグ', ch: 'borg' },   // 2026-10-27: 釣り場の主
   dragoon: { n: '竜騎士', ch: 'eir' }   /* No.206: 竜騎士エイルの絵(名札は「竜騎士」のまま) */, adv: { n: '冒険者' }, orm: { n: 'オルム' },
@@ -25668,13 +25711,15 @@ function storyFlushChapter(ch) {
 const storyIsMain = d => !!(d && d.main && d.ch !== undefined);
 const storyIsEdge = id => /^c\d_(start|end|end_b|guide)$/.test(id);
 // サブ = main でなく、past が G.stage で閉じる場面(No.551: 章を越えても流れる。期限は STORY_DUE)。案内・始まり・終わりは除く
-const storyIsSub = (id, d) => !!(d && !d.main && d.ch !== undefined && !storyIsEdge(id) && d.past && /G\.stage/.test(String(d.past)));
+const storyIsSub = (id, d) => !!(d && !d.main && d.ch !== undefined && !storyIsEdge(id) && (d.sub || (d.past && /G\.stage/.test(String(d.past)))));   // No.554: sub=期限のないサブ
+// No.554: どちらか1つだけ流れる場面(twin)。流れなかった方と、まだの時の控えの方は、アルバムと残りの数に出さない
+const storyTwinHide = id => { const d = STORY[id]; return !!(d && d.twin) && !storySeen(id) && (storySeen(d.twin) || !!d.alt); };
 // No.551: サブの本当の期限(流れ方は cond のまま。案内だけ)。ここに無いサブは期限なし
 const STORY_DUE = { new_c1_irma_visit: { gone: () => !!G.built.clinic || G.stage > 0, t: '診療所を建てると見られなくなる' } };
 ['c2_visit1', 'c2_visit2', 'c2_tran', 'new_c2_emma_clara', 'c2_visit3', 'new_c2_irma_clara', 'c2_visit4'].forEach(id => { STORY_DUE[id] = { gone: () => storySeen('c3_confess'), t: '第3章の途中で見られなくなる' }; });
 const storyGone = id => !!(STORY_DUE[id] && STORY_DUE[id].gone());
 function storyMainLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsMain(d) && d.ch === ch && !storySeen(id)) r.push(id); } return r; }
-function storySubLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsSub(id, d) && d.ch === ch && !storySeen(id) && !storyGone(id)) r.push(id); } return r; }
+function storySubLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsSub(id, d) && d.ch === ch && !storySeen(id) && !storyGone(id) && !storyTwinHide(id)) r.push(id); } return r; }
 // いつ流れるか(題は伏せる)
 function storyWhenText(id) {
   const d = STORY[id] || {}, c = String(d.cond || ''), later = /storyAfter|G\.day >/.test(c);
@@ -25693,7 +25738,7 @@ function storyMainPush() {
 const STORY_TITLE = {
   c1_end: '宿が満室になった夜', new_c1_irma_visit: 'イルマが店に来た日', bld_guild: 'ギルドの出張所ができた日', bld_clinic: '診療所が開いた日', bld_inn: '宿が開いた日', boss_goblin: 'ゴブリンの巣から帰った日', new_c1_dream: '谷の夢',
   c2_start: '旅人が泊まる村', bld_market: '商人ギルドの館', bld_church: '教会の鐘が鳴った日', c2_clara: 'ろうそくを買いに来た修道女', c2_visit1: 'パンを十', c2_visit2: '八Gの薬草', c2_tran: '司祭の剣だこ', new_c2_emma_clara: '冒険者に好かれる店', c2_visit3: 'かばった左脚', new_c2_irma_clara: '脚のことを聞きに', c2_visit4: '見るだけの日', bld_smithy: '鍛冶屋が流れてきた日', boss_wolf: '狼の長を退けた日', c2_end: '宿場町と呼ばれた日', c2_end_b: '宿場町と呼ばれた日',
-  c3_start: '異国の船が来た', bld_port: '港ができた朝', bld_academy: '学院ができた日', bld_arena: '闘技場ができた日', c3_rumor: 'ワイバーンの噂', c3_news: '王都の使者', c3_church: '夜の教会で', c3_confess: '閉店間際の打ち明け話', c3_next: '昨日の忘れ物', c3_tran: '司祭の礼', new_c3_colette_notice: '楽しそうなシスター', boss_ruins: '遺跡の守り手', c3_ruins: '盟約の碑文', new_c3_bedtime: '北の窓', c3_end: '城壁を築く',
+  c3_start: '異国の船が来た', bld_port: '港ができた朝', bld_academy: '学院ができた日', aca_scroll: '的の真ん中', aca_fake: '裏側', aca_fake0: '裏側', bld_arena: '闘技場ができた日', c3_rumor: 'ワイバーンの噂', c3_news: '王都の使者', c3_church: '夜の教会で', c3_confess: '閉店間際の打ち明け話', c3_next: '昨日の忘れ物', c3_tran: '司祭の礼', new_c3_colette_notice: '楽しそうなシスター', boss_ruins: '遺跡の守り手', c3_ruins: '盟約の碑文', new_c3_bedtime: '北の窓', c3_end: '城壁を築く',
   c5_queen: '女王の冠', bld_dragon: '竜と暮らす人が来た日', bld_treasury: '宝物庫ができた日', c5_hero: '勇者に選ばれた日', c5_forge: '折れた刃を出した日', c5_tailor: '祭壇に立つ子の衣', c5_hand: '剣を差し出した朝', c5_pact: '祭壇の盟約', boss_dragon: '一人も欠けずに', bld_gate: '凱旋門に納めた剣', c5_ending: '伝説の万事屋', c5_ending0: '伝説の万事屋', c5_confess: '女王になって初めての客',
   c4_start: '城壁に囲まれた町', c4_fall: '王都が落ちた朝', c4_crowd: '焼け出された人々', new_c4_before_square: '名乗る前に', c4_square: '広場で名乗った日', bld_cathedral: '大聖堂ができた日', bld_knights: '騎士たちが集った日', bld_library: '誓いの言葉', c4_night: '閉店後のシチュー', new_c4_irma_leg: '左脚の湿布', boss_wyvern: '谷の刀傷', c4_end: 'ここが都', c5_start: '王都になった村',
 };
@@ -25717,6 +25762,7 @@ function storyAlbum(kind) {
       if (id === 'c2_end' && storySeen('c2_end_b') && !storySeen('c2_end')) continue;
       if (id === 'c5_ending0' && !storySeen('c5_ending0')) continue;   // No.542: エンディングもどちらか1つ
       if (id === 'c5_ending' && storySeen('c5_ending0') && !storySeen('c5_ending')) continue;
+      if (storyTwinHide(id)) continue;
       let st;
       if (isS && G.story && G.story.seen[id] === 0) st = 'miss';
       else if (storySeen(id)) st = 'seen';
@@ -26148,6 +26194,69 @@ noel normal 「この辺りの丘の下には、古い都の跡が眠ってい�
 mira surprise 「えっ、古い都? そんなの、聞いたことないです!」
 noel normal 「ええ。誰も覚えていないから、調べがいがあるのです」
 owner normal 「・・・」
+`);
+// No.554: 学院の仕事。庭の絵(bg_academy_yard)は届いたら assets/bg に置くだけで替わる
+const ACA_YARD = BG_FILES.has('bg_academy_yard') ? 'bg_academy_yard' : 'bg_academy';
+S('aca_scroll', { ch: 2, sub: true, when: 'open', cond: () => !!G.built.academy && storyAfter('bld_academy'), end: () => FX.push({ t: 'toast', msg: '学院の生徒が、店に来るようになった' }) }, `
+@bg ${ACA_YARD}
+(学院の庭に、的が三つ並んでいた。生徒たちが、順番に巻物を読み上げている。)
+student normal 「……炎よ、まっすぐ!」
+(火の玉は的の手前で曲がって、草を少し焦がした。)
+student trouble 「また。……ちゃんと読んだのに」
+mira normal 「あの、次は、この箱の巻物で読んでみてください」
+(学院を建てる時に、店が納めた箱だった。)
+student normal 「……炎よ、まっすぐ」
+(火の玉は、的の真ん中を抜けた。)
+student surprise 「えっ……。同じ言葉なのに」
+(ノエルが、読み終わった巻物を拾って、目を近づけた。)
+noel normal 「字の線が、一度も迷っていません」
+noel normal 「読むのは、わたしたちです。ですが、道を引くのは、書いた人です」
+student surprise 「これ、どこで買えますか!」
+mira smile 「どこって……」
+(ミラが振り返る。庭の入り口に、空の箱を取りに来た店主が立っていた。)
+mira smile 「あの人の、お店です!」
+owner surprise 「・・・」
+`);
+// どちらか1つだけ流れる: aca_fake=贋作と分かった品を持っている時 / aca_fake0=持っていない時
+S('aca_fake', { ch: 2, sub: true, twin: 'aca_fake0', when: 'open', cond: () => storyAfter('aca_scroll') && !storySeen('aca_fake0') && lxState().own.some(lxFake), end: () => acaSceneGive() }, `
+@bg bg_shop_day
+(戸を開けると、ノエルが立っていた。本を二冊抱えて、少し息が上がっている。)
+noel normal 「おはようございます。……贋作を、お持ちではありませんか」
+owner normal 「・・・」
+noel normal 「商人ギルドでは、扱っていないそうです。お持ち帰りになった方はいる、と。お名前は、教えていただけませんでした」
+noel normal 「ですが、珍しい物なら、このお店だと思いまして」
+(店主は、奥から品を一つ運んできた。)
+noel surprise 「…………!」
+(ノエルは本を台に置いた。品に顔を近づけ、裏へ回り、また表へ戻ってきた。)
+owner normal 「……偽物だぞ」
+noel normal 「ええ。でも、作った人は、いたのです」
+noel normal 「ここを、三回やり直しています。……誰も見ない、裏側なのに」
+owner normal 「・・・」
+noel normal 「あの。ぜひ、引き取らせてください。値打ちの三割しか、お出しできないのですが」
+(店主は、うなずいた。)
+noel smile 「ありがとうございます。書庫の棚は、一段、空けてあります」
+owner normal 「……もう空けたのか」
+noel normal 「ええ。学院ができた日に」
+(ノエルは、品を抱えて帰っていった。台の上に、本が二冊残っていた。)
+`);
+S('aca_fake0', { ch: 2, sub: true, twin: 'aca_fake', alt: true, when: 'open', cond: () => storyAfter('aca_scroll') && !storySeen('aca_fake') && !storyQueued('aca_fake') && !lxState().own.some(lxFake) }, `
+@bg bg_shop_day
+(戸を開けると、ノエルが立っていた。本を二冊抱えて、少し息が上がっている。)
+noel normal 「おはようございます。……贋作を、お持ちではありませんか」
+owner surprise 「……偽物を、探してるのか」
+noel normal 「ええ。本物は、みなさんが大切にします。贋作は、分かった途端に、捨てられてしまうので」
+noel normal 「作った人は、いたのに」
+owner normal 「・・・」
+(店主は、首を横に振った。今は、ない。)
+noel trouble 「……そうですか」
+noel normal 「あの。もし見つけたら、捨てる前に、学院へお持ちいただけませんか。値打ちの三割で、ぜひ、引き取らせてください」
+(店主は、うなずいた。)
+noel smile 「ありがとうございます。書庫の棚は、一段、空けてあります」
+owner normal 「……もう空けたのか」
+noel normal 「ええ。学院ができた日に」
+(ノエルは戸口まで行って、足を止めた。)
+noel normal 「……あの。こちらの棚も、見ていってよろしいですか」
+(ノエルは、昼まで帰らなかった。)
 `);
 S('bld_arena', { ch: 2, main: true, need: bldPast('arena'), past: bldPast('arena') }, `
 @bg bg_arena
@@ -30503,6 +30612,30 @@ eir smile 「眠いんじゃない。力をためてる。……そういう竜�
 eir surprise 「……これは」
 eir smile 「竜が、匂いだけで起きた。いい物には、いい値をつける。町の決まりだと、聞いた」`,
   },
+  // ---------- No.554: 魔法学院のノエル(台詞は指示書のまま) ----------
+  academy: {
+    hi: [['normal', '荷物の音で、店主さんだと分かりました。……何か、入っていますね'], ['smile', '寝るところでしたが、先に見せてください'], ['normal', 'ようこそ。……すみません、その椅子は、本が先に座っています']],
+    talks: [{ st: 2, t: `
+noel normal 「三巻目の棚で、猫が寝ています」
+noel normal 「起きるまで、二巻を読んでいます」` }, { st: 2, t: `
+noel normal 「試験の前は、みなさん、同じ所でつまずきます」
+noel normal 「だから、書庫の同じ頁だけ、紙が薄くなっています」` }, { st: 2, c: () => (G.reg.mira || 0) >= 3, t: `
+mira smile 「光の巻物、十八回読みました!」
+noel normal 「十九回目は、明日にしてください。消灯です」` }, { c: () => lxGivenN() > 0, t: `
+noel normal 「贋作の棚に、札をつけています。お名前が分からないので、くせで呼んでいます」
+noel normal 「今は、『三回直す人』と、『急ぐ人』がいます」` }, { c: () => lxGivenN() > 0, t: `
+noel normal 「先生に、贋作の棚は要るのか、と聞かれました」
+noel normal 「『要ります』とお答えしました。……それ以上は、聞かれませんでした」` }, { st: 4, c: () => (G.reg.mira || 0) >= 5, t: `
+noel normal 「ミラさんの机は、そのままにしてあります」
+noel normal 「……次の人が、座りたがらないのです。宮廷魔術師の机だから、と」` }],
+    ord: { pick: it => it.cat === 'magic' && ['スクロール', '属性結晶'].includes(it.sub),
+      why: ['先生が、授業で使い切ってしまいました。予定では、十日分でした。', 'もうすぐ試験です。練習の分が、棚から消えました。', '古い本に、作り方だけ書いてあるのです。実物を、隣に置いて読みたくて。'],
+      ask: ['normal', '{item}を{n}つ、お願いできませんか。お代は、学院から相場どおりにお支払いします'],
+      done: `noel smile 「ありがとうございます。……一つだけ、先に見てもいいですか」` },
+    eye: `
+noel surprise 「! ……作った人が、急いでいません」
+noel smile 「この値で、ぜひ、お譲りください」`,
+  },
 };
 const facSpk = f => Object.keys(SPK).find(k => SPK[k].ch === f.ch) || 'emma';
 
@@ -30608,13 +30741,15 @@ function fcLineHTML(fid) {
 // 出迎えの一言(その時の様子で)
 function fcGreet(f, tab) {
   const fc = FC[f.id];
+  if (f.id === 'academy' && tab === 'play') return ['normal', TBL_AT.academy.say];   // No.554: 地下の遊技場
+  if (f.id === 'academy' && UI.acaHi) return ['normal', UI.acaHi];
   if (f.id === 'market') return ['smile', auDone() ? '今夜の木槌は、もう置いたよ。明日の目録は、マルグリットさんがもう選んでる' : !auIsNight() ? '競りは夜だ、旦那。昼のうちに、稼いでおいで' : f.hi[G.day % f.hi.length]];
   if (!fc) return ['smile', facGoods(f).length ? f.hi[G.day % f.hi.length] : f.none];
   if (tab === 'bout') return ['smile', arDone() ? '今夜の勝負は、もう終わったよ。また明日おいで' : !arIsNight() ? '興行は夜からさ。日が落ちたら、またおいで' : 'いい席が空いてるよ。今夜の勝ち抜き戦、見ていくかい'];
   const o = foGet(f.id);
   // No.233: 売ると頼まれごとを1つの札にしたので、頼まれごとがある日は一日おきに頼みの言葉(ほかの日はふだんの出迎え)
   if (tab === 'sell' && o && !o.done && G.day % 2 === 0) return [fc.ord.ask[0], foAskText(f.id, o)];
-  if (tab === 'sell' && o && o.done && o.next - G.day >= 1 && G.day % 2 === 0) return ['smile', FC_THANKS[f.id] || f.ty[0]];
+  if (tab === 'sell' && f.id !== 'academy' && o && o.done && o.next - G.day >= 1 && G.day % 2 === 0) return ['smile', FC_THANKS[f.id] || f.ty[0]];
   if (fc.out && G.dive && !G.dive.done && G.dive.party && G.dive.party.length) return [fc.out[0], fc.out[1].replace('{name}', G.dive.party[0].n || '冒険者')];
   const b = G.pgBack;
   if (b && b.day === G.day && b.party && b.party.length && b.ok) { if (b.hurt && fc.hurt) return fc.hurt; if (!b.hurt && fc.back) return fc.back; }
@@ -30697,6 +30832,7 @@ function polEnd(g, hit) {
 function facPage(fid) { if (!FAC[fid] || !facOpen(fid)) return; closeSheet(true);
   if (fid === 'guild') { UI.gTab = 'adv'; UI.fcLine = null; UI.tab = 'adv'; render(); return; }   // No.233 (作者): ギルドは「冒険」のページにまとめた
   if (UI.facId !== fid) UI.facTab = 'sell'; UI.facId = fid; UI.fcLine = null; UI.tab = 'fac';
+  UI.acaHi = fid === 'academy' ? acaHiTake() : null;   // No.554
   if ((fid === 'smithy' || fid === 'tailor') && typeof storyPlay === 'function') storyPlay('bld_tailor');   // No.440: 前のセーブはここでティルダに会う
   render();
 }
@@ -30713,7 +30849,7 @@ function fcWantSell(fid, n) {
 function facSellBody(f) {
   const goods = facGoods(f);
   const row = g => { const p = facPrice(f, g.it, g.q), eye = facEyeNow(f, g.it, g.q), fav = facFavNow(f, g.it, g.q);
-    return `<div class="facrow${eye ? ' eye' : ''}">${ico(g.it.id, g.q, { cnt: g.n, size: 'sm' })}<div style="min-width:0"><div class="t">${g.it.name}${noQual(g.it.id) ? '' : ' ' + qtag(g.q)}</div><div class="sub">${g.it.raw ? '素材(6割)' : g.it.broken ? '壊れた武具' : eye ? `<b class="fc-eye">お目当て ×${FAC_EYE}</b>` : fav ? '得意な品(相場どおり)' : '相場の9割'}${resvNote(g.it.id)}</div></div><span class="price">${fmt(p)}G</span><span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${g.it.id}" data-q="${g.q}" data-n="1">売る</button>${g.n > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${g.it.id}" data-q="${g.q}" data-n="${g.n}">全部</button>` : ''}</span></div>`; };
+    return `<div class="facrow${eye ? ' eye' : ''}">${ico(g.it.id, g.q, { cnt: g.n, size: 'sm' })}<div style="min-width:0"><div class="t">${g.it.name}${noQual(g.it.id) ? '' : ' ' + qtag(g.q)}</div><div class="sub">${facRaw(f, g.it) ? '素材(6割)' : g.it.broken ? '壊れた武具' : eye ? `<b class="fc-eye">お目当て ×${FAC_EYE}</b>` : fav ? '得意な品(相場どおり)' : '相場の9割'}${resvNote(g.it.id)}</div></div><span class="price">${fmt(p)}G</span><span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${g.it.id}" data-q="${g.q}" data-n="1">売る</button>${g.n > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${g.it.id}" data-q="${g.q}" data-n="${g.n}">全部</button>` : ''}</span></div>`; };
   // 作者 2026-12-03: 1品を1行にまとめる(陳列棚と同じ形)。質が2つ以上ある品は、押すと質ごとの行が開く
   const byId = new Map(); for (const g of goods) { if (facEyeNow(f, g.it, g.q)) continue; if (!byId.has(g.it.id)) byId.set(g.it.id, []); byId.get(g.it.id).push(g); }
   const rowOne = g => { const gs = byId.get(g.it.id); if (gs.length < 2) return row(g);
@@ -30721,7 +30857,7 @@ function facSellBody(f) {
     return `<div class="facrow fcgrp${eye ? ' eye' : ''}${open ? ' open' : ''}" data-act="facopen" data-id="${g.it.id}">${ico(g.it.id, gs[0].q, { cnt: n, size: 'sm' })}<div style="min-width:0"><div class="t">${g.it.name} <span class="fcqs">${gs.map(x => qtag(x.q)).join('')}</span></div><div class="sub">${eye ? `<b class="fc-eye">お目当て ×${FAC_EYE}</b>・` : ''}${gs.length}つの出来${resvNote(g.it.id)}</div></div><span class="price">${fmt(lo)}〜${fmt(hi)}G</span><span class="facbtns"><span class="btn sm fcopen">${open ? '閉じる' : '出来を選ぶ'}</span></span></div>` +
       (open ? `<div class="qtree fcqtree">${gs.map(row).join('')}</div>` : ''); };
   const seen = new Set(); const one = a => a.filter(g => !seen.has(g.it.id) && seen.add(g.it.id));
-  const eye = goods.filter(g => facEyeNow(f, g.it, g.q)), fav = goods.filter(g => !eye.includes(g) && !g.it.raw && !g.it.broken && f.isFav(g.it)), broken = goods.filter(g => g.it.broken), raw = goods.filter(g => g.it.raw), rest = goods.filter(g => !eye.includes(g) && !fav.includes(g) && !broken.includes(g) && !raw.includes(g));
+  const eye = goods.filter(g => facEyeNow(f, g.it, g.q)), fav = goods.filter(g => !eye.includes(g) && !facRaw(f, g.it) && !g.it.broken && f.isFav(g.it)), broken = goods.filter(g => g.it.broken), raw = goods.filter(g => facRaw(f, g.it)), rest = goods.filter(g => !eye.includes(g) && !fav.includes(g) && !broken.includes(g) && !raw.includes(g));
   const grp = (h, a) => { a = one(a); return a.length ? `<div class="sub" style="margin-top:8px">${h}</div><div class="facrows">${a.map(rowOne).join('')}</div>` : ''; };
   const w = fcWant(f.id), wit = w && IT[w.id], wn = wit ? fcWantCan(f, wit) : 0, wsell = Math.min(wn, w ? w.left : 0);
   const wbtn = !wit ? '' : w.left <= 0 ? '' : wsell > 0 ? `<span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="1">売る</button>${wsell > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="${wsell}">${wsell}個売る</button>` : ''}</span>` : `<span class="sub">${invCount(wit.id) > 0 ? '買った品は対象外' : '持っていない'}</span>`;
@@ -30750,7 +30886,7 @@ function vFacPage() {
   if (f.id === 'arena') tab = 'bout';
   if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '焼き入れ・打ち直し') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '手直し・仕立て直し') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
+  const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '焼き入れ・打ち直し') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '手直し・仕立て直し') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', f.id === 'academy' ? '地下の遊技場' : TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
   const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
 }
@@ -30763,8 +30899,42 @@ function facSellTab(f, tab, act) {
 function facSellAll(f) {
   const fc = FC[f.id], o = fc ? foGet(f.id) : null;
   const ord = !o ? '' : o.done ? `<p class="note fo-done" style="font-size:12.5px">頼み事: ${IT[o.id].name} ×${o.qty} を届けた(代金 ${fmt(o.pay)}G)。次は${o.next - G.day <= 1 ? '明日' : (o.next - G.day) + '日後'}。</p>` : `<div class="sub" style="margin-bottom:4px">${esc(f.who)}からの納品</div>` + facOrdBody(f);
-  return ord + `<div class="sub" style="margin-top:${ord ? 10 : 0}px">売る</div>` + facSellBody(f) +
+  const fk = f.id === 'academy' ? acaFakeBox() : '';   // No.554
+  return ord + fk + `<div class="sub" style="margin-top:${ord || fk ? 10 : 0}px">売る</div>` + facSellBody(f) +
     `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。${fc ? '頼み事の品は、夜の工房の時間に作れる。' : ''}所持金 <span class="price">${fmt(G.gold)}G</span></p>`;
+}
+// ---------- No.554: 学院の贋作の枠(場面 aca_fake の後だけ)・渡した贋作の棚 ----------
+const acaFakeSeen = () => storySeen('aca_fake') || storySeen('aca_fake0');
+// 場面の後、初めて学院に来た時だけの出迎え
+function acaHiTake() {
+  if (!acaFakeSeen() || (G.aca && G.aca.hi)) return null;
+  G.aca = G.aca || {}; G.aca.hi = G.day;
+  return storySeen('aca_fake') ? '……本を、忘れていました。書庫番なのに' : '先日は、長居をしてしまいました。……まだ、奥の棚を見ていません';
+}
+function acaFakeBox() {
+  if (!acaFakeSeen()) return '';
+  const L = lxState(), mine = L.own.map((o, i) => [o, i]).filter(([o]) => lxFake(o)), given = Object.keys(L.fk || {}).filter(id => LX[id]);
+  if ((mine.length || given.length) && !window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG) render(); });
+  const rows = mine.map(([o, i]) => { const x = LX[o.id], c = LX_CAT[x.cat];
+    return `<div class="lxd-row"><img src="${lxPic(o.id)}" alt=""><span class="lxd-n"><b>${esc(x.n)}</b><small><span class="au-cat" style="--c:${c.c}">${c.n}</span> 贋作・値打ちの3割</small></span><span class="lxd-v"></span><span class="lxd-b"><button class="btn sm pri" data-act="acafake" data-v="${i}">譲る <b class="price">${fmt(lxGiveG(o))}G</b></button></span></div>`; }).join('');
+  const shelf = given.map(id => `<div class="gr-cell"><img src="${lxPic(id)}" alt=""><span>${esc(LX[id].n)}</span>${L.fk[id] > 1 ? `<i class="gr-fk own">×${L.fk[id]}</i>` : ''}</div>`).join('');
+  return `<div class="fo-card lxd aca-fk"><div class="fo-in"><div class="t"><b>贋作</b></div>${rows ? `<div class="lxd-list">${rows}</div>` : '<p class="note" style="margin:0">贋作が見つかったら、お持ちください</p>'}` +
+    (shelf ? `<div class="lxd-h">贋作の棚</div><div class="aca-shelf">${shelf}</div>` : '') + `</div></div>`;
+}
+function acaGive(i) {
+  if (!acaFakeSeen()) return;
+  const o = lxState().own[i], first = !lxGivenN(), g = lxGive(i); if (!g) return;
+  sfx('coin'); flyCoins(1); toast(`<div>${esc(LX[o.id].n)}をノエルに譲った +${fmt(g)}G</div>`);
+  const t = first && storySeen('aca_fake0') ? `noel surprise 「…………!」
+noel normal 「ここを、三回やり直しています。……誰も見ない、裏側なのに」
+noel smile 「ありがとうございます。棚の、一人目です」` : 'noel smile 「棚を、もう一段、空けます」';
+  UI.fcLine = { fid: 'academy', L: storyParse(t).filter(l => l.t || l.act), i: 0 };
+  save(); render();
+}
+// 場面 aca_fake(持っている時)の終わり: 値打ちの高い1点を引き取った事にする
+function acaSceneGive() {
+  const L = lxState(), k = L.own.map((o, i) => [o, i]).filter(([o]) => lxFake(o)).sort((a, b) => LX[b[0].id].v - LX[a[0].id].v)[0]; if (!k) return;
+  const g = lxGive(k[1]); if (g) { sfx('coin'); FX.push({ t: 'toast', msg: `<div>${esc(LX[k[0].id].n)}をノエルに譲った +${fmt(g)}G</div>` }); }
 }
 // No.233: 施設の上の枠(背景と施設の人・ふだんの話)。ギルドのページ(diveui.js の vAdv)も使う
 function facScene(f, tab) {
@@ -30775,7 +30945,7 @@ function facScene(f, tab) {
   const pic = spkPic(sp, ex) || spkPic(sp, 'normal') || chibiURL({ ch: f.ch }, 'normal');
   const fig = `<div class="pg-p goz fc-p${on ? '' : ' dim'}" data-act="${cl ? 'cltalk' : mg ? 'mgtalk' : 'fctalk'}" data-v="${f.id}" role="button" aria-label="${esc(nm)}と話す">${pic ? `<img src="${pic}" alt="${esc(nm)}">` : ''}</div>`;
   const line = fcLineHTML(f.id) || `<div class="msgwin"><div class="nameplate"><b>${esc(nm)}</b><span>${mg ? '商人ギルド 帳場' : esc(f.n)}</span></div><p class="say">「${esc(gt)}」</p></div>`;
-  const scene = `<div class="cbox market pubc facc"><div class="ss pgss solo n1"><div class="ss-back fac" style="background:#1c130c url(${imgOf(mg ? mgBg(f) : facBg(f))}) 50% 60% / cover no-repeat"></div><div class="pg-row n1">${fig}</div><div class="pg-win">${line}</div></div></div>`;
+  const scene = `<div class="cbox market pubc facc"><div class="ss pgss solo n1"><div class="ss-back fac" style="background:#1c130c url(${imgOf(mg ? mgBg(f) : f.id === 'academy' && tab === 'play' ? tblBgNow(TBL_AT.academy.bg) : facBg(f))}) 50% 60% / cover no-repeat"></div><div class="pg-row n1">${fig}</div><div class="pg-win">${line}</div></div></div>`;
   return scene;
 }
 // No.233: 施設のページの形(上の枠は固定・下はスクロール。PCの広い画面では wideLayout が counter-market に組み直す)
@@ -36753,12 +36923,13 @@ async function apOpen(i, done) {
   await lxLoad();
   const x = LX[o.id], f = apFee(o.id);
   const el = document.createElement('div'); el.id = 'apscene'; el.className = 'ap-scene';
-  document.body.appendChild(el); Object.assign(AP, { on: true, el, i, o, x, f, done, ph: 'ask' }); apView();
+  document.body.appendChild(el); Object.assign(AP, { on: true, el, i, o, x, f, done, ph: 'ask', fk1: false }); apView();
 }
 function apClose() { if (!AP.on) return; clearTimeout(AP.t); AP.on = false; AP.el.remove(); AP.el = null; save(); const d = AP.done; AP.done = null; if (d) d(); else render(); }
 function apSay() {   // 結果の一言(決まった台詞 11g)
   const { o, x } = AP;
   const v = o.vAt || x.v;   // 落とした時の値打ち
+  if (o.fake && AP.fk1) return ['normal', '贋作です。壇には出せません。……ですが、よく見て作った手です。お持ち帰りください'];   // No.554: 初めて贋作と分かった時
   if (o.fake) return (o.paid || 0) >= v * 0.4 ? ['trouble', '贋作です。ですが、よくできています。紛い物の棚へどうぞ'] : ['normal', '贋作です'];
   if (o.src !== 'pol' && (o.paid || 0) <= v * 0.35) return ['surprise', '…………本物です。ドミニクさんを、呼んでまいります'];   // 安く落とした本物=名品
   return x.d >= 3.5 ? ['smile', '本物です。……良い品です'] : ['smile', '本物です'];
@@ -36781,7 +36952,7 @@ function apAct(a) {
   if (a === 'apyes' && AP.ph === 'ask') {
     if (G.gold < AP.f) return;
     G.gold -= AP.f; sfx('coin'); AP.ph = 'look'; apView(); auGold();
-    AP.t = setTimeout(() => { if (!AP.on) return; AP.o.ap = 1; lxState().apN = (lxState().apN || 0) + 1; AP.ph = 'done'; save(); sfx(AP.o.fake ? 'fail' : apSay()[0] === 'surprise' ? 'great' : 'good'); apView(); }, 2200);
+    AP.t = setTimeout(() => { if (!AP.on) return; { const L = lxState(); if (AP.o.fake && !L.fkSaid) { AP.fk1 = !L.takeN && !L.own.some(lxFake); L.fkSaid = 1; } } AP.o.ap = 1; lxState().apN = (lxState().apN || 0) + 1; AP.ph = 'done'; save(); sfx(AP.o.fake ? 'fail' : apSay()[0] === 'surprise' ? 'great' : 'good'); apView(); }, 2200);
   }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#apscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); apAct(b.dataset.act); }, true);
@@ -36818,14 +36989,14 @@ function mgTalk() {
   const L = storyParse(MG_TALK[i]).filter(l => l.t || l.act); if (!L.length) return;
   UI.fcLine = { fid: 'market', L, i: 0 }; render();
 }
-// No.551: 贋作の引き取り(値打ちの3割・50G単位。その場で・何点でも・一晩1点の枠は使わない)
-const lxTakeG = o => Math.max(50, Math.round(LX[o.id].v * 0.3 / 50) * 50);
-function lxTake(i) {
-  const L = lxState(), o = L.own[i]; if (!lxFake(o)) return;
-  const g = lxTakeG(o); L.own.splice(i, 1); G.gold += g; G.stats.earned += g; L.takeN = (L.takeN || 0) + 1;
-  sfx('coin'); flyCoins(1); toast(`<div>${esc(LX[o.id].n)}を引き取ってもらった +${fmt(g)}G</div>`);
-  if (L.takeN === 1) UI.fcLine = { fid: 'market', L: storyParse('marguerite normal 「贋作です。……ですが、よく見て作った手です。見習いの手本に、いただきます」').filter(l => l.t || l.act), i: 0 };
-  save(); render();
+// No.554: 贋作はノエルだけが引き取る(値打ちの3割・50G単位・何点でも。作者 2026-12-22)。渡した贋作は L.fk に種類ごとの数を残す(学院のページの棚)。v3.7 の L.takeN は使わない(残っていてよい)
+const lxGiveG = o => Math.max(50, Math.round(LX[o.id].v * 0.3 / 50) * 50);
+const lxGivenN = () => Object.values((G.lux && G.lux.fk) || {}).reduce((t, n) => t + n, 0);
+function lxGive(i) {
+  const L = lxState(), o = L.own[i]; if (!lxFake(o)) return 0;
+  const g = lxGiveG(o); L.own.splice(i, 1); G.gold += g; G.stats.earned += g; if (G.today) G.today.earned += g;
+  L.fk = L.fk || {}; L.fk[o.id] = (L.fk[o.id] || 0) + 1;
+  return g;
 }
 function lxDeskBody() {
   lxDaily(); const L = lxState(), dirty = L.dirty || [];
@@ -36847,7 +37018,7 @@ function lxDeskBody() {
       return row(lxPic(o.id), x.n, `${cat(x)} ${o.cert ? '鑑定書つき' : '鑑定済み'}・${from(o)}`, `<b>${fmt(x.v)}G</b><small class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${fmt(d)}G</small>`,
         (fit ? '<i class="lxd-fit">依頼に合う</i>' : '') + sell(i), fit ? ' fit' : ''); }).join('')) +
     sec('汚れた品', dirty.length, dirty.map((x, i) => row(lxPic('lx_dirty_' + x.cat), LX_DIRTY[x.cat], '探索で見つけた。磨くと贅沢品が出ることがある', '', `<button class="btn sm pri" data-act="lxdesk" data-v="${i}">磨く</button>`))) +
-    sec('紛い物', fake.length, fake.map(([o, i]) => { const x = LX[o.id]; return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '<small>贋作</small>', `<button class="btn sm" data-act="lxtake" data-v="${i}">引き取ってもらう ${fmt(lxTakeG(o))}G</button>`, ' fk'); }).join(''));
+    sec('紛い物', fake.length, fake.map(([o, i]) => { const x = LX[o.id]; return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '<small>贋作</small>', '<small>出品できない</small>', ' fk'); }).join(''));
   return `<div class="fo-card lxd"><div class="fo-in"><div class="t"><b>手持ちの品</b> <span class="sub">マルグリットの帳面</span></div>${sum}` +
     (h ? `<div class="lxd-list">${h}</div>` : `<div class="sub ap-none">まだ品がない。夜のオークションで落とすか、探索で見つけた汚れた品を磨くと、ここに並ぶ</div>`) +
     `<div class="sub lxd-foot">${night ? '「今夜に出品」で、今夜の目録の最後に1点だけ壇へ上がる。' : '出品は夜(オークションの時間)だけ。'}品の棚は祖父の部屋(店のディスプレイの札・倉庫の「陳列室」)</div></div></div>` + lxBuyCard();
@@ -37516,7 +37687,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.8';
+const GAME_VER = '3.9.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
