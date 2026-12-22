@@ -244,7 +244,9 @@ const STAGE_NAMES=['初めの一手','学びの棚','星読み','鏡の回廊','
  '深い書庫','星の鎖','古き印','影の階','黄金律','大落下','宵の鐘','双子月','賢者の間','学院の頂'];
 // ---- 絵 ----
 const im={};let loaded=0;const imKeys=Object.keys(IMG);
-for(const k of imKeys){const i=new Image();i.onload=()=>{loaded++;if(loaded===imKeys.length)onAssets();};i.src=IMG[k];im[k]=i;}
+for(const k of imKeys){const i=new Image();const fin=()=>{loaded++;if(loaded===imKeys.length)onAssets();};i.onload=fin;
+// 読めない絵があっても題の画面へ進む(透明の1枚に置き換える。壊れた絵のままだと drawImage が止まる)
+i.onerror=()=>{const c=document.createElement('canvas');c.width=c.height=64;im[k]=c;fin();};im[k]=i;i.src=IMG[k];}
 // ---- 音 ----
 let AC=null,master=null,bgmNode=null,sndOn=true;const buf={};
 function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0.9;master.connect(AC.destination);

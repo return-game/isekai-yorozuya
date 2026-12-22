@@ -11155,7 +11155,15 @@ function closeShop() {
 }
 // the night wholesaler: basic materials whenever you need them, at a markup
 const TONYA_IDS = ['ore_iron', 'ore_copper', 'thread_iron', 'thread_copper', 'wood0', 'herb_heal', 'herb_anti', 'f_wheat', 'f_meat', 'f_veg', 'cloth0', 'hide0', 'crystal', 'paper'];
-function tonyaList() { return TONYA_IDS.filter(id => IT[id] && rawAvail(IT[id])).map(id => ({ id, price: Math.max(2, Math.round(IT[id].v * 1.6 * mktMult(IT[id]) * (1 - pk('buy')))) })); }
+// No.551: 鉱石・糸・木材・布・皮革は、一つ前の章までの物も置く(朝市に並ぶ物だけ)。並びは種類ごと
+const TONYA_SUB = ['鉱石', '糸', '木材', '布', '皮革'];
+function tonyaIds() {
+  const more = ITEMS.filter(it => TONYA_SUB.includes(it.sub) && it.st >= 1 && it.st < G.stage && it.season === undefined && rawAvail(it) && !TONYA_IDS.includes(it.id)).map(it => it.id);
+  const k = id => { const i = TONYA_SUB.indexOf(IT[id].sub); return i < 0 ? 99 : i; };
+  return TONYA_IDS.filter(id => IT[id] && rawAvail(IT[id])).concat(more).sort((a, b) => k(a) - k(b) || (k(a) < 99 ? IT[a].st - IT[b].st : 0));
+}
+const tonyaNote = () => G.stage < 1 ? '基本の素材だけ' : '一つ前の章の素材まで';
+function tonyaList() { return tonyaIds().map(id => ({ id, price: Math.max(2, Math.round(IT[id].v * 1.6 * mktMult(IT[id]) * (1 - pk('buy')))) })); }
 function buyTonya(id, n = 1) {
   const t = tonyaList().find(x => x.id === id); if (!t) return 0;
   n = Math.min(n, Math.floor(G.gold / t.price)); if (n <= 0) return 0;
@@ -13487,7 +13495,7 @@ const SKN = [
   ['x2', 'play', '負けの保険', 2, ['x1'], { arins: 1 }, '闘技場で、一晩に1回、外れても賭け金の半分が戻る。', 2, 0.5, null, 0, null, 3],
   ['x3', 'play', '勝ち抜きの祝儀', 1, ['x1'], { arfive: 1 }, '闘技場で5戦勝ち抜いて受け取ると、最初の賭け金と同じ額の祝儀が出る。', 2, 1.5, null, 0, null, 3],
   ['x7', 'play', '卓の礼儀', 2, ['x5'], { tablegrace: 1 }, 'カードの卓(ブラックジャック・ポーカー・ハイ&ロー・バカラ)で、一晩に1回、負けた賭けが戻る。', 2, 2.5, null, 0, null, 3],
-  ['x4', 'play', '闘技場の常連', 2, ['x3'], { arcap: 1 }, '闘技場で一晩に賭けられる額が2倍になる。', 3, 0.6, null, 0, null, 3],
+  ['x4', 'play', '闘技場の常連', 2, ['x3'], { arcap: 1 }, '闘技場で1試合に賭けられる額が2倍になる。', 3, 0.6, null, 0, null, 3],
   ['rc1', 'play', '竜の目利き', 2, ['x7', 'x4'], { rceye: 1 }, '竜のレースで、パドックの見た目がいつも本当の調子になる(ふだんは4回に3回)。', 3, 1.75, null, 0, null, 5],
   ['rc2', 'play', '外れ券の保険', 2, ['rc1'], { rcins: 1 }, '竜のレースで、一晩に1回、外れた券の賭け金の半分が戻る。', 4, 1.5, null, 0, null, 5],
   ['x_ks', 'play', '夜の顔役', 3, ['x2', 'x4'], { tip: 1 }, '毎晩はじめてクラブに入ると、ロザから心づけのコイン(章×50枚)。', 4, 0.25, null, 1, null, 5],
@@ -18113,9 +18121,9 @@ function vMarketOff() {
   let h = `<div class="stack"><div class="phead"><div><h1>市場</h1><p>朝市は朝だけ開く。明日の朝、また旅商人が店を並べる。</p></div></div>`;
   h += vTrendLine();
   const sl = shoppingList(), need = sl.list.concat(sl.missing);
-  if (need.length) h += `<div class="callout"><div style="min-width:0"><div class="t">明日の朝に仕入れたい素材</div><div class="ins">${need.map(x => `<span class="in">${linkIco(x.id, null, { size: 'sm', sil: G.found[x.id] === undefined })}×${x.n}</span>`).join('')}</div><p class="note" style="margin-top:6px;font-size:12px">建設と注文に足りない分。基本の素材なら、問屋でいつでも買える。</p></div>${isWide() ? '' : '<button class="btn pri" data-act="hgo" data-tab="inv" data-inv="tonya">問屋へ</button>'}</div>`;
+  if (need.length) h += `<div class="callout"><div style="min-width:0"><div class="t">明日の朝に仕入れたい素材</div><div class="ins">${need.map(x => `<span class="in">${linkIco(x.id, null, { size: 'sm', sil: G.found[x.id] === undefined })}×${x.n}</span>`).join('')}</div><p class="note" style="margin-top:6px;font-size:12px">建設と注文に足りない分。${G.stage < 1 ? '基本の素材' : '一つ前の章までの素材'}なら、問屋でいつでも買える。</p></div>${isWide() ? '' : '<button class="btn pri" data-act="hgo" data-tab="inv" data-inv="tonya">問屋へ</button>'}</div>`;
   else h += `<p class="note mk-none">建設と注文に足りない素材はない。</p>`;
-  if (isWide()) h += `<div class="sec tonya-m"><h2>問屋<span class="aside">基本の素材だけ・朝市の1.5倍ほど。いつでも買える</span></h2><div class="rows">${tonyaRows()}</div></div>`;
+  if (isWide()) h += `<div class="sec tonya-m"><h2>問屋<span class="aside">${tonyaNote()}・朝市の1.5倍ほど。いつでも買える</span></h2><div class="rows">${tonyaRows()}</div></div>`;
   return h + vOrders() + `</div>`;
 }
 // the shop front when it is closed: arrange the shelf and the 特需 slot (no customers, no time passes)
@@ -18617,12 +18625,12 @@ function vSideOrders() {
       (ok ? `<button class="btn sm pri" data-act="deliver" data-id="${o.id}">納品</button>` : cancelBtn(o)) + `</div>` + (ok ? '' : offSeasonTag(o) ? `<div class="so-sea">${offSeasonTag(o)}</div>` : '');
   }).join('') + `</div>`;
 }
-// No.540: 次の章へ進む窓の一言(本編が残る=進めない/サブだけ残る=進むと見られなくなる)
+// No.540: 次の章へ進む窓の一言(本編が残る=進めない/サブだけ残る=次の章でも見られる・No.551)
 function chStoryNote() {
   const ml = storyMainLeft(G.stage);
   if (ml.length) return `<b>物語がまだ途中(あと${ml.length}つ)</b>。次は${storyWhenText(ml[0])}に流れる。`;
   const sl = storySubLeft(G.stage);
-  if (sl.length) return `<b>この章だけの話 あと${sl.length}つ</b> ― 進むと見られなくなる。`;
+  if (sl.length) return `<b>この章の話 あと${sl.length}つ</b>(次の章でも見られる)`;
   return '建物とぬし、そろった。この章の話をまだ見たい時は、進まずに遊べる。';
 }
 function vGoals() {
@@ -18719,7 +18727,7 @@ function tonyaRows() {
 function vTonya() {
   const sl = shoppingList(), need = new Map(sl.list.concat(sl.missing).map(x => [x.id, x.n]));
   const tl = tonyaList().sort((a, b) => (need.has(b.id) - need.has(a.id)));
-  let h = `<div class="stack">${invSwitch()}<div class="phead"><div><h1>問屋</h1><p>基本の素材だけ・朝市の1.5倍ほど。朝市に無い時や、夜に足りなくなった時に。</p></div></div><div class="sec"><div class="rows">`;
+  let h = `<div class="stack">${invSwitch()}<div class="phead"><div><h1>問屋</h1><p>${tonyaNote()}・朝市の1.5倍ほど。朝市に無い時や、夜に足りなくなった時に。</p></div></div><div class="sec"><div class="rows">`;
   h += tonyaRows();
   return h + `</div></div></div>`;
 }
@@ -18840,7 +18848,7 @@ function plazaPlaces() {
     const id = b.id;
     if (id === 'guild') { add(id, '冒険者ギルド', G.dive ? (G.dive.pending ? '判断待ち' : '探索中') : '探索の依頼', 'data-act="tab" data-v="adv"', { cls: G.dive && G.dive.pending ? 'hot' : '', face: { cls: 'villager', ch: 'guild' } }); continue; }
     if (id === 'port' && typeof casOpenOK === 'function' && casOpenOK()) { add(id, '港のクラブ', casNight() ? 'カジノ' : '夜だけ', 'data-act="casino"', { cls: casNight() ? 'lit' : '', face: { cls: 'villager', ch: 'madame' } }); continue; }
-    if (PLAZA_LM.includes(id)) { const tb = typeof tblAtCan === 'function' && TBL_AT[id] && tblAtCan(id); add(id, b.n, tb ? '遊ぶ' : '', '', tb ? { lm: 1, tbl: 1, face: { cls: 'villager', ch: TBL_AT[id].face } } : { lm: 1 }); continue; }   // No.492: 遊べる建物はスマホにも印
+    if (PLAZA_LM.includes(id)) { const tb = typeof tblAtCan === 'function' && TBL_AT[id] && tblAtCan(id); add(id, b.n, tb ? '遊ぶ' : '', '', tb ? { tbl: 1, cls: '', face: { cls: 'villager', ch: TBL_AT[id].face } } : { lm: 1 }); continue; }   // No.492: 遊べる建物はスマホにも印
     if (!FAC[id]) continue;
     const f = FAC[id];
     let sub, cls = '';
@@ -18861,7 +18869,7 @@ function plaza(big) {   // No.456: PC=顔(か印)+名前の札/スマホ=顔だ�
   let pins = '';
   for (const p of ps) {
     const on = UI.pzSel === p.k ? ' sel' : '', act = `data-act="pzsel" data-v="${p.k}" data-pz="${p.k}"`;   // No.456: 押すと地図の窓にその場所
-    if (PH) { if (!p.lm || p.tbl) pins += `<button class="pzdot ${p.cls || ''}${on}" style="left:${p.x}%;top:${p.y}%" ${act} aria-label="${p.n}">${pzPic(p)}</button>`; continue; }
+    if (PH) { if (!p.lm) pins += `<button class="pzdot ${p.cls || ''}${on}" style="left:${p.x}%;top:${p.y}%" ${act} aria-label="${p.n}">${pzPic(p)}</button>`; continue; }
     pins += p.lm ? `<button class="pin lm${side(p)}${on}" style="left:${p.x}%;top:${p.y}%" ${act}><b>${p.n}</b></button>`
       : `<button class="pin cp ${p.cls || ''}${side(p)}${on}" style="left:${p.x}%;top:${p.y}%" ${act} title="${p.n}${p.sub ? '・' + p.sub : ''}">${pzPic(p)}<b>${p.n}</b>${p.bld ? `<small>${p.sub.replace('建設 ', '')}</small>` : ''}</button>`;
   }
@@ -18911,9 +18919,11 @@ function vFacs(only) {
   const casC = casRow() || (stOf('port') > G.stage ? unk() : facCard({ act: 'casino', dis: true, bg: BG_FILES.has('bg_club_in') ? 'bg_club_in' : 'bg_port_night', ch: 'madame', n: '港のクラブ', who: 'ロザリンド', tag: '夜だけ', chips: [[0, G.built && G.built.port ? '招待が届くと開く' : '港ができると開く']] }));
   const fishOk = typeof fishOn === 'function' && fishOn(), opened = fishOk ? fishOpenSpots().map(x => x.id) : [];
   const fishC = sp => opened.includes(sp.id) ? facCard({ act: 'fshgo', v: sp.id, bg: 'bg_fish_hut_' + sp.id, ch: sp.ch, n: `釣り:${sp.n}`, who: `${sp.place}・${sp.who}`, eye: G.act === 'fish' && G.fishing && G.fishing.spot === sp.id, chips: [[0, G.act === 'fish' && G.fishing && G.fishing.spot === sp.id ? '釣りをしている' : 'いつでも行ける']] }) : unk();
+  // No.551: 遊べる場所(魔法学院・港・王立図書館・王家の宝物庫)。claude.ai 版には台が無いので出さない
+  const tblC = at => window.__IMGP ? '' : stOf(at) > G.stage ? unk() : tblFacCard(at);
   // No.353(作者): 並びと区切り = 灯り亭・宿屋 | ギルド・診療所・教会・鍛冶屋・仕立て屋(No.449)・闘技場・港のクラブ・騎士団詰所・竜騎士の厩舎 | 釣り 川・湖・海
   if (only) return only === 'pub' ? pubC : only === 'port' ? casC : only === 'fish' ? FISH_SPOTS.map(fishC).filter(c => c && !c.startsWith('<!--unk-->')).join('') : fac(only);   // No.456: 地図の窓に1枚だけ
-  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'tailor', 'market', 'arena'].map(fac).concat([casC], ['knights', 'dragon'].map(fac)), FISH_SPOTS.map(fishC)];
+  const groups = [[pubC, fac('inn')], ['guild', 'clinic', 'church', 'smithy', 'tailor', 'market', 'arena'].map(fac).concat([casC, tblC('port'), tblC('academy'), fac('knights'), tblC('library'), fac('dragon'), tblC('treasury')]), FISH_SPOTS.map(fishC)];
   // No.387(作者): まだ現れていない「？？？」は、区切りごとに1枚にまとめて後ろに置く(第1章の PC で釣りが下に沈んでいた)
   const UNK = '<!--unk-->';
   groups.forEach((g, i) => { const n = g.filter(c => c && c.startsWith(UNK)).length;
@@ -19037,7 +19047,7 @@ function townPanel() {
   if (p && p.k === 'shop') return head(esc(G.name || '万事屋'), '店') + shopPanel();
   if (p && p.k === 'asaichi') return head('朝市', G.act === 'market' ? '仕入れの時間' : '朝に開く') + `<p class="note">旅商人と町の店の露店。相場は日で動く。</p><button class="btn${G.act === 'market' ? ' gold' : ''}" ${p.attrs}>朝市へ</button>`;
   const tbx = p && typeof tblPlaceBox === 'function' ? tblPlaceBox(p.k) : '';   // No.492: 港・図書館の「遊ぶ」
-  if (p && p.lm && b) return head(b.n, '完成') + `<p class="note">完成すると: ${b.fx}</p>` + tbx;
+  if (p && (p.lm || p.tbl) && b) return head(b.n, '完成') + `<p class="note">完成すると: ${b.fx}</p>` + tbx;
   if (p) { const c = vFacs(p.k); if (c) return head(p.n, p.sub) + `<div class="faccards one">${c}</div>` + tbx; }
   // いまの町
   const sp = stageProgress(), cur = BUILDINGS.filter(x => x.st === G.stage).sort((a, c) => (c.id === 'guild' && !G.built.guild) - (a.id === 'guild' && !G.built.guild));
@@ -19111,9 +19121,9 @@ function albumSheet() {
   const tab = UI.albTab || 'main', data = storyAlbum(tab);
   const nm = storyAlbum('main').reduce((a, c) => a + c.rows.filter(r => r.st === 'seen').length, 0), ns = storyAlbum('sub').reduce((a, c) => a + c.rows.filter(r => r.st === 'seen').length, 0);
   let h = xBtn + `<div class="sec album"><h2>思い出のアルバム<span class="aside">見た場面を押すと、もう一度流れる</span></h2>` +
-    `<div class="subtabs albtabs" role="tablist">` + [['main', '本編', `この店の物語・見た ${nm}`], ['sub', 'サブ', `その章だけの話・見た ${ns}`]].map(([k, n, sub]) =>
+    `<div class="subtabs albtabs" role="tablist">` + [['main', '本編', `この店の物語・見た ${nm}`], ['sub', 'サブ', `寄り道の話・見た ${ns}`]].map(([k, n, sub]) =>
       `<button class="stab${tab === k ? ' on' : ''}" data-act="album" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${n}</b><small>${sub}</small></button>`).join('') + `</div>` +
-    (tab === 'sub' ? `<p class="note alb-lead">見なくても物語は通じる話。<b>章を進めると、その章の話は見られなくなる。</b></p>` : '');
+    (tab === 'sub' ? `<p class="note alb-lead">見なくても物語は通じる話。<b>章を進めても見られる。期限のある話は、札に書いてある。</b></p>` : '');
   if (!data.length) h += `<p class="note">まだ何もない。</p>`;
   for (const g of data.slice().reverse()) {
     h += `<div class="alb-ch"><h3>${CH_NAME[g.ch]}<span>${esc(STAGES[g.ch].n)}</span></h3><div class="alb-grid">` + g.rows.map(r => {
@@ -19121,7 +19131,7 @@ function albumSheet() {
       if (r.st === 'seen') return `<button class="alb-c seen" data-act="albplay" data-id="${r.id}">${pic}<span class="alb-t"><b>${esc(r.t)}</b><small>▶ もう一度見る</small></span></button>`;
       if (r.st === 'miss') return grDiaryDone() ? `<button class="alb-c miss" data-act="albplay" data-id="${r.id}">${pic}<span class="alb-t"><b>${esc(r.t)}</b><small>▶ 見逃した場面を見る</small></span></button>`
         : `<div class="alb-c miss">${pic}<span class="alb-t"><b>見逃した</b><small>祖父の日記に、続きがあるかもしれない</small></span></div>`;   // No.546
-      if (r.st === 'lose') return `<div class="alb-c lose">${pic}<span class="alb-q">?</span><span class="alb-t"><b>まだ見ていない</b><small class="alb-warn">次の章へ進むと見られなくなる</small></span></div>`;
+      if (r.st === 'lose') return `<div class="alb-c lose">${pic}<span class="alb-q">?</span><span class="alb-t"><b>まだ見ていない</b><small class="alb-warn">${esc(r.due)}</small></span></div>`;
       return `<div class="alb-c left">${pic}<span class="alb-q">?</span><span class="alb-t"><b>まだ見ていない</b><small>${esc(r.when)}に流れる</small></span></div>`;
     }).join('') + `</div></div>`;
   }
@@ -19676,6 +19686,7 @@ function act0(a, d) {
       UI.rfPick = null; UI.facTab = d.v; UI.fcLine = null; sfx('tap'); render(); return;
     case 'fctalk': sfx('tap'); fcTalk(d.v); return;
     case 'cltalk': sfx('tap'); clTalk(); return;
+    case 'lxtake': lxTake(+d.v); return;   // No.551 贋作の引き取り
     case 'mgtalk': sfx('tap'); mgTalk(); return;   // No.434 帳場のマルグリット
     case 'lxdesk': sfx('tap'); lxDirtySheet(+d.v); return;   // No.434 帳場から汚れた品を磨く   // No.385: 教会の「クララと話す」
     case 'fcnext': sfx('tap'); fcNext(); return;
@@ -20379,9 +20390,10 @@ const TBL_GAMES = [
   { k: 'mine', at: 'mine', n: 'ガンツの穴掘り', d: '数字を読んで落盤を避け、鉱石と宝石を掘り出す', lux: 1 },
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
-const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan' },
-  knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', bg: 'bg_treasury' },
-  academy: { n: '魔法学院', scene: 'tbl_academy_hall', face: 'noel', bg: 'bg_academy_hall' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
+// No.551: who・say(場面の台詞から)・pbg=カードとページの背景(初めての場面の背景 bg は変えない)
+const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg', who: 'ボルグ', pbg: 'bg_port', say: '万事屋、暇なら手伝え。積み残した船は、港の恥だ' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan', who: 'ヨハン', pbg: 'bg_royallib', say: '札も牌も、片付けば、片付いた分だけ気が晴れます' },
+  knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', who: 'マルグリット', bg: 'bg_treasury', say: '一つだけ、贋作があります。……見てみますか' },
+  academy: { n: '魔法学院', scene: 'tbl_academy_hall', face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
 const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
 const tblAtOK = at => at === 'pub' ? tblOpen() : at === 'casino' ? tblCan() && typeof CAS !== 'undefined' && CAS.on : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
@@ -20425,7 +20437,7 @@ window.TBL_LUX = () => lxLoad().then(() => ({ cat: LX_CAT, items: Object.values(
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else { UI.tab = 'town'; UI.townView = 'map'; UI.pzSel = TBL_CUR; UI.tblAt = TBL_CUR; }
+  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else tblGoPage(TBL_CUR);
   render();
 }
 // No.492: 港・図書館の地図の窓の「遊ぶ」
@@ -20434,7 +20446,7 @@ function tblPlace(at) {
   if (!storySeen(A.scene)) { tblScene(at); return; }
   if (A.mkt) { tblStart('mine'); return; }   // No.518: 穴掘りは台が1つ。そのまま開く
   if (A.fac) { UI.facTab = 'play'; render(); return; }
-  UI.tblAt = UI.tblAt === at ? null : at; render();   // No.499: 台が1つでも札の一覧を出してから開く
+  tblGoPage(at); render();   // No.499: 台が1つでも札の一覧を出してから開く(No.551: その場所のページ)
 }
 // No.499: 初めて「遊ぶ」を押した時の場面。背景は今の時間の絵(施設と同じ: 夜の工房・夜は _night、夕方は _evening)
 function tblBgNow(b) { const n = b + '_night', e = b + '_evening';
@@ -20451,13 +20463,24 @@ function tblAfterScene(at) {
   if (typeof UI === 'undefined') return;
   if (TBL_AT[at] && TBL_AT[at].mkt) { if (typeof render === 'function') render(); tblStart('mine'); return; }
   if (TBL_AT[at] && TBL_AT[at].fac) { UI.tab = 'fac'; UI.facId = at; UI.facTab = 'play'; UI.fcLine = null; }
-  else { UI.tab = 'town'; UI.townView = 'map'; UI.tblAt = at; UI.pzSel = at; }
+  else tblGoPage(at);
   if (typeof render === 'function') render();
 }
 function tblPlaceBox(at) {
-  if (at === 'pub' || !tblAtCan(at) || TBL_AT[at].fac || TBL_AT[at].mkt) return '';
-  const open = UI.tblAt === at && tblAtOK(at);
-  return `<button class="btn gold" data-act="tblplace" data-v="${at}" style="margin-top:8px">${open ? '閉じる' : '遊ぶ'}</button>` + (open ? vTblBody(at) : '');
+  return tblIsPage(at) && tblAtCan(at) ? `<div class="faccards one">${tblFacCard(at)}</div>` : '';
+}
+// ===== No.551: 魔法学院・港・王立図書館・王家の宝物庫 — 施設の一覧のカードと、その場所のページ(遊ぶだけ。売る・頼み事はない) =====
+const tblIsPage = at => !!TBL_AT[at] && at !== 'pub' && !TBL_AT[at].fac && !TBL_AT[at].mkt;
+function tblFacCard(at) {
+  const A = TBL_AT[at], ok = tblAtCan(at);
+  return facCard({ act: 'tblplace', v: at, bg: A.pbg || A.bg, ch: A.face, n: A.n, who: A.who, dis: !ok, tag: '', chips: ok ? TBL_GAMES.filter(g => g.at === at).map(g => [0, g.n]) : [[0, '完成すると遊べる']] });
+}
+// 戻り先(施設の一覧か地図)は UI.townView に残っている
+function tblGoPage(at) { UI.tab = 'fac'; UI.facId = at; UI.facTab = 'play'; UI.fcLine = null; }
+function vTblPage(at) {
+  const A = TBL_AT[at], pic = spkPic(A.face, 'normal') || chURL(A.face, 'normal');
+  const scene = `<div class="cbox market pubc facc"><div class="ss pgss solo n1"><div class="ss-back fac" style="background:#1c130c url(${imgOf(tblBgNow(A.pbg || A.bg))}) 50% 60% / cover no-repeat"></div><div class="pg-row n1"><div class="pg-p goz fc-p" style="cursor:default"><img src="${pic}" alt="${A.who}"></div></div><div class="pg-win"><div class="msgwin"><div class="nameplate"><b>${A.who}</b><span>${A.n}</span></div><p class="say">「${A.say}」</p></div></div></div></div>`;
+  return `<div class="stack pubpage facpage tblpage"><div class="phead"><div><h1>${A.n}</h1><p class="sub" style="margin:0">${A.who}</p></div><div class="fac-hr"><button class="btn fac-back" data-act="gotab" data-v="town"><b>${UI.townView === 'fac' ? '施設へ戻る' : '地図へ戻る'}</b></button></div></div><div class="sec pubdesk" data-sec="カウンター">` + scene + `<div class="pub-body">${vTblBody(at)}</div></div></div>`;
 }
 window.addEventListener('message', e => {
   if (!TBL_V || !e.data || !e.data.tbl) return; const f = TBL_V.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
@@ -20563,6 +20586,8 @@ function mfx(d, key) {
   const v = t / d.party.length;
   return key === 'cap' || key === 'heal' ? Math.round(v) : v;
 }
+// No.551: 強行軍の疲れ(advTired)だけの人には、次の探索の食事を持たせられる。探索中・怪我・デバフは止める
+const mealCan = m => !!m && !advOut(m) && advHurt(m) === 0 && !m.ail;
 const mealOf = id => (G.meals || {})[id] || null;
 // ---------- the 食事 sheet ----------
 // 2026-10-26 (決定_釣りの土台 の2): no more fishing for a chest here. Hand Goz a fish you caught and took home;
@@ -20578,7 +20603,7 @@ function mealSheet() {
   const rows = ros.map(m => {
     const ml = mealOf(m.id), out = advOut(m), hurt = advHurt(m);
     const st = ml ? `<div class="meal-got">${dishIcon(ml.dish)}<span><b>${dishName(ml.dish)}</b>を食べた<br><span class="sub">${mealLine(ml)}</span></span></div>` : out ? '<span class="sub">探索中</span>' : hurt ? `<span class="sub">療養中(あと${hurt}日)</span>` : '<span class="sub">おなかがすいている</span>';
-    const can = !ml && !out && !hurt;
+    const can = !ml && mealCan(m);
     return `<div class="ri gxli">${advFace(m, 'sm')}<div style="min-width:0;flex:1"><div class="row" style="gap:6px"><b>${m.n}</b>${rankTag(m.rk)}</div>${st}</div>${can ? `<button class="btn sm gold" data-act="mealpick" data-v="${m.id}"${fish.length || mealDishes().length ? '' : ' disabled'}>料理を渡す</button>` : ''}</div>`;
   }).join('');
   const h = `${xBtn}<div class="lead"><div style="min-width:0"><div class="sub">冒険者ギルド</div><h2>食事</h2></div></div>` +
@@ -20588,7 +20613,7 @@ function mealSheet() {
   openSheet(h, { cur: 'meal' });
 }
 function mealPickSheet(advId) {
-  const m = advById(advId); if (!m || mealOf(advId) || !advReady(m)) return mealSheet();
+  const m = advById(advId); if (!m || mealOf(advId) || !mealCan(m)) return mealSheet();
   const fish = mealFish(), dishes = mealDishes(); if (!fish.length && !dishes.length) return mealSheet();
   const drows = dishes.map(c => `<div class="ri">${ico(c.id, c.q, { size: 'sm' })}<div style="min-width:0;flex:1"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${c.n}個</span><br><span class="sub">${dishBuffLine(c.id)}${c.q >= 2 ? '・上振れ' : ''}</span></div><button class="btn sm gold" data-act="mealgive" data-v="${advId}" data-id="${c.id}" data-q="${c.q}">渡す</button></div>`).join('');
   const rows = fish.map(c => `<div class="ri">${ico(c.id, c.q, { size: 'sm' })}<div style="min-width:0;flex:1"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${c.n}匹</span><br><span class="sub">${MEAL_TIER_N[c.f.tier]}料理${c.q >= 2 ? '・上振れ' : ''}</span></div><button class="btn sm pri" data-act="mealgive" data-v="${advId}" data-id="${c.id}" data-q="${c.q}">渡す</button></div>`).join('');
@@ -20598,7 +20623,7 @@ function mealGive(advId, id, q) {
   if (!FISH_BY[id]) return mealGiveDish(advId, id, q);   // No.355: 作った料理を渡す
   return null;   // No.399: 魚を渡す形はやめた(下は前の形の控え)
   const m = advById(advId), f = FISH_BY[id];
-  if (!m || !f || mealOf(advId) || !advReady(m) || !invTake(id, 1, q)) return null;
+  if (!m || !f || mealOf(advId) || !mealCan(m) || !invTake(id, 1, q)) return null;
   const hit = q >= 2 ? 'crit' : 'ok', r = mealRoll(f.tier, hit);
   G.meals = G.meals || {}; G.meals[m.id] = { dish: r.dish, buff: r.buff, s: r.s, day: G.day, fish: id };
   if (typeof pubLearn === 'function') pubLearn(r.dish);   // No.355: ゴズが作った皿は、作り方も覚える
@@ -20609,7 +20634,7 @@ function mealGive(advId, id, q) {
 // No.355: 作った料理を冒険者に渡す。効き目は皿ごとに1つ決まっている(dishBuff)。強さは皿の値打ち、上質以上で上振れ
 function mealGiveDish(advId, id, q) {
   const m = advById(advId), b = typeof dishBuff === 'function' ? dishBuff(id) : null;
-  if (!m || !b || mealOf(advId) || !advReady(m) || spareCount(id) <= 0 || !invTake(id, 1, q)) return null;
+  if (!m || !b || mealOf(advId) || !mealCan(m) || spareCount(id) <= 0 || !invTake(id, 1, q)) return null;
   const ci = dishCi(id), hit = q >= 2 ? 'crit' : 'ok', s = +((0.8 + 0.1 * ci) * (hit === 'crit' ? 1.4 : 1)).toFixed(2);
   const r = { dish: id, buff: b, s, kind: dishKind(dishOf(id)) };
   G.meals = G.meals || {}; G.meals[m.id] = { dish: id, buff: b, s, day: G.day, made: 1 };
@@ -22070,7 +22095,7 @@ function startJob(k) {
 }
 // 食事: fish for a dish for one adventurer (the first cast is free; casts after that cost MEAL_RETRY_GOLD and 1 体力, paid in mealRetry)
 function startMeal(advId, casts) {
-  const m = advById(advId); if (!m || mealOf(advId) || !advReady(m)) return;
+  const m = advById(advId); if (!m || mealOf(advId) || !mealCan(m)) return;
   closeSheet(true);
   const g = UI.gauge = { meal: { id: advId, casts: casts || 0 }, mg: 'mg2', started: false, stopped: false, raf: 0 };
   const v = document.createElement('div'); v.className = 'veil'; v.id = 'gveil';
@@ -23338,7 +23363,7 @@ setInterval(() => {
 const DICT = [
   { k: 'day', n: '1日の流れ', t: ['朝市で仕入れ、昼は店を開けて売り、夜は工房で作る。どの時間にも制限はなく、やることが済んだら下のボタンで自分で次へ進む(進む前に確かめが出る)。時間は戻らない。', '「いまやること」の帯は、次にやるとよいことを教えてくれる。タップするとその画面へ行ける。'] },
   { k: 'move', n: '画面の移り方', t: ['スマホは、下のバーで「店・街・ギルド・ホーム・エマ」を行き来する(ギルドは冒険者ギルドが建ってから)。倉庫・図鑑・店主・灯り亭・設定は、ホームから。', 'PCは、下の並び(店・街・灯り亭・施設・ギルド・倉庫・店主)から。', '「店」の中は市場・店先・工房に分かれていて、いまの時間の場所が自動で開く。上の切り替えで、いつでも行き来できる(夜でも店先で棚を整えられる)。'] },
-  { k: 'market', n: '朝市と問屋', t: ['朝市には、季節の行商・鉱石・資材(木材・布・糸など)・薬草と魔物素材・食材・宝石と魔石の店が並ぶ。今の章までの素材は、毎朝ぜんぶ入荷する(季節の品はその季節だけ)。古書商(レシピの本)が来る日もある。', '朝市にしかない物: 掘り出し物(汚れた品。夜の工房で磨くと化ける)。商人ギルドが建つと、毎朝どこか1店が1割引きになる(商隊の日は、別の1店が2割引き)。割引は重ならず、一番大きいものだけ。', '「建設と注文に足りない素材」の「まとめて買う」で、建物と受けた注文に要る素材を一度に仕入れられる。迷ったらまずこれ。赤い数字の素材は、まだ朝市に並ばない(先の章の素材は、持ち込みや探索を待つ)。', '値段は相場で動く。流行(1週間ごとに変わる)で上がる品・下がる品があり、灯り亭の噂で来週の流行が分かることもある。', '問屋は、基本の素材だけを夜でも買える(朝市の1.5倍ほど)。'] },
+  { k: 'market', n: '朝市と問屋', t: ['朝市には、季節の行商・鉱石・資材(木材・布・糸など)・薬草と魔物素材・食材・宝石と魔石の店が並ぶ。今の章までの素材は、毎朝ぜんぶ入荷する(季節の品はその季節だけ)。古書商(レシピの本)が来る日もある。', '朝市にしかない物: 掘り出し物(汚れた品。夜の工房で磨くと化ける)。商人ギルドが建つと、毎朝どこか1店が1割引きになる(商隊の日は、別の1店が2割引き)。割引は重ならず、一番大きいものだけ。', '「建設と注文に足りない素材」の「まとめて買う」で、建物と受けた注文に要る素材を一度に仕入れられる。迷ったらまずこれ。赤い数字の素材は、まだ朝市に並ばない(先の章の素材は、持ち込みや探索を待つ)。', '値段は相場で動く。流行(1週間ごとに変わる)で上がる品・下がる品があり、灯り亭の噂で来週の流行が分かることもある。', '問屋は、基本の素材と、一つ前の章までの鉱石・糸・木材・布・皮革を夜でも買える(朝市の1.5倍ほど)。'] },
   { k: 'shelf', n: '陳列棚', t: ['陳列棚と特需の枠に並べた品は、お客さんの目に留まって売れやすい(買い物客のおよそ4人に3人は棚から選ぶ)。棚にない作った品も、倉庫から売れることがある。素材は棚に置いた時だけ売れる。', '「空いたら自動で並べる」をつけると、売れた所に倉庫から補充する。建物や受けた注文に使う分は取っておき、並べない(棚の下に何を取っておいたか出る)。素材も並べる(作った品が先)。素材を取っておきたい時は、チェックを外す。'] },
   { k: 'fam', n: '手慣れ', t: ['スキル「手慣れ I」を取ると、前の章の品が「手慣れ」になり、1回の作業(体力)で2つ作れる(材料は作る数だけ使う)。手慣れ I は2つ前の章の品から、手慣れ II は1つ前の章の品から。', '鍛冶・調合・料理・写本のどれにも効く。伝説の武具・レアで解放したレシピ・修理・鑑定には効かない。'] },
   { k: 'disp', n: 'ディスプレイ', t: ['祖父の部屋のマネキンに、金属の武具の一式(剣・盾・兜・鎧・籠手・脚甲)を1つずつ納める(店先のディスプレイの札・倉庫の「陳列室」から入る)。鉄・銅・銀・金・ミスリル・アダマンタイト、港のクラブのインゴットで打つ竜金・深海翠・星白金、疾風・宵闇の11種。軽装は飾らない。', '6部位がそろうと、マネキンがその一式をまとい、ずっと飾られる。', '完成1体ごとに店の売値が2%上がり、3体ごとに1日のお客が1人増える。納めた品は戻らないが、同じ品をまた作れば冒険者の装備に使える。'] },
@@ -23357,8 +23382,8 @@ const DICT = [
   { k: 'upgrade', n: '工房の設備と店の増築', t: ['工房の設備(街の地図の「万事屋」。スマホはホームの「店主」からも):鍛冶・錬金・調理・筆写の道具をお金で良くする。判定が広がり、良い品が出やすくなる。', '店の増築(街の地図の「万事屋」):体力の最大が増え、朝市の入荷(1段ごとに1割)とお客さんも増える。章が進むと、次の増築ができる。'] },
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒したら、街の「次の章へ」(いまやることからも)で次の章へ進む。急がなくてよい。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
   { k: 'fac', n: '施設で売る', t: ['建った宿屋・冒険者ギルド・診療所・教会・鍛冶屋・仕立て屋・騎士団詰所・竜騎士の厩舎では、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。「売る・頼み事」の札のほかに、施設ごとの札がある(治す・鍛え直し・仕立て直し・温泉・クララ・レース場など)。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '品物を売れる施設は、どこも頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
-  { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなる。賭けの上限は章で上がる(300G→600G→1000G)。'] },
-  { k: 'auction', n: '商人ギルドとオークション', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜のオークション」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「入札」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高値がつく。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割・本物と分かっている品は値打ちに届かなければ売るか引き取るか選べる)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
+  { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなるが、次の試合でまた賭けられる。賭けられるのは1試合ごとに第3章まで1,500G・第4章3,000G・第5章5,000Gまで、一晩に5試合まで(見るだけは数えない)。'] },
+  { k: 'auction', n: '商人ギルドとオークション', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜のオークション」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「入札」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高値がつく。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。贋作と分かった品は出品できず、帳場でマルグリットに値打ちの3割で引き取ってもらえる。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割・本物と分かっている品は値打ちに届かなければ売るか引き取るか選べる)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
   { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の地図・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
   { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。魚を1匹釣るごとに釣りポイントがたまる(格が上の魚・初めての魚ほど多い)。竿(掛かる魚の格)・リール(緑の幅)は、小屋の「道具・餌」でポイントと交換する。餌はGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、売るか、工房で料理の材料にする。'] },
   { k: 'loan', n: '出世払い', t: ['開店資金3000Gは村長の出世払い。利子も期限もない。返すのは、街の地図の「村長の家」から(スマホはホームの「店主」からも)。返すたびに、節目のごほうび(増築の許可・新しい仕入れ先など)がある。'] },
@@ -23728,7 +23753,7 @@ function diveReportHtml(rep) {
   const title = ok ? (rep.beat ? (a.id === 'dragon' ? `${MON[DG[a.id].boss].n}との戦いが止まった` : `${MON[DG[a.id].boss].n}を倒した!`) : '無事に帰ってきた') : 'パーティー全滅';
   const kick = `${a.n}・${rep.room >= rep.N ? '最奥' : rep.room + '部屋目'}まで${rep.deep ? `・深さ${rep.deep + 1}` : ''}${rep.record ? '・最高記録を更新' : ''}`;
   return `<div class="dvrep${ok ? '' : ' wiped'}"><canvas class="dvbig" width="576" height="324"></canvas><div class="kicker">${kick}</div><h2>${title}</h2>` + diveReportBody(rep) +
-    (rep.chGo && chReady() ? `<div class="chask"><p><b>第${G.stage + 1}章を終えて、「${esc(STAGES[G.stage + 1].n)}」へ進みますか?</b><br>この章の間にしか見られない話は、進むと見られなくなることがあります。残っても、あとで「いまの目標」から進めます。</p><div class="row"><button class="btn" data-act="dvok">まだこの章に残る</button><button class="btn pri" data-act="stagego" data-focus>次の章へ進む</button></div></div>`
+    (rep.chGo && chReady() ? `<div class="chask"><p><b>第${G.stage + 1}章を終えて、「${esc(STAGES[G.stage + 1].n)}」へ進みますか?</b><br>${storySubLeft(G.stage).length ? `この章の話 あと${storySubLeft(G.stage).length}つ(次の章でも見られます)。` : ''}残っても、あとで「いまの目標」から進めます。</p><div class="row"><button class="btn" data-act="dvok">まだこの章に残る</button><button class="btn pri" data-act="stagego" data-focus>次の章へ進む</button></div></div>`
       : `<button class="btn pri big" data-act="dvok" data-focus style="margin-top:12px">${ok ? '受け取る' : 'わかった'}</button>`) + `</div>`;
 }
 // ---------- getting a party ready (replaces the old request sheet) ----------
@@ -23844,7 +23869,7 @@ function gearEditor(m, slot, a) {
 function mealEditor(m) {
   const ml = mealOf(m.id);
   if (ml) return `<div class="gedit"><div class="meal-got">${dishIcon(ml.dish)}<span><b>${dishName(ml.dish)}</b>を食べた<br><span class="sub">${mealLine(ml)}・次に出発する冒険の間だけ</span></span></div></div>`;
-  if (!advReady(m)) return `<div class="gedit"><p class="note" style="margin:0;font-size:12px">療養中は食事ができない。手当てをして、治ってから。</p></div>`;
+  if (!mealCan(m)) return `<div class="gedit"><p class="note" style="margin:0;font-size:12px">療養中は食事ができない。手当てをして、治ってから。</p></div>`;
   const fish = mealFish(), dishes = mealDishes();   // No.355: 作った料理も渡せる
   const dh = dishes.length ? `<div class="sub" style="margin:2px 0 4px">作った料理を渡す(効き目は皿で決まっている)</div><div class="fxlist">` + dishes.map(c => `<button class="fxrow pick" data-act="gmeal" data-v="${m.id}" data-id="${c.id}" data-q="${c.q}">${ico(c.id, c.q, { size: 'sm', cnt: c.n })}<div class="fxb"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${dishBuffLine(c.id)}${c.q >= 2 ? '・上振れ' : ''}</span></div></button>`).join('') + `</div>` : '';
   let h = `<div class="gedit">${dh}<span class="sub">工房で作った料理を${m.n}に食べさせる。バフは次に出発する冒険の間だけ。</span>`;   // No.399: 魚を渡す形はやめた
@@ -25510,11 +25535,14 @@ function storyFlushChapter(ch) {
 // ---------- No.540: 本編とサブ(表は main と past から作る) ----------
 const storyIsMain = d => !!(d && d.main && d.ch !== undefined);
 const storyIsEdge = id => /^c\d_(start|end|end_b|guide)$/.test(id);
-// サブ = main でなく、past が G.stage で閉じる場面(章を越えると見られなくなる)。案内・始まり・終わりは除く
+// サブ = main でなく、past が G.stage で閉じる場面(No.551: 章を越えても流れる。期限は STORY_DUE)。案内・始まり・終わりは除く
 const storyIsSub = (id, d) => !!(d && !d.main && d.ch !== undefined && !storyIsEdge(id) && d.past && /G\.stage/.test(String(d.past)));
-const storyPastNow = d => { try { return !!(d.past && d.past()); } catch (e) { return false; } };
+// No.551: サブの本当の期限(流れ方は cond のまま。案内だけ)。ここに無いサブは期限なし
+const STORY_DUE = { new_c1_irma_visit: { gone: () => !!G.built.clinic || G.stage > 0, t: '診療所を建てると見られなくなる' } };
+['c2_visit1', 'c2_visit2', 'c2_tran', 'new_c2_emma_clara', 'c2_visit3', 'new_c2_irma_clara', 'c2_visit4'].forEach(id => { STORY_DUE[id] = { gone: () => storySeen('c3_confess'), t: '第3章の途中で見られなくなる' }; });
+const storyGone = id => !!(STORY_DUE[id] && STORY_DUE[id].gone());
 function storyMainLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsMain(d) && d.ch === ch && !storySeen(id)) r.push(id); } return r; }
-function storySubLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsSub(id, d) && d.ch === ch && !storySeen(id) && !storyPastNow(d)) r.push(id); } return r; }
+function storySubLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsSub(id, d) && d.ch === ch && !storySeen(id) && !storyGone(id)) r.push(id); } return r; }
 // いつ流れるか(題は伏せる)
 function storyWhenText(id) {
   const d = STORY[id] || {}, c = String(d.cond || ''), later = /storyAfter|G\.day >/.test(c);
@@ -25544,7 +25572,7 @@ function storyThumb(id) {
   if (n === '@workshop') n = wsBg();
   return BG_FILES.has(n) ? n : 'bg_shop_day';
 }
-// 札の状態: seen=見た・left=まだ(流れる)・lose=まだ(進むと見られなくなる)・miss=見逃した
+// 札の状態: seen=見た・left=まだ(流れる)・lose=まだ(期限がある。due に文)・miss=見逃した
 function storyAlbum(kind) {
   const out = [];
   for (let ch = 0; ch <= G.stage; ch++) {
@@ -25560,10 +25588,10 @@ function storyAlbum(kind) {
       let st;
       if (isS && G.story && G.story.seen[id] === 0) st = 'miss';
       else if (storySeen(id)) st = 'seen';
-      else if (isS) st = ch < G.stage || storyPastNow(d) ? 'miss' : 'lose';
+      else if (isS) st = storyGone(id) ? 'miss' : STORY_DUE[id] ? 'lose' : 'left';
       else if (/^c\d_(start|end)/.test(id)) st = 'left';
       else st = 'left';
-      rows.push({ id, st, t: storyTitle(id), bg: storyThumb(id), when: st === 'left' ? (/^c\d_end/.test(id) ? '章を進める時' : storyWhenText(id)) : '' });
+      rows.push({ id, st, due: st === 'lose' ? STORY_DUE[id].t : '', t: storyTitle(id), bg: storyThumb(id), when: st === 'left' ? (/^c\d_end/.test(id) ? '章を進める時' : storyWhenText(id)) : '' });
     }
     const cf = rows.findIndex(r => r.id === 'c5_confess'); if (cf >= 0) rows.push(rows.splice(cf, 1)[0]);   // No.542: エンディングの後の場面なので最後
     if (rows.length) out.push({ ch, rows });
@@ -27272,7 +27300,7 @@ owner normal 「……慣れてるな」
 borg normal 「沖を降りても、船倉の形は膝より先に覚えてる」
 borg smile 「万事屋、暇なら手伝え。積み残した船は、港の恥だ」
 `);
-S('lib_table', { when: 'never', end: () => { if (typeof UI !== 'undefined') { UI.tblAt = 'library'; UI.pzSel = 'library'; if (typeof render === 'function') render(); } } }, `
+S('lib_table', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('library'); } }, `
 @bg bg_royallib_night
 (王立図書館。灯りを落とした閲覧室。避難の人たちが寝静まっている)
 johan smile 「おや、店主さん。眠れませんか」
@@ -30581,6 +30609,7 @@ function facOrdBody(f) {
     `<p class="note" style="font-size:12px">頼まれた数を、ミニゲーム一回・体力一回分でまとめて作る。材料は朝市で買うか、工房で作って用意する。出来は一回で決まり、良い出来ほど代金が上がる。</p>`;
 }
 function vFacPage() {
+  if (tblIsPage(UI.facId) && tblAtOK(UI.facId)) return vTblPage(UI.facId);   // No.551
   const f = FAC[UI.facId];
   if (!f || !facOpen(f.id)) { UI.tab = 'town'; return vTown(); }
   if (f.id === 'guild') { UI.tab = 'adv'; return vAdv(); }   // No.233
@@ -31535,10 +31564,12 @@ const AR_MC = {
   cash: ['賢い客だ。またおいで', '勝ち逃げも、立派な腕さ'],
 };
 const arPick = a => a[Math.floor(Math.random() * a.length)];
-const arCap = () => [300, 300, 300, 600, 1000][Math.min(4, G.stage)] * (pk('arcap') ? 2 : 1);   // No.351 闘技場の常連: 2倍   // 1日に賭けられる上限(章で)
+const arCap = () => [1500, 1500, 1500, 3000, 5000][Math.min(4, G.stage)] * (pk('arcap') ? 2 : 1);   // No.351 闘技場の常連: 2倍   // No.551: 1試合に賭けられる上限(章で)
 const arIsNight = () => G.act === 'work' || G.phase === 'night';   // No.223 (作者): 闘技場は夜だけ
 const arDone = () => !!(G.arena && G.arena.endDay === G.day);   // No.222: 今夜の興行が終わったか(5試合目まで見た・席を立った)
-const arLeft = () => Math.max(0, arCap() - (G.arena && G.arena.sday === G.day ? G.arena.spent || 0 : 0));   // 今夜まだ賭けられる額
+const AR_BETS = 5;   // No.551: 一晩に賭けられる試合の数(乗せた試合も1つ・見るだけは数えない)
+const arBetsLeft = () => Math.max(0, AR_BETS - (G.arena && G.arena.sday === G.day ? G.arena.betN || 0 : 0));
+const arLeft = () => arBetsLeft() > 0 ? arCap() : 0;   // 次の試合に賭けられる額
 // ---------- 闘士の力と、試合の計算 ----------
 function arStat(f) {
   const k = 1 + 0.07 * (f.t - 2);
@@ -31644,17 +31675,17 @@ function arBetView(first) {
   const chain = R.round > 0 && R.pot > 0, left = arLeft(), cap = Math.min(left, G.gold);
   if (!chain && R.bet > cap) R.bet = 0;
   if (!chain && R.bet === 0 && !R.watch && cap >= 10) R.bet = Math.max(10, Math.round(cap / 4 / 10) * 10);
-  const chips = cap >= 10 ? [['1割', 0.1], ['4分の1', 0.25], ['半分', 0.5], ['残り全部', 1]].map(([n, k]) => { const v = Math.max(10, Math.round(cap * k / 10) * 10); return `<button class="ar-chip${R.bet === v && !R.watch ? ' on' : ''}" data-act="arbet" data-v="${v}"${v > cap ? ' disabled' : ''}>${n}<small>${fmt(v)}G</small></button>`; }).join('') : '';
+  const chips = cap >= 10 ? [['1割', 0.1], ['4分の1', 0.25], ['半分', 0.5], ['上限まで', 1]].map(([n, k]) => { const v = k === 1 ? cap : Math.max(10, Math.round(cap * k / 10) * 10); return `<button class="ar-chip${R.bet === v && !R.watch ? ' on' : ''}" data-act="arbet" data-v="${v}"${v > cap ? ' disabled' : ''}>${n}<small>${fmt(v)}G</small></button>`; }).join('') : '';
   const watch = `<button class="ar-chip${R.watch || cap < 10 ? ' on' : ''}" data-act="arbet" data-v="0">見るだけ<small>予想する</small></button>`;
   const amt = chain
     ? `<div class="ar-betrow"><span class="ar-lbl">乗せる額</span><b class="ar-pot">${fmt(R.pot)}G</b><span class="ar-betnote">勝てば ×倍率、負ければ全部なくなる</span></div>`
-    : `<div class="ar-betrow"><span class="ar-lbl">賭け金</span><div class="ar-chips">${chips}${watch}</div></div><div class="ar-betnote">今夜あと ${fmt(left)}G 賭けられる(上限 ${fmt(arCap())}G)・所持金 ${fmt(G.gold)}G</div>`;
+    : `<div class="ar-betrow"><span class="ar-lbl">賭け金</span><div class="ar-chips">${chips}${watch}</div></div><div class="ar-betnote">${left ? `1試合 ${fmt(arCap())}G まで・今夜あと${arBetsLeft()}試合賭けられる` : `今夜はもう${AR_BETS}試合賭けた。あとは見るだけ`}・所持金 ${fmt(G.gold)}G</div>`;
   const stake = chain ? R.pot : (R.watch || cap < 10) ? 0 : R.bet;
   const nm = b.pick >= 0 ? esc(b.f[b.pick].n) : '';
   P.innerHTML = `<div class="ar-mc"><img src="${chURL('dahlia', 'smile')}" alt="ダリア"><div><b>ダリア</b><p>${esc(mc)}</p></div></div>` + amt +
     `<div class="ar-acts"><button class="ar-go" data-act="argo"${b.pick >= 0 ? '' : ' disabled'}>${b.pick < 0 ? '闘士を選んで下さい' : chain ? `${nm}に ${fmt(stake)}G 乗せる` : stake ? `${nm}に ${fmt(stake)}G 賭ける` : `${nm}が勝つと予想する(見るだけ)`}</button></div>` +
     `<div class="ar-help">${Object.values(AR_TY).map(t => `<span><i style="background:${t.c}"></i>${t.n}: ${t.d}</span>`).join('')}</div>`;
-  if (first && !(G.arena && G.arena.seen2)) { G.arena = Object.assign(G.arena || {}, { seen: 1, seen2: 1 }); save(); arCard(`<div class="ar-cardt">勝ち抜き戦</div><p>今夜の興行は全${AR_MAX}試合。二人の闘士の、どちらかに賭ける。<br>闘士には<b>型</b>がある。<b style="color:${AR_TY.go.c}">剛</b>は<b style="color:${AR_TY.gi.c}">技</b>に、<b style="color:${AR_TY.gi.c}">技</b>は<b style="color:${AR_TY.jin.c}">迅</b>に、<b style="color:${AR_TY.jin.c}">迅</b>は<b style="color:${AR_TY.go.c}">剛</b>に強い。勝ち上がった闘士は、傷を負ったまま次へ。<br>倍率は客の読み。相性と傷をよく見れば、客より先が読める。<br>当てたら、<b>もうけを全部、次の試合に乗せる</b>か、<b>受け取る</b>か。外れても、今夜の上限まではまた賭けられる。<b>見るだけ</b>で予想してもいい。</p><button class="ar-go" data-act="arcardx">席に着く</button>`); }
+  if (first && !(G.arena && G.arena.seen2)) { G.arena = Object.assign(G.arena || {}, { seen: 1, seen2: 1 }); save(); arCard(`<div class="ar-cardt">勝ち抜き戦</div><p>今夜の興行は全${AR_MAX}試合。二人の闘士の、どちらかに賭ける。<br>闘士には<b>型</b>がある。<b style="color:${AR_TY.go.c}">剛</b>は<b style="color:${AR_TY.gi.c}">技</b>に、<b style="color:${AR_TY.gi.c}">技</b>は<b style="color:${AR_TY.jin.c}">迅</b>に、<b style="color:${AR_TY.jin.c}">迅</b>は<b style="color:${AR_TY.go.c}">剛</b>に強い。勝ち上がった闘士は、傷を負ったまま次へ。<br>倍率は客の読み。相性と傷をよく見れば、客より先が読める。<br>当てたら、<b>もうけを全部、次の試合に乗せる</b>か、<b>受け取る</b>か。外れても、次の試合でまた賭けられる(1試合 ${fmt(arCap())}G まで)。<b>見るだけ</b>で予想してもいい。</p><button class="ar-go" data-act="arcardx">席に着く</button>`); }
 }
 function arCard(h) { const e = document.createElement('div'); e.className = 'ar-tip'; e.id = 'artip'; e.innerHTML = h; ARN.el.appendChild(e); }
 // ---------- 試合の演出 ----------
@@ -31820,12 +31851,12 @@ const arMcH = (txt, ex) => `<div class="ar-mc"><img src="${chURL('dahlia', ex ||
 function arNextBtns() {
   const R = ARN.run;
   if (R.n >= AR_MAX) return `<div class="ar-acts"><button class="ar-go hot" data-act="arend"><b>今夜の勝者へ</b><small>興行の締めくくり</small></button></div>`;
-  return `<div class="ar-acts two"><button class="ar-go" data-act="arnext"><b>続きを見る</b><small>第${R.n + 1}試合へ${arLeft() >= 10 ? `・あと${fmt(arLeft())}G賭けられる` : '・見るだけ'}</small></button><button class="ar-go calm" data-act="arclose"><b>席を立つ</b><small>今夜はここまで</small></button></div>`;
+  return `<div class="ar-acts two"><button class="ar-go" data-act="arnext"><b>続きを見る</b><small>第${R.n + 1}試合へ${arLeft() >= 10 ? `・1試合 ${fmt(arCap())}G まで` : '・見るだけ'}</small></button><button class="ar-go calm" data-act="arclose"><b>席を立つ</b><small>今夜はここまで</small></button></div>`;
 }
 function arDecide() {
   const R = ARN.run, P = $('#arpanel'), S = $('#arstage'); R.state = 'won';
   $('#arsub').textContent = `第${R.n}試合 / 全${AR_MAX}試合・${R.round}連続で当てている`;
-  if (R.n >= AR_MAX) { arCash(R.round >= AR_MAX); return; }
+  if (R.n >= AR_MAX || arBetsLeft() <= 0) { arCash(R.round >= AR_MAX); return; }   // No.551: 入り直して5試合賭けた夜も、ここで受け取る
   const ch = AR_BY[R.champ.id];
   S.innerHTML = `<div class="ar-win"><div class="ar-wint">当たり!</div><div class="ar-winpot">${fmt(R.pot)}<small>G</small></div><div class="ar-winsub">賭け金 ${fmt(R.cbet)}G → ${R.round}試合で ×${(R.pot / R.cbet).toFixed(1)}</div>` +
     `<div class="ar-streak">${Array.from({ length: AR_MAX }, (_, i) => `<i class="${i < R.round ? 'on' : ''}"></i>`).join('')}</div>` +
@@ -31878,8 +31909,9 @@ function arAct(a, v) {
     const b = R.bout; if (b.pick < 0) return;
     const chain = R.round > 0 && R.pot > 0;
     if (chain) R.stake = R.pot;
-    else if (!R.watch && R.bet >= 10 && R.bet <= Math.min(G.gold, arLeft())) { G.gold -= R.bet; R.stake = R.cbet = R.bet; G.arena = Object.assign(G.arena || {}, {}); if (G.arena.sday !== G.day) { G.arena.sday = G.day; G.arena.spent = 0; } G.arena.spent += R.bet; }
+    else if (!R.watch && R.bet >= 10 && R.bet <= Math.min(G.gold, arLeft())) { G.gold -= R.bet; R.stake = R.cbet = R.bet; G.arena = Object.assign(G.arena || {}, {}); }
     else R.stake = 0;
+    if (R.stake) { if (G.arena.sday !== G.day) { G.arena.sday = G.day; G.arena.betN = 0; } G.arena.betN = (G.arena.betN || 0) + 1; delete G.arena.spent; }   // No.551
     G.arena = Object.assign(G.arena || {}, { day: G.day }); G.arenaRun = null; save();   // 乗せた分は、試合が終わるまで手元にない
     R.fought = true; sfx(R.stake ? 'ar_bet' : 'tap'); arFight(); return;
   }
@@ -31897,8 +31929,8 @@ function arTabBody() {
   const book = AR_F.map(f => { const met = a.met && a.met[f.id]; return `<div class="ar-book${met ? '' : ' unk'}"><img src="${met ? arPic(f, 'normal') : arPic(f, 'normal')}" alt=""><div><b>${met ? esc(f.n) : '？？？'}</b><small>${met ? `${AR_TY[f.ty].n}・「${esc(f.ni)}」` : 'まだ見ていない'}</small><small>${met ? `通算${(a.rec && a.rec[f.id]) || 0}勝${a.sp && a.sp[f.id] ? `・必殺「${esc(AR_SP[f.id])}」` : '・必殺はまだ'}${a.champ && a.champ[f.id] ? `・今夜の勝者${a.champ[f.id]}回` : ''}` : ''}</small></div></div>`; }).join('');
   const metN = AR_F.filter(f => a.met && a.met[f.id]).length, spN = AR_F.filter(f => a.sp && a.sp[f.id]).length;
   return `<div class="fo-card ar-entry"><div class="fo-in"><div class="t"><b>今夜の勝ち抜き戦</b> <span class="sub">${done ? '今夜の興行は終わった' : !arIsNight() ? '興行は夜だけ(夜の工房の時間)' : '今夜・全5試合'}</span></div>` +
-    `<div class="sub">二人の闘士の、どちらかに賭ける。当てたら、もうけを全部次の試合に乗せるか、受け取るか。外れても、今夜の上限までは賭け直せる。見るだけで予想してもいい。型の相性(剛>技>迅>剛)と、勝ち上がりの傷を読む。</div>` +
-    `<div class="sub">今夜の上限 ${fmt(arCap())}G${a.best ? `・いちばん長い当たり ${a.best}試合` : ''}${a.five ? `・五連勝 ${a.five}回` : ''}</div>` +
+    `<div class="sub">二人の闘士の、どちらかに賭ける。当てたら、もうけを全部次の試合に乗せるか、受け取るか。外れても、次の試合でまた賭けられる。見るだけで予想してもいい。型の相性(剛>技>迅>剛)と、勝ち上がりの傷を読む。</div>` +
+    `<div class="sub">賭けられるのは 1試合 ${fmt(arCap())}G まで・一晩${AR_BETS}試合まで${a.best ? `・いちばん長い当たり ${a.best}試合` : ''}${a.five ? `・五連勝 ${a.five}回` : ''}</div>` +
     `<div class="fo-bs"><button class="btn pri" data-act="arena"${done || !arIsNight() ? ' disabled' : ''}><b>席に着く</b><small>${done ? 'また明日' : !arIsNight() ? '興行は夜だけ' : '体力は使わない'}</small></button></div></div></div>` +
     `<div class="sub" style="margin-top:10px"><b>闘士名鑑</b> 会った闘士 ${metN}/${AR_F.length}・見た必殺技 ${spN}/${AR_F.length}</div><div class="ar-books">${book}</div>`;
 }
@@ -36059,7 +36091,7 @@ function lxRumorLine() {
 const auIsNight = () => G.act === 'work' || G.phase === 'night';   // 競りは夜だけ(闘技場と同じ)
 const auDone = () => { const N = lxState().night; return !!(N && N.day === G.day && N.lots.length && N.lots.every(l => l.state !== 'wait')); };
 function auTabBody() {
-  const done = auDone(), night = auIsNight(), L = lxState(), have = L.own.filter(o => !auWonToday(o)).length;   // No.450: 今夜落とした品は数えない
+  const done = auDone(), night = auIsNight(), L = lxState(), have = L.own.filter(o => !auWonToday(o) && !lxFake(o)).length;   // No.450: 今夜落とした品は数えない
   return `<div class="fo-card ar-entry au-entry"><div class="fo-in"><div class="t"><b>今夜のオークション</b> <span class="sub">${done ? '' : !night ? 'オークションは夜だけ(夜の工房の時間)' : '今夜の目録が出ている'}</span></div>` +
     `<div class="sub">宝石・古美術・絵画・調度品・異国の珍品が壇に上がる。欲しい品だけ「入札」。値は、その場の誰かが決める。体力は使わない。</div>` +
     `<div class="fo-bs"><button class="btn pri" data-act="auopen"${done || !night ? ' disabled' : ''}><b>会場に入る</b><small>${done ? 'また明日' : !night ? '夜だけ' : '体力は使わない'}</small></button>` +
@@ -36134,8 +36166,8 @@ function auMineEnd(t) {
 const auWonToday = o => !!o && o.src !== 'pol' && !!o.paid && o.day === G.day;
 function auSellSheet() {
   const L = lxState(); auTonight();
-  const tag = o => o.cert ? '鑑定書つき' : o.ap ? (o.fake ? '贋作' : '鑑定済み・本物') : '鑑定書なし';
-  const rows = L.own.map((o, i) => { const x = LX[o.id], c = LX_CAT[x.cat], hot = x.cat === L.night.pop;
+  const tag = o => o.cert ? '鑑定書つき' : o.ap ? '鑑定済み・本物' : '鑑定書なし';
+  const rows = L.own.map((o, i) => { if (lxFake(o)) return ''; const x = LX[o.id], c = LX_CAT[x.cat], hot = x.cat === L.night.pop;
     return `<div class="ap-row"><img src="${lxPic(o.id)}" alt=""><span><b>${esc(x.n)}</b><small><span class="au-cat" style="--c:${c.c}">${c.n}${hot ? '★' : ''}</span> ${tag(o)}・${o.src === 'pol' ? '磨いて出た' : fmt(o.paid || 0) + 'G で落とした'}</small></span>` +
       (auWonToday(o) ? `<button class="btn sm" disabled>出品は明日から</button></div>` : `<button class="btn sm pri" data-act="ausellgo" data-v="${i}">出品</button></div>`); }).join('');
   openSheet(`${xBtn}<h2>出品する</h2><p class="note">今夜の目録の最後に、1点だけ壇に上がる。値はその場の客が決め、落ちた値から手数料 ${AU_FEE * 100}% を引いて受け取る。声がなければ品は戻る。本物と分かっている品(鑑定書つき・鑑定済み)は、値打ちに届かなければ売るか引き取るか選べる(引き取りは手数料なし)。` +
@@ -36143,7 +36175,7 @@ function auSellSheet() {
   if (!window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG && $('#veil .ap-list')) auSellSheet(); });
 }
 function auSellGo(i) {
-  const L = lxState(), N = auTonight(), o = L.own[i]; if (!o || auMine() || auDone() || auWonToday(o)) return;
+  const L = lxState(), N = auTonight(), o = L.own[i]; if (!o || auMine() || auDone() || auWonToday(o) || lxFake(o)) return;   // No.551: 贋作と分かった品は出せない
   lxGot(o.id); L.own.splice(i, 1);
   N.lots.push({ id: o.id, cert: !!o.cert, fake: !!o.fake, mine: true, o, start: Math.round(LX[o.id].v * (o.cert || (o.ap && !o.fake) ? 0.5 : 0.3) / 50) * 50, state: 'wait' });
   save(); closeSheet(); sfx('good'); toast(`<div>${esc(LX[o.id].n)}を出品した。今夜の目録の最後に上がる</div>`); render();
@@ -36445,7 +36477,8 @@ function grCert(v) {
 // 行き先ごとに寄りやすい区分(6割)。品の章は行き先の章(2より下は2)
 const LX_AREA = { forest: 'paint', mine: 'gem', goblin: 'furn', spring: 'exotic', marsh: 'paint', battlefield: 'art', wolf: 'furn', volcano: 'gem', seacave: 'exotic', wreck: 'exotic',
   ruins: 'art', moon: 'paint', snowpass: 'gem', dungeon: 'furn', wyvern: 'exotic', worldtree: 'paint', highland: 'gem', crypt: 'art', dragon: 'gem' };
-const LX_POL_P = { fail: 0.5, ok: 0.75, crit: 0.95 };   // 磨いて贅沢品が出る見込み
+const LX_POL_P = { fail: 0.3, ok: 0.4, crit: 0.5 };   // 磨いて贅沢品が出る見込み(No.551)
+const LX_PITY = 3;   // No.551: がらくたがこれだけ続いたら、次は必ず贅沢品(続いた数は G.lux.polMiss)
 function lxDirtyRoll(d, p, where) {   // dive.js の宝箱(5%)・ぬし(5割)から
   if (!G.built || !G.built.market || Math.random() >= p * (pk('lxnose') ? (p >= 0.5 ? 1.5 : 2) : 1)) return;   // No.448 宝の匂い: 宝箱 5→10%・ぬし 5割→7割5分
   const a = AR[d.area], cats = Object.keys(LX_CAT), cat = Math.random() < 0.6 && LX_AREA[a.id] ? LX_AREA[a.id] : cats[Math.floor(Math.random() * cats.length)];
@@ -36463,6 +36496,7 @@ function lxDirtySheet(i) {
   const x = (lxState().dirty || [])[i]; if (!x) return; const why = lxPolWhy();
   openSheet(`${xBtn}<div class="gr-detail"><div class="gr-big"><img src="${lxPic('lx_dirty_' + x.cat)}" alt=""></div>` +
     `<div class="paper gr-paper"><div class="pp-t">${LX_DIRTY[x.cat]}</div><p class="gr-note">探索で見つけた汚れた品。汚れを落とすと、中から${LX_CAT[x.cat].n}が出てくることがある。きれいに磨くほど見込みが上がる。</p>` +
+    `<p class="gr-note"><b>${(lxState().polMiss || 0) >= LX_PITY ? '次はきっと出る' : `きれいに磨くと ${Math.round(LX_POL_P.crit * 100)}%で贅沢品が出る`}</b></p>` +
     `<p class="gr-paid">出てきた品は鑑定書なし(本物か贋作かは、マルグリットの鑑定で分かる)</p></div>` +
     `<div class="btns" style="justify-content:center"><button class="btn pri" data-act="lxpol" data-v="${i}"${why ? ' disabled' : ''}><b>磨く</b><small>${why || '体力1'}</small></button></div></div>`);
 }
@@ -36482,8 +36516,8 @@ function lxPolStart(i) {
   MG2.mount(v.querySelector('#mg2cv'), v.querySelector('#mgstage'), { calm: mgCalm(), onIdleTap: () => mg2Begin(g) });
   v.querySelector('#gstop').focus({ preventScroll: true }); sfx('tap');
 }
-function lxPolResult(x, hit) {   // テストからも呼ぶ
-  if (Math.random() >= LX_POL_P[hit]) return { coin: Math.round(x.ch * 40 * auRnd(0.7, 1.3)) };
+function lxPolResult(x, hit, sure) {   // テストからも呼ぶ
+  if (!sure && Math.random() >= LX_POL_P[hit]) return { coin: Math.round(x.ch * 40 * auRnd(0.7, 1.3)) };
   const pool = Object.values(LX).filter(it => it.cat === x.cat && (!it.royal || lxStageCh() >= 5)), w = () => 1;
   let r = Math.random() * pool.reduce((t, it) => t + w(it), 0), k = 0; for (; k < pool.length - 1; k++) { r -= w(pool[k]); if (r <= 0) break; }
   return { id: pool[k].id, fake: Math.random() < (pk('polish') ? 0.1 : 0.25) };   // No.448 磨きの腕: 贋作 25→10%
@@ -36491,7 +36525,8 @@ function lxPolResult(x, hit) {   // テストからも呼ぶ
 function lxPolEnd(g, hit) {
   const L = lxState(), x = (L.dirty || [])[g.lxp], foot = $('#gfoot'); if (!x) return;
   L.dirty.splice(g.lxp, 1); G.work = Math.max(0, G.work - 1); gainXp(2); playerTurn();
-  const res = lxPolResult(x, hit);
+  const res = lxPolResult(x, hit, (L.polMiss || 0) >= LX_PITY);
+  L.polMiss = res.id ? 0 : (L.polMiss || 0) + 1;
   if (res.id) { L.own.push({ id: res.id, cert: false, fake: res.fake, paid: 0, day: G.day, src: 'pol' }); L.seen[res.id] = 1; L.polHit = (L.polHit || 0) + 1; }
   else { G.gold += res.coin; G.stats.earned += res.coin; }
   L.polN = (L.polN || 0) + 1;
@@ -36651,6 +36686,15 @@ function mgTalk() {
   const L = storyParse(MG_TALK[i]).filter(l => l.t || l.act); if (!L.length) return;
   UI.fcLine = { fid: 'market', L, i: 0 }; render();
 }
+// No.551: 贋作の引き取り(値打ちの3割・50G単位。その場で・何点でも・一晩1点の枠は使わない)
+const lxTakeG = o => Math.max(50, Math.round(LX[o.id].v * 0.3 / 50) * 50);
+function lxTake(i) {
+  const L = lxState(), o = L.own[i]; if (!lxFake(o)) return;
+  const g = lxTakeG(o); L.own.splice(i, 1); G.gold += g; G.stats.earned += g; L.takeN = (L.takeN || 0) + 1;
+  sfx('coin'); flyCoins(1); toast(`<div>${esc(LX[o.id].n)}を引き取ってもらった +${fmt(g)}G</div>`);
+  if (L.takeN === 1) UI.fcLine = { fid: 'market', L: storyParse('marguerite normal 「贋作です。……ですが、よく見て作った手です。見習いの手本に、いただきます」').filter(l => l.t || l.act), i: 0 };
+  save(); render();
+}
 function lxDeskBody() {
   lxDaily(); const L = lxState(), dirty = L.dirty || [];
   if ((L.own.length || dirty.length) && !window.LX_IMG) lxLoad().then(() => { if (window.LX_IMG) render(); });
@@ -36671,7 +36715,7 @@ function lxDeskBody() {
       return row(lxPic(o.id), x.n, `${cat(x)} ${o.cert ? '鑑定書つき' : '鑑定済み'}・${from(o)}`, `<b>${fmt(x.v)}G</b><small class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${fmt(d)}G</small>`,
         (fit ? '<i class="lxd-fit">依頼に合う</i>' : '') + sell(i), fit ? ' fit' : ''); }).join('')) +
     sec('汚れた品', dirty.length, dirty.map((x, i) => row(lxPic('lx_dirty_' + x.cat), LX_DIRTY[x.cat], '探索で見つけた。磨くと贅沢品が出ることがある', '', `<button class="btn sm pri" data-act="lxdesk" data-v="${i}">磨く</button>`))) +
-    sec('紛い物', fake.length, fake.map(([o, i]) => { const x = LX[o.id]; return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '<small>贋作</small>', sell(i), ' fk'); }).join(''));
+    sec('紛い物', fake.length, fake.map(([o, i]) => { const x = LX[o.id]; return row(lxPic(o.id), x.n, `${cat(x)} ${from(o)}`, '<small>贋作</small>', `<button class="btn sm" data-act="lxtake" data-v="${i}">引き取ってもらう ${fmt(lxTakeG(o))}G</button>`, ' fk'); }).join(''));
   return `<div class="fo-card lxd"><div class="fo-in"><div class="t"><b>手持ちの品</b> <span class="sub">マルグリットの帳面</span></div>${sum}` +
     (h ? `<div class="lxd-list">${h}</div>` : `<div class="sub ap-none">まだ品がない。夜のオークションで落とすか、探索で見つけた汚れた品を磨くと、ここに並ぶ</div>`) +
     `<div class="sub lxd-foot">${night ? '「今夜に出品」で、今夜の目録の最後に1点だけ壇へ上がる。' : '出品は夜(オークションの時間)だけ。'}品の棚は祖父の部屋(店のディスプレイの札・倉庫の「陳列室」)</div></div></div>` + lxBuyCard();
@@ -37340,7 +37384,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.6.1';
+const GAME_VER = '3.7';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
