@@ -4235,6 +4235,8 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 .alb-open i { font-style: normal; font-size: 22px; padding-right: 14px; color: var(--brass-hi, #e8c98a); }
 .sheet:has(.album) { width: min(1180px, 100%); }
 .album .albtabs { margin: 10px 0 6px; }
+.albtabs .stab small { gap: 0; }
+@media (max-width: 560px) { .albtabs .alb-sub { display: none; } }   /* No.556: 札が3つ */
 .album .alb-lead { font-size: 13px; }
 .alb-ch { margin-top: 16px; }
 .alb-ch h3 { font-size: 17px; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid rgba(217, 184, 116, .3); color: var(--brass-hi, #e8c98a); }
@@ -10360,7 +10362,25 @@ function makeStudent() {
   if (!c.type && normalOrders() < orderCap() && Math.random() < 0.4) makeOrderCust(c, cls);   // 在庫が無い時はスクロールの注文(来る割合は4割: 店の売り上げを下げないため)
   return c.type ? c : null;
 }
+// No.556 場面「曲がった灯り」の次の日だけ: 光のスクロールを欲しがる生徒を3人混ぜる(ふつうの客の代わり。客の数は増えない)
+const ACA_L = 'sc1_light', ACA_L_LINE = '{item}、ありますか。……曲がっても、いいので';
+function makeLightStu() {
+  const L = G.acaL; if (!L || L.day !== G.day || L.left <= 0 || G.tut >= 0) return null;
+  if (++L.n % 2) return null;   // 1人おきに3人
+  L.left--;
+  const cls = CLASSES.find(c => c.k === 'student'), look = { m: 'hairR', s: 'clothB', a: 'sapphire', k: 'skin0' }, it = IT[ACA_L];
+  const c = applyPersona({ cls: 'student', sex: 'f', name: pick(NAMES_F), look, done: false });
+  const wait = G.cust.slice(G.ci).filter(x => !x.done && x.type === 'buy' && x.want === ACA_L).length;   // 前に並んでいる人の分は残す
+  if (invCount(ACA_L) - (reservedNeeds()[ACA_L] || 0) - wait > 0) {
+    c.type = 'buy'; c.want = ACA_L; c.shelf = onShelf(ACA_L); c.qty = 1; c.more = []; if (hotNow(ACA_L)) c.hot = true;
+  } else if (!L.ord && normalOrders() < orderCap() && makeablePool().includes(it)) {
+    L.ord = 1; c.type = 'order'; c.want = ACA_L; c.qty = 1; c.days = ri(4, 6); c.minQ = 0; c.reward = Math.round(it.v * 1.55 + 10);
+  } else { makeBuyer(c, cls); return c.type ? c : null; }   // 残りはふつうの生徒(買う物が何もなければ、ふつうの客)
+  c.line = ACA_L_LINE.replace('{item}', it.name);
+  return c;
+}
 function makeCustomer(allowStory) {
+  if (allowStory) { const l = makeLightStu(); if (l) return l; }
   if (allowStory && G.hotx && G.hotx.day === G.day && G.hotx.left > 0 && Math.random() < 0.35) { const h = makeHotCust(); if (h) return h; }
   if (allowStory && G.tut < 0 && G.day >= 3 && Math.random() < 0.075) { const v = makeVignette(); if (v) return v; }
   if (allowStory && G.tut < 0 && G.day >= 2 && G.mkDay !== G.day && Math.random() < 0.07) { const m = makeMkCust(); if (m) return m; }
@@ -18672,7 +18692,7 @@ function chStoryNote() {
   const ml = storyMainLeft(G.stage);
   if (ml.length) return `<b>物語がまだ途中(あと${ml.length}つ)</b>。次は${storyWhenText(ml[0])}に流れる。`;
   const sl = storySubLeft(G.stage);
-  if (sl.length) return `<b>この章の話 あと${sl.length}つ</b>(次の章でも見られる)`;
+  if (sl.length) return `<b>この章の話 あと${sl.length}つ</b>(${storySubNote(sl, '次の章でも見られる')})`;
   return '建物とぬし、そろった。この章の話をまだ見たい時は、進まずに遊べる。';
 }
 function vGoals() {
@@ -19161,14 +19181,14 @@ function albumLast() { let id = 'c1_pro', d = -1; for (const k in STORY) { const
 const albOpenBtn = () => `<button class="alb-open" data-act="album"><img src="${imgU(storyThumb(albumLast()))}" alt=""><span><b>思い出のアルバム</b><small>見た話を、もう一度</small></span><i>›</i></button>`;
 function albumSheet() {
   const tab = UI.albTab || 'main', data = storyAlbum(tab);
-  const nm = storyAlbum('main').reduce((a, c) => a + c.rows.filter(r => r.st === 'seen').length, 0), ns = storyAlbum('sub').reduce((a, c) => a + c.rows.filter(r => r.st === 'seen').length, 0);
+  const cnt = k => storyAlbum(k).reduce((a, c) => a + c.rows.filter(r => r.st === 'seen').length, 0);
   let h = xBtn + `<div class="sec album"><h2>思い出のアルバム<span class="aside">見た場面を押すと、もう一度流れる</span></h2>` +
-    `<div class="subtabs albtabs" role="tablist">` + [['main', '本編', `この店の物語・見た ${nm}`], ['sub', 'サブ', `寄り道の話・見た ${ns}`]].map(([k, n, sub]) =>
-      `<button class="stab${tab === k ? ' on' : ''}" data-act="album" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${n}</b><small>${sub}</small></button>`).join('') + `</div>` +
+    `<div class="subtabs albtabs" role="tablist">` + [['main', '本編', 'この店の物語'], ['sub', 'サブ', '寄り道の話'], ['days', '町の日々', '町の人と過ごした日']].map(([k, n, sub]) =>
+      `<button class="stab${tab === k ? ' on' : ''}" data-act="album" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${n}</b><small><span class="alb-sub">${sub}・</span>見た ${cnt(k)}</small></button>`).join('') + `</div>` +
     (tab === 'sub' ? `<p class="note alb-lead">見なくても物語は通じる話。<b>章を進めても見られる。期限のある話は、札に書いてある。</b></p>` : '');
   if (!data.length) h += `<p class="note">まだ何もない。</p>`;
-  for (const g of data.slice().reverse()) {
-    h += `<div class="alb-ch"><h3>${CH_NAME[g.ch]}<span>${esc(STAGES[g.ch].n)}</span></h3><div class="alb-grid">` + g.rows.map(r => {
+  for (const g of tab === 'days' ? data : data.slice().reverse()) {
+    h += `<div class="alb-ch"><h3>${g.n ? esc(g.n) : `${CH_NAME[g.ch]}<span>${esc(STAGES[g.ch].n)}</span>`}</h3><div class="alb-grid">` + g.rows.map(r => {
       const pic = `<span class="alb-pic"><img src="${imgU(r.bg)}" alt="" loading="lazy"></span>`;
       if (r.st === 'seen') return `<button class="alb-c seen" data-act="albplay" data-id="${r.id}">${pic}<span class="alb-t"><b>${esc(r.t)}</b><small>▶ もう一度見る</small></span></button>`;
       if (r.st === 'miss') return grDiaryDone() ? `<button class="alb-c miss" data-act="albplay" data-id="${r.id}">${pic}<span class="alb-t"><b>${esc(r.t)}</b><small>▶ 見逃した場面を見る</small></span></button>`
@@ -23927,7 +23947,7 @@ function diveReportHtml(rep) {
   const title = ok ? (rep.beat ? (a.id === 'dragon' ? `${MON[DG[a.id].boss].n}との戦いが止まった` : `${MON[DG[a.id].boss].n}を倒した!`) : '無事に帰ってきた') : 'パーティー全滅';
   const kick = `${a.n}・${rep.room >= rep.N ? '最奥' : rep.room + '部屋目'}まで${rep.deep ? `・深さ${rep.deep + 1}` : ''}${rep.record ? '・最高記録を更新' : ''}`;
   return `<div class="dvrep${ok ? '' : ' wiped'}"><canvas class="dvbig" width="576" height="324"></canvas><div class="kicker">${kick}</div><h2>${title}</h2>` + diveReportBody(rep) +
-    (rep.chGo && chReady() ? `<div class="chask"><p><b>第${G.stage + 1}章を終えて、「${esc(STAGES[G.stage + 1].n)}」へ進みますか?</b><br>${storySubLeft(G.stage).length ? `この章の話 あと${storySubLeft(G.stage).length}つ(次の章でも見られます)。` : ''}残っても、あとで「いまの目標」から進めます。</p><div class="row"><button class="btn" data-act="dvok">まだこの章に残る</button><button class="btn pri" data-act="stagego" data-focus>次の章へ進む</button></div></div>`
+    (rep.chGo && chReady() ? `<div class="chask"><p><b>第${G.stage + 1}章を終えて、「${esc(STAGES[G.stage + 1].n)}」へ進みますか?</b><br>${storySubLeft(G.stage).length ? `この章の話 あと${storySubLeft(G.stage).length}つ(${storySubNote(storySubLeft(G.stage), '次の章でも見られます')})。` : ''}残っても、あとで「いまの目標」から進めます。</p><div class="row"><button class="btn" data-act="dvok">まだこの章に残る</button><button class="btn pri" data-act="stagego" data-focus>次の章へ進む</button></div></div>`
       : `<button class="btn pri big" data-act="dvok" data-focus style="margin-top:12px">${ok ? '受け取る' : 'わかった'}</button>`) + `</div>`;
 }
 // ---------- getting a party ready (replaces the old request sheet) ----------
@@ -25717,9 +25737,12 @@ const storyTwinHide = id => { const d = STORY[id]; return !!(d && d.twin) && !st
 // No.551: サブの本当の期限(流れ方は cond のまま。案内だけ)。ここに無いサブは期限なし
 const STORY_DUE = { new_c1_irma_visit: { gone: () => !!G.built.clinic || G.stage > 0, t: '診療所を建てると見られなくなる' } };
 ['c2_visit1', 'c2_visit2', 'c2_tran', 'new_c2_emma_clara', 'c2_visit3', 'new_c2_irma_clara', 'c2_visit4'].forEach(id => { STORY_DUE[id] = { gone: () => storySeen('c3_confess'), t: '第3章の途中で見られなくなる' }; });
+STORY_DUE.aca_light = { gone: () => G.stage > 3, t: '第5章へ進むと見られなくなる', ch: true };   // No.556: ch=章を進めると見られなくなる
 const storyGone = id => !!(STORY_DUE[id] && STORY_DUE[id].gone());
 function storyMainLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsMain(d) && d.ch === ch && !storySeen(id)) r.push(id); } return r; }
 function storySubLeft(ch) { const r = []; for (const id in STORY) { const d = STORY[id]; if (storyIsSub(id, d) && d.ch === ch && !storySeen(id) && !storyGone(id) && !storyTwinHide(id)) r.push(id); } return r; }
+// No.556: 次の章へ進む窓の一言。章を進めると見られなくなる話があれば、その数も言う
+function storySubNote(l, tail) { const n = l.filter(id => STORY_DUE[id] && STORY_DUE[id].ch).length; return !n ? tail : n === l.length ? '次の章へ進むと見られなくなる' : `うち${n}つは、次の章へ進むと見られなくなる`; }
 // いつ流れるか(題は伏せる)
 function storyWhenText(id) {
   const d = STORY[id] || {}, c = String(d.cond || ''), later = /storyAfter|G\.day >/.test(c);
@@ -25742,6 +25765,76 @@ const STORY_TITLE = {
   c5_queen: '女王の冠', bld_dragon: '竜と暮らす人が来た日', bld_treasury: '宝物庫ができた日', c5_hero: '勇者に選ばれた日', c5_forge: '折れた刃を出した日', c5_tailor: '祭壇に立つ子の衣', c5_hand: '剣を差し出した朝', c5_pact: '祭壇の盟約', boss_dragon: '一人も欠けずに', bld_gate: '凱旋門に納めた剣', c5_ending: '伝説の万事屋', c5_ending0: '伝説の万事屋', c5_confess: '女王になって初めての客',
   c4_start: '城壁に囲まれた町', c4_fall: '王都が落ちた朝', c4_crowd: '焼け出された人々', new_c4_before_square: '名乗る前に', c4_square: '広場で名乗った日', bld_cathedral: '大聖堂ができた日', bld_knights: '騎士たちが集った日', bld_library: '誓いの言葉', c4_night: '閉店後のシチュー', new_c4_irma_leg: '左脚の湿布', boss_wyvern: '谷の刀傷', c4_end: 'ここが都', c5_start: '王都になった村',
 };
+// No.556: 本編に足した6本・新しい場面2つ・町の日々
+Object.assign(STORY_TITLE, {
+  c1_pro: '九年ぶりの村',
+  c1_open: '最初の客',
+  c1_sword: '棚の奥の箱',
+  new_c5_academy: 'まだ三か所',
+  new_c5_eve: '預けた銀貨',
+  new_c5_bedtime: 'ろうそくを一本',
+  aca_light: '曲がった灯り',
+  aca_errand: 'おつかい',
+  new_c1_emma_visit: '制服の娘',
+  new_c1_guild_night: '帰り道の分',
+  loan_story: '五十年前の一本',
+  new_c2_tran_chief: '村長と司祭の茶飲み話',
+  loan_done: '新しくなった工房',
+  reg_luca_0: '最初の剣',
+  new_c1_luca_pay: '銅貨を一枚ずつ',
+  new_c1_luca_gate: '手を振っていた子',
+  new_c3_luca_lose: '四回戦',
+  new_c4_luca_knight: '胸の印',
+  new_c1_colette_bread: '壊れた窯',
+  new_c1_colette_bread_b: '壊れた窯',
+  c2_smile: '評判のシチュー',
+  bld_tailor: '鍛冶屋の隣',
+  new_c3_festival: '港の祭りの夜',
+  new_c3_bard_box: '細長い箱',
+  reg_clara_0: 'おつりは、ございますか',
+  c2_smile_clara: '窓の外の灯り',
+  new_c2_church_candle: 'まだ三十本',
+  new_c3_church_night: '司祭が待っていた夜',
+  reg_clara_2: '手当ての品を届けた日',
+  reg_clara_3: '冠を渡した日',
+  new_c5_crown_fuss: '宰相の苦言',
+  new_c2_bedtime: '水桶の顔',
+  new_c4_bedtime: '空になった包帯の箱',
+  gr_diary1: '鍵のかかった棚',
+  gr_diary2: '最後の頁',
+  fish_meet_river: '川の渡し守',
+  fish_meet_lake: '小舟貸しの娘',
+  fish_meet_sea: '防波堤の小屋',
+  fish_inv_river: '村長の寄り道のすすめ',
+  fish_inv_lake: '峠の向こうへの伝言',
+  fish_inv_sea: '干した鱒の包み',
+  fish_lord_river: '川のぬしを釣った夜',
+  fish_lord_lake: '湖のぬしを釣った夜',
+  fish_lord_sea: '海のぬしを釣った夜',
+  pub_table: '物置の撞球台',
+  goz_rank1: '旅人の一杯',
+  goz_rank2: '板場のとなり',
+  goz_rank3: '二つの杯',
+  tbl_gantz_dig: '浅い掘り場',
+  port_cargo: '港の荷積み',
+  tbl_academy_hall: '学院の地下',
+  tbl_tailor_iro: '散らかった糸の棚',
+  tbl_knights_wara: '藁の的',
+  lib_table: '眠れない夜の図書館',
+  tbl_treasury_moku: '一つだけの贋作',
+});
+// No.556: アルバムの札「町の日々」。まとまりごと・見た場面だけを出す(まだの場面があることは知らせない)
+const ALB_DAYS = [
+  ['村長とエマ', 'new_c1_emma_visit new_c1_guild_night loan_story new_c2_tran_chief loan_done'],
+  ['ルカ', 'reg_luca_0 new_c1_luca_pay new_c1_luca_gate new_c3_luca_lose new_c4_luca_knight'],
+  ['宿と職人たち', 'new_c1_colette_bread new_c1_colette_bread_b c2_smile bld_tailor new_c3_festival new_c3_bard_box'],
+  ['クララ', 'reg_clara_0 c2_smile_clara new_c2_church_candle new_c3_church_night reg_clara_2 reg_clara_3 new_c5_crown_fuss'],
+  ['店主の夜', 'new_c2_bedtime new_c4_bedtime gr_diary1 gr_diary2'],
+  ['釣り場', 'fish_inv_river fish_meet_river fish_lord_river fish_inv_lake fish_meet_lake fish_lord_lake fish_inv_sea fish_meet_sea fish_lord_sea'],
+  ['灯り亭', 'pub_table goz_rank1 goz_rank2 goz_rank3'],
+  ['遊び場', 'tbl_gantz_dig port_cargo tbl_academy_hall tbl_tailor_iro tbl_knights_wara lib_table tbl_treasury_moku'],
+].map(([n, s]) => ({ n, ids: s.split(' ') }));
+const storyDaysAlbum = () => ALB_DAYS.map(g => ({ n: g.n, rows: g.ids.filter(id => STORY[id] && storyDay(id) > 0).map(id => ({ id, st: 'seen', t: storyTitle(id), bg: storyThumb(id) })) })).filter(g => g.rows.length);
 const storyTitle = id => STORY_TITLE[id] || `第${((STORY[id] || {}).ch || 0) + 1}章の話`;
 const storyIsMainAlbum = (id, d) => storyIsMain(d) || !!(d && d.album && d.ch !== undefined) || (d && d.ch !== undefined && /^c\d_(start|end|end_b)$/.test(id));
 function storyThumb(id) {
@@ -25751,6 +25844,7 @@ function storyThumb(id) {
 }
 // 札の状態: seen=見た・left=まだ(流れる)・lose=まだ(期限がある。due に文)・miss=見逃した
 function storyAlbum(kind) {
+  if (kind === 'days') return storyDaysAlbum();
   const out = [];
   for (let ch = 0; ch <= G.stage; ch++) {
     const rows = [];
@@ -25763,13 +25857,14 @@ function storyAlbum(kind) {
       if (id === 'c5_ending0' && !storySeen('c5_ending0')) continue;   // No.542: エンディングもどちらか1つ
       if (id === 'c5_ending' && storySeen('c5_ending0') && !storySeen('c5_ending')) continue;
       if (storyTwinHide(id)) continue;
+      if (d.album === 'aux' && !storyDay(id)) { let gone = storySeen(id); try { gone = gone || !!(d.past && d.past()); } catch (e) { gone = true; } if (gone) continue; }   // No.556: 流れないまま過ぎた物は出さない
       let st;
       if (isS && G.story && G.story.seen[id] === 0) st = 'miss';
       else if (storySeen(id)) st = 'seen';
       else if (isS) st = storyGone(id) ? 'miss' : STORY_DUE[id] ? 'lose' : 'left';
       else if (/^c\d_(start|end)/.test(id)) st = 'left';
       else st = 'left';
-      rows.push({ id, st, due: st === 'lose' ? STORY_DUE[id].t : '', t: storyTitle(id), bg: storyThumb(id), when: st === 'left' ? (/^c\d_end/.test(id) ? '章を進める時' : storyWhenText(id)) : '' });
+      rows.push({ id, st, due: st === 'lose' ? STORY_DUE[id].t : '', t: storyTitle(id), bg: storyThumb(id), when: st === 'left' ? (/^c\d_end/.test(id) ? '章を進める時' : d.wt || storyWhenText(id)) : '' });
     }
     const cf = rows.findIndex(r => r.id === 'c5_confess'); if (cf >= 0) rows.push(rows.splice(cf, 1)[0]);   // No.542: エンディングの後の場面なので最後
     if (rows.length) out.push({ ch, rows });
@@ -25907,7 +26002,7 @@ const chBuilt = st => BUILDINGS.filter(b => b.st === st && b.id !== 'gate').ever
 const bldPast = id => () => !!G.built[id];
 
 // ---------------- 第1章 辺境の村「ほこりをかぶった店」 ----------------
-S('c1_pro', { ch: 0, past: () => true, end: () => introSheet() }, `
+S('c1_pro', { ch: 0, album: 'aux', past: () => true, end: () => introSheet() }, `
 @bg bg_town_0
 (アルヴェーラ王国の、北のはずれ。地図にも小さくしか載らない、辺境の村。)
 (九年前。十六の春。)
@@ -25955,7 +26050,7 @@ chief normal 「この店に灯がともったら、もう一度だけ、やっ�
 owner2 down 「・・・」
 (カウンターのほこりを、指でなぞった。指の跡だけ、木の色が戻った。)
 `);
-S('c1_open', { ch: 0, past: () => true, end: () => { storyPlay('new_c1_emma_visit'); } }, `
+S('c1_open', { ch: 0, album: 'aux', past: () => true, end: () => { storyPlay('new_c1_emma_visit'); } }, `
 @bg bg_town_1
 (戸板を外し、窓を開ける。丘の上に、鐘の鳴らない教会が見えた。)
 gozu surprise 「おや……あの店、開いてるじゃねえか」
@@ -25983,7 +26078,7 @@ owner normal 「・・・」(小さく、うなずいた)
 emma smile 「……よろしくお願いしますね、店主さん」
 (エマはぺこりとお辞儀をして、帰っていった。)
 `);
-S('c1_sword', { ch: 0, when: 'sleep', cond: () => G.day === 1, past: () => G.day > 1 }, `
+S('c1_sword', { ch: 0, album: 'aux', when: 'sleep', cond: () => G.day === 1, past: () => G.day > 1 }, `
 @bg bg_workshop
 @obj obj_oldsword
 (棚の奥の箱を開ける。布に巻いた一振りの剣。ほどけかけた布の端から、折れた刃がのぞいている。)
@@ -26671,6 +26766,31 @@ owner normal 「……あいつのせいじゃない」
 irma surprise 「…………」
 irma smile 「それを、あたしじゃなくて、あの子に言ってやりな」
 `);
+// No.556: 学院の続きの場面2つ(台詞はメイン・作者了承 2026-12-22)
+// その夜に本編の場面がある(もう流れた・これから流れる)か。あれば aca_light は次の夜へ
+const mainTonight = () => Object.keys(STORY).some(id => { const d = STORY[id]; if (!storyIsMain(d)) return false; if (storyQueued(id)) return true; if (d.when !== 'close') return false; if (storySeen(id)) return storyDay(id) === G.day; let ok = false; try { ok = !!d.cond(); } catch (e) { ok = false; } return ok; });
+S('aca_light', { ch: 3, sub: true, when: 'close', cond: () => G.stage === 3 && !!G.built.academy && storyAfter('aca_scroll') && storyAfter('c4_square') && !mainTonight(), past: () => G.stage > 3, end: () => { G.acaL = { day: G.day + 1, left: 3, n: 0 }; } }, `
+@bg bg_academy_yard_night
+(避難してきた人たちの天幕が、学院の庭のまわりにも並んでいた。的の前にだけ、場所が空いていた。)
+student normal 「……炎よ、まっ」
+(後ろで、小さな音がした。王都から来た子が、耳をふさいで、しゃがみこんでいた。)
+student trouble 「…………」
+(生徒は、巻物を閉じた。)
+mira trouble 「……今日は、炎はやめておきましょう」
+(毛布を運んできた店主が、荷の中から巻物を一本抜いて、生徒に渡した。光のスクロールだった。)
+student trouble 「光は、わたし、苦手で……」
+mira smile 「わたしも、苦手でした」
+student normal 「……光よ」
+(小さな灯りが一つ、浮かんだ。的へは飛ばず、右へ曲がり、左へ曲がり、天幕の間をふらふら漂っていく。)
+student trouble 「また、曲がった……」
+(しゃがんでいた子が、顔を上げた。灯りを目で追い、立ち上がり、それから、追いかけて走り出した。)
+student surprise 「あ」
+(天幕から、別の子が顔を出した。その次の子も。)
+mira smile 「もう一本、いけますか」
+student smile 「……はい! 次は、もっと曲げます!」
+noel normal 「字は、まっすぐでした。曲げたのは、あの方です」
+owner normal 「・・・」
+`);
 S('c4_guide', { ch: 3, when: 'any', cond: () => G.stage === 3 && chBuilt(3) && !bossCleared(3) && storySeen('c4_square'), past: () => G.stage > 3 || bossCleared(3) }, `
 @bg bg_guild
 adv normal 「見張り台から、谷へ飛んでいく影を数えた。……日に日に増えてる」
@@ -26840,7 +26960,7 @@ owner normal 「・・・」
 (白い衣が、作業台の上にあった。)
 tilda smile 「……ほどけないよ、これは」
 `);
-S('new_c5_academy', { ch: 4, past: () => bossCleared(4) || storySeen('c5_hand') }, `
+S('new_c5_academy', { ch: 4, album: 'aux', wt: '閉店後', past: () => bossCleared(4) || storySeen('c5_hand') }, `
 @bg bg_academy
 (学院の講堂。夜遅くまで、ミラが古い言葉の稽古をしていた。店主は、仕立て上がった衣を届けに来た。)
 mira trouble 「あ、店主さん。……祭壇の言葉、まだ三か所、つかえるんです」
@@ -26864,7 +26984,7 @@ owner normal 「…行ってこい」
 luca smile 「……ああ。必ず、帰ってくる」
 mira smile 「わたしも、陛下の儀式をお支えしてきます。帰ったら、また回復薬を買いに来ますね!」
 `);
-S('new_c5_eve', { ch: 4, past: () => bossCleared(4) || storySeen('c5_hand'), end: () => { storyLater('new_c5_bedtime', 'sleep'); } }, `
+S('new_c5_eve', { ch: 4, album: 'aux', wt: '閉店後', past: () => bossCleared(4) || storySeen('c5_hand'), end: () => { storyLater('new_c5_bedtime', 'sleep'); } }, `
 @bg bg_shop_night
 (閉店後。戸口の鈴が鳴った。マントのフードを深くかぶった女王が、一人で立っていた。)
 queen normal 「……明日、北の祭壇へ発ちます」
@@ -26883,7 +27003,7 @@ queen surprise 「…………」
 queen smile 「……はい。必ず、お返しに参ります」
 queen smile 「その時は、ろうそくを一本、買いますから」
 `);
-S('new_c5_bedtime', { ch: 4, past: () => bossCleared(4) || storySeen('c5_hand') }, `
+S('new_c5_bedtime', { ch: 4, album: 'aux', wt: '眠る前の夜', past: () => bossCleared(4) || storySeen('c5_hand') }, `
 @bg bg_shop_night
 (眠る前。店主は、カウンターの引き出しを開けた。)
 (銀貨のあった場所だけ、木の色が少し明るかった。)
@@ -26927,6 +27047,25 @@ luca smile 「店主さん! 帰ってきたよ! ……剣、刃こぼれひと�
 owner soft 「・・・」(小さくうなずく)
 mira smile 「店主さん! 一回も、つかえませんでした!」
 (店主は、ミラの頭に一度だけ手を置いた。)
+`);
+// No.556: 期限なし(エンディングの後も流れる)。エンディングを見た当日は避ける
+S('aca_errand', { ch: 4, sub: true, when: 'open', cond: () => storyAfter('boss_dragon') && storySeen('aca_scroll') && (G.reg.mira || 0) >= 1 && !['c5_ending', 'c5_ending0'].some(id => storyQueued(id) || storyDay(id) === G.day) }, `
+@bg bg_shop_day
+(戸口に、学院の生徒が立っていた。手に、小さな書きつけを握っている。)
+student normal 「先輩に、回復薬を三つ買ってこいって言われて……あの、ここで合ってますか?」
+owner surprise 「・・・」
+(店主は、手を止めた。それから、棚の回復薬を三つ、台に並べた。)
+student smile 「よかった……。あの、先輩、外で待ってるって言ってたのに、さっきからのぞいてるんです」
+(戸の隙間で、とんがり帽子の先が、ひょいと引っこんだ。)
+mira surprise 「の、のぞいてません! 心配で……じゃなくて、通りかかっただけです!」
+owner normal 「……三つか」
+mira smile 「はい。三つです。……帰ったら買いに来るって、約束しましたから」
+student normal 「先輩も、最初はおつかいだったんですか?」
+mira smile 「……はい。同じ物を、三つ」
+(生徒は、回復薬を大事そうに抱えた。)
+student smile 「ちゃんと買えました! ……先輩、ほめてくれますか?」
+mira surprise 「…………」
+mira smile 「はい。……よくできました」
 `);
 S('bld_gate', { ch: 4, album: true, past: bldPast('gate') }, `
 @bg bg_gate
@@ -37687,7 +37826,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.9.1';
+const GAME_VER = '3.10';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
