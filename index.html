@@ -4267,6 +4267,50 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 .aca-fk .lxd-row{background:rgba(255,230,170,.06)}
 @media (max-width:600px){.aca-shelf{grid-template-columns:repeat(3,1fr)}}
 
+/* No.562: 冒険者ギルドの札「駆け抜け」 */
+.runsec{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.run-hero{position:relative;display:block;padding:0;overflow:hidden;border-radius:14px;border:2px solid #b98a45;background:#2a1c12;color:#fff3d6;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);width:100%}
+.run-hero:hover{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 2px #e8c070 inset}
+.run-pic{display:block;aspect-ratio:7/3;background:#140d08 center/cover no-repeat}
+.run-b{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(14,8,4,.88) 55%)}
+.run-b b{font:900 24px/1.2 var(--f-display);text-shadow:0 2px 4px #000}.run-b span{font-size:14px;color:#f0dcb4}.run-b em{grid-column:2;grid-row:1/3;font-style:normal;pointer-events:none}
+.run-chips{display:flex;gap:8px;flex-wrap:wrap}.run-chips span{padding:7px 14px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--hair);font-size:14px}.run-chips b{font-size:18px;color:#ffd98a;margin-left:4px}
+.run-rows{display:grid;gap:4px;margin-top:10px}.run-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;border-radius:9px;background:rgba(0,0,0,.2);font-size:14px}.run-row.on{box-shadow:0 0 0 1px #c79a4c inset}
+.run-row span{display:flex;gap:10px;align-items:center}.run-row em,.run-row i{font-style:normal;font-size:13px;color:#ffd98a}.run-row i{color:#a9d8ff}.run-row u{text-decoration:none;display:inline-flex;align-items:center;gap:3px;min-width:44px;font-weight:700}.run-row img{width:22px;height:22px}
+.runrep{display:flex;align-items:center;gap:10px}.runrep img{width:34px;height:34px}
+.run-how{margin-top:12px}.run-how .btn{min-width:140px}
+@media(max-width:760px){.runsec{grid-template-columns:1fr;gap:12px}.run-pic{aspect-ratio:16/9;background-position:6% 50%}.run-b{padding:36px 12px 10px}.run-b b{font-size:20px}.gpage .subtabs.four .stab{padding-left:1px;padding-right:1px}.gpage .subtabs.four .stab b{letter-spacing:0;white-space:nowrap;font-size:11px}}
+/* No.562: 駆け抜けの遊び方の窓(絵を大きく・1枚に1つ) */
+#krGuide{box-sizing:border-box;width:min(1560px,95vw,calc((100dvh - 250px)*1.9));min-width:min(620px,95vw);max-width:95vw;max-height:97dvh;margin:auto;padding:clamp(14px,2.2vmin,26px) clamp(12px,2.4vmin,30px);background:radial-gradient(ellipse at top,#fff5d8,#efd5a2);color:#402410;border:5px double #895425;border-radius:19px;box-shadow:0 0 0 5px #382011,0 18px 60px #100600aa;font-family:var(--f-display);text-align:center;overflow:auto}
+#krGuide::backdrop{background:#140c08c0}
+#krGuide .kr-x{position:absolute;right:14px;top:14px;width:40px;height:40px;font:24px/36px serif;padding:0;background:#fbeecb;border:1px solid #ad804e;color:#654023;border-radius:50%;cursor:pointer}
+#krGuide h2{font-size:clamp(23px,3.6vmin,48px);line-height:1.2;margin:2px 44px 12px;color:#402410}
+#krGuide p{font-size:clamp(16px,2.3vmin,30px);line-height:1.6;font-weight:700;margin:14px auto 8px;color:#402410}
+.kr-dots{display:flex;gap:9px;justify-content:center;margin:2px 0 10px}.kr-dots i{width:10px;height:10px;border-radius:50%;background:#c9a56c}.kr-dots i.on{background:#7c3d12;transform:scale(1.25)}
+#krGuide footer{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#krGuide .btn{height:auto;min-height:46px;padding:9px 24px;font-size:clamp(16px,2vmin,26px);font-weight:700}#krGuide .btn.pri{min-width:min(280px,44vw)}
+#krGuide .btn:not(.pri){color:#4a2c14;background:#fff6dc;border:1.5px solid #a4743d}#krGuide .btn:not(.pri):hover{background:#fffdf0}
+.kr-art{position:relative;aspect-ratio:2.28;overflow:hidden;border-radius:10px;border:2px solid #a47439;background:#5d6b5c url(games/a/run_road.webp) 50% 100%/cover;container-type:inline-size;color:#fff0c4}
+.kr-art img{object-fit:contain}
+.kr-go{position:absolute;inset:0;display:flex;justify-content:space-between;padding:3.4cqw 2.4cqw 0 4cqw}.kr-go h3{margin:0;font:900 3.6cqw/1.2 var(--f-display);color:#ffe6a9;text-shadow:0 2px 3px #000,0 0 8px #1a0d06,0 0 14px #1a0d06;text-align:center}
+.kr-card{box-sizing:border-box;width:25cqw;margin-top:2cqw;padding:.4cqw .4cqw .8cqw;border:2.4cqw solid transparent;border-image:url(games/a/02292403165c.webp) 48 fill/2.4cqw stretch;display:flex;flex-direction:column;align-items:center;gap:.8cqw;font:900 2.7cqw/1.2 var(--f-display);color:#fff0cc;text-shadow:0 2px 3px #000}.kr-card img{width:18cqw;filter:drop-shadow(0 0 .8cqw #ffdc96aa)}.kr-go>.kr-ar{align-self:center;margin-top:1cqw}
+.kr-who{width:62cqw}.kr-3{position:relative;height:36cqw}.kr-3>div{position:absolute;top:2.2cqw;width:20cqw;height:24cqw;text-align:center}.kr-3 .gald{left:0}.kr-3 .sera{left:21.5cqw}.kr-3 .nina{left:42cqw}.kr-3 img{position:absolute;bottom:0;left:50%;height:20.4cqw;transform:translateX(-50%);filter:drop-shadow(0 .3cqw .4cqw #1a0d06aa)}.kr-3 .gald img{transform:translateX(-42%)}.kr-3 .nina img{transform:translateX(-40%)}
+.kr-3 b,.kr-3 em{position:absolute;left:0;right:0;font:900 2.8cqw/1.15 var(--f-display);text-shadow:0 2px 3px #000,0 0 6px #000}.kr-3 b{top:25.4cqw}.kr-3 em{top:28.8cqw;color:#ffd05e}
+.kr-road{position:absolute;inset:0;display:flex}.kr-row{flex:1;display:flex;align-items:flex-end;padding:0 1cqw 5.4cqw}
+.kr-gate{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center}.kr-gate.big{flex:1.85}.kr-gate .kr-g{width:12.6cqw;filter:drop-shadow(0 .4cqw .5cqw #1a0d06aa)}.kr-gate.big .kr-g{width:12.6cqw;margin-left:-2.6cqw}
+.kr-mon{width:13cqw;position:relative;z-index:1;filter:drop-shadow(0 0 .5cqw #fff3c0) drop-shadow(0 0 1.4cqw #ffcf6a)}
+.kr-gate b{position:absolute;bottom:-4.6cqw;left:50%;transform:translateX(-50%);font:900 3.5cqw/1 var(--f-display);text-shadow:0 2px 3px #000,0 0 6px #000}.kr-gate.big b{left:auto;right:5.2cqw;transform:none}
+.kr-gate em{position:absolute;left:1cqw;bottom:-4.6cqw;width:12cqw;font:900 2.7cqw/1.1 var(--f-display);color:#ffd05e;text-shadow:0 2px 3px #000,0 0 6px #000;white-space:nowrap}
+.kr-ar{display:block;width:0;height:0;border:solid transparent;border-width:2.2cqw 0 2.2cqw 3.6cqw;border-left-color:#ffd97a;filter:drop-shadow(0 2px 3px #2a1206)}
+.kr-flow{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.6cqw;padding:0 2cqw;background:linear-gradient(#1a0d0655,#1a0d0688)}
+.kr-top{display:flex;flex-direction:column;align-items:center;gap:.6cqw}.kr-top img{width:19cqw;filter:drop-shadow(0 0 1.2cqw #ffcf6a)}.kr-top span{font:900 2.3cqw/1.2 var(--f-display);text-shadow:0 2px 3px #000,0 0 6px #000;white-space:nowrap}
+.kr-gs{display:flex;align-items:center;gap:.4cqw}.kr-gs>div{position:relative;width:9.4cqw}.kr-gs img{width:100%;display:block}.kr-gs .kr-sh{position:absolute;left:22%;top:26%;width:56%;filter:drop-shadow(0 0 .8cqw #cfeaff)}.kr-gs .kr-di{width:11cqw;margin-left:.8cqw}.kr-di img{filter:brightness(1.3) drop-shadow(0 0 .5cqw #fff0b8) drop-shadow(0 0 1.4cqw #ffcf6a)}
+.kr-tr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6cqw;background:linear-gradient(#1a0d0655,#1a0d0688)}.kr-tr>div{display:flex}.kr-tr>div img{width:15cqw;margin:0 -3cqw;filter:drop-shadow(0 0 1.2cqw #bfe4ff)}.kr-tr>div img:nth-child(2){transform:translateY(-3cqw)}.kr-tr .kr-rare{width:24cqw;filter:drop-shadow(0 0 2.4cqw #ffd76a)}.kr-tr .kr-ar{border-width:3.4cqw 0 3.4cqw 5.4cqw}
+@media(max-width:640px){#krGuide p{text-align:left}#krGuide .btn{padding:9px 16px}#krGuide .btn.pri{min-width:0;flex:1 0 auto}.kr-art{aspect-ratio:1.3}.kr-art.p1{aspect-ratio:.98}
+.kr-go{flex-direction:column;justify-content:flex-start;align-items:center;gap:1.4cqw;padding:2.4cqw 0 0}.kr-go h3{font-size:5.6cqw}.kr-to{width:100%}.kr-card{width:62cqw;margin:1.4cqw auto 0;flex-direction:row;justify-content:center;gap:3cqw;padding:0;font-size:5.2cqw;border-width:4cqw;border-image-width:4cqw}.kr-card img{width:17cqw}.kr-go>.kr-ar{transform:rotate(90deg);margin:.6cqw 0}.kr-who{width:96cqw}.kr-3{height:49cqw}.kr-3>div{top:1cqw;width:32cqw;height:33cqw}.kr-3 .sera{left:32cqw}.kr-3 .nina{left:63cqw}.kr-3 img{height:28cqw}.kr-3 b,.kr-3 em{font-size:5cqw}.kr-3 b{top:34.5cqw}.kr-3 em{top:40.4cqw}
+.kr-road{flex-direction:column;gap:2px;background:#a47439}.kr-row{background:url(games/a/run_road.webp) 50% 100%/cover;padding:0 1cqw 9cqw}.kr-gate .kr-g,.kr-gate.big .kr-g{width:24cqw}.kr-gate.big .kr-g{margin-left:-6cqw}.kr-mon{width:25cqw}.kr-gate.big{flex:1.8}.kr-gate b{font-size:7cqw;bottom:-7.6cqw}.kr-gate.big b{right:9cqw}.kr-gate em{font-size:5.4cqw;bottom:-7.4cqw;left:2cqw;width:22cqw}
+.kr-flow{flex-direction:column;gap:3cqw}.kr-top img{width:30cqw}.kr-top span{font-size:4.6cqw}.kr-flow .kr-ar{transform:rotate(90deg)}.kr-ar{border-width:3.4cqw 0 3.4cqw 5.4cqw}.kr-gs>div{width:13cqw}.kr-gs .kr-di{width:14cqw}}
+
 </style>
 <div id="app">
   <div class="side-col">
@@ -4297,7 +4341,7 @@ const IMG_BASE = 'img/';
 const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p + '.webp'; if (v.startsWith('data:')) { try { const b = atob(v.slice(v.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); P[p] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })); } catch (e) { return v; } } return P[p]; };
 const imgU = n => assetU(IMG_BASE + n);
 const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_tilda_normal", "ch_tilda_smile", "ch_tilda_surprise", "ch_tilda_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
-const BG_FILES = new Set(["bg_academy", "bg_academy_evening", "bg_academy_hall", "bg_academy_night", "bg_academy_yard", "bg_academy_yard_evening", "bg_academy_yard_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gantz_mine", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
+const BG_FILES = new Set(["bg_academy", "bg_academy_evening", "bg_academy_hall", "bg_academy_night", "bg_academy_yard", "bg_academy_yard_evening", "bg_academy_yard_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gantz_mine", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_guild_run", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
 const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
@@ -12413,7 +12457,7 @@ function diveSettle() {
     G.depthBest = G.depthBest || {};
     const best = G.depthBest[a.id] || 0, reach = d.beat ? d.N : d.i;
     if (reach > best) { G.depthBest[a.id] = reach; rep.record = true; }
-    if (d.beat) { G.clears = G.clears || {}; G.clears[a.id] = (G.clears[a.id] || 0) + 1; } checkStage();
+    if (d.beat) { G.clears = G.clears || {}; G.clears[a.id] = (G.clears[a.id] || 0) + 1; runReward(a.id); rep.run = 1; } checkStage();   // No.562: 駆け抜けのごほうび
     if (d.beat && a.id === CH_BOSS[G.stage] && chReady()) rep.chGo = true;   // No.384: 報告で「次の章へ進む/残る」を選ぶ
   } else {
     rep.atBoss = d.i >= d.N - 1;   // v54j: ぬしの前(最後の部屋)で倒れた
@@ -19709,7 +19753,7 @@ function act0(a, d) {
   if (DISP_ACTS[a]) { const r = DISP_ACTS[a](d || {}); save(); if (r !== false) render(); return; }   // No.360 ディスプレイ
   const c = curCust();
   switch (a) {
-    case 'gtab': UI.gTab = d.v === 'sell' ? 'sell' : d.v === 'ros' ? 'ros' : 'adv'; if (UI.tab !== 'adv') UI.tab = 'adv'; UI.fcLine = null; sfx('tap'); render(); return;   // No.233: ギルドの札(冒険・売る・頼まれごと)
+    case 'gtab': if (d.v === 'run') { sfx('tap'); if (runTab()) render(); return; } UI.gTab = d.v === 'sell' ? 'sell' : d.v === 'ros' ? 'ros' : 'adv'; if (UI.tab !== 'adv') UI.tab = 'adv'; UI.fcLine = null; sfx('tap'); render(); return;   // No.233: ギルドの札(冒険・売る・頼まれごと)
     case 'gofacs': UI.tab = 'town'; UI.townView = 'fac'; UI.jumpSec = null; sfx('tab'); break;
     case 'tab': if (d.v === 'adv' && UI.tab !== 'adv') { UI.gTab = 'adv'; UI.fcLine = null; } if (d.v === 'town' && innerWidth <= 560) UI.townView = 'map'; if (d.v !== 'inv') UI.dexNewShown = null; if (d.v === 'main' && UI.tab === 'main') UI.shopView = null; UI.tab = d.v; UI.confirmReset = false; UI.treeOpen = false; sfx('tab'); break;
     case 'sview': if (d.close) closeSheet(true); UI.shopView = d.v === G.act ? null : d.v; if (d.tonya) UI.tonyaOpen = true; UI.tab = 'main'; if (d.tonya) UI.jumpSec = '体力の回復'; sfx('tab'); break;
@@ -19895,6 +19939,7 @@ function act0(a, d) {
     case 'pubback': closeSheet(true); pubSheet(); return;
     case 'pubtab': UI.pubTab = d.v; sfx('tap'); if (d.v === 'guest') setTimeout(() => { try { pgGozCheck(); } catch (e) { console.error(e); } }, 0); break;
     case 'tblgo': sfx('door'); tblStart(d.v); return;   // No.490
+    case 'krguide': sfx('tap'); krGuide(); return;   // No.562
     case 'tblplace': sfx('tap'); tblPlace(d.v); return;   // No.492
     case 'pgtalk': sfx('tap'); pgTalk(d.v); return;
     case 'pgbuy': sfx('tap'); pgBuySheet(d.v); return;
@@ -20450,6 +20495,8 @@ const TBL_GAMES = [
   { k: 'crane', at: 'academy', n: 'クレーンゲーム', d: '爪でつかむ・迷宮もぐり・お宝の山・橋渡し', pic: 'games/a/card_crane.webp', lux: 1 },
   // No.526: 港のクラブのカジノの竜のパチンコ(コインを賭ける。カジノの広間の札から開く)
   { k: 'pachinko', at: 'casino', n: '竜のパチンコ', d: 'コインで玉を借りて打つ・竜の刻' },
+  // No.562: 冒険者ギルドの札「駆け抜け」(src/run.js)
+  { k: 'kakenuke', at: 'guild', n: '冒険者の駆け抜け', d: '斬って、跳んで、六つの門を抜ける' },
   { k: 'mine', at: 'mine', n: 'ガンツの穴掘り', d: '数字を読んで落盤を避け、鉱石と宝石を掘り出す', lux: 1 },
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
@@ -20458,7 +20505,7 @@ const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', 
   knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', who: 'マルグリット', bg: 'bg_treasury', say: '一つだけ、贋作があります。……見てみますか' },
   academy: { n: '魔法学院', scene: 'tbl_academy_hall', fac: 1, face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
 const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
-const tblAtOK = at => at === 'pub' ? tblOpen() : at === 'casino' ? tblCan() && typeof CAS !== 'undefined' && CAS.on : tblAtCan(at) && storySeen(TBL_AT[at].scene);
+const tblAtOK = at => at === 'guild' ? runCan() && storySeen('run_first') : at === 'pub' ? tblOpen() : at === 'casino' ? tblCan() && typeof CAS !== 'undefined' && CAS.on : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
 // No.506: 台(games/)に顔・名前・相棒・相手として出る住人の全員(百人斬りの全員集合が一番多い28人)。台の id は絵の名前
 const TBL_PPL = ['chief', 'johan', 'nene', 'gozu', 'luca', 'mira', 'colette', 'irma', 'seres', 'dahlia', 'dominic', 'victor',
@@ -20481,14 +20528,17 @@ const tblOpen = () => tblCan() && storySeen('pub_table');
 const tblMineCan = () => !!G && typeof window !== 'undefined' && !window.__IMGP && !window.__practice && typeof inMarket === 'function' && inMarket();
 function tblKick() { if (tblCan() && G.act === 'work' && !storySeen('pub_table') && !storyQueued('pub_table')) storyPlay('pub_table'); }
 let TBL_V = null;
-function tblStart(k) {
+function tblStart(k, practice) {
   const g = TBL_GAMES.find(x => x.k === k); if (!g || TBL_V || !tblAtOK(g.at)) return;
   if (g.lux && !window.LX_IMG && typeof lxLoad === 'function') { lxLoad().then(() => tblStart(k)); return; }   // No.518: 台が贅沢品の絵を本編から読む
+  // No.562: PC で index.html を直に開いた時(file://)、駆け抜けは絵を WebGL に貼れないので、台の中身と絵を games/local/ の .js から読む
+  const loc = k === 'kakenuke' && location.protocol === 'file:'; if (loc && !window.krFrame) { const s = document.createElement('script'); s.src = 'games/local/entry.js'; s.onload = () => { if (window.krFrame) tblStart(k, practice); }; s.onerror = () => { s.remove(); toast('台を読み込めませんでした'); }; document.head.appendChild(s); return; }
   TBL_CUR = g.at;
   G.tbl = G.tbl || { r: {} }; const first = !G.tbl.first && k === 'mahjong' ? ['chief', 'johan', 'gozu'] : null;
   if (first) G.tbl.first = G.day;
-  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first }));
-  const v = document.createElement('div'); v.id = 'tblv'; v.innerHTML = `<iframe src="games/${k}.html#${arg}" title="${g.n}" allow="autoplay; fullscreen"></iframe>`;
+  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first, practice: practice === true || undefined }));
+  const v = document.createElement('div'); v.id = 'tblv'; v.innerHTML = `<iframe ${loc ? '' : `src="games/${k}.html#${arg}" `}title="${g.n}" allow="autoplay; fullscreen"></iframe>`;
+  if (loc) v.querySelector('iframe').srcdoc = window.krFrame.replace('<head>', () => `<head><base href="games/"><script>window.krArgs=${JSON.stringify(arg)}<\/script>`);
   document.body.appendChild(v); TBL_V = v;
   try { if (AU && AU.ctx) AU.ctx.suspend(); } catch (e) { }
   setTimeout(() => { try { v.querySelector('iframe').focus(); } catch (e) { } }, 50);
@@ -20500,7 +20550,7 @@ window.TBL_LUX = () => lxLoad().then(() => ({ cat: LX_CAT, items: Object.values(
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else tblGoPage(TBL_CUR);
+  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'guild') { RUN_ON = null; UI.tab = 'adv'; UI.gTab = 'run'; UI.fcLine = null; } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else tblGoPage(TBL_CUR);
   render();
 }
 // No.492: 港・図書館の地図の窓の「遊ぶ」
@@ -23579,7 +23629,7 @@ const DICT = [
   { k: 'fac', n: '施設で売る', t: ['建った宿屋・冒険者ギルド・診療所・教会・鍛冶屋・仕立て屋・魔法学院・騎士団詰所・竜騎士の厩舎では、昼も夜も品物を売れる(街の「施設」から。ギルドは下の「ギルド」からも)。「売る・頼み事」の札のほかに、施設ごとの札がある(治す・鍛え直し・仕立て直し・温泉・クララ・レース場など)。体力は使わない。', '品物は相場の9割。その施設の得意な品は、自分で作った物なら相場どおり(店で普通に売るのと同じ)。施設ごとに毎朝1種類、「お目当て」の品があり、自分で作った物なら出来を問わず1.5倍(1日1個まで)。注文や建設に使う予定の品も、施設では売れる(行に目印が出る)。素材は基準値の6割。仕入れは朝市と問屋だけ。', '品物を売れる施設は、どこも頼み事(大口の注文)をくれる。材料は自分で用意し(朝市で買う・工房で作る)、夜の工房でミニゲーム1回・体力1回分でまとめて作れる。代金は相場どおり。'] },
   { k: 'arena', n: '闘技場の勝ち抜き戦', t: ['闘技場ができると、ダリアの施設のページに「勝ち抜き戦」の札が出る。1日1回・体力は使わない。', '二人の闘士の、どちらかに賭ける。闘士には型があり、剛は技に、技は迅に、迅は剛に強い。勝ち残った闘士は、傷を負ったまま次の試合に出る。倍率は客の読みなので、相性と傷をよく見れば少し得をする。', '当てたら「まだ行く(もうけを全部、次の試合に乗せる)」か「もう帰る」。最大5試合。外れたら賭けた分はなくなるが、次の試合でまた賭けられる。賭けられるのは1試合ごとに第3章まで1,500G・第4章3,000G・第5章5,000Gまで、一晩に5試合まで(見るだけは数えない)。'] },
   { k: 'auction', n: '商人ギルドとオークション', t: ['第2章の「商人ギルド」が建つと、施設に商人ギルド(ドミニク)が出る。夜だけ「今夜のオークション」で、宝石類・古美術・絵画・調度品・異国の珍品が壇に上がる。体力は使わない。', '欲しい品だけ「入札」で札を上げる。誰も上げずに「ありませんか」が3つ数えられたら決まり。今夜の人気★の区分は高値がつく。灯り亭では、隣の卓の商人が明日の人気を噂していることがある(外れることもある)。', '鑑定書なしの品は安いが、贋作がまざる。古物商の老人(目利き)が首を振って降りた品は気をつけて。落とした後、マルグリットに鑑定してもらうと本物か贋作か分かる(本物は鑑定書つきと同じ扱い・贋作は紛い物の棚)。贋作と分かった品は出品できない。', '集めた品は店の「祖父の部屋」(倉庫の陳列室・ディスプレイの札からも)に飾られる。本物と分かった品は一度手に入れれば棚に解放され、売って手放しても見た目と鑑定書は残る。探索で汚れた品が見つかることがあり、祖父の部屋で磨くと中から贅沢品が出てくることがある。', '売るのは、出品(今夜の最後に1点・落ちた値から手数料1割・本物と分かっている品は値打ちに届かなければ売るか引き取るか選べる)と依頼の2つ。依頼は、区分で贅沢品を探している客の屋敷へ品を持っていく。気に入れば値をつけてくれるが、好みでなければ買わない。'] },
-  { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の地図・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。'] },
+  { k: 'adv', n: '冒険者ギルド', t: ['冒険者ギルドが建つと、下の「ギルド」(街の地図・施設からも入れる)で、エマに探索を依頼できる。札は「冒険」(最初に開く)・「名簿」(仲間の募集)・「売る・頼み事」。', '行き先は、その章の建物を建てた数で開く(第1章は1つ目で森・2つ目で坑道・3つ目でゴブリンの巣。第2章からは採集の場所が始めから、ぬしの場所は建物を3つ建てると。第5章の竜の巣は凱旋門のほかの2つ)。前の章の行き先は開いたまま。', '「冒険」の札の左の「行き先」には、推奨のランク・最奥のぬし・武具の目安・レア・噂が書いてある。右の冒険者を押すと、その場で武具・道具袋・食事・手当てができる。渡した武具と袋の品は、帰ってきても持ったまま(袋の品は倉庫から出るので、店では売れない)。行き先を選び、冒険者を1〜3人「選ぶ」と、下の帯から送り出せる。', '店で1ターン動くたび(接客1人・工房の作業1回・灯り亭の夕食)に、冒険者も1部屋進む。1日12ターンまで。魔物や宝箱、分かれ道に出会うと指示を待つ(急がなくてよい)。戦闘などは「おまかせ」にもできる。', '分かれ道とぬしの部屋の前では一息ついて、進む・休む・引き返すを選ぶ。元気が減るとけがをして帰ってくる。けがをした冒険者は、薬や料理で手当てすると早く治る。', '最後まで行くと、ぬしの奥の「封印された箱」が手に入る。中身はその場所でしか手に入らないレアで、夜の工房の「鑑定」で開ける。', '札「駆け抜け」は、自分で走る道。行き先と走る人を選び、斬って跳んで、門を六つ抜ける。探索でぬしを倒すごとに、その道のごほうびが1回分開いて、門でかけらが手に入る。かけらは、探索で見つけたレアと換えられる。お金・体力・時間は動かない。動きは「練習の道」で、何度でも試せる。'] },
   { k: 'fish', n: '釣り', t: ['冒険者ギルドが建つと、下の「釣り」から釣り場へ行ける。いつでも行けて、時間は進まない(戻ればそのまま続き)。体力も使わない。', '水辺では、竿の向きを決めて長押しで力をため、離すと投げる(長く押すほど遠くへ)。影が寄ってきてつつき、浮きが沈んだらすぐ押す。掛かったら、押して巻く・離して緩める。針を緑の中に保つと寄ってくる。', '手前と奥で釣れる魚が変わる(川=浅瀬と淵、湖=岸と沖、海=浜と防波堤の先)。季節と時間帯で出る魚も変わる。続けて釣ると「時合い」で、珍しい魚が掛かりやすい。釣りの間は、冒険者の探索は進まない。', '餌は1匹5Gで、釣り場の「道具」で1・5・10匹ずつ買う。残った餌は次に持ち越す。魚を1匹釣るごとに釣りポイントがたまる(格が上の魚・初めての魚ほど多い)。竿(掛かる魚の格)・リール(緑の幅)は、小屋の「道具・餌」でポイントと交換する。餌はGで買う。', '釣った魚は、小屋の主に売るか、持ち帰る。持ち帰った魚は、売るか、工房で料理の材料にする。'] },
   { k: 'loan', n: '出世払い', t: ['開店資金3000Gは村長の出世払い。利子も期限もない。返すのは、街の地図の「村長の家」から(スマホはホームの「店主」からも)。返すたびに、節目のごほうび(増築の許可・新しい仕入れ先など)がある。'] },
   { k: 'collect', n: '集める・図鑑・レシピの紙', t: ['図鑑には見つけた品が載る。影絵の品は、まだ見つけていない物(タップすると手がかり)。節目ごとにスキルポイントが入る。', '品にはレア度(E〜S)と使い道の印がつく。倉庫では使い道で絞りこめる。', '秘伝のレシピの紙は、常連さん・建物・ぬしの寝床などで手に入る。破れた所は、探索のレアで読めるようになる。工房の「秘伝」で作る。', '季節限定の素材、常連さんの物語、探索のレア、謎の品の鑑定。図鑑をすべて埋めるのが最終目標。'] },
@@ -23936,6 +23986,7 @@ function diveReportBody(rep) {
   for (const n of rep.wary || []) notes.push(`<span class="dvwary"><b>${n}</b>はデバフを免れた(用心深さ)</span>`);   // No.448
   for (const b of rep.broke || []) notes.push(`<b>${b.who}</b>の${IT[b.id].name}が壊れた${b.br ? '(壊れた品は倉庫へ。インゴットで修理できる)' : ''}`);
   if (rep.party && rep.party.length) h += `<div class="sub" style="margin-top:10px">パーティー</div><div class="pmems">${rep.party.map(m => `<span class="pmem sm">${advFace(m)}<b>${m.n}</b></span>`).join('')}</div>` + (notes.length ? `<div class="effs">${notes.map(t => `<div class="eff"><span>${t}</span></div>`).join('')}</div>` : '');
+  if (rep.run && runCan()) h += `<div class="callout runrep" style="margin-top:8px"><img src="games/a/run_shard.webp" alt=""><div class="t">駆け抜けで、${a.n}のごほうびが1回分開いた</div></div>`;   // No.562
   const ef = effLines(rep);
   if (ef.length) h += `<div class="sub" style="margin-top:10px">効いた品</div><div class="effs">${ef.map(([g, t]) => `<div class="eff">${ico(g.id, g.q, { size: 'xs' })}<span>${t}</span></div>`).join('')}</div>`;
   const cmds = Object.entries(rep.eff.cmd || {}).filter(([k]) => CMD_N[k]);
@@ -24219,10 +24270,10 @@ const DIVE_ACTS = {
 // No.233 (2026-11-03 作者): 「冒険」のページを冒険者ギルドにまとめた。施設のページと同じ形(上の枠=エマと背景は固定・下はスクロール)。
 // 札は「冒険」(最初に開く)と「売る・頼まれごと」(ほかの施設と同じ)。いずれ間に「名簿」(冒険者の登録と別れ)を足す。依頼を出す画面は、今までどおり別窓(diveSheet)。
 function vAdv() {
-  const f = FAC.guild, tab = UI.gTab === 'sell' ? 'sell' : UI.gTab === 'ros' ? 'ros' : 'adv', d = G.dive;
+  const f = FAC.guild, tab = UI.gTab === 'sell' ? 'sell' : UI.gTab === 'ros' ? 'ros' : UI.gTab === 'run' && runCan() ? 'run' : 'adv', d = G.dive;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="gtab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
-  const tabs = `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('adv', '冒険', d ? (d.pending && !d.done ? '判断を待っている' : '探索中') : '依頼を出せる')}${T('ros', '名簿', `${rosterCount()}/${ROSTER_CAP()}人${G.bench && G.bench.length ? `・預け${G.bench.length}` : ''}`)}${facSellTab(f, tab, 'gtab')}</div>`;
-  const body = tab === 'sell' ? facSellAll(f) : tab === 'ros' ? rosterBody()
+  const tabs = `<div class="subtabs pubswitch${runCan() ? ' four' : ''}" role="tablist" aria-label="${f.n}の中">${T('adv', '冒険', d ? (d.pending && !d.done ? '判断を待っている' : '探索中') : '依頼を出せる')}${T('ros', '名簿', `${rosterCount()}/${ROSTER_CAP()}人${G.bench && G.bench.length ? `・預け${G.bench.length}` : ''}`)}${runCan() ? T('run', '駆け抜け', runLeft() ? `ごほうび ${runLeft()}` : '走る') : ''}${facSellTab(f, tab, 'gtab')}</div>`;
+  const body = tab === 'sell' ? facSellAll(f) : tab === 'ros' ? rosterBody() : tab === 'run' ? runBody()
     : advBody();
   return facFrame(f, tab, tabs, body, `${GUILD_CLERK.n}・${f.who}`, 'gpage');
 }
@@ -25826,6 +25877,7 @@ Object.assign(STORY_TITLE, {
   tbl_knights_wara: '藁の的',
   lib_table: '眠れない夜の図書館',
   tbl_treasury_moku: '一つだけの贋作',
+  run_first: '裏口の道',
 });
 // No.556: アルバムの札「町の日々」。まとまりごと・見た場面だけを出す(まだの場面があることは知らせない)
 const ALB_DAYS = [
@@ -25836,7 +25888,7 @@ const ALB_DAYS = [
   ['店主の夜', 'new_c2_bedtime new_c4_bedtime gr_key gr_diary1 gr_diary2'],
   ['釣り場', 'fish_inv_river fish_meet_river fish_lord_river fish_inv_lake fish_meet_lake fish_lord_lake fish_inv_sea fish_meet_sea fish_lord_sea'],
   ['灯り亭', 'pub_table goz_rank1 goz_rank2 goz_rank3'],
-  ['遊び場', 'tbl_gantz_dig port_cargo tbl_academy_hall tbl_tailor_iro tbl_knights_wara lib_table tbl_treasury_moku cas_invite'],
+  ['遊び場', 'run_first tbl_gantz_dig port_cargo tbl_academy_hall tbl_tailor_iro tbl_knights_wara lib_table tbl_treasury_moku cas_invite'],
 ].map(([n, s]) => ({ n, ids: s.split(' ') }));
 const storyDaysAlbum = () => ALB_DAYS.map(g => ({ n: g.n, rows: g.ids.filter(id => STORY[id] && storyDay(id) > 0).map(id => ({ id, st: 'seen', t: storyTitle(id), bg: storyThumb(id) })) })).filter(g => g.rows.length);
 const storyTitle = id => STORY_TITLE[id] || `第${((STORY[id] || {}).ch || 0) + 1}章の話`;
@@ -27779,6 +27831,24 @@ noel smile 「……ここだけの話、わたしはまだ、二十の面まで
 owner normal 「・・・」
 noel normal 「店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから」
 (店主は、魔石を一つ、台に込めた)
+`);
+// No.562: ギルドの「駆け抜け」を初めて押した時。終わると札が開く
+S('run_first', { when: 'never', end: () => { if (typeof runAfterScene === 'function') runAfterScene(); } }, `
+@bg ev_guild_run
+(出張所の裏口が、開いていた。土の道が、まっすぐ外へ伸びている。)
+(三人が地面を蹴って、風のように駆けていった。)
+@bg bg_guild
+(もう、背中も見えない。)
+emma surprise 「あっ、セラさん! ニーナさんも……ガルドさんまで! もう、行き先くらい言ってから……!」
+emma normal 「……あ、店主さん。あの人たち、掲示板の依頼書を見たら、そのまま駆け出していっちゃうんです」
+emma trouble 「受付の紙を出した時には、もう、いなくて」
+owner normal 「・・・」
+emma normal 「だから、約束してもらいました。行く時は、かならず、この裏口からって。分からなくなるのが、いちばん怖いので」
+emma smile 「それだけは、みんな守ってくれるんですよ。行きも、帰りも」
+(エマの名簿の端に、小さな字で名前が並んでいた。まだ丸のついていない名前が、三つ。)
+(店主は、裏口の柵の杭が一本ゆるんでいるのを見つけて、黙って打ち直した。)
+emma surprise 「…………」
+emma smile 「……ありがとうございます。みんな、帰ってくると、そこに手をつくんです」
 `);
 S('tbl_gantz_dig', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('mine'); } }, `
 @bg bg_gantz_mine
@@ -32152,7 +32222,8 @@ function arBetView(first) {
   const R = ARN.run, b = R.bout, P = $('#arpanel'), S = $('#arstage'); R.state = 'bet';
   $('#arsub').textContent = `第${R.n}試合 / 全${AR_MAX}試合${R.round ? `・${R.round}連続で当てている` : ''}`;
   S.innerHTML = `<div class="ar-vs">${arFighterCard(0)}<div class="ar-vsmark">VS</div>${arFighterCard(1)}</div>`;
-  const mc = first ? arPick(AR_MC.open) : (b.hp0[0] < arStat(b.f[0]).hp || b.hp0[1] < arStat(b.f[1]).hp) ? arPick(AR_MC.hurt) : arPick(AR_MC.bout);
+  const mc0 = first && typeof storySeen === 'function' && storySeen('run_first') && !(G.arena || {}).runLn; if (mc0) { G.arena = G.arena || {}; G.arena.runLn = 1; }   // No.562: 初めて席に着いた時だけ
+  const mc = mc0 ? '見た顔がいるだろう? ギルドの裏の道を、走ってた連中さ。……土の上で速いやつは、砂の上でも速い' : first ? arPick(AR_MC.open) : (b.hp0[0] < arStat(b.f[0]).hp || b.hp0[1] < arStat(b.f[1]).hp) ? arPick(AR_MC.hurt) : arPick(AR_MC.bout);
   const chain = R.round > 0 && R.pot > 0, left = arLeft(), cap = Math.min(left, G.gold);
   if (!chain && R.bet > cap) R.bet = 0;
   if (!chain && R.bet === 0 && !R.watch && cap >= 10) R.bet = Math.max(10, Math.round(cap / 4 / 10) * 10);
@@ -32416,6 +32487,102 @@ function arTabBody() {
     `<div class="sub" style="margin-top:10px"><b>闘士名鑑</b> 会った闘士 ${metN}/${AR_F.length}・見た必殺技 ${spN}/${AR_F.length}</div><div class="ar-books">${book}</div>`;
 }
 try { window.__ar = { sfx, musicFor, AR: ARN, AR_F, arSim, arOdds, arStat, arenaOpen, arenaClose, arAct, arBout }; } catch (e) { }
+
+// ---- run.js ----
+// ===== No.562: 冒険者の駆け抜け — 冒険者ギルドの札「駆け抜け」と、台(games/kakenuke.html)のつなぎ =====
+// 帳面は本編のセーブの G.krun。台は「何番目の門をくぐった」「どのレアと交換」だけを送り、数えて書くのはここ(同じ門から2度出ない・途中で閉じても残る)。
+// G.krun.guide = 遊び方の窓を見た
+// G.krun = { a: { 行き先: { left: 残りのごほうび, got: [受け取った門×6], item: 汚れた品を渡したか, n: かけら, mid: 中間セーブ, clr: 踏破, best: 一番の点 } }, rare: 換えた数, who: 選んだ人, learn, seen, mute }
+// お金・体力・時間は動かない。
+const RUN_COST = { c: 5, r: 7, m: 10 }, RUN_T = [2, 3, 3, 4, 5];   // 交換(出やすい・まれ・幻)/章ごとに走れる闘士(arena.js の格 t がここまで: 6・10・10・15・18人)
+const runCan = () => !!G && typeof window !== 'undefined' && !window.__IMGP && !window.__practice && guildOpen();   // claude.ai 版・練習場には games/ が無い
+function runSt() { const S = G.krun = G.krun || {}; S.a = S.a || {}; S.rare = S.rare || {}; return S; }
+function runBook(id) { const S = runSt(); return S.a[id] = S.a[id] || { left: 0, got: [0, 0, 0, 0, 0, 0], item: 0, n: 0, mid: null, clr: 0, best: 0 }; }
+const runFighters = () => AR_F.filter(f => G.ended || f.t <= RUN_T[Math.min(4, G.stage)]);
+const runLeft = () => AREAS.reduce((s, a) => s + (((G.krun || {}).a || {})[a.id] || { left: 0 }).left, 0);
+// 探索でその行き先のぬしを倒した時(dive.js diveSettle)
+function runReward(id) { runBook(id).left++; }
+let RUN_ON = null;   // 今の走り { id, n: くぐった門の数 }
+const runSave = () => { try { saveNow(); } catch (e) { console.error(e); } };
+const runArea = id => { const a = AR[id]; return a && G && areaOpen(a) ? a : null; };
+window.TBL_RUN = {
+  state() {
+    const S = runSt(), found = {}; for (const id in RARE) if (G.found[id] !== undefined) found[id] = 1;
+    return { a: S.a, rare: S.rare, who: S.who || '', learn: S.learn || {}, seen: S.seen || 0, mute: S.mute || 0, found, open: AREAS.filter(areaOpen).map(a => a.id), run: runFighters().map(f => f.id) };
+  },
+  start(id, mid, who) { RUN_ON = runArea(id) ? { id, n: mid && runBook(id).mid ? 3 : 0, who } : null; },
+  // 門をくぐった: ごほうび1回分の中で、門ごとに1度だけ。6つ目で汚れた品(その章)。クリアで中間セーブを消す
+  gate(id, n) {
+    const a = runArea(id), r = { shard: 0, dirt: null, full: 0 };
+    if (!a || !RUN_ON || RUN_ON.id !== id || n !== RUN_ON.n + 1 || n > 6) return Object.assign(r, { b: runBook(id) });
+    RUN_ON.n = n; const b = runBook(id);
+    if (b.left > 0) {
+      if (!b.got[n - 1]) { b.got[n - 1] = 1; b.n++; r.shard = 1; }
+      if (n === 6 && !b.item) { b.item = 1; const k = pick(['gear', 'acc', 'ore']); r.dirt = { k, st: a.st }; invAdd(`dg_${k}_${a.st}`, 0, 1, true); }
+      if (b.item && b.got.every(x => x)) { b.left--; b.got = [0, 0, 0, 0, 0, 0]; b.item = 0; r.full = 1; }
+    }
+    if (n === 6) { b.clr++; b.mid = null; }
+    runSave(); return Object.assign(r, { b });
+  },
+  // 3つ目の門の中間セーブ(装備・結晶・金貨・点・走っている人)
+  keep(id, m) {
+    if (!runArea(id) || !RUN_ON || RUN_ON.id !== id || RUN_ON.n !== 3 || !m || typeof m !== 'object') return;
+    runBook(id).mid = { wep: m.wep, arm: m.arm, ele: m.ele, coins: m.coins | 0, score: m.score || 0, f: m.f }; runSave();
+  },
+  end(id, pts) { if (!runArea(id) || !RUN_ON || RUN_ON.id !== id) return; const b = runBook(id); b.best = Math.max(b.best, pts | 0); RUN_ON = null; runSave(); },
+  // かけらを、その行き先のレアと換える(探索で見つけた物だけ)
+  trade(id, rid) {
+    const a = runArea(id), b = runBook(id), r = RARE[rid], S = runSt();
+    if (!a || !r || r.area !== id || G.found[rid] === undefined || b.n < RUN_COST[r.t]) return { ok: false, b, rare: S.rare };
+    b.n -= RUN_COST[r.t]; S.rare[rid] = (S.rare[rid] || 0) + 1; invAdd(rid, 0, 1, true); runSave();
+    return { ok: true, b, rare: S.rare };
+  },
+  pref(o) { const S = runSt(); if (o.who && AR_F.some(f => f.id === o.who)) S.who = o.who; if (o.learn) S.learn = o.learn; S.seen = o.seen ? 1 : 0; S.mute = o.mute ? 1 : 0; save(); },
+};
+// 札を押した時。初めてならエマの場面から
+function runTab() {
+  if (!runCan()) return false;
+  if (!storySeen('run_first') && !storyQueued('run_first')) { storyPlay('run_first'); if (!storySeen('run_first')) return false; }
+  UI.tab = 'adv'; UI.gTab = 'run'; UI.fcLine = null; return true;
+}
+function runAfterScene() { if (typeof UI === 'undefined') return; UI.tab = 'adv'; UI.gTab = 'run'; UI.fcLine = null; if (typeof render === 'function') render(); }
+// 札の中身: 大きな絵と「走る」・ごほうびの残っている道
+function runBody() {
+  if (storySeen('run_first') && !runSt().guide) requestAnimationFrame(krGuideAuto);
+  const F = runFighters(), S = runSt(), L = AREAS.filter(a => areaOpen(a) && S.a[a.id] && (S.a[a.id].left || S.a[a.id].n || S.a[a.id].mid)), left = runLeft();
+  return `<div class="sec runsec" data-sec="駆け抜け"><button class="run-hero" data-act="tblgo" data-v="kakenuke"><span class="run-pic" style="background-image:url(games/a/card_kakenuke.webp)"></span><span class="run-b"><b>冒険者の駆け抜け</b><span>斬って、跳んで、六つの門を抜ける</span><em class="btn pri">走りに行く</em></span></button>` +
+    `<div class="run-side"><div class="run-chips"><span>走れる人 <b>${F.length}人</b></span><span>ごほうび <b>${left}回分</b></span></div>` +
+    (L.length ? `<div class="run-rows">${L.map(a => { const b = S.a[a.id]; return `<div class="run-row${b.left ? ' on' : ''}"><b>${a.n}</b><span>${b.left ? `<em>ごほうび ${b.left}</em>` : ''}${b.mid ? '<i>続きあり</i>' : ''}<u><img src="games/a/run_shard.webp" alt="かけら">${b.n}</u></span></div>`; }).join('')}</div>` : '') +
+    `<div class="run-how"><button class="btn" data-act="krguide">遊び方</button></div></div></div>`;
+}
+// ===== 遊び方の窓(返事_1・作者 2026-12-23): 1枚に1つの事だけ・大きな絵と短い文・4枚。操作は台の「練習の道」で教える =====
+// 初めて札を開いた時に1度だけ自動で出る(見たかはセーブごと= G.krun.guide)。いつでも「遊び方」から
+const KR_A = { gate: 'ae384e8d514e.webp', shard: 'd1c0ffe3b34f.webp', rat: 'c06a107eb66c.webp', boss: '1ab98771afb8.webp' };   // 台の絵をそのまま使う(games/a。build.py が、ここに書いた絵が全部あるかを見る)。走る人3人は run_gald・run_sera・run_nina.webp(台の骨格から描き出した姿)
+function krGuideAuto() {   // 札が出ていて、ほかの窓や場面が無い時だけ
+  if (!G || runSt().guide || UI.story || UI.sheet || TBL_V || UI.tab !== 'adv' || UI.gTab !== 'run' || !document.querySelector('.runsec')) return; krGuide();
+}
+function krGuide() {
+  if (document.querySelector('#krGuide')) return; const S = runSt(); if (!S.guide) { S.guide = 1; runSave(); }
+  const im = (k, c = '') => `<img class="${c}" src="games/a/${KR_A[k]}" alt="">`, px = (n, c = '') => `<img class="${c}" src="${TBL_PX(n)}" alt="">`, rare = Object.keys(RARE).find(id => G.found[id] !== undefined && TBL_PX('item_' + id)) || 'r_honeyball';
+  const gates = (from, f) => `<div class="kr-row">${[0, 1, 2].map(i => f(from + i)).join('')}</div>`, road = f => `<div class="kr-road">${gates(1, f)}${gates(4, f)}</div>`;
+  const P = [
+    ['自分で走る', '行き先と、走る人を選んで走る。<br>人によって、使う武器が違う。', `<div class="kr-go"><div class="kr-to"><h3>行き先を選ぶ</h3><div class="kr-card">${im('boss')}<span>村はずれの森</span></div></div><i class="kr-ar"></i><div class="kr-who"><h3>走る人を選ぶ</h3><div class="kr-3">${[['gald', 'ガルド', '大剣'], ['sera', 'セラ', '弓'], ['nina', 'ニーナ', '棍']].map(([k, n, w]) => `<div class="${k}"><img src="games/a/run_${k}.webp" alt=""><b>${n}</b><em>${w}</em></div>`).join('')}</div></div></div>`],
+    ['門は六つ', '三つ目の門で、ひと休み。引き返しても、倒れても、続きはここから。<br>六つ目のぬしを倒せば、踏破。', road(n => `<div class="kr-gate${n % 3 ? '' : ' big'}">${n === 3 ? im('rat', 'kr-mon') : n === 6 ? im('boss', 'kr-mon') : ''}${im('gate', 'kr-g')}<b>${n}</b>${n % 3 ? '' : `<em>${n === 3 ? '中ボス' : 'ぬし'}</em>`}</div>`)],
+    ['ぬしを倒すと、ごほうび', '冒険者が探索でぬしを倒すと、その道にごほうびが1回分。<br>門ごとにかけらが1つ、踏破で汚れた品が1つ。', `<div class="kr-flow"><div class="kr-top">${im('boss')}<span>探索でぬしを倒す</span></div><i class="kr-ar"></i><div class="kr-gs">${[1, 2, 3, 4, 5, 6].map(() => `<div>${im('gate')}${im('shard', 'kr-sh')}</div>`).join('')}<div class="kr-di">${px('item_dg_gear')}</div></div></div>`],
+    ['かけらを集めて、レアに', '探索で見つけたことのあるレアと換えられる。<br>走るだけなら、何度でも。', `<div class="kr-tr"><div>${im('shard')}${im('shard')}${im('shard')}</div><i class="kr-ar"></i>${px('item_' + rare, 'kr-rare')}</div>`],
+  ];
+  const d = document.createElement('dialog'); d.id = 'krGuide'; d.setAttribute('aria-label', '駆け抜けの遊び方'); let i = 0;
+  const show = () => {
+    const [t, b, pic] = P[i], last = i === P.length - 1;
+    d.innerHTML = `<button class="kr-x" data-kr="x" aria-label="閉じる">×</button><h2>${t}</h2><div class="kr-art p${i + 1}">${pic}</div><p>${b}</p><div class="kr-dots">${P.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</div>` +
+      `<footer>${i ? '<button class="btn" data-kr="prev">戻る</button>' : ''}${last ? '<button class="btn" data-kr="x">閉じる</button>' : ''}<button class="btn pri" data-kr="next">${last ? '練習の道を走る' : '次へ'}</button></footer>`;
+    d.querySelector('.pri').focus({ preventScroll: true });
+  };
+  d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-kr]'); if (!b) return; const k = b.dataset.kr;
+    if (k === 'x') { sfx('tap'); d.close(); } else if (k === 'prev') { sfx('tap'); i--; show(); } else if (i < P.length - 1) { sfx('tap'); i++; show(); } else { sfx('door'); d.close(); tblStart('kakenuke', true); } });
+  d.addEventListener('keydown', e => e.stopPropagation()); d.addEventListener('close', () => d.remove()); document.body.appendChild(d); show(); d.showModal();
+}
+try { window.__run = { runBook, runSt, runReward, runFighters, runTab }; } catch (e) { }
 
 // ---- casslot.js ----
 // ===== No.283b: 港のクラブのスロット(3×3・日本式)の中身。画面に触らない計算だけ(試験から直接呼べる) =====
@@ -34106,6 +34273,7 @@ const ON_EX = { 1: 'normal', 2: 'smile', 3: 'surprise', 4: 'trouble' };
 //   #id 湯(女/男/壁/卓) [いつもの]      … 1本の頭
 //   @when 式                             … 出せる時(いつから・何の後)
 //   @until 式                            … いつまで(書いた会話は、期限より先に出す)
+//   @as id                               … 元の会話の別の版(数は元と合わせて1本)
 //   @side 女/男                          … 壁越しの会話の、場面がある側
 //   名前1「台詞」(しぐさ)               … 数字は表情。~ を頭に付けると壁の向こうの声
 //   (地の文)
@@ -34130,6 +34298,7 @@ function onParse(src) {
     if (!cur) continue;
     if (s.startsWith('@when ')) { cur.when = onExpr(s.slice(6)); continue; }
     if (s.startsWith('@until ')) { cur.until = onExpr(s.slice(7)); cur.untilS = s.slice(7); continue; }
+    if (s.startsWith('@as ')) { cur.as = s.slice(4).trim(); continue; }   // No.562: 名札だけ変えた第5章の版(元の会話と合わせて1本に数える)
     if (s.startsWith('@side ')) { cur.side = s.slice(6).trim() === '男' ? 'm' : 'f'; continue; }
     if (/^[((]/.test(s)) { cur.lines.push({ t: s.replace(/^[((]|[))]$/g, '') }); continue; }
     const m = s.match(/^(~?)([^\s「(()0-9]+?)([1-4])?「([\s\S]*?)」\s*(?:[((]([\s\S]*)[))])?$/);
@@ -34167,7 +34336,7 @@ function onPick(kinds, last) {
   return pool.length ? pick(pool) : (can[0] || null);
 }
 const onKinds = () => ['f', 'm', 'w'];
-const onCount = () => { const a = ON_TALK.filter(c => c.kind !== 't' && !c.usual); return { all: a.length, seen: a.filter(c => onSeen(c.id)).length }; };
+const onCount = () => { const a = ON_TALK.filter(c => c.kind !== 't' && !c.usual && !c.as); return { all: a.length, seen: a.filter(c => onSeen(c.id) || ON_TALK.some(x => x.as === c.id && onSeen(x.id))).length }; };
 
 // ---------- 湯に入る(灯り亭と同じ二段。作者 2026-11-13) ----------
 // 一段目: 宿屋のページの場面の枠に、今夜の湯の人が並ぶ。さわると二段目: 会話の間だけ全画面(話している人だけを灯り亭と同じ大きさで)
@@ -34618,7 +34787,7 @@ ON_TXT += `
 
 #m_tran_zeno 男
 @when oSn('c3_tran')
-@until oT('zeno')
+@until oT('zeno') && G.stage <= 3
 (湯小屋の天窓から、夜空がのぞいていた。)
 ゼノ1「司祭どの。あの赤い星が見えますか。今夜、北の空でいちばん明るい」
 トラン1「……ええ。見えますな」
@@ -34638,9 +34807,31 @@ ON_TXT += `
 トラン2「おや。星読みどのが」
 ゼノ2「今夜、読んでおきます。……明日の晩、答え合わせを」
 
+#m_tran_zeno5 男
+@when oSn('c3_tran') && oT('zeno') && G.stage >= 4 && !onSeenG('m_tran_zeno')
+@as m_tran_zeno
+(湯小屋の天窓から、夜空がのぞいていた。)
+ゼノ1「宰相どの。あの赤い星が見えますか。今夜、北の空でいちばん明るい」
+ベルトラン1「……ええ。見えますな」
+ゼノ2「あれは『鍛冶の星』。あれが北に出る年は、鉄がよく売れる」
+ベルトラン1「左様で。……私の習った読みでは、あれは『番兵の星』。夜通し、動かぬ星でございます」
+ゼノ3「動かない? 星は、みんな動きますよ」
+ベルトラン1「あれは、動きませぬ」
+(しばらく、二人で見上げていた。赤い星は、たしかに動かなかった。)
+ゼノ1「…………」
+ゼノ3「……宰相どの。あれは」
+ベルトラン2「城壁の、見張り台の灯りでございますな」
+ゼノ4「……星を、読み違えたか」
+ベルトラン1「いえ。番兵の星、という読みは当たっております。……若い頃、ああいう灯りの下に、よく立っておりましたので」
+ゼノ4「……宰相どのは、意地が悪い」
+ベルトラン2「では、償いに。あの灯りの、指一本ぶん右。……あれは、本物でございます」
+ゼノ3「……あ。あれは、知らない星だ」
+ベルトラン2「おや。星読みどのが」
+ゼノ2「今夜、読んでおきます。……明日の晩、答え合わせを」
+
 #m_tran_gald 男
 @when oB('church')
-@until oT('gald') && (G.ended || G.stage <= 3)
+@until oT('gald') && G.stage <= 3
 トラン1「ガルド殿。……教会の子どもたちが、近ごろ、妙な遊びをしておりましてな」
 ガルド1「……」
 トラン2「棒きれを持って、『岩砕き!』と叫んで、ぶつかり合うのでございます」
@@ -34659,6 +34850,30 @@ ON_TXT += `
 トラン2「……伝えましょう。ただ、その子は、毎回わざと転んでおりますぞ」
 ガルド3「……なぜだ」
 トラン2「転ぶと、小さい子たちが喜んで、上に乗るので」
+ガルド1「…………」
+ガルド2「……なら、いい」
+
+#m_tran_gald5 男
+@when oB('church') && oT('gald') && G.stage >= 4 && !onSeenG('m_tran_gald')
+@as m_tran_gald
+ベルトラン1「ガルド殿。……教会の子どもたちが、近ごろ、妙な遊びをしておりましてな」
+ガルド1「……」
+ベルトラン2「棒きれを持って、『岩砕き!』と叫んで、ぶつかり合うのでございます」
+ガルド1「…………」
+ガルド3「……俺か」
+ベルトラン2「はい。殿の二つ名で」
+ガルド1「……誰が、勝つ」
+ベルトラン1「たいてい、『岩砕き』の役の子が負けますな」
+ガルド4「…………」
+ベルトラン2「『跳ね兎』の役は、毎日、取り合いでございます。『岩砕き』は、いちばん体の大きい子が、しぶしぶ」
+ガルド1「……そうか」
+(ガルドは、湯の中でしばらく黙っていた。)
+ガルド1「……その子に、言っておけ」
+ベルトラン1「何と」
+ガルド1「立っていれば、負けじゃない」
+ベルトラン2「……伝えましょう。ただ、その子は、毎回わざと転んでおりますぞ」
+ガルド3「……なぜだ」
+ベルトラン2「転ぶと、小さい子たちが喜んで、上に乗るので」
 ガルド1「…………」
 ガルド2「……なら、いい」
 
@@ -35800,8 +36015,8 @@ ON_TXT += `
 トラン2「……左様で、ございますか」(少しだけ、肩の力を抜いた)
 
 #m_luca_tio 男
-@when pgRg('luca', 4)
-@until oT('tio') && (G.ended || G.stage <= 3)
+@when pgRg('luca', 4) && oT('tio')
+@until !oSn('c5_hero')
 ティオ4「ル、ルカさん。お背中、流しましょうか」
 ルカ3「……ティオ。なんで急に『さん』なんだよ」
 ティオ4「だって、騎士さまですし。胸に印まで入ってますし」
@@ -37452,7 +37667,7 @@ function achBuild() {
   return A;
 }
 // 湯の話の数(聞けなくなった話は外す。No.375)
-function onTalkAll() { return typeof ON_TALK === 'undefined' ? 0 : ON_TALK.filter(c => !c.usual && !(typeof onLost === 'function' && onLost(c))).length; }
+function onTalkAll() { return typeof ON_TALK === 'undefined' ? 0 : ON_TALK.filter(c => !c.usual && !c.as && !(typeof onLost === 'function' && onLost(c))).length; }
 const achGot = a => { try { const g = a.goal(); return g > 0 && a.now() >= g; } catch (e) { return false; } };
 const achProg = a => { try { return [Math.min(a.now(), a.goal()), a.goal()]; } catch (e) { return [0, 1]; } };
 // スキルポイントの入り口(skills.js spSources)が数える分
@@ -37881,7 +38096,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.10.4';
+const GAME_VER = '4.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -38110,6 +38325,7 @@ function fixLoaded() {
   divePlanMigrate();
   if (!G.seals) G.seals = {};
   if (!G.clears) G.clears = {};
+  runSt();   // No.562: 駆け抜けの帳面(前のセーブには空の帳面)
   // v40: the broken sword hangs on the wall from day 1 (old saves get it once, unless the 凱旋門 already stands)
   if (!G.oldSword) { G.oldSword = 1; if (!G.built.gate && !invCount('k_oldsword')) invAdd('k_oldsword', 0, 1, true); }
   titleCheck(true);
