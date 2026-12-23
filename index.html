@@ -32053,7 +32053,7 @@ const arBetsLeft = () => Math.max(0, AR_BETS - (G.arena && G.arena.sday === G.da
 const arLeft = () => arBetsLeft() > 0 ? arCap() : 0;   // 次の試合に賭けられる額
 // ---------- 闘士の力と、試合の計算 ----------
 function arStat(f) {
-  const k = 1 + 0.07 * (f.t - 2);
+  const k = 1.105;   // No.563 (作者): 強さは全員同じ(違いは型と相性だけ)。前は格 t ごとに 7% ずつ
   const base = f.ty === 'go' ? { hp: 112, atk: 14, spd: 0.82, crit: 0.08, dodge: 0.06 } : f.ty === 'gi' ? { hp: 100, atk: 12, spd: 1, crit: 0.18, dodge: 0.1 } : { hp: 88, atk: 10.5, spd: 1.3, crit: 0.1, dodge: 0.2 };
   return { hp: Math.round(base.hp * k), atk: base.atk * k * 1.8, spd: base.spd, crit: base.crit, dodge: base.dodge };
 }
@@ -32082,7 +32082,7 @@ function arOdds(A, B, hp0) {
 }
 // 次の挑戦者(今夜まだ出ていない、今の章までの闘士)
 function arNext(used) {
-  const pool = AR_F.filter(f => (G.ended || (f.t <= G.stage + 1 && f.t >= G.stage - 1)) && !used.includes(f.id));   // 近い格どうしで組む。No.375: エンディングの後は全員から(実績の取り逃がしをなくす)
+  const pool = AR_F.filter(f => (G.ended || f.t <= G.stage + 1) && !used.includes(f.id));   // No.563: 出始めた闘士は、後の章でも出る(第3章10人・第4章15人・第5章18人)。No.375: エンディングの後は全員から(実績の取り逃がしをなくす)
   return pick(pool.length ? pool : AR_F.filter(f => !used.includes(f.id)));
 }
 function arBout(champ) {
@@ -34146,7 +34146,7 @@ const oF = s => pgFish(s);                                    // 釣り場で会
 const oV = k => !!(G.vigLast && G.vigLast[k]);                // 店先で一度会った後(minstrel・wounded)
 const oK = () => casOpenOK();                                 // 港のクラブの招待の後
 const oD2 = () => G.day >= 2;                                 // 朝市の7人(2日目から)
-const oT = id => { const f = typeof AR_F !== 'undefined' && AR_F.find(x => x.id === id); if (!f || !oB('arena')) return false; return G.ended || (G.stage >= f.t - 1 && G.stage <= (f.t === 2 ? 3 : 4)); };   // No.375: エンディングの後は闘技場に全員が出る(arena.js arNext)   // 闘士が出る間(arena.js 101行の格)
+const oT = id => { const f = typeof AR_F !== 'undefined' && AR_F.find(x => x.id === id); if (!f || !oB('arena')) return false; return G.ended || G.stage >= f.t - 1; };   // No.375: エンディングの後は闘技場に全員が出る(arena.js arNext)   // 闘士が出る章から(arena.js の格 t)。No.563: 終わりはない(後の章でも闘技場に出る)
 const onSafe = f => { if (!f) return true; try { return !!f(); } catch (e) { return false; } };
 const onCan = c => onSafe(c.when) && onSafe(c.until);
 // No.375 聞けなくなった話(期限が章・場面で過ぎた・まだ聞いていない)。闘士の期限(oT)はエンディングの後にまた出るので、聞けなくならない
@@ -34640,7 +34640,7 @@ ON_TXT += `
 
 #m_tran_gald 男
 @when oB('church')
-@until oT('gald')
+@until oT('gald') && (G.ended || G.stage <= 3)
 トラン1「ガルド殿。……教会の子どもたちが、近ごろ、妙な遊びをしておりましてな」
 ガルド1「……」
 トラン2「棒きれを持って、『岩砕き!』と叫んで、ぶつかり合うのでございます」
@@ -35801,7 +35801,7 @@ ON_TXT += `
 
 #m_luca_tio 男
 @when pgRg('luca', 4)
-@until oT('tio')
+@until oT('tio') && (G.ended || G.stage <= 3)
 ティオ4「ル、ルカさん。お背中、流しましょうか」
 ルカ3「……ティオ。なんで急に『さん』なんだよ」
 ティオ4「だって、騎士さまですし。胸に印まで入ってますし」
@@ -37881,7 +37881,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '3.10.3';
+const GAME_VER = '3.10.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
