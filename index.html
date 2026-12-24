@@ -4222,6 +4222,13 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 .tbl-b{display:flex;flex-direction:column;gap:3px;padding:10px 14px 12px}
 .tbl-b b{font-size:22px;letter-spacing:.08em;color:#ffe3a8}
 .tbl-d{font-size:14px;opacity:.9}.tbl-n{font-size:12px;opacity:.7}
+/* No.569: 帳場の「遊ぶ」(横長の1枚) */
+.tbl-desk{grid-template-columns:1fr;margin:0 0 12px}
+.tbl-desk .tbl-card{flex-direction:row;align-items:center}
+.tbl-desk .tbl-pic{width:150px;flex:none;align-self:stretch;min-height:84px}
+.tbl-desk .tbl-b{flex:1;min-width:0}
+.tbl-go{flex:none;margin:0 16px 0 6px;padding:8px 20px;border-radius:999px;border:1px solid #e8c070;background:#7a1f1a;color:#ffe9bd;font-size:17px;font-weight:700;letter-spacing:.1em}
+@media (max-width:560px){.tbl-desk .tbl-pic{width:96px}.tbl-desk .tbl-b{padding:10px 8px}.tbl-desk .tbl-b b{font-size:18px}.tbl-go{padding:7px 13px;margin:0 10px 0 0;font-size:15px}}
 #tblv{position:fixed;inset:0;z-index:9000;background:#000}
 #tblv iframe{width:100%;height:100%;border:0;display:block}
 .subtabs.pubswitch.four{grid-template-columns:repeat(4,1fr)}   /* No.490: 卓で遊ぶ */
@@ -20486,6 +20493,8 @@ const TBL_GAMES = [
   { k: 'hyaku', at: 'knights', n: '魔物百人斬り', d: '技を決めて、三体ずつ斬り進む・百体斬り・力尽きるまで', pic: 'games/a/card_hyaku.webp' },
   { k: 'itomaki', at: 'tailor', n: '糸巻きそろえ', d: '糸を移して、一本に一色ずつそろえる', pic: 'games/a/card_itomaki.webp' },
   { k: 'mekiki', at: 'treasury', n: '宝の目利き', d: '宝の札で役を作って競り落とす・贋作を見破る', pic: 'games/a/card_mekiki.webp' },
+  // No.569: 商人ギルドの帳場(入門の会・商会の会)。台は同じ mekiki.html(file)。数は宝物庫と別に残る
+  { k: 'mekiki_desk', file: 'mekiki', at: 'desk', n: '宝の目利き', d: '札をそろえて競り落とす・入門の会と商会の会', pic: 'games/a/card_mekiki.webp' },
   // No.518: 魔法学院の遊技場(地図の窓の「遊ぶ」)・ガンツの穴掘り(朝市のガンツの店。品が手に入る)。lux=開く前に贅沢品の絵を読む
   { k: 'drop', at: 'academy', n: '落として繋ぐ', d: '同じ宝をくっつけて育てる・競りの夜・住人と宝くらべ', pic: 'games/a/card_drop.webp' },
   { k: 'bubble', at: 'academy', n: '魔石はじき', d: '同じ色の魔石を三つそろえて割る・三十の面', pic: 'games/a/card_bubble.webp', lux: 1 },
@@ -20503,8 +20512,9 @@ TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
 // No.551: who・say(場面の台詞から)・pbg=カードとページの背景(初めての場面の背景 bg は変えない)
 const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg', who: 'ボルグ', pbg: 'bg_port', say: '万事屋、暇なら手伝え。積み残した船は、港の恥だ' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan', who: 'ヨハン', pbg: 'bg_royallib', say: '札も牌も、片付けば、片付いた分だけ気が晴れます' },
   knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', who: 'マルグリット', bg: 'bg_treasury', say: '一つだけ、贋作があります。……見てみますか' },
-  academy: { n: '魔法学院', scene: 'tbl_academy_hall', fac: 1, face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 } };
-const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac ? typeof facOpen === 'function' && facOpen(at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
+  academy: { n: '魔法学院', scene: 'tbl_academy_hall', fac: 1, face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 },
+  desk: { n: '帳場', scene: 'tbl_desk_fuda', bg: 'bg_mguild_desk', host: 'market' } };   // No.569: host=その施設のページの中(札「帳場」)から開く
+const tblAtCan = at => at === 'pub' ? tblCan() : at === 'mine' ? tblMineCan() : !!TBL_AT[at] && tblCan() && (TBL_AT[at].fac || TBL_AT[at].host ? typeof facOpen === 'function' && facOpen(TBL_AT[at].host || at) : !!(G.built && G.built[at]));   // 港・図書館・宝物庫は建った後/詰所・仕立て屋は開いた後
 const tblAtOK = at => at === 'guild' ? runCan() && storySeen('run_first') : at === 'pub' ? tblOpen() : at === 'casino' ? tblCan() && typeof CAS !== 'undefined' && CAS.on : tblAtCan(at) && storySeen(TBL_AT[at].scene);
 let TBL_CUR = 'pub';
 // No.506: 台(games/)に顔・名前・相棒・相手として出る住人の全員(百人斬りの全員集合が一番多い28人)。台の id は絵の名前
@@ -20536,8 +20546,8 @@ function tblStart(k, practice) {
   TBL_CUR = g.at;
   G.tbl = G.tbl || { r: {} }; const first = !G.tbl.first && k === 'mahjong' ? ['chief', 'johan', 'gozu'] : null;
   if (first) G.tbl.first = G.day;
-  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first, practice: practice === true || undefined }));
-  const v = document.createElement('div'); v.id = 'tblv'; v.innerHTML = `<iframe ${loc ? '' : `src="games/${k}.html#${arg}" `}title="${g.n}" allow="autoplay; fullscreen"></iframe>`;
+  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first, place: g.at, practice: practice === true || undefined }));
+  const v = document.createElement('div'); v.id = 'tblv'; v.innerHTML = `<iframe ${loc ? '' : `src="games/${g.file || k}.html#${arg}" `}title="${g.n}" allow="autoplay; fullscreen"></iframe>`;
   if (loc) v.querySelector('iframe').srcdoc = window.krFrame.replace('<head>', () => `<head><base href="games/"><script>window.krArgs=${JSON.stringify(arg)}<\/script>`);
   document.body.appendChild(v); TBL_V = v;
   try { if (AU && AU.ctx) AU.ctx.suspend(); } catch (e) { }
@@ -20547,10 +20557,15 @@ function tblStart(k, practice) {
 // No.518: 台が品のアイコンを本編から読む(写しを持たない)。bridge.js の TBL.px
 window.TBL_PX = n => (typeof PX_IMG !== 'undefined' && PX_IMG[n]) || '';
 window.TBL_LUX = () => lxLoad().then(() => ({ cat: LX_CAT, items: Object.values(LX).map(x => ({ id: x.id, n: x.n, cat: x.cat, d: x.d, note: x.note, royal: x.royal })), img: window.LX_IMG || {} }));
+// No.569: 宝の目利きの途中の勝負(会ごとに1つ)と勝ち抜いた印。店のセーブごと
+window.TBL_MEK = {
+  get: () => { const m = G && G.tbl && G.tbl.mek; return m ? JSON.parse(JSON.stringify(m)) : null; },
+  set: o => { if (!G || !o) return; G.tbl = G.tbl || { r: {} }; G.tbl.mek = JSON.parse(JSON.stringify(o)); try { if (typeof save === 'function') save(); } catch (e) { } },
+};
 function tblEnd() {
   if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
-  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'guild') { RUN_ON = null; UI.tab = 'adv'; UI.gTab = 'run'; UI.fcLine = null; } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else tblGoPage(TBL_CUR);
+  if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'guild') { RUN_ON = null; UI.tab = 'adv'; UI.gTab = 'run'; UI.fcLine = null; } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else if (TBL_CUR === 'desk') tblGoDesk(); else tblGoPage(TBL_CUR);
   render();
 }
 // No.492: 港・図書館の地図の窓の「遊ぶ」
@@ -20558,6 +20573,7 @@ function tblPlace(at) {
   const A = TBL_AT[at]; if (!A || !tblAtCan(at)) return;
   if (!storySeen(A.scene)) { tblScene(at); return; }
   if (A.mkt) { tblStart('mine'); return; }   // No.518: 穴掘りは台が1つ。そのまま開く
+  if (A.host) { tblStart('mekiki_desk'); return; }   // No.569
   if (A.fac) { UI.facTab = 'play'; render(); return; }
   tblGoPage(at); render();   // No.499: 台が1つでも札の一覧を出してから開く(No.551: その場所のページ)
 }
@@ -20575,6 +20591,7 @@ function tblScene(at) {
 function tblAfterScene(at) {
   if (typeof UI === 'undefined') return;
   if (TBL_AT[at] && TBL_AT[at].mkt) { if (typeof render === 'function') render(); tblStart('mine'); return; }
+  if (at === 'desk') { tblGoDesk(); if (typeof render === 'function') render(); tblStart('mekiki_desk'); return; }   // No.569: 場面が終わると台が開く
   if (TBL_AT[at] && TBL_AT[at].fac) { UI.tab = 'fac'; UI.facId = at; UI.facTab = 'play'; UI.fcLine = null; }
   else tblGoPage(at);
   if (typeof render === 'function') render();
@@ -20583,7 +20600,15 @@ function tblPlaceBox(at) {
   return tblIsPage(at) && tblAtCan(at) ? `<div class="faccards one">${tblFacCard(at)}</div>` : '';
 }
 // ===== No.551: 魔法学院・港・王立図書館・王家の宝物庫 — 施設の一覧のカードと、その場所のページ(遊ぶだけ。売る・頼み事はない) =====
-const tblIsPage = at => !!TBL_AT[at] && at !== 'pub' && !TBL_AT[at].fac && !TBL_AT[at].mkt;
+const tblGoDesk = () => { UI.tab = 'fac'; UI.facId = 'market'; UI.facTab = 'desk'; UI.fcLine = null; };
+// No.569: 帳場の中の「遊ぶ」
+function tblDeskCard() {
+  if (!tblAtCan('desk')) return '';
+  const g = TBL_GAMES.find(x => x.at === 'desk'), m = (G.tbl && G.tbl.mek) || {}, c = (m.prof && m.prof.clear) || {}, r = m.run || {};
+  const st = r.intro || r.guild ? '途中の勝負がある' : c.guild ? '商会の会まで勝ち抜いた' : c.intro ? '入門の会を勝ち抜いた' : storySeen('tbl_desk_fuda') ? '' : 'はじめて';
+  return `<div class="tbl-list tbl-desk"><button class="tbl-card" data-act="tblplace" data-v="desk"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${st ? st + '・' : ''}お金・体力・時間は動かない</span></span><span class="tbl-go">遊ぶ</span></button></div>`;
+}
+const tblIsPage = at => !!TBL_AT[at] && !TBL_AT[at].host && at !== 'pub' && !TBL_AT[at].fac && !TBL_AT[at].mkt;
 function tblFacCard(at) {
   const A = TBL_AT[at], ok = tblAtCan(at);
   return facCard({ act: 'tblplace', v: at, bg: A.pbg || A.bg, ch: A.face, n: A.n, who: A.who, dis: !ok, tag: '', chips: ok ? TBL_GAMES.filter(g => g.at === at).map(g => [0, g.n]) : [[0, '完成すると遊べる']] });
@@ -25871,6 +25896,7 @@ Object.assign(STORY_TITLE, {
   goz_rank2: '板場のとなり',
   goz_rank3: '二つの杯',
   tbl_gantz_dig: '浅い掘り場',
+  tbl_desk_fuda: '稽古の札',
   port_cargo: '港の荷積み',
   tbl_academy_hall: '学院の地下',
   tbl_tailor_iro: '散らかった糸の棚',
@@ -25888,7 +25914,7 @@ const ALB_DAYS = [
   ['店主の夜', 'new_c2_bedtime new_c4_bedtime gr_key gr_diary1 gr_diary2'],
   ['釣り場', 'fish_inv_river fish_meet_river fish_lord_river fish_inv_lake fish_meet_lake fish_lord_lake fish_inv_sea fish_meet_sea fish_lord_sea'],
   ['灯り亭', 'pub_table goz_rank1 goz_rank2 goz_rank3'],
-  ['遊び場', 'run_first tbl_gantz_dig port_cargo tbl_academy_hall tbl_tailor_iro tbl_knights_wara lib_table tbl_treasury_moku cas_invite'],
+  ['遊び場', 'run_first tbl_gantz_dig tbl_desk_fuda port_cargo tbl_academy_hall tbl_tailor_iro tbl_knights_wara lib_table tbl_treasury_moku cas_invite'],
 ].map(([n, s]) => ({ n, ids: s.split(' ') }));
 const storyDaysAlbum = () => ALB_DAYS.map(g => ({ n: g.n, rows: g.ids.filter(id => STORY[id] && storyDay(id) > 0).map(id => ({ id, st: 'seen', t: storyTitle(id), bg: storyThumb(id) })) })).filter(g => g.rows.length);
 const storyTitle = id => STORY_TITLE[id] || `第${((STORY[id] || {}).ch || 0) + 1}章の話`;
@@ -27813,6 +27839,21 @@ marguerite normal 「土産物ではありません。贋作です。……出�
 marguerite normal 「一つだけ、贋作があります。……見てみますか」
 (店主が一つを指さす)
 marguerite smile 「外れです。……でも、迷い方が良い。目は、迷った数だけ良くなります」
+`);
+// No.569 (2026-12-24 作者了承): 商人ギルドの帳場で「遊ぶ」を初めて押した時。終わると台が開く
+S('tbl_desk_fuda', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('desk'); } }, `
+@bg bg_mguild_desk
+(客の途切れた帳場。マルグリットが、古い札を並べている。一枚ずつに、品の絵と、小さな数字)
+marguerite normal 「見習いの頃の、稽古の札です。絵は、わたしが描きました」
+(店主が、札をのぞき込む)
+(端の一枚だけ、角が丸くすり切れている。首飾りの絵だった)
+owner normal 「・・・」
+marguerite normal 「……それは、贋作です。捨てずに、混ぜてあります」
+(マルグリットは札をそろえ、八枚を、店主の前に並べた)
+marguerite normal 「品の良し悪しは、わたしが見ます。ですが、並べ方は、ドミニクさんに教わりました」
+marguerite normal 「同じ品でも、隣に何を置くかで、値が変わるそうです」
+(店主が、札を一枚、隣へ動かす)
+marguerite normal 「……続けて下さい」
 `);
 // No.518 (2026-12-17 作者了承): 魔法学院の遊技場・ガンツの穴掘りの「遊ぶ」を初めて押した時。終わると台の選び/穴掘りへ
 S('tbl_academy_hall', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('academy'); } }, `
@@ -31136,7 +31177,7 @@ function vFacPage() {
   if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
   const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '焼き入れ・打ち直し') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '手直し・仕立て直し') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', f.id === 'academy' ? '地下の遊技場' : TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'desk' && f.id === 'market' ? lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  const body = tab === 'desk' && f.id === 'market' ? (typeof tblDeskCard === 'function' ? tblDeskCard() : '') + lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
@@ -38096,7 +38137,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '4.0';
+const GAME_VER = '4.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -38503,6 +38544,14 @@ function news458Sheet() {
     `<p><b>灯り亭の手伝い</b>夜の灯り亭で、ゴズの店を手伝えるようになりました。お礼と、まかないがもらえます。</p>` +
     `</div><button class="btn pri big" data-act="sclose" data-focus>わかった</button></div>`, { sticky: true });
 }
+// No.565: 4.0 のお知らせ(冒険者の駆け抜け。端末ごとに一度だけ。冒険者ギルドが建っている店で)
+function news565Sheet() {
+  openSheet(`<div class="celebrate"><div class="pop">${portrait({ cls: 'villager', ch: 'guild' }, '', 'smile')}</div><div class="kicker">お知らせ 4.0</div><h2>冒険者の<br>駆け抜け</h2><div class="howto" style="text-align:left">` +
+    `<p><b>駆け抜け</b>冒険者ギルドに札「駆け抜け」ができました。走る人を選んで、斬って、跳んで、六つの門を抜けます。練習の道もあります。</p>` +
+    `<p><b>ごほうび</b>冒険者が探索でぬしを倒すと、その道を走った時に、かけらと汚れた品がもらえます。かけらは、見つけたことのあるレアと換えられます。</p>` +
+    `<p><b>街の遊び場</b>灯り亭の麻雀と撞球のほか、街が育つと、「遊ぶ」のある場所が増えていきます。</p>` +
+    `</div><button class="btn pri big" data-act="sclose" data-focus>わかった</button></div>`, { sticky: true });
+}
 // No.384: 章の進み方とセーブの写す・消す(端末ごとに一度だけ)
 function news384Sheet() {
   openSheet(`<div class="celebrate"><div class="pop">${portrait({ cls: 'villager', ch: 'guild' }, '', 'smile')}</div><div class="kicker">お知らせ</div><h2>章の進み方と、セーブの写し</h2><div class="howto" style="text-align:left">` +
@@ -38592,6 +38641,7 @@ function boot(local, fresh) {
   { let seen = true; try { seen = localStorage.getItem('manbanya_news399') === '1'; if (!UI.sheet) localStorage.setItem('manbanya_news399', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news399Sheet(); }   // No.400: 端末ごとに一度だけ(384 を出した時は次に開いた時)
   { let seen = true; try { seen = localStorage.getItem('manbanya_news406') === '1'; if (!UI.sheet) localStorage.setItem('manbanya_news406', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news406Sheet(); }   // No.407: 端末ごとに一度だけ(前のお知らせを出した時は次に開いた時)
   { let seen = true; try { seen = localStorage.getItem('manbanya_news458') === '1'; if (!UI.sheet) localStorage.setItem('manbanya_news458', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news458Sheet(); }   // No.459: 3.0 のお知らせ(端末ごとに一度だけ)
+  if (local && !DEV.on && !window.__IMGP && guildOpen() && !UI.sheet && !UI.story) { let seen = true; try { seen = localStorage.getItem('manbanya_news565') === '1'; if (!seen) localStorage.setItem('manbanya_news565', '1'); } catch (e) { /* ignore */ } if (!seen) news565Sheet(); }   // No.565: 4.0 のお知らせ(出した時だけ印を付ける。ギルドが建つまでは出さず、印も付けない)
   storyKick();
   connectCloud();
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
@@ -38610,7 +38660,7 @@ function boot(local, fresh) {
     hotNow, pickHot, ateToday, FACS, FAC, facGoods, facSell, facPrice, facOpen, WORK_BASE, eatGain, EAT_MULT, askCall, diveNotify, closeSheet, failCraft, rollQuality, qualOdds, gaugeHit, orderPick, orderQualMult, orderReward, returnQuests, AREAS, AR, rankMax, guildOpen, questFee, questOdds, expectQty, areaOpen, areaBonus, beginAct, endAct, workMax, custCount, sellBold, boldOdds, haggle, sellHot, hotOdds, hotPrice, HOT_MAX, buyAt, buyOdds, buyPrice, BUY_MIN, BUY_MAX, sellBase, sellQty, sellPrice, fairPrice, mktMult, eat, edibles, staminaOf, dine, buyTonya, tonyaList, shopBand, shopClosed, CLOSE_AT,
     save, invAdd, invTake, advOut, REQ_TIER, GSL, slotsOf, slotN, WPN_OF, gearKey, gearTier, fightOdds, fightLoss, partyHP, FT, wpnVal, armVal, memSpec, pzNew, pzPlay, pzMoves, pzHint, diveSheet, renderDive, diveStatus, beastSprite, BEAST, dvAttach, dvFrame, DV, DTH, sendDive, advRecruit, bagAdd, bagsClean, autoBags, bagPut, bagPull, bagEmpty, advBag, gqState, diveFx, bagSlots, TOOL_FX, diveTurn, diveChoose, diveAuto, diveOptions, diveSettle, diveEstimate, diveCamp, newDive, packList, gearFrac, DG, MON, DIVE_CAP, playerTurn, estWord, ensureRoster, advById, advReady, advHurt, autoEquip, equipAdv, unequipAdv, treatAdv, partyFee, reqTier, partyTier, tierGap, dgRumor, minorPending, bestOwnedQ,
     shelfAuto, shelfPut, shelfClean, makeCustomer, shelfGenre, counterCraft, counterCraftWhy, nightLeft, hotShelfId, onShelf, repay, loanLeft, storyChoose, shoppingList, buyList, reservedNeeds, migrate, fixLoaded, TREND, LOAN_MS,
-    CH_BOSS, bossCleared, chBoss, chReady, chBase, storyMainLeft, storySubLeft, stageGo, slotCopy, slotDelete, slotGen, slotInfo, news384Sheet, news399Sheet, news406Sheet, news458Sheet, gateLocked, checkStage, stageProgress, news39Sheet, news40Sheet, TITLES, titleNow, titleCheck, holdHoly, shelfOk, sellToStall, catWeight, gainFame,
+    CH_BOSS, bossCleared, chBoss, chReady, chBase, storyMainLeft, storySubLeft, stageGo, slotCopy, slotDelete, slotGen, slotInfo, news384Sheet, news399Sheet, news406Sheet, news458Sheet, news565Sheet, gateLocked, checkStage, stageProgress, news39Sheet, news40Sheet, TITLES, titleNow, titleCheck, holdHoly, shelfOk, sellToStall, catWeight, gainFame,
     FISH, FISH_BY, FISH_SPOTS, mg2End, FS, fishSceneOpen, fsTurn, fsLand, fsHook, ensureRoster, AR, fishGo, fishLeave, fishCatch, fishPool, fishRoll, fishState, fishSell, fishBuyBait, fishGear, completion,
     shopView, openDecision, settingsSheet, pubSheet, TUT, tutUpdate, questLine, guildOpen,
     MG, MGK, mgParams, mgOn, mgStep, mgDown, mgUp, mgEnd, mgJudgeBeat, mgMarkBeat, mgJudgeLevel, mgMarkRing, mgJudgeRing, firePos, startCraftGame, shadowOpts, failAppraise, appraiseNow, helpTips, helpNow, helpOpen, helpGo, helpClose, sellableStock, diveAsks, craftResolve, MG2, mgRand, promoHtml, PUB_MENU, pubToday, pubPrice, pubHeal,

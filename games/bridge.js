@@ -8,6 +8,9 @@
   window.TBL = {
     practice: P.practice === true,   // No.562: 駆け抜けの遊び方の窓から「練習の道を走る」
     inT: inT, game: P.game || '', met: Array.isArray(P.met) ? P.met : null, first: Array.isArray(P.first) ? P.first : null,
+    place: P.place || null,   // No.569: 台を開いた場所('desk'=商人ギルドの帳場・'treasury'=王家の宝物庫)
+    // No.569: 宝の目利きの途中の勝負と印。親(本編)の TBL_MEK が店のセーブ(G.tbl.mek)へ入れる。get()=写し・set(o)
+    mek: (function () { try { return inT && window.parent.TBL_MEK || null; } catch (e) { return null; } })(),
     ok: function (id) { return !this.met || this.met.indexOf(id) >= 0; },
     result: function (r) { send({ type: 'result', r: r }); },
     close: function () { send({ type: 'close' }); },
