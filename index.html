@@ -27788,8 +27788,8 @@ owner2 normal 「・・・」(杯を、軽く合わせた)
 gozu smile 「へっ。……閉めねえでおいた甲斐が、あったってもんだ」
 `);
 
-// No.492 (2026-12-16 作者了承・台詞はメイン): 港・王立図書館の「遊ぶ」を初めて押した時。終わると台へ(港=荷積み)/台の選びへ(図書館)
-S('port_cargo', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('port'); } }, `   // No.499: 台が1つでも札の一覧を出す
+// No.492 (2026-12-16 作者了承・台詞はメイン): 港・王立図書館の「遊ぶ」を初めて押した時。終わると台へ(港=荷積み)/台の選びへ(図書館)。No.499: 台が1つでも札の一覧を出す
+S('port_cargo', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('port'); } }, `
 @bg bg_fish_sea_pier_evening
 (港の夕暮れ。荷を積む声。人足が木箱を前に頭をかいている)
 borg normal 「……そこじゃねえ。重いのは下、樽は寝かせて隙間に噛ませろ」
@@ -38149,7 +38149,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '4.1.2';
+const GAME_VER = '4.1.3';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
