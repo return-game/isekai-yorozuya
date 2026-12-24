@@ -284,6 +284,10 @@ details[open] summary::after { content: '閉じる'; }
 
 /* ---------- sheets ---------- */
 .veil { position: fixed; inset: 0; z-index: 100; display: grid; align-items: end; justify-items: center; background: rgba(6, 8, 13, .62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade .15s; }
+/* No.579: PC では、幕の間も左の探索の窓だけ、ぼかしと暗さを掛けない。幕の色とぼかしを ::before に移して、窓の形にくり抜く(dive3d.js の x3Hole)。押すのは今までどおり幕が受ける */
+.veil.holed { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+.veil.holed::before { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: var(--hbg); backdrop-filter: var(--hbf); -webkit-backdrop-filter: var(--hbf); clip-path: var(--hole, none); }
+.veil.holed.hole-in::before { animation: fade .15s; }
 .sheet { position: relative; width: min(560px, 100%); max-height: 88vh; overflow-y: auto; background: linear-gradient(180deg, #222a39, #161b25); border: 1px solid var(--hair-2); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 24px 18px calc(20px + env(safe-area-inset-bottom, 0px)); animation: rise .22s ease-out; box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, .8); }
 .sheet::before { content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(255, 255, 255, .14); }
 .sheet h2 { font-size: 22px; line-height: 1.35; }
@@ -14034,7 +14038,7 @@ function dvInit() {
   DV.cv = document.createElement('canvas'); DV.cv.width = DV.RW; DV.cv.height = DV.RH;
   DV.cx = DV.cv.getContext('2d'); DV.img = DV.cx.createImageData(DV.RW, DV.RH);
   const loop = ts => {
-    DV.raf = requestAnimationFrame(loop);
+    DV.raf = requestAnimationFrame(loop); x3Hole(ts);
     if (document.hidden || !DV.outs.size) return;
     const fast = DV.anim && ts - DV.anim.t0 < DV.anim.dur + 900, x3 = x3Gate(ts);   // No.577: 3D の時は dive3d.js が決める
     if (x3 < 0 || ts - DV.last < (x3 || (fast ? 60 : 160))) return;
@@ -15263,9 +15267,9 @@ function dvSlash(k, c) {
 // 替えるのは窓に映る景色だけ(探索の計算は dive.js のまま)。景色と敵は d3/d3.js(three・形・歩く仕組み)と
 // d3/<行き先>.js(絵と表)を、その行き先の探索に出た時だけ読んで描く。斬りつけ・品・数字・全滅などは dungeon.js の dvFrame が上に重ねる。
 // 読めない・WebGL が無い・遅い端末では、今までの絵(dvCorridor)のまま。元は manbanya/d3/(作り直し方.txt)。
-const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "8b6613c8", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
-const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '' };
-const X3_KEY = 'manbanya_d3';   // 端末ごと(セーブではない): low=軽い / off=今までの絵
+const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "5b449c7f", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
+const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0 };
+const X3_KEY = 'manbanya_d3b';   // 端末ごと(セーブではない): low=軽い / off=今までの絵(No.579 で名前を変えて、1回覚え直す)
 const x3Mem = () => { try { return localStorage.getItem(X3_KEY) || ''; } catch (e) { return ''; } };
 const x3Put = v => { X3.mem = v; try { localStorage.setItem(X3_KEY, v); } catch (e) { /* storage unavailable */ } };
 const x3Low = () => (X3.mem || x3Mem()) === 'low' || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
@@ -15292,11 +15296,11 @@ async function x3Open(d) {
     x3Side(d, L, true);
     window.D3.layout(x3Spec(d));
     if (!await window.D3.prepare(x3Spec(d), x3Target(d, L)) || tok !== X3.tok) return;
-    X3.seq = d.seq; X3.sig = x3Sig(d, L); X3.room = d.i; X3.st = 'ready';
+    X3.seq = d.seq; X3.sig = x3Sig(d, L); X3.room = d.i; X3.day = G.day; X3.st = 'ready';
   } catch (e) { if (tok === X3.tok) x3Fail(area, e); }
 }
 const x3Sig = (d, L) => [d.seq, d.i, d.st, L.k, L.foe || '', L.tr || '', L.pre ? 1 : 0, L.post ? 1 : 0, L.open ? 1 : 0, L.won ? 1 : 0, L.avoid ? 1 : 0].join('|');
-function x3Side(d, L, quiet) { if (L.side === undefined || !d.forks.includes(d.i) || X3.sides[d.i] !== undefined) return; X3.sides[d.i] = L.side; if (!quiet) window.D3.side(d.i, L.side); }
+function x3Side(d, L, quiet) { if (L.side !== undefined && d.forks.includes(d.i) && X3.sides[d.i] === undefined) X3.sides[d.i] = L.side; if (!quiet) for (const r in X3.sides) window.D3.side(+r, X3.sides[r]); }
 // 今の様子 → 立つ所・向き・目の前の物・動き
 function x3Target(d, L) {
   const E = window.D3, stay = d.st === 'back' && !L.home && (L.k === 'boss' || L.k === 'fight' || L.k === 'chest' || L.k === 'trap'), back = d.st === 'back' && !stay;   // stay: その場で決着がついて、次から帰る
@@ -15322,26 +15326,79 @@ function x3Target(d, L) {
   else if (L.k === 'rest' || L.k === 'camp') obj = ob('camp', '', { pic: (pxSprite('prop_camp') || {}).cv });
   return X3.tg = { room, s, face, obj, act };
 }
-// 窓が見えているか(隠れている・上に別の画面が出ている・画面の外なら描かない)
-function x3Shown(o) {
-  if (!o.isConnected) return false;
-  const r = o.getBoundingClientRect(); if (r.width < 8 || r.bottom < 4 || r.top > innerHeight - 4 || r.right < 4 || r.left > innerWidth - 4) return false;
-  const host = o.closest('button') || o;
-  for (const fy of [0.5, 0.15, 0.85]) for (const fx of [0.5, 0.2]) { const e = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); if (e && (e === o || host.contains(e))) return true; }
-  return false;
+// No.579: PC(左の列に探索の窓が出ている時)では、幕(.veil)が上にある間も、左の探索の窓の所だけくり抜いて、ぼかしと暗さを掛けない。毎コマ窓の位置を見るので、動いてもずれない
+const HOLE = { vs: document.getElementsByClassName('veil'), at: 0, n: 0, ok: false, clip: [], can: !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path(evenodd, "M0 0H9V9H0Z")')) };
+function x3HoleBox(ts) {   // くり抜く所(画面の座標)。窓が出ていない・幕より下の別の画面に隠れている時は null
+  if (innerWidth < 900) return null;   // スマホは今のまま
+  const w = document.querySelector('#divewin .dw-view'); if (!w) return null;
+  const b = w.getBoundingClientRect(); if (b.width < 8 || b.height < 8 || b.right > innerWidth * 0.55) return null;   // 左の列に出ている時だけ
+  if (HOLE.w !== w || HOLE.n !== HOLE.vs.length || ts - HOLE.at > 250) {
+    HOLE.w = w; HOLE.n = HOLE.vs.length; HOLE.at = ts; HOLE.clip = []; HOLE.r = parseFloat(getComputedStyle(w).borderTopLeftRadius) || 0;
+    for (let p = w.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible') HOLE.clip.push(p);
+    const win = w.closest('#divewin');
+    HOLE.ok = [[0.5, 0.5], [0.1, 0.1], [0.1, 0.9], [0.9, 0.1], [0.9, 0.9]].some(([x, y]) => { const e = document.elementsFromPoint(b.left + b.width * x, b.top + b.height * y).find(q => !q.closest('.veil')); return !!e && win.contains(e); });
+  }
+  if (!HOLE.ok) return null;
+  const r = { l: b.left, t: b.top, r: b.right, b: b.bottom };
+  for (const p of HOLE.clip) { const c = p.getBoundingClientRect(); r.l = Math.max(r.l, c.left); r.t = Math.max(r.t, c.top); r.r = Math.min(r.r, c.right); r.b = Math.min(r.b, c.bottom); }
+  return r.r - r.l > 4 && r.b - r.t > 4 ? r : null;
 }
+function x3Hole(ts) {
+  X3.hole = false; if (!HOLE.vs.length || !HOLE.can) return;
+  const r = x3HoleBox(ts); X3.hole = !!r;
+  for (const v of HOLE.vs) {
+    const first = !v.dataset.hb; if (first) v.dataset.hb = '1';
+    if (!v.classList.contains('holed')) {
+      if (!r) continue;
+      const s = getComputedStyle(v); v.style.setProperty('--hbg', s.backgroundColor); v.style.setProperty('--hbf', s.backdropFilter || s.webkitBackdropFilter || 'none');
+      v.classList.add('holed'); if (first) v.classList.add('hole-in');
+    }
+    let p = 'none';
+    if (r) {
+      const o = v.getBoundingClientRect(), f = n => n.toFixed(1), l = r.l - o.left, t = r.t - o.top, R = r.r - o.left, B = r.b - o.top, q = Math.min(HOLE.r, (R - l) / 2, (B - t) / 2), a = `A${f(q)} ${f(q)} 0 0 1 `;
+      p = `path(evenodd, "M0 0H${f(o.width)}V${f(o.height)}H0ZM${f(l + q)} ${f(t)}H${f(R - q)}${a}${f(R)} ${f(t + q)}V${f(B - q)}${a}${f(R - q)} ${f(B)}H${f(l + q)}${a}${f(l)} ${f(B - q)}V${f(t + q)}${a}${f(l + q)} ${f(t)}Z")`;
+    }
+    if (v.__hole !== p) { v.__hole = p; v.style.setProperty('--hole', p); }
+  }
+}
+// 窓が見えているか(隠れている・上に別の画面が出ている・画面の外なら描かない)。0=見えない 1=見える 2=半透明の幕ごしに見える
+// No.579: ミニゲームや窓の幕(.veil)は透けているので、見えているとみなす。幕の中身(.sheet・.gwrap)や、塗りつぶす画面が重なる所は見えない
+const x3Clear = e => { if (!e.classList.contains('veil')) return false; const s = getComputedStyle(e), m = s.backgroundColor.match(/[\d.]+/g) || []; return s.backgroundImage === 'none' && m.length > 3 && +m[3] < 0.9; };
+function x3Shown(o) {
+  if (!o.isConnected) return 0;
+  const r = o.getBoundingClientRect(); if (r.width < 8 || r.bottom < 4 || r.top > innerHeight - 4 || r.right < 4 || r.left > innerWidth - 4) return 0;
+  const host = o.closest('button') || o;
+  let v = 0;
+  for (const fy of [0.5, 0.15, 0.85]) for (const fx of [0.5, 0.2, 0.8]) {
+    const x = r.left + r.width * fx, y = r.top + r.height * fy, e = document.elementFromPoint(x, y); if (!e) continue;
+    if (host.contains(e)) return 1;
+    if (!v && x3Clear(e)) { const u = document.elementsFromPoint(x, y).find(q => !x3Clear(q)); if (u && host.contains(u)) v = 2; }
+  }
+  return v;
+}
+const x3See = ts => { if (!X3.vis) X3.visAt = -1e9; return x3Look(ts); };   // 見えていないと覚えている時は、今の画面で見直す
 function x3Look(ts) {
   if (ts - X3.visAt < 250) return X3.vis; X3.visAt = ts;
-  let w = 0; for (const o of DV.outs) if (x3Shown(o)) w = Math.max(w, o.getBoundingClientRect().width);
-  X3.vis = w > 0; if (w) X3.w = w; return X3.vis;
+  let w = 0, bare = false; for (const o of DV.outs) { const v = x3Shown(o); if (!v) continue; if (v === 1) bare = true; w = Math.max(w, o.getBoundingClientRect().width); }
+  X3.vis = w > 0; X3.veil = w > 0 && !bare; if (!X3.veil) { X3.heavy = 0; X3.ema = 16; } if (w) X3.w = w; return X3.vis;
 }
 // 写し先の canvas を、出ている大きさに合わせて細かくする(w が null なら元に戻す)
 function x3Out(o, w) {
   if (w) { if (!o.dataset.x3) { o.dataset.x3 = o.width + 'x' + o.height; o.style.imageRendering = 'auto'; } const k = Math.max(2, Math.round(w)), h = Math.round(k * 9 / 16); if (o.width !== k) { o.width = k; o.height = h; } }
   else if (o.dataset.x3) { const [a, b] = o.dataset.x3.split('x'); o.width = +a; o.height = +b; o.style.imageRendering = ''; delete o.dataset.x3; }
 }
-// dvInit の回り方: 3D の間は、歩いている時は毎コマ、止まっている時は1秒20回まで
-function x3Gate(ts) { if (X3.st !== 'live') return 0; if (!x3Look(ts)) { if (!(G && G.dive) && ts - X3.last > 8000) x3Close(); return -1; } return window.D3.live ? 12 : 47; }
+// dvInit の回り方: 3D の間は、歩いている時は毎コマ、止まっている時は1秒20回まで。
+// 幕の後ろ(くり抜けない時)では、歩いている時は30回・止まっている時は10回まで。画面の回りが遅い時は、幕が閉じるまで15回・8回に減らす(ミニゲームの手触りを守る)
+function x3Gate(ts) {
+  if (X3.st !== 'live') return 0;
+  const dt = ts - X3.rt, d = G && G.dive; X3.rt = ts;
+  if (!x3Look(ts)) { if (!d && ts - X3.last > 8000) x3Close(); else if (d && d === X3.d) x3Side(d, d.last || {}, true); X3.n = X3.sum = 0; return -1; }
+  const live = window.D3.live;
+  if (!X3.veil) return live ? 12 : 47;
+  if (dt > 0 && dt < 500) { X3.ema += (Math.min(dt, 60) - X3.ema) * 0.08; if (X3.ema > 40) X3.heavy = 2; else if (X3.ema > 24 && !X3.heavy) X3.heavy = 1; }
+  if (X3.hole) return live ? [12, 45, 120][X3.heavy] : [47, 97, 97][X3.heavy];   // 窓をくり抜いて、くっきり見えている時
+  return live ? [30, 64, 120][X3.heavy] : 97;
+}
 // 1コマ。3D を出す時は {busy, since, w, h} を返す。出さない時は null(今までの絵)
 function x3Frame(ts, d, L, area, wiped) {
   if (X3.st === 'off' || (d && X3.d !== d)) {
@@ -15353,37 +15410,37 @@ function x3Frame(ts, d, L, area, wiped) {
   try {
     if (d) {
       const sig = x3Sig(d, L);
-      if (X3.st === 'ready') { if (sig === X3.sig || (d.seq === X3.seq && d.i === X3.room)) { X3.sig = sig; return null; } X3.st = 'live'; X3.last = ts; X3.show = ts; }
-      if (sig !== X3.sig) {
+      if (X3.st === 'ready') { if (sig === X3.sig || (d.seq === X3.seq && d.i === X3.room)) { X3.sig = sig; X3.day = G.day; return null; } if (!x3See(ts)) { x3Side(d, L, true); return null; } X3.st = 'live'; X3.last = ts; X3.show = ts; }
+      if (sig !== X3.sig && x3See(ts)) {   // 見えていない間に進んだ分は、見えた時にそこから歩き出す
         x3Side(d, L);
-        const jump = d.i - X3.room, tg = x3Target(d, L);
-        tg.snap = (X3.last < ts && gap > 4000) || jump < 0 || (jump > 1 && L.k !== 'push');
+        const jump = d.i - X3.room, more = d.seq - X3.seq > 1, tg = x3Target(d, L);
+        tg.far = more && jump > 1; tg.snap = jump < 0 || (more && jump > 3) || X3.day !== G.day;   // 2〜3部屋は続けて歩く。4部屋から・日をまたいだ時は飛ばす
         X3.sig = sig; X3.seq = d.seq; X3.room = d.i; X3.wait = true;
         if (d.done === 'home') E.go({ room: 0, s: 0.9, face: 1, obj: null, home: 1 }); else if (!wiped) E.go(tg);
       }
     } else {
       if (!G || !G.diveLast || G.diveLast.area !== X3.area) { x3Close(); return null; }
-      if (X3.sig !== 'last') { X3.sig = 'last'; X3.wait = true; if (!wiped) E.go({ room: 0, s: 0.9, face: 1, obj: null, home: 1, snap: gap > 4000 }); }
+      if (X3.sig !== 'last' && x3See(ts)) { X3.sig = 'last'; X3.wait = true; if (!wiped) E.go({ room: 0, s: 0.9, face: 1, obj: null, home: 1, snap: X3.day !== G.day }); }
     }
-    X3.last = ts;
-    if (!x3Look(ts)) X3.w = X3.w || 288;
+    const see = x3See(ts), late = d ? X3.sig !== x3Sig(d, L) : X3.sig !== 'last'; if (see) { X3.last = ts; X3.day = G.day; } else X3.w = X3.w || 288;
     const low = x3Low(), k = Math.min(devicePixelRatio || 1, low ? 1.5 : 2, (low ? 1000 : 1920) / X3.w), w = Math.max(160, Math.round(X3.w * k)), h = Math.round(w * 9 / 16);
-    E.size(w, h); E.frame(Math.max(0, Math.min(0.1, gap / 1000)));
+    E.size(w, h); E.frame(!see ? 0 : gap > 1000 ? 0.05 : Math.max(0, Math.min(X3.veil ? 0.3 : 0.1, gap / 1000)));
     x3Speed(gap, low);
     if (X3.st !== 'live') return null;
     if (!X3.cv) { X3.cv = document.createElement('canvas'); X3.cx = X3.cv.getContext('2d'); }
     if (X3.cv.width !== w) { X3.cv.width = w; X3.cv.height = h; }
     const busy = E.busy;
-    if (X3.wait && !busy) { X3.wait = false; X3.show = ts; for (const f of DV.floaters) if (f.t0 === Infinity) f.t0 = ts; }
+    if (X3.wait && !busy) { X3.wait = false; X3.show = ts; let n = 0; for (const f of DV.floaters) if (f.t0 === Infinity) f.t0 = ts + 350 * n++; }
     DV.t += Math.min(4, gap / 110);
     X3.cx.setTransform(1, 0, 0, 1, 0, 0); X3.cx.globalAlpha = 1; X3.cx.drawImage(E.canvas, 0, 0);
     if (E.S.dim > 0) { X3.cx.fillStyle = `rgba(0,0,0,${E.S.dim})`; X3.cx.fillRect(0, 0, w, h); }
-    return { busy: busy || X3.wait, since: X3.wait ? 0 : ts - X3.show, w, h };
+    return { busy: busy || X3.wait || late, since: X3.wait || late ? 0 : ts - X3.show, w, h };
   } catch (e) { x3Fail('all', e); return null; }
 }
 // 歩いている間の速さを見る: 遅い歩きが2回続いたら「軽い」へ、それでも遅ければ今までの絵へ(端末に覚える)
 function x3Speed(gap, low) {
   if (window.__x3keep) return;
+  if (X3.veil || !X3.vis) { X3.n = X3.sum = 0; return; }   // 幕の後ろ(回数を減らしている間)は数えない
   const walk = window.D3.S.state === 'walk';
   if (walk && gap > 0 && gap < 1200) { X3.n++; X3.sum += gap; }
   if (!X3.n || (walk && X3.sum < 4000)) return;   // 歩き1回ぶん(続けて歩く時は4秒ごと)
@@ -38288,7 +38345,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '4.2.0';
+const GAME_VER = '4.2.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
