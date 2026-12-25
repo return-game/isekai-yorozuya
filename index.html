@@ -15302,7 +15302,7 @@ function dvSlash(k, c) {
 // 替えるのは窓に映る景色だけ(探索の計算は dive.js のまま)。景色と敵は d3/d3.js(three・形・歩く仕組み)と
 // d3/<行き先>.js(絵と表)を、その行き先の探索に出た時だけ読んで描く。斬りつけ・品・数字・全滅などは dungeon.js の dvFrame が上に重ねる。
 // 読めない・WebGL が無い・遅い端末では、今までの絵(dvCorridor)のまま。元は manbanya/d3/(作り直し方.txt)。
-const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "2e120a9a", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
+const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "a7a3ebf1", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
 const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0, lt: 0, fade: 0, hold: false };
 const X3_KEY = 'manbanya_d3b';   // 端末ごと(セーブではない): low=軽い / off=今までの絵(No.579 で名前を変えて、1回覚え直す)
 const x3Mem = () => { try { return localStorage.getItem(X3_KEY) || ''; } catch (e) { return ''; } };
@@ -25476,7 +25476,7 @@ function b3Root() {
     `<div id="b3-foe"><b id="b3-fn"></b><small id="b3-tn"></small><div class="b3-bar"><i class="gh" id="b3-fg"></i><i class="fi" id="b3-fh"></i></div></div>` +
     `<div id="b3-ui"><div id="b3-st"><span>元気 <b id="b3-hv"></b></span><div class="b3-bar"><i class="hp" id="b3-hp"></i></div><span id="b3-gd"></span></div><div id="b3-pz" aria-label="盤"></div><div id="b3-msg"></div><div id="b3-who"></div><div id="b3-tl"></div></div>` +
     `<div class="b3-ov" id="b3-wh"></div><div class="b3-ov" id="b3-dk"></div><div id="b3-ttl"><small></small><b></b><i></i></div><div id="b3-say"></div><button class="b3-big" id="b3-tk" hidden>手に取る</button><div id="b3-res"></div><div id="b3-fog" class="b3-ov"><b></b></div>`;
-  document.body.appendChild(r); b3Bind(r); window.addEventListener('resize', () => { if (B3.on && B3.K && B3.K.on) B3.K.view(b3Layout()); });
+  document.body.appendChild(r); b3Bind(r); window.addEventListener('resize', () => { if (B3.on && B3.K) B3.K.view(b3Layout()); });
   return r;
 }
 // ---------- 始める ----------
@@ -25508,7 +25508,7 @@ function b3Shut() {   // 画面を片付けて、3Dを探索へ返す
   B3.tok++; cancelAnimationFrame(B3.raf); const K = B3.K; B3.on = false; B3.ph = ''; B3.K = null; BTLU.on = false;
   const r = document.getElementById('b3'); if (r) { r.hidden = true; r.querySelectorAll('.b3-pop').forEach(e => e.remove()); }
   document.body.classList.remove('btl-open');
-  if (K && K.on) try { K.close(); } catch (e) { /* context lost */ }
+  if (K) try { K.close(); } catch (e) { /* context lost */ }
   if (window.D3 && window.D3.canvas.parentNode) window.D3.canvas.remove();
 }
 function b3Old() { const d = B3.d, x = B3.x; b3Shut(); if (X3.hold) x3Give(d); b3Then(d, x); }
@@ -38709,7 +38709,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '4.3.0';
+const GAME_VER = '5.0.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
