@@ -3216,7 +3216,7 @@ body.btl-open{overflow:hidden}
 .bthud{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 10px}
 .bthud small{display:block;font-weight:500;font-size:11.5px;color:#b6bbc5}
 .btpop{position:absolute;font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 4px #000,0 0 10px rgba(241,217,158,.8);pointer-events:none;animation:btpop .8s ease-out forwards;transform:translate(-50%,-50%)}
-.btpop.big{font-size:34px;color:#f1d99e}.btpop.miss{font-size:18px;color:#7f8794}.btpop.ouch{color:#ec8b62}
+.btpop.big{font-size:34px;color:#f1d99e}.btpop.miss{font-size:18px;color:#7f8794}.btpop.ouch{color:#ec8b62}.btpop.pzgold{color:#ffd24a}
 @keyframes btpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-140%)}}
 .btov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(8,10,16,.55);text-align:center;padding:20px}
 .btov[hidden]{display:none}
@@ -13030,7 +13030,8 @@ function btlPzMove(d, i, a, c, sk) {
   const useSk = sk && BTL_SK[m.cls] && btlSkLeft(m) > 0;
   const o = fHand(d, { sk: useSk, g: 1, who: i, hand: { cnt: r.cnt, chains: r.chains } });
   b.used.push(i); if (b.used.length >= d.party.length) b.used = [];
-  return btlPzSay(d, o, r, useSk);
+  const gold = ftGold(d, b, r.cnt[3]);   // No.580
+  return Object.assign(btlPzSay(d, o, r, useSk), { gold });
 }
 function btlPzHero(d, i) {
   const p = d.pending; if (!p || !p.btl || p.btl.done) return null; const b = p.btl, m = d.party[i];
@@ -13059,7 +13060,7 @@ function btlPzItem(d, id, cell, i) {
   const m = d.party[i] || d.party[0], h = ftHand({ atk: 0 }, memSpec(m), { hand: { cnt: r.cnt, chains: r.chains }, dmgMul: F.dmgK });
   F.fhp -= h.dmg; b.item = F.hands; F.buffs.push('bomb'); d.eff.buff.bomb = (d.eff.buff.bomb || 0) + 1; showItem(d, 'bomb', '爆薬で盤を吹き飛ばした');
   if (F.fhp <= 0) { F.fhp = 0; F.done = true; F.win = true; b.done = true; }
-  return { id, r, dmg: Math.round(h.dmg), say: [`爆薬! ${MON[p.foe].n}に ${Math.round(h.dmg)} のダメージ`], done: F.done, win: F.win };
+  return { id, r, gold: ftGold(d, b, r.cnt[3]), dmg: Math.round(h.dmg), say: [`爆薬! ${MON[p.foe].n}に ${Math.round(h.dmg)} のダメージ`], done: F.done, win: F.win };
 }
 function btlDrink(d) { const p = d.pending; if (!p || !p.btl || p.btl.done) return 0; return drink(d, p); }
 // flee (No.346): 一息の場所まで下がる(ぬし・中ボスからは必ず)。煙玉なら戻されない。道中で失敗すると一撃を受けて続く
@@ -13235,6 +13236,7 @@ const FT = {
   BOSS_OF: { goblin: [0.85, 0.9] },   // No.346(作者了承 2026-11-18): ゴブリンのぬしだけ少し弱く(序盤の足止めが一番長かった)。[HP, 攻撃] に掛ける
   PARTY: [1, 1, 1.2, 1.4],   // 一行の HP = 平均 × 人数の倍率
   DL: 0.15,
+  GOLD: [1, 3, 6, 12, 20],   // No.580: ♦ 1個の G(行き先の章 st ごと)。盤を自分で解いた時だけ入る(おまかせは盤を消していないので入らない)。連鎖やスキルでは増えない
   GEAR_UP: 1,        // 武具の格に足す。1 = 求める金属を1つ下げた(作者了承 2026-11-18・REQ_TIER と一緒に下げた)          // 奥の道(深さ)1段ごとに敵の HP と攻撃 +15%
 };
 const ftK = n => Math.pow(1.5, n);
@@ -13257,6 +13259,11 @@ function ftFoe(t, m, kind, early, dl, area) {
   const x = kind === 'boss' ? (early ? FT.EARLY : t === 2 ? FT.BOSS2 : FT.BOSS) : kind === 'mid' ? (early ? FT.EARLY_MID : FT.MID) : FT.NORM, k = ftK(t) * m * (1 + FT.DL * (dl || 0));
   const y = (kind === 'boss' && FT.BOSS_OF[area]) || [1, 1];
   return { hp: FT.FOE_HP * k * x[0] * y[0], atk: FT.FOE_ATK * k * x[1] * y[1] };
+}
+// No.580: 盤で消えた ♦ の数 n ぶんの G を収穫(d.gold)に足す。消した時に入るので、負けても・逃げても残る。b.gold はこの戦いの合計(結果の1行)
+function ftGold(d, b, n) {
+  const g = (n || 0) * FT.GOLD[Math.max(0, Math.min(FT.GOLD.length - 1, AR[d.area].st || 0))]; if (!g) return 0;
+  d.gold = (d.gold || 0) + g; b.gold = (b.gold || 0) + g; return g;
 }
 const ftMemHP = rk => 100 * ftK(rk);
 const ftPartyHP = rks => rks.length ? rks.reduce((t, r) => t + ftMemHP(r), 0) / rks.length * FT.PARTY[Math.min(3, rks.length)] : 100;
@@ -15268,7 +15275,7 @@ function dvSlash(k, c) {
 // d3/<行き先>.js(絵と表)を、その行き先の探索に出た時だけ読んで描く。斬りつけ・品・数字・全滅などは dungeon.js の dvFrame が上に重ねる。
 // 読めない・WebGL が無い・遅い端末では、今までの絵(dvCorridor)のまま。元は manbanya/d3/(作り直し方.txt)。
 const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "5b449c7f", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
-const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0 };
+const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0, lt: 0, fade: 0 };
 const X3_KEY = 'manbanya_d3b';   // 端末ごと(セーブではない): low=軽い / off=今までの絵(No.579 で名前を変えて、1回覚え直す)
 const x3Mem = () => { try { return localStorage.getItem(X3_KEY) || ''; } catch (e) { return ''; } };
 const x3Put = v => { X3.mem = v; try { localStorage.setItem(X3_KEY, v); } catch (e) { /* storage unavailable */ } };
@@ -15278,10 +15285,10 @@ const x3Script = n => new Promise((ok, ng) => { const s = document.createElement
 function x3Close() { X3.tok++; if (X3.st !== 'off' && window.D3) try { window.D3.release(); } catch (e) { /* context lost */ } X3.st = 'off'; X3.d = null; X3.area = ''; for (const o of DV.outs) x3Out(o, null); }
 function x3Fail(why, e) { X3.bad = why; x3Close(); if (e) console.warn('探索の3Dを使わずに続けます: ' + (e.message || e)); }
 const x3Spec = d => ({ area: d.area, N: d.N, forks: d.forks.slice(), sides: Object.assign({}, X3.sides), pic: (pxSprite('prop_camp') || {}).cv });
-// 3D を用意する(読む → 絵を渡す → 今いる所を少しずつ作る)。用意できても、次に歩き出すまでは今の絵
+// 3D を用意する(読む → 絵を渡す → 今いる所を少しずつ作る)。用意できたら、歩き出すのを待たずに、その場で替える(No.581)
 async function x3Open(d) {
   const tok = ++X3.tok, area = d.area, same = X3.area === area && window.D3 && X3.st !== 'off';
-  Object.assign(X3, { st: 'load', d, area, sides: {}, b0: 0 });
+  Object.assign(X3, { st: 'load', d, area, sides: {}, b0: 0, lt: 0 });
   try {
     if (!same) {
       if (!window.D3) await x3Script('d3');
@@ -15294,9 +15301,10 @@ async function x3Open(d) {
     }
     const L = d.last || {};
     x3Side(d, L, true);
+    X3.seq = d.seq; X3.sig = x3Sig(d, L); X3.room = d.i; X3.day = G.day;   // 作り始めた時の様子。作っている間に進んだら、替える時に置き直す
     window.D3.layout(x3Spec(d));
     if (!await window.D3.prepare(x3Spec(d), x3Target(d, L)) || tok !== X3.tok) return;
-    X3.seq = d.seq; X3.sig = x3Sig(d, L); X3.room = d.i; X3.day = G.day; X3.st = 'ready';
+    X3.st = 'ready';
   } catch (e) { if (tok === X3.tok) x3Fail(area, e); }
 }
 const x3Sig = (d, L) => [d.seq, d.i, d.st, L.k, L.foe || '', L.tr || '', L.pre ? 1 : 0, L.post ? 1 : 0, L.open ? 1 : 0, L.won ? 1 : 0, L.avoid ? 1 : 0].join('|');
@@ -15393,24 +15401,49 @@ function x3Gate(ts) {
   if (X3.st !== 'live') return 0;
   const dt = ts - X3.rt, d = G && G.dive; X3.rt = ts;
   if (!x3Look(ts)) { if (!d && ts - X3.last > 8000) x3Close(); else if (d && d === X3.d) x3Side(d, d.last || {}, true); X3.n = X3.sum = 0; return -1; }
-  const live = window.D3.live;
+  const live = window.D3.live || ts - X3.fade < 450;
   if (!X3.veil) return live ? 12 : 47;
   if (dt > 0 && dt < 500) { X3.ema += (Math.min(dt, 60) - X3.ema) * 0.08; if (X3.ema > 40) X3.heavy = 2; else if (X3.ema > 24 && !X3.heavy) X3.heavy = 1; }
   if (X3.hole) return live ? [12, 45, 120][X3.heavy] : [47, 97, 97][X3.heavy];   // 窓をくり抜いて、くっきり見えている時
   return live ? [30, 64, 120][X3.heavy] : 97;
 }
+// No.581: 読んでいる間は、前の絵でなく、暗い霧のような無地。窓が出てから8秒待っても用意できなければ、用意ができるまで前の絵
+const X3_FOG = '20,23,28', X3_WAIT = 8000, X3_FADE = 400;
+function x3Fog(ts, d, L) {
+  if (d) x3Side(d, L, true);
+  if (!X3.lt) X3.lt = ts;
+  if (X3.st === 'load' && ts - X3.lt > X3_WAIT) return x3Old(ts);
+  if (!X3.cv) { X3.cv = document.createElement('canvas'); X3.cx = X3.cv.getContext('2d'); }
+  const w = 320, h = 180; if (X3.cv.width !== w || X3.cv.height !== h) { X3.cv.width = w; X3.cv.height = h; }
+  X3.cx.setTransform(1, 0, 0, 1, 0, 0); X3.cx.globalAlpha = 1; X3.cx.fillStyle = `rgb(${X3_FOG})`; X3.cx.fillRect(0, 0, w, h);
+  return { busy: true, since: 0, w, h };
+}
+function x3Old(ts) { for (const f of DV.floaters) if (f.t0 === Infinity) f.t0 = ts; return null; }   // 前の絵へ(待たせていた数字を出す)
+// 用意ができた: 今の部屋に立った所から出す。動きの途中(斬りつけなど)は終わった後の姿
+function x3Live(ts, d, L, wiped) {
+  if (d) {
+    x3Side(d, L);
+    const sig = x3Sig(d, L);
+    if (d.done === 'home') window.D3.go({ room: 0, s: 0.9, face: 1, obj: null, home: 1, snap: true });
+    else if (!wiped && sig !== X3.sig) window.D3.go(Object.assign(x3Target(d, L), { snap: true }));
+    X3.sig = sig; X3.seq = d.seq; X3.room = d.i;
+  } else { X3.sig = 'last'; if (!wiped) window.D3.go({ room: 0, s: 0.9, face: 1, obj: null, home: 1, snap: true }); }
+  X3.day = G.day; X3.st = 'live'; X3.last = X3.fade = ts; X3.show = ts - 2000; X3.wait = false;
+  let n = 0; for (const f of DV.floaters) if (f.t0 === Infinity) f.t0 = ts + X3_FADE + 350 * n++;
+}
 // 1コマ。3D を出す時は {busy, since, w, h} を返す。出さない時は null(今までの絵)
 function x3Frame(ts, d, L, area, wiped) {
   if (X3.st === 'off' || (d && X3.d !== d)) {
-    if (!d || d.done || !x3Can(d.area)) { if (X3.st !== 'off' && d) x3Close(); if (X3.st !== 'live') return null; }
-    else { if (X3.st !== 'off' && X3.area !== d.area) x3Close(); x3Open(d); return null; }
+    if (!d || d.done || !x3Can(d.area)) { if (X3.st !== 'off' && d) x3Close(); if (X3.st === 'off') return x3Old(ts); }
+    else { if (X3.st !== 'off' && X3.area !== d.area) x3Close(); x3Open(d); return X3.st === 'off' ? x3Old(ts) : x3Fog(ts, d, L); }
   }
-  if (X3.st === 'load' || (X3.st === 'ready' && !d)) return null;
+  if (!d && X3.st !== 'live' && (!G || !G.diveLast || G.diveLast.area !== X3.area)) { x3Close(); return x3Old(ts); }
+  if (X3.st === 'load') return x3Fog(ts, d, L);
   const E = window.D3, gap = ts - X3.last;
   try {
+    if (X3.st === 'ready') { if (!x3See(ts)) return x3Fog(ts, d, L); x3Live(ts, d, L, wiped); }
     if (d) {
       const sig = x3Sig(d, L);
-      if (X3.st === 'ready') { if (sig === X3.sig || (d.seq === X3.seq && d.i === X3.room)) { X3.sig = sig; X3.day = G.day; return null; } if (!x3See(ts)) { x3Side(d, L, true); return null; } X3.st = 'live'; X3.last = ts; X3.show = ts; }
       if (sig !== X3.sig && x3See(ts)) {   // 見えていない間に進んだ分は、見えた時にそこから歩き出す
         x3Side(d, L);
         const jump = d.i - X3.room, more = d.seq - X3.seq > 1, tg = x3Target(d, L);
@@ -15434,6 +15467,7 @@ function x3Frame(ts, d, L, area, wiped) {
     DV.t += Math.min(4, gap / 110);
     X3.cx.setTransform(1, 0, 0, 1, 0, 0); X3.cx.globalAlpha = 1; X3.cx.drawImage(E.canvas, 0, 0);
     if (E.S.dim > 0) { X3.cx.fillStyle = `rgba(0,0,0,${E.S.dim})`; X3.cx.fillRect(0, 0, w, h); }
+    if (ts - X3.fade < X3_FADE) { X3.cx.fillStyle = `rgba(${X3_FOG},${1 - Math.max(0, ts - X3.fade) / X3_FADE})`; X3.cx.fillRect(0, 0, w, h); }   // No.581: 暗い所からふわっと
     return { busy: busy || X3.wait || late, since: X3.wait || late ? 0 : ts - X3.show, w, h };
   } catch (e) { x3Fail('all', e); return null; }
 }
@@ -25185,6 +25219,7 @@ function btlFinish() {
   if (o.win) sfx(wasPz ? 'pz_win' : 'great');
   const got = o.got.map(([id, n]) => `<span class="btgot">${ico(id, 0, { size: 'xs' })}${IT[id].name}×${n}</span>`).join('');
   btlPanel(`<div class="btl-res">${o.lost ? `<p>${esc(foe.n)}に敗れた……。</p>` : o.fled ? `<p>${esc(foe.n)}から逃げきった。</p>` : `<p><b>${esc(foe.n)}</b>を倒した。受けた被害 ${b.taken}</p>`}` +
+    (b.gold && !o.fled ? `<p>金の印で ${fmt(b.gold)}G</p>` : '') +
     (o.heal ? `<p class="good">精霊の守り人: 元気 +${o.heal}</p>` : '') + (got ? `<div class="btgots">${got}</div>` : '') + `</div>` +
     `<div class="btl-acts"><button class="btn pri" data-bt="close"><b>閉じる</b></button></div>`);
   BTLU.busy = false; BTLU.ended = true;
@@ -25321,6 +25356,7 @@ async function pzHit(d, r, tok) {
   if (r.dmg > 0) { BTLMG.hitFx(r.chains > 1); BTLMG.pop(W / 2, H * 0.3, '−' + r.dmg, 'big'); sfx(r.chains > 1 ? 'pz_hit2' : 'pz_hit1'); }
   if (F) BTLMG.hp(F.win ? 0 : F.fhp / F.fmax);
   if (r.heal) BTLMG.pop(W * 0.25, H * 0.75, '♥+' + r.heal, 'good');
+  if (r.gold) BTLMG.pop(W * 0.75, H * 0.75, `+${r.gold}G`, 'pzgold');   // No.580
   await pzWait(450); if (tok !== PZU.tok) return;
   if (!r.done || r.lost) { if (r.hit > 0) { BTLMG.ouch('−' + r.hit); sfx(pzFoeSe(d)); } else BTLMG.pop(W / 2, H * 0.8, '守りの壁', 'big'); }
   btlMe(d); pzMsg(r.say.slice(-2).join(' / '));
@@ -25333,7 +25369,7 @@ async function pzBomb2(d, c) {
   const p = d.pending, before = p.btl.bd.slice(), r = btlPzItem(d, 'bomb', c, PZU.sel); if (!r) return;
   PZU.anim = true; const tok = PZU.tok; sfx('pz_bomb'); pzDraw(before);
   await pzSteps(r.r, tok); if (tok !== PZU.tok) return;
-  await pzHit(d, { dmg: r.dmg, chains: r.r.chains, heal: 0, hit: 0, done: r.done, lost: false, say: r.say }, tok);
+  await pzHit(d, { dmg: r.dmg, chains: r.r.chains, heal: 0, gold: r.gold, hit: 0, done: r.done, lost: false, say: r.say }, tok);
 }
 function pzClick(b, k, d) {
   if (PZU.anim) return true;
@@ -38345,7 +38381,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '4.2.1';
+const GAME_VER = '4.2.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
