@@ -33,4 +33,45 @@
       return new Promise(function (ok) { var s = document.createElement('script'); s.src = '../lux.js'; s.onload = s.onerror = function () { ok(window.LX_IMG ? { img: window.LX_IMG } : null); }; document.head.appendChild(s); });
     }
   };
+  // No.589: 重い絵と形(games/a/big_….js)。先には落とさず、その台を開いた時に取る(sw.js の LAZY がしまうので、2回目からは通信なし)。
+  // big(台の名前, [[ファイル, 大きさ]]) は、全部そろって window に入ったら終わる。幕は #ov(最初の窓)が出たら消える。読めない時は「もう一度」と「学院に戻る」。
+  TBL.big = function (name, files) {
+    var tot = files.reduce(function (a, f) { return a + f[1]; }, 0), got = files.map(function () { return 0; }), txt = files.map(function () { return null; });
+    var v = document.createElement('div'), ready = false, timer = 0; v.id = 'bigv';
+    v.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#0a0608;color:#f7ecd4;text-align:center;padding:16px;font-family:inherit';
+    v.innerHTML = '<div style="width:min(420px,86vw)"><div style="font-size:26px;font-weight:700;margin-bottom:14px"></div><div style="height:14px;border-radius:8px;background:#2a1c18;border:1px solid #a97f3d;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#a8641c,#ffd75e)"></i></div><p style="margin:12px 0 0;font-size:16px;line-height:1.7"></p><div style="display:none;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"></div></div>';
+    var box = v.firstChild, bar = box.children[1], fill = bar.firstChild, msg = box.children[2], btn = box.children[3]; box.children[0].textContent = name;
+    function add() { if (document.body) document.body.appendChild(v); else document.addEventListener('DOMContentLoaded', add); } add();
+    function b(t, f) { var e = document.createElement('button'); e.textContent = t; e.style.cssText = 'font:inherit;font-size:17px;font-weight:700;padding:10px 22px;border-radius:12px;border:2px solid #d9a95a;background:#3a2218;color:#ffe9b8;cursor:pointer'; e.onclick = f; btn.appendChild(e); }
+    function mb(n) { return (n / 1048576).toFixed(1); }
+    function show() { var n = got.reduce(function (a, x) { return a + x; }, 0), p = Math.min(1, n / tot); fill.style.width = (p * 100).toFixed(1) + '%'; msg.innerHTML = '台を運んでいます… ' + Math.floor(p * 100) + '%(' + mb(Math.min(n, tot)) + ' / ' + mb(tot) + 'MB)'; }
+    function fail(again, t) { if (ready) return; msg.innerHTML = t; btn.innerHTML = ''; b('もう一度', again); if (inT) b('学院に戻る', function () { TBL.close(); }); btn.style.display = 'flex'; }
+    function one(i) {   // 30秒なにも届かなければ、読めなかった事にする
+      if (txt[i] !== null) return Promise.resolve();
+      var ac = new AbortController(), t = 0, beat = function () { clearTimeout(t); t = setTimeout(function () { ac.abort(); }, 30000); }; got[i] = 0; beat();
+      if (location.protocol === 'file:') return new Promise(function (ok, ng) {   // PC で直に開いた時は fetch が使えないので <script> で読む
+        var e = document.createElement('script'); TBL.bigIn = function (n, d) { txt[n] = d; got[n] = files[n][1]; }; e.src = files[i][0];
+        e.onload = function () { clearTimeout(t); e.remove(); show(); txt[i] ? ok() : ng(); }; e.onerror = function () { clearTimeout(t); e.remove(); ng(); }; document.head.appendChild(e);
+      });
+      return fetch(files[i][0], { signal: ac.signal }).then(function (r) {
+        if (!r.ok) throw new Error(files[i][0] + ' ' + r.status);
+        if (!r.body || !r.body.getReader) return r.text();
+        var rd = r.body.getReader(), dec = new TextDecoder(), s = [];
+        return (function next() { return rd.read().then(function (x) { if (x.done) { s.push(dec.decode()); return s.join(''); } beat(); got[i] += x.value.length; s.push(dec.decode(x.value, { stream: true })); show(); return next(); }); })();
+      }).then(function (s) { txt[i] = JSON.parse(s.slice(s.indexOf(',') + 1, s.lastIndexOf(')')))   /* 中身は TBL.bigIn(番号,…); */; got[i] = files[i][1]; show(); }).finally(function () { clearTimeout(t); });
+    }
+    function put() {
+      txt.forEach(function (L) { L.forEach(function (e) { var o = window, q = e[0], n = q.length - 1; for (var i = 0; i < n; i++) o = o[q[i]] = o[q[i]] || {}; o[q[n]] = e[1]; }); }); txt = null;
+      msg.textContent = '台を組み立てています…';
+      // 組み立ての途中で止まった時(WebGL が使えないなど)。間に合えば幕はそのまま消える
+      var stop = function () { fail(function () { location.reload(); }, '台を開けませんでした。'); };
+      addEventListener('error', function (e) { if (e.error) stop(); }); addEventListener('unhandledrejection', stop); timer = setTimeout(stop, 90000);
+      var ov = document.getElementById('ov'), done = function () { if (ready || !ov.classList.contains('on')) return; ready = true; clearTimeout(timer); mo.disconnect(); v.remove(); }, mo = new MutationObserver(done);
+      mo.observe(ov, { attributes: true, attributeFilter: ['class'] });
+      return new Promise(function (ok) { requestAnimationFrame(function () { setTimeout(ok, 0); }); });   // 言葉を1回描いてから組み立てる
+    }
+    return new Promise(function (ok) {
+      (function go() { btn.style.display = 'none'; show(); Promise.all(files.map(function (_, i) { return one(i); })).then(function () { put().then(ok); }, function () { fail(go, '台を読み込めませんでした。<br>通信を確かめて、もう一度お試しください。'); }); })();
+    });
+  };
 })();
