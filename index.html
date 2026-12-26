@@ -15229,6 +15229,7 @@ function dvFrame(ts) {
   const p = Math.min(1, (ts - A.t0) / Math.max(1, A.dur)), walking = X ? X.busy : p < 1 && A.dur > 0;
   const sinceShow = X ? X.since : ts - A.t0 - A.dur;
   const off = walking ? (A.back ? -p : p) * 2.2 : 0;
+  const it2 = X && X.it ? () => {} : dvItem, sp2 = X && X.it ? () => {} : dvSparkles;   // No.588: 3D の時は、品も立体(dive3d.js)
   const base = X && [DV.cv, DV.cx, DV.RW, DV.RH], spr3 = X ? () => {} : dvSprite;   // 3D の時は、敵・宝箱・罠・泉・焚き火も3Dの側が描く
   if (X) { DV.cv = X3.cv; DV.cx = X3.cx; DV.RW = X.w; DV.RH = X.h; }
   DV.cx.setTransform(1, 0, 0, 1, 0, 0);
@@ -15247,8 +15248,8 @@ function dvFrame(ts) {
       if (alpha > 0) spr3(monSpr(L.foe), boss ? 1.9 : 2.3, { dy: bob, dx: shake, alpha, flash: hit && Math.floor(hitT / 90) % 2 === 0 });
       if (boss && (L.pre || L.k === 'potion')) { DV.cx.fillStyle = `rgba(120,0,0,${0.12 + 0.08 * Math.sin(DV.t * 0.6)})`; DV.cx.fillRect(0, 0, DV.W, DV.H); }
       if (hit && hitT < 260) dvSlash(hitT / 260, L.wc);
-      if (done && L.item) dvItem(L.item, 2.6, { lift: 2 + Math.round(Math.sin(DV.t * 0.6)), alpha: Math.min(1, (hitT - 900) / 300) });
-      if (L.won && hitT > 900) { dvItem(L.item, 2.6, { lift: 4, alpha: Math.min(1, (hitT - 900) / 300) }); dvSparkles(DV.W / 2, DV.H * 0.6, 8, '#ffe080'); }
+      if (done && L.item) it2(L.item, 2.6, { lift: 2 + Math.round(Math.sin(DV.t * 0.6)), alpha: Math.min(1, (hitT - 900) / 300) });
+      if (L.won && hitT > 900) { it2(L.item, 2.6, { lift: 4, alpha: Math.min(1, (hitT - 900) / 300) }); sp2(DV.W / 2, DV.H * 0.6, 8, '#ffe080'); }
     } else if (L.k === 'walk' && L.flee && L.foe) {
       spr3(monSpr(L.foe), 1.6, { dy: bob, alpha: Math.max(0, 1 - sinceShow / 700) });
     } else if (L.k === 'trap') {
@@ -15256,16 +15257,16 @@ function dvFrame(ts) {
       if (!L.avoid && sinceShow < 500) { DV.cx.fillStyle = `rgba(255,40,30,${0.35 * (1 - sinceShow / 500)})`; DV.cx.fillRect(0, 0, DV.W, DV.H); }
     } else if (L.k === 'chest') {
       spr3((() => { const gold = DG[area] && AR[area].rk >= 3; return pxSprite('prop_chest' + (L.open ? '_open' : '') + (gold ? '_gold' : '')) || beastSprite('chest', L.open ? 'open' : (gold ? 'gold' : '')); })(), 2.5, { alpha: L.skip ? show * 0.6 : show });
-      if (L.open && L.item) { dvItem(L.item, 2.5, { lift: 22 + Math.round(Math.sin(DV.t * 0.6) * 1.5), alpha: Math.min(1, sinceShow / 400) }); dvSparkles(DV.W / 2, DV.H * 0.5, 6, '#ffe080'); }
+      if (L.open && L.item) { it2(L.item, 2.5, { lift: 22 + Math.round(Math.sin(DV.t * 0.6) * 1.5), alpha: Math.min(1, sinceShow / 400) }); sp2(DV.W / 2, DV.H * 0.5, 6, '#ffe080'); }
     } else if (L.k === 'spring') {
       spr3(pxSprite('prop_spring') || beastSprite('spring'), 2.6, { alpha: show });
     } else if (L.k === 'rest' || L.k === 'camp') {
       spr3(pxSprite('prop_camp') || beastSprite('camp'), 2.4, { alpha: show });
-      DV.cx.fillStyle = 'rgba(10,8,30,.35)'; DV.cx.fillRect(0, 0, DV.W, DV.H);
+      if (!X) { DV.cx.fillStyle = 'rgba(10,8,30,.35)'; DV.cx.fillRect(0, 0, DV.W, DV.H); }   // No.588: 3D の時は、焚き火の明かりが見えるように暗くしない
     } else if (L.k === 'empty' && L.item) {
-      dvItem(L.item, 2.6, { lift: Math.round(Math.sin(DV.t * 0.6)), alpha: show }); dvSparkles(DV.W / 2, DV.H * 0.66, 5, '#fff6c0');
+      it2(L.item, 2.6, { lift: Math.round(Math.sin(DV.t * 0.6)), alpha: show }); sp2(DV.W / 2, DV.H * 0.66, 5, '#fff6c0');
     } else if (L.k === 'potion') {
-      dvItem(L.id, 2.6, { lift: 10, alpha: Math.max(0, 1 - sinceShow / 1400) }); dvSparkles(DV.W / 2, DV.H * 0.55, 8, '#90ffb0');
+      it2(L.id, 2.6, { lift: 10, alpha: Math.max(0, 1 - sinceShow / 1400) }); sp2(DV.W / 2, DV.H * 0.55, 8, '#90ffb0');
     }
     if (wiped) { DV.cx.fillStyle = 'rgba(60,0,0,.55)'; DV.cx.fillRect(0, 0, DV.W, DV.H); dvText('全滅', DV.H / 2, '#ffb0a0'); }
   }
@@ -15302,7 +15303,7 @@ function dvSlash(k, c) {
 // 替えるのは窓に映る景色だけ(探索の計算は dive.js のまま)。景色と敵は d3/d3.js(three・形・歩く仕組み)と
 // d3/<行き先>.js(絵と表)を、その行き先の探索に出た時だけ読んで描く。斬りつけ・品・数字・全滅などは dungeon.js の dvFrame が上に重ねる。
 // 読めない・WebGL が無い・遅い端末では、今までの絵(dvCorridor)のまま。元は manbanya/d3/(作り直し方.txt)。
-const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "a7a3ebf1", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
+const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "9b79c167", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "t_bonepile": "bd0990d3", "t_cursedseal": "dac4da41", "t_dragonbreath": "81f1969e", "t_ghostlight": "f19ca62d", "t_lavavent": "0c545fc1", "t_mud": "df4f3f67", "t_pit": "a4e7c196", "t_rockfall": "ba1f1d50", "t_rotdeck": "60d71523", "t_snare": "18eb1366", "t_spikeplate": "1dfb93ca", "t_spore": "b4329bfe", "t_thinice": "f78810b4", "t_thornroot": "41bdad38", "t_tide": "e395d48f", "t_tripwire": "0b8f50a5", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
 const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0, lt: 0, fade: 0, hold: false };
 const X3_KEY = 'manbanya_d3b';   // 端末ごと(セーブではない): low=軽い / off=今までの絵(No.579 で名前を変えて、1回覚え直す)
 const x3Mem = () => { try { return localStorage.getItem(X3_KEY) || ''; } catch (e) { return ''; } };
@@ -15314,6 +15315,22 @@ function x3Close() { X3.tok++; if (X3.st !== 'off' && window.D3) try { window.D3
 function x3Fail(why, e) { X3.bad = why; const h = X3.hold; X3.hold = false; x3Close(); if (h) b3Lost(); if (e) console.warn('探索の3Dを使わずに続けます: ' + (e.message || e)); }
 const x3Spec = d => ({ area: d.area, N: d.N, forks: d.forks.slice(), sides: Object.assign({}, X3.sides), pic: (pxSprite('prop_camp') || {}).cv });
 // 3D を用意する(読む → 絵を渡す → 今いる所を少しずつ作る)。用意できたら、歩き出すのを待たずに、その場で替える(No.581)
+// No.588: 罠の立体は1種1ファイル(d3/t_<名前>.js)。その行き先に出る2種だけ読む。読めなくても止めない(その罠は前の板の絵)。遅い時も6秒で先へ進み、届いたら次から立体
+const x3Traps = (area, tok) => Promise.race([new Promise(ok => setTimeout(ok, 6000)), Promise.all((TRAPS_OF[area] || []).map(async id => {
+  if (!D3_V['t_' + id] || window.D3.hasProp(id)) return;
+  try {
+    if (!(window.D3T && window.D3T[id])) await x3Script('t_' + id);
+    const t = window.D3T[id]; delete window.D3T[id]; if (tok === X3.tok) await window.D3.loadTrap(id, t);
+  } catch (e) { console.warn('罠の立体を読めないので、前の絵で出します: ' + id); }
+}))]);
+// 品の絵(まだ読めていなければ null)。立体は、この canvas ごとに覚えている
+const X3_PIC = new Map();
+const x3Pic = id => () => {
+  let c = X3_PIC.get(id); if (c) return c;
+  const im = itemIconImage(id); if (itemIconURL(id) === ICON_BLANK || !im.complete || !im.naturalWidth) return null;
+  if (X3_PIC.size > 7) X3_PIC.delete(X3_PIC.keys().next().value);
+  c = document.createElement('canvas'); c.width = c.height = im.naturalWidth; c.getContext('2d').drawImage(im, 0, 0); X3_PIC.set(id, c); return c;
+};
 async function x3Open(d) {
   const tok = ++X3.tok, area = d.area, same = X3.area === area && window.D3 && X3.st !== 'off';
   Object.assign(X3, { st: 'load', d, area, sides: {}, b0: 0, lt: 0 });
@@ -15327,6 +15344,8 @@ async function x3Open(d) {
       try { window.D3.init(x3Low(), () => x3Fail('all', new Error('WebGL が切れた'))); } catch (e) { if (tok === X3.tok) x3Fail('all', e); return; }
       if (!await window.D3.wear(area, P) || tok !== X3.tok) return;
     }
+    try { await window.D3.loadProps(); } catch (e) { /* 焚き火も前の絵 */ }
+    await x3Traps(area, tok); if (tok !== X3.tok) return;
     const L = d.last || {};
     x3Side(d, L, true);
     X3.seq = d.seq; X3.sig = x3Sig(d, L); X3.room = d.i; X3.day = G.day;   // 作り始めた時の様子。作っている間に進んだら、替える時に置き直す
@@ -15347,20 +15366,23 @@ function x3Target(d, L) {
     s = 0.9 + (s - 0.9) * Math.min(1, d.back / Math.max(1, X3.b0)); room = 0; while (room < d.i && E.mark(room + 1) <= s) room++;
   } else { if (!stay) X3.b0 = 0; if (E.isFork(d.i) && X3.sides[d.i] !== undefined && !(d.pending && d.pending.k === 'fork')) s = E.mark(d.i) + 5; }
   const face = back ? -1 : 1, plain = room > 0 && !E.isFork(room), pm = d.plan && d.plan[d.i];
-  const os = k => back ? s - 3.6 : k === 'camp' ? s + 2.5 : room >= d.N ? E.mark(d.N) + 8.6 : plain ? E.mark(room) + 4.7 : s + 3.5;
+  const os = k => back ? s - 3.6 : k === 'camp' || k === 'item' ? s + 3.5 : room >= d.N ? E.mark(d.N) + 8.6 : plain ? E.mark(room) + 4.7 : s + 3.5;
   const ob = (kind, id, o) => Object.assign({ kind, id, key: [kind, back ? 'b' + d.back : room, id || ''].join(':'), s: os(kind), face }, o);
   const spr = id => (monSpr(id) || {}).cv;
-  let obj = null, act = '';
+  let obj = null, act = '', it = null;
+  const itm = (id, from, o) => id && IT[id] ? { key: ['it', back ? 'b' + d.back : room, from, id, from === 'use' ? d.seq : ''].join(':'), id, from, pic: x3Pic(id), s: os(from === 'chest' ? 'chest' : 'item'), face, delay: 0, ...o } : null;   // No.588: 出た品
   if ((L.k === 'fight' || L.k === 'boss' || L.k === 'potion') && L.foe) {
     const boss = !!(MON[L.foe] && MON[L.foe].boss);
     obj = ob('foe', L.foe, { boss, big: !boss && !back && !L.home && !!(pm && pm.mid), pic: spr(L.foe) });
     if (L.k === 'fight' && !L.pre) act = 'die'; else if (L.k === 'boss' && !L.pre) act = L.won ? 'die' : 'hit';
+    if (act === 'die') it = itm(L.item, 'foe', { delay: 0.95 }); else if (L.k === 'potion') it = itm(L.id, 'use');
   } else if (L.k === 'walk' && L.flee && L.foe) { obj = ob('foe', L.foe, { pic: spr(L.foe) }); act = 'flee'; }
-  else if (L.k === 'trap') { obj = ob('trap', L.tr || '', { pic: L.tr ? (pxSprite('trap_' + L.tr) || {}).cv : null }); if (!L.tr) { const o = X3.tg && X3.tg.obj; if (o && o.kind === 'trap' && X3.tg.room === room) obj = o; } if (L.post && L.avoid) act = 'clear'; }
-  else if (L.k === 'chest') { obj = ob('chest', ''); if (L.open) act = 'open'; }
+  else if (L.k === 'trap') { obj = ob('trap', L.tr || '', { pic: L.tr ? (pxSprite('trap_' + L.tr) || {}).cv : null }); if (!L.tr) { const o = X3.tg && X3.tg.obj; if (o && o.kind === 'trap' && X3.tg.room === room) obj = o; } if (L.post) act = L.avoid ? 'clear' : 'hit'; }
+  else if (L.k === 'chest') { obj = ob('chest', ''); if (L.open) { act = 'open'; it = itm(L.item, 'chest', { delay: 0.35 }); } }
   else if (L.k === 'spring') obj = ob('spring', '', { s: E.mark(room) + 4.2 });
   else if (L.k === 'rest' || L.k === 'camp') obj = ob('camp', '', { pic: (pxSprite('prop_camp') || {}).cv });
-  return X3.tg = { room, s, face, obj, act };
+  else if (L.k === 'empty') it = itm(L.item, 'pick'); else if (L.k === 'potion') it = itm(L.id, 'use');
+  return X3.tg = { room, s, face, obj, act, it };
 }
 // No.579: PC(左の列に探索の窓が出ている時)では、幕(.veil)が上にある間も、左の探索の窓の所だけくり抜いて、ぼかしと暗さを掛けない。毎コマ窓の位置を見るので、動いてもずれない
 const HOLE = { vs: document.getElementsByClassName('veil'), at: 0, n: 0, ok: false, clip: [], can: !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path(evenodd, "M0 0H9V9H0Z")')) };
@@ -15497,7 +15519,7 @@ function x3Frame(ts, d, L, area, wiped) {
     X3.cx.setTransform(1, 0, 0, 1, 0, 0); X3.cx.globalAlpha = 1; X3.cx.drawImage(E.canvas, 0, 0);
     if (E.S.dim > 0) { X3.cx.fillStyle = `rgba(0,0,0,${E.S.dim})`; X3.cx.fillRect(0, 0, w, h); }
     if (ts - X3.fade < X3_FADE) { X3.cx.fillStyle = `rgba(${X3_FOG},${1 - Math.max(0, ts - X3.fade) / X3_FADE})`; X3.cx.fillRect(0, 0, w, h); }   // No.581: 暗い所からふわっと
-    return { busy: busy || X3.wait || late, since: X3.wait || late ? 0 : ts - X3.show, w, h };
+    return { busy: busy || X3.wait || late, since: X3.wait || late ? 0 : ts - X3.show, w, h, it: E.itemUp };
   } catch (e) { x3Fail('all', e); return null; }
 }
 // 歩いている間の速さを見る: 遅い歩きが2回続いたら「軽い」へ、それでも遅ければ今までの絵へ(端末に覚える)
@@ -15534,8 +15556,9 @@ function x3Give(d) {
   if (!d || X3.d !== d) return x3Close();
   try {
     const E = window.D3, L = d.last || {}, ts = performance.now(); E.setLow(x3Low()); x3Side(d, L);
-    const tg = x3Target(d, L); E.go(Object.assign({}, tg, { snap: true }));
-    if (d.st === 'back' && !d.done && tg.face > 0) E.go({ room: tg.room, s: tg.s, face: -1, obj: null });
+    const tg = x3Target(d, L), turn = d.st === 'back' && !d.done && tg.face > 0, it = tg.it && Object.assign({}, tg.it, { delay: 0.3 });
+    E.go(Object.assign({}, tg, { it: turn ? null : it, snap: true, pop: true }));
+    if (turn) E.go({ room: tg.room, s: tg.s, face: -1, obj: null, it: it && Object.assign(it, { key: it.key + ':b', s: tg.s - 3.5, face: -1 }) });   // No.588: 品は、振り向いた先に出す
     Object.assign(X3, { sig: x3Sig(d, L), seq: d.seq, room: d.i, day: G.day, last: ts, fade: 0, show: ts - 2000, wait: false, visAt: -1e9, n: 0, sum: 0 });
     DV.seq = d.seq; DV.anim = { t0: ts - 5000, dur: 0, k: L.k }; DV.floaters = []; DV.last = 0;
   } catch (e) { x3Fail('all', e); }
@@ -38709,7 +38732,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.0.0';
+const GAME_VER = '5.1.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
