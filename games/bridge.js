@@ -74,4 +74,18 @@
       (function go() { btn.style.display = 'none'; show(); Promise.all(files.map(function (_, i) { return one(i); })).then(function () { put().then(ok); }, function () { fail(go, '台を読み込めませんでした。<br>通信を確かめて、もう一度お試しください。'); }); })();
     });
   };
+  // No.590: 台を開いた後で足す重い物を1つ読む(クレーンの「迷宮もぐり」の敵)。more(言葉, [ファイル, 大きさ]) → 中身。10秒なにも届かない・全部で60秒を超えた時は null(台は止めずに、前の絵で続ける)
+  TBL.more = function (word, f) {
+    var v = document.createElement('div'), ac = new AbortController(), t = 0, all = 0, late, key = function (e) { e.stopPropagation(); e.preventDefault(); };
+    v.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#0a0608;color:#f7ecd4;font-size:18px;opacity:0'; v.textContent = word; document.body.appendChild(v); addEventListener('keydown', key, true);
+    late = setTimeout(function () { v.style.opacity = 1; }, 300);   // しまってある時は一瞬なので、出さない
+    var beat = function () { clearTimeout(t); t = setTimeout(function () { ac.abort(); }, 10000); }; beat(); all = setTimeout(function () { ac.abort(); }, 60000);
+    var stop = new Promise(function (_, ng) { ac.signal.addEventListener('abort', function () { ng(new Error('late')); }); });
+    var get = location.protocol === 'file:' ? new Promise(function (ok, ng) { var e = document.createElement('script'), d = null; TBL.bigIn = function (n, o) { d = o; }; e.src = f[0]; e.onload = function () { e.remove(); d ? ok(d) : ng(); }; e.onerror = function () { e.remove(); ng(); }; document.head.appendChild(e); })
+      : fetch(f[0], { signal: ac.signal }).then(function (r) {
+        if (!r.ok) throw new Error(f[0] + ' ' + r.status); var rd = r.body.getReader(), dec = new TextDecoder(), s = '', n = 0;
+        return (function next() { return rd.read().then(function (x) { if (x.done) { s += dec.decode(); return JSON.parse(s.slice(s.indexOf(',') + 1, s.lastIndexOf(')'))); } beat(); n += x.value.length; s += dec.decode(x.value, { stream: true }); v.textContent = word + ' ' + Math.min(100, Math.floor(n / f[1] * 100)) + '%'; return next(); }); })();
+      });
+    return Promise.race([get, stop]).catch(function () { return null; }).then(function (d) { clearTimeout(t); clearTimeout(all); clearTimeout(late); removeEventListener('keydown', key, true); v.remove(); return d; });
+  };
 })();
