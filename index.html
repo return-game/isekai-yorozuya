@@ -22931,7 +22931,7 @@ const MG2 = (() => {
       G('K8', '竜の子', '竜騎士の厩舎', 'bg_stable', 'dust', '跳べ!', '竜の子と柵を跳ぶ', '柵の前で押すと、竜の子が跳ぶ。柵は3つ。3つとも引っ掛けなければ会心。', HOP, -156),
     ];
   })();
-  // ========== 影合わせ(No.603)。影が一瞬映って消える → 6つから同じ形を押す。形はゲームの品の絵ではなく、ここの線画だけ ==========
+  // ========== 影合わせ(No.603・No.605 で3回に)。影が一瞬映って消える → 6つから同じ形を押す。形はゲームの品の絵ではなく、ここの線画だけ ==========
   const NEW9 = (() => {
     const pi2 = Math.PI * 2, k01 = v => clamp(v, 0, 1), THIN = 'rgba(255,255,255,.25)', INK = 'rgba(12,14,20,.55)';
     // [組, 外の形, 中の線]。同じ組(形の近い物)は、1回に1つしか出さない。-50〜50 の箱に描く
@@ -22966,27 +22966,36 @@ const MG2 = (() => {
     const SHADE = {
       SX: 180, SY: 146, N: () => [5, 6, 6][D.k], PEEK: () => [650, 550, 450][D.k], CRIT: () => 2000 / D.sp, LIM: () => 5000 / D.sp, WAIT: 420, R: 39,
       at(i, n) { const top = n === 5 ? 3 : 3, r = i < top ? 0 : 1, c = r ? n - top : top, j = r ? i - top : i; return [180 + (j - (c - 1) / 2) * 104, r ? 378 : 290]; },
-      init(g, t) { const by = {}; for (const n of shuffle(Object.keys(SH))) if (!by[SH[n][0]]) by[SH[n][0]] = n; let pool = shuffle(Object.values(by)); const prev = SHADE.prev; if (prev) pool = pool.filter(n => n !== prev).concat(pool.filter(n => n === prev)); g.op = pool.slice(0, SHADE.N()); g.an = pick(g.op); SHADE.prev = g.an; g.op = shuffle(g.op); g.ts = t + SHADE.WAIT; g.pk = -1; g.lim = SHADE.WAIT + SHADE.LIM(); },
+      // 3回。毎回、形も答えも新しくする
+      init(g, t) { g.r = 0; g.late = 0; g.mk = []; g.seen = SHADE.prev ? [SHADE.prev] : []; SHADE.deal(g, t, SHADE.WAIT); g.dt = -9999; },
+      deal(g, t, wait) { const by = {}; for (const n of shuffle(Object.keys(SH))) if (!by[SH[n][0]]) by[SH[n][0]] = n; g.op = shuffle(Object.values(by)).slice(0, SHADE.N()); const fresh = g.op.filter(n => !g.seen.includes(n)); g.an = pick(fresh.length ? fresh : g.op); g.seen.push(g.an); SHADE.prev = g.an; g.dt = t; g.ts = t + wait; g.pk = -1; g.hitT = 0; g.on = g.off = false; },
+      mark(g, m, t) { g.mk.push(m); g.hitT = t; feel(m); },
       down(g, x, y, t) {
-        if (g.fin || t < g.ts) return; const i = g.op.findIndex((_, i) => { const [a, b] = SHADE.at(i, g.op.length); return Math.abs(a - x) < 50 && Math.abs(b - y) < 43; }); if (i < 0) { SFX.tap(); return; }
-        g.pk = i; g.fin = t; const [a, b] = SHADE.at(i, g.op.length);
-        if (g.op[i] === g.an) { g.res = t - g.ts <= SHADE.CRIT() ? 'crit' : 'ok'; feel(g.res === 'crit' ? 'p' : 'g'); SFX.perfect(3); burst(a, b, C.goldHi, 16, 230); ring(a, b, C.gold, 74, .42, 3); shake(3); }
-        else { g.res = 'fail'; feel('m'); SFX.miss(); }
+        if (g.hitT || t < g.ts) return; const i = g.op.findIndex((_, i) => { const [a, b] = SHADE.at(i, g.op.length); return Math.abs(a - x) < 50 && Math.abs(b - y) < 43; }); if (i < 0) { SFX.tap(); return; }
+        g.pk = i; const [a, b] = SHADE.at(i, g.op.length);
+        if (g.op[i] === g.an) { SHADE.mark(g, t - g.ts <= SHADE.CRIT() ? 'p' : 'g', t); SFX.note(523.25 * [1, 1.25, 1.5][g.r]); burst(a, b, C.goldHi, 16, 230); ring(a, b, C.gold, 74, .42, 3); shake(3); }
+        else { SHADE.mark(g, 'm', t); SFX.miss(); }
       },
-      step(g, t) { if (!g.on && t >= g.ts) { g.on = true; SFX.dial(); } if (!g.off && t >= g.ts + SHADE.PEEK()) { g.off = true; SFX.cut(); } if (g.fin) { if (t - g.fin > (g.res === 'fail' ? 1000 : 700)) g.end(g.res, g.res === 'fail' ? (g.pk < 0 ? '間に合わなかった' : '影と違う形だった') : ''); return; } if (t - g.t0 > g.lim) { g.fin = t; g.res = 'fail'; feel('m'); } },
+      step(g, t) {
+        if (!g.on && t >= g.ts) { g.on = true; SFX.dial(); } if (!g.off && t >= g.ts + SHADE.PEEK()) { g.off = true; SFX.cut(); }
+        if (!g.hitT) { if (t - g.ts > SHADE.LIM()) { g.late++; SHADE.mark(g, 'm', t); SFX.miss(); } return; }
+        const bad = g.mk[g.r] === 'm', ms = g.mk.filter(m => m === 'm').length, last = g.r >= 2 || ms >= 2; if (t - g.hitT < (bad ? 850 : 430) + (last ? 200 : 0)) return;
+        if (last) { g.end(ms >= 2 ? 'fail' : g.mk.every(m => m === 'p') ? 'crit' : 'ok', ms < 2 ? '' : !g.late ? '2回まちがえた' : g.late >= 2 ? '時間切れ' : 'まちがいと時間切れ'); return; }
+        g.r++; SHADE.deal(g, t, 480); SFX.whoosh();
+      },
       tip: () => [180, 330],
       draw(g, t) {
-        const { SX, SY } = SHADE, u = t - g.ts, pk = SHADE.PEEK(), back2 = g.fin ? k01((t - g.fin) / 160) : 0, lit = Math.max(u < pk ? 1 : 1 - k01((u - pk) / 130), back2), sh = u < 0 ? 0 : Math.max(u < pk ? Math.min(1, u / 70) : 0, back2), fl = calm ? 1 : 1 + Math.sin(t / 90) * .025 + Math.sin(t / 37) * .015;
+        const { SX, SY } = SHADE, u = t - g.ts, pk = SHADE.PEEK(), back2 = g.hitT ? k01((t - g.hitT) / 160) : 0, lit = Math.max(u < pk ? 1 : 1 - k01((u - pk) / 130), back2), sh = u < 0 ? 0 : Math.max(u < pk ? Math.min(1, u / 70) : 0, back2), fl = calm ? 1 : 1 + Math.sin(t / 90) * .025 + Math.sin(t / 37) * .015;
         // the paper screen, lit from behind
         cx.save(); cx.beginPath(); cx.roundRect(SX - 104, SY - 92, 208, 184, 10); cx.fillStyle = 'rgba(12,12,16,.62)'; cx.fill(); if (lit > 0) { glow('rgba(255,196,104,.7)', 26 * lit); cx.globalAlpha = lit; const gr = cx.createRadialGradient(SX, SY, 6, SX, SY, 138 * fl); gr.addColorStop(0, '#fff0c4'); gr.addColorStop(.45, '#f3c878'); gr.addColorStop(1, '#8a5522'); cx.fillStyle = gr; cx.fill(); noGlow(); } cx.restore();
         if (sh > 0) { cx.save(); cx.beginPath(); cx.roundRect(SX - 104, SY - 92, 208, 184, 10); cx.clip(); shade(g.an, SX, SY, 1.42, sh, calm ? 2 : 5); cx.restore(); }
         L(2.4); cx.beginPath(); cx.roundRect(SX - 104, SY - 92, 208, 184, 10); cx.stroke(); L(1, THIN); cx.beginPath(); cx.roundRect(SX - 98, SY - 86, 196, 172, 7); cx.stroke(); L(2.2); cx.beginPath(); cx.moveTo(SX - 76, SY + 92); cx.lineTo(SX - 84, SY + 102); cx.moveTo(SX + 76, SY + 92); cx.lineTo(SX + 84, SY + 102); cx.stroke();
-        const n = g.op.length, ready = u >= 0 && !g.fin; g.op.forEach((o, i) => { const [x, y] = SHADE.at(i, n), hit = g.fin && o === g.an, bad = g.fin && i === g.pk && o !== g.an, dim = g.fin && !hit && !bad, k = hit ? 1 + .1 * Math.sin(k01((t - g.fin) / 260) * Math.PI) * (calm ? 0 : 1) : 1, sx = bad && !calm && t - g.fin < 340 ? Math.sin((t - g.fin) / 18) * 6 * (1 - (t - g.fin) / 340) : 0; cx.save(); if (dim) cx.globalAlpha = .3; cx.translate(x + sx, y); cx.scale(k, k);
+        dots([0, 1, 2].map(i => ({ m: g.mk[i] || null })), 30); const n = g.op.length, ready = u >= 0 && !g.hitT; g.op.forEach((o, i) => { const [x, y] = SHADE.at(i, n), hit = g.hitT && o === g.an, bad = g.hitT && i === g.pk && o !== g.an, dim = g.hitT && !hit && !bad, k = hit ? 1 + .1 * Math.sin(k01((t - g.hitT) / 260) * Math.PI) * (calm ? 0 : 1) : 1, sx = bad && !calm && t - g.hitT < 340 ? Math.sin((t - g.hitT) / 18) * 6 * (1 - (t - g.hitT) / 340) : 0; cx.save(); if (dim) cx.globalAlpha = .3; const din = calm ? 1 : k01((t - g.dt - i * 22) / 190), kk = k * (din < 1 ? back(din) : 1); if (din <= 0) { cx.restore(); return; } cx.translate(x + sx, y); cx.scale(kk, kk);
           cx.beginPath(); cx.roundRect(-46, -SHADE.R, 92, SHADE.R * 2, 10); cx.fillStyle = INK; cx.fill(); L(hit ? 2.8 : bad ? 2.4 : 1.4, hit ? C.gold : bad ? C.bad : ready ? 'rgba(255,255,255,.6)' : C.dim); if (hit) glow(C.gold, 16); cx.stroke(); noGlow(); lineArt(o, 0, 0, .6, hit ? C.goldHi : bad ? C.bad : C.line); cx.restore(); });
         const left = k01(1 - Math.max(0, u) / SHADE.LIM()); L(3, left < .25 ? C.bad : C.dim); cx.beginPath(); cx.moveTo(180 - 120 * left, 431); cx.lineTo(180 + 120 * left, 431); cx.stroke(); pops(g, t);
       },
     };
-    return [{ peek: 128, id: 'L1', sk: '影合わせ', place: '鑑定の机', bg: 'bg_workshop_up', amb: 'mote', cmd: '選べ!', name: '影と同じ形を選ぶ', hint: '影が一瞬だけ映る。同じ形を、下から押す。速く当てれば会心、違う形を押すと失敗。', init: SHADE.init, down: SHADE.down, step: SHADE.step, tip: SHADE.tip, draw: SHADE.draw }];
+    return [{ peek: 128, id: 'L1', sk: '影合わせ', place: '鑑定の机', bg: 'bg_workshop_up', amb: 'mote', cmd: '選べ!', name: '影と同じ形を選ぶ', hint: '影が一瞬だけ映る。同じ形を、下から押す。3回。間違いが1回までなら成功、3回とも速く当てれば会心。', init: SHADE.init, down: SHADE.down, step: SHADE.step, tip: SHADE.tip, draw: SHADE.draw }];
   })();
   // ---------- the games (each a scene from the shop's day) ----------
   // bg: the picture behind (blurred by the host), amb: what floats in the air, tip(g): where the action is (for sparks)
@@ -40067,7 +40076,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.4.0';
+const GAME_VER = '5.4.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
