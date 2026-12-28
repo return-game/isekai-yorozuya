@@ -3988,6 +3988,12 @@ body.btl-open{overflow:hidden}
 .fsh-gri > .row, .fsh-gri > .btn, .fsh-gri > span.sub { grid-column: 1 / -1; justify-self: end; }
 /* No.403: デバフ */
 .tag.ailtag { background: rgba(176, 110, 230, .22); color: #e0c4ff; font-weight: 700; } .tag.ailtag.hv { background: rgba(224, 70, 90, .28); color: #ffb6c0; }
+/* No.606 戦いの札: 名前の横のデバフの印。入りきらない時は名前の方を縮める */
+.btl-nm { display: flex; align-items: center; gap: 4px; min-width: 0; font-style: normal; } .btl-nm b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btl-nm .tag { flex: none; font-style: normal; font-size: 10px; line-height: 14px; padding: 0 4px; margin: 0; white-space: nowrap; }
+.b3-m .btl-nm .tag.ailtag { background: rgba(66, 34, 96, .92); } .b3-m .btl-nm .tag.ailtag.hv { background: rgba(110, 24, 38, .92); }   /* 3D の戦いは後ろが明るいので、下地を濃く */
+/* スキルが使えない時のボタン: 地と線は薄いまま、字だけ濃く(わけが読めるように) */
+#b3 #b3-tl .sk.no:disabled { opacity: 1; background: linear-gradient(rgba(10, 7, 4, .15), rgba(10, 7, 4, .24)); border-bottom-color: color-mix(in srgb, var(--c) 40%, transparent); color: #e6dcc8; text-shadow: 0 0 3px #000, 0 1px 3px #000, 0 0 6px #000; } #b3 #b3-tl .sk.no small { opacity: 1; color: #fff; }
 .ailrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; padding: 6px 8px; border-radius: 8px; background: rgba(176, 110, 230, .10); font-size: 12px; }
 .ailrow .ail-h { font-weight: 700; color: #e0c4ff; } .ailrow .ail-f { color: var(--sub, #bbb); } .ailrow .btn .in, .ailrow .btn img { vertical-align: middle; margin-right: 3px; }
 .ailfac { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
@@ -12096,6 +12102,16 @@ function dlog(d, text, cls) { d.log.push({ t: text, c: cls || '' }); if (d.log.l
 function addHaul(d, id, n) { if (!IT[id] || n <= 0) return; if (Math.random() < mfx(d, 'haul')) n++; d.haul[id] = (d.haul[id] || 0) + n; }
 const LOOT_K = 2.5, FEE_K = 0.6;   // No.352(作者「直して」2026-11-21): 持ち帰り ×2.5・送り出しの費用 ×0.6(記録_探索と経済の測り 6)
 function lootQty(id, val) { const v = Math.max(1, IT[id].v); const n = val * LOOT_K / v * rnd(0.7, 1.3); return n >= 1 ? Math.round(n) : (Math.random() < n ? 1 : 0); }
+// No.606(作者了承): 謎の品は、数を決める1回ごとに1個まで(竜の巣だけ2個)。減らした分の値打ちは、同じ場所の素材1種で出す(稼ぎは変えない)
+// 探索で拾う品はここで数を決めて袋に入れる。min=これより少なくはしない。戻り: 拾った [品, 数] の並び(記録の文に使う)
+const MYST = ['q_box', 'q_scroll', 'q_stone'], mystMax = a => a.id === 'dragon' ? 2 : 1;
+function lootAdd(d, id, val, min = 0) {
+  const a = AR[d.area], n = Math.max(min, lootQty(id, val)), cap = MYST.includes(id) ? Math.min(n, mystMax(a)) : n, got = cap ? [[id, cap]] : [];
+  if (cap < n) { const r = pick(a.main.concat(areaBonus(a)).filter(x => !MYST.includes(x))), m = lootQty(r, val * (n - cap) / n); if (m) got.push([r, m]); }
+  for (const [x, k] of got) addHaul(d, x, k);
+  return got;
+}
+const lootTxt = got => got.map(([id, n]) => IT[id].name + '×' + n).join('、');
 const itemList = ids => ids.filter(id => IT[id]);
 const itName = g => g ? IT[g.id].name + (g.q ? `(${QUAL[g.q].n})` : '') : '';
 // how much of a blow the party's gear takes away (average over the members)
@@ -12205,11 +12221,11 @@ function enterRoom(d) {
     const got = [], rmi = d.rumor && d.rumor.item;
     const pk = ROCKY.includes(dg.theme) && bestOf(d, PICK_X), px = (pk ? 1 + PICK_X[pk] : 1) + mfx(d, 'pick');
     if (a.kind === 'gather') {
-      const id = rmi && Math.random() < 0.3 ? rmi : pick(a.main), n = Math.max(1, lootQty(id, val * 1.1 * px)); addHaul(d, id, n); got.push([id, n]);
+      const id = rmi && Math.random() < 0.3 ? rmi : pick(a.main); got.push(...lootAdd(d, id, val * 1.1 * px, 1));
       if (pk) toolDid(d, pk);
-    } else if (Math.random() < 0.35 || (rmi && Math.random() < 0.25)) { const id = rmi && Math.random() < 0.5 ? rmi : pick(areaBonus(a)); const n = lootQty(id, val * 0.6 * px) || (id === rmi ? 1 : 0); if (n) { addHaul(d, id, n); got.push([id, n]); if (pk) toolDid(d, pk); } }
+    } else if (Math.random() < 0.35 || (rmi && Math.random() < 0.25)) { const id = rmi && Math.random() < 0.5 ? rmi : pick(areaBonus(a)); got.push(...lootAdd(d, id, val * 0.6 * px, id === rmi ? 1 : 0)); if (got.length && pk) toolDid(d, pk); }
     const sn = snack(d);
-    dlog(d, (got.length ? `${a.kind === 'gather' ? dg.gath : '物陰で拾い物をした'}。${got.map(([id, n]) => IT[id].name + '×' + n).join('、')}` : '何もない部屋。ひと息ついた。') + (sn ? ` ${sn}` : ''), got.length ? 'loot' : '');
+    dlog(d, (got.length ? `${a.kind === 'gather' ? dg.gath : '物陰で拾い物をした'}。${lootTxt(got)}` : '何もない部屋。ひと息ついた。') + (sn ? ` ${sn}` : ''), got.length ? 'loot' : '');
     d.last = { k: 'empty', item: got[0] && got[0][0], n: got[0] && got[0][1], snack: !!sn };
   }
   afterRoom(d);
@@ -12233,10 +12249,10 @@ function secretRoom(d, val) {
   // a hidden room: no trap, the better things of the place
   const a = AR[d.area], pool = areaBonus(a).concat(a.main), got = [];
   for (let k = 0; k < (pk('secret') ? 3 : 2); k++) {   // No.448 隠し部屋の勘: 拾う品 2→3つ
-    const id = wpick(pool, x => (G.found[x] === undefined ? 2 : 1) * (1 + IT[x].v / 60)); const n = lootQty(id, val * 1.4) || 1;
-    addHaul(d, id, n); got.push([id, n]);
+    const id = wpick(pool, x => (G.found[x] === undefined ? 2 : 1) * (1 + IT[x].v / 60)); 
+    got.push(...lootAdd(d, id, val * 1.4, 1));
   }
-  dlog(d, `${by}隠し部屋を見つけた!${got.map(([id, n]) => IT[id].name + '×' + n).join('、')}${pk('secret') ? '(隠し部屋の勘)' : ''}`, 'loot');
+  dlog(d, `${by}隠し部屋を見つけた!${lootTxt(got)}${pk('secret') ? '(隠し部屋の勘)' : ''}`, 'loot');
   d.last = { k: 'chest', open: true, item: got[0][0], n: got[0][1], post: true, secret: true };
   return true;
 }
@@ -12279,8 +12295,8 @@ function drink(d, p) {
 function bossWin(d, dmg, notes, gn) {
   const a = AR[d.area], boss = MON[DG[a.id].boss];
   const val = (1 + pk('haul')) * baseFeeOf(a) * 0.7 * haulK(a) * (1 + 0.1 * Math.max(0, d.prk - a.rk)) * HAULX[Math.min(3, d.party.length)];
-  const t = pick(a.main); addHaul(d, t, Math.max(1, lootQty(t, val * 0.5)));
-  for (const id of itemList(boss.drops)) addHaul(d, id, Math.max(1, lootQty(id, val * 0.25)));
+  lootAdd(d, pick(a.main), val * 0.5, 1);
+  for (const id of itemList(boss.drops)) lootAdd(d, id, val * 0.25, 1);
   d.beat = true; d.eff.kills.push(boss.k); if (typeof achInc === 'function') { achInc('kill_' + boss.k); achInc('kill'); }   // No.376 実績
   if (a.id === 'dragon') {   // v44: the fight with the 古竜 stops; the queen renews the pact
     dlog(d, `${boss.n}との戦いが止まった。女王が祭壇で誓いを立て直し、古竜は眠りについた。${gn ? gn + '。' : ''}元気 −${dmg}`, 'great');
@@ -12398,13 +12414,13 @@ function openChest(d, trapped, extra = 0) {
   const got = [];
   const draws = 1 + (rf ? rf.extra + (Math.random() < rf.more ? 1 : 0) : 0) + extra + (Math.random() < 0.3 + mfx(d, 'chest') ? 1 : 0);   // No.195: くじの回数は最初に一度だけ決める
   for (let k = 0; k < draws; k++) {
-    const id = rmi && k === 0 && Math.random() < 0.4 ? rmi : wpick(pool, x => (G.found[x] === undefined ? (rf ? rf.unseen : 1.5) : 1) / (1 + IT[x].v / 40)); const n = lootQty(id, val / 1.5) || 1;
-    addHaul(d, id, n); got.push([id, n]);
+    const id = rmi && k === 0 && Math.random() < 0.4 ? rmi : wpick(pool, x => (G.found[x] === undefined ? (rf ? rf.unseen : 1.5) : 1) / (1 + IT[x].v / 40)); 
+    got.push(...lootAdd(d, id, val / 1.5, 1));
   }
   const gold = Math.random() < 0.4 ? Math.round(val * rnd(0.3, 0.6)) : 0;
   if (gold) d.gold = (d.gold || 0) + gold;
   if (typeof lxDirtyRoll === 'function') lxDirtyRoll(d, 0.05, '宝箱の底に');   // No.431 汚れた品
-  dlog(d, `宝箱を開けた!${got.map(([id, n]) => IT[id].name + '×' + n).join('、')}${gold ? `、${gold}G` : ''}${ring ? '(' + IT[ring.id].name + 'の導き)' : ''}`, 'loot');
+  dlog(d, `宝箱を開けた!${lootTxt(got)}${gold ? `、${gold}G` : ''}${ring ? '(' + IT[ring.id].name + 'の導き)' : ''}`, 'loot');
   d.last = Object.assign(d.last && d.last.k === 'trap' ? d.last : {}, { k: 'chest', open: true, item: got[0][0], n: got[0][1], hurt: d.last && d.last.k === 'trap' ? d.last.dmg : 0, post: true });
 }
 // ---------- forks: three ways, each with a hint ----------
@@ -13482,12 +13498,11 @@ function fEnd(d) {
   if (MON_AIL[foe.k] && F.taken > 0 && Math.random() < AIL_P) ailGive(d, MON_AIL[foe.k], foe.n);   // No.403
   if (F.kind === 'boss') { bossWin(d, F.taken, F.notes, ''); }
   else {
-    const val = roomVal(d) * (F.kind === 'mid' ? 3 : 1), drop = pick(drops); let n = 0;
-    if (drop) { n = lootQty(drop, val * 1.1); addHaul(d, drop, n); }
-    if (a.kind === 'hunt' && Math.random() < 0.6) { const t = pick(a.main); addHaul(d, t, Math.max(1, lootQty(t, val * 0.5))); }
+    const val = roomVal(d) * (F.kind === 'mid' ? 3 : 1), drop = pick(drops), got = drop ? lootAdd(d, drop, val * 1.1) : [], n = got.length ? got[0][1] : 0;
+    if (a.kind === 'hunt' && Math.random() < 0.6) lootAdd(d, pick(a.main), val * 0.5, 1);
     if (F.kind === 'mid') d.midBeat = true;
     d.eff.kills.push(foe.k); if (typeof achInc === 'function') { achInc('kill_' + foe.k); achInc('kill'); }   // No.376 実績
-    dlog(d, `${F.kind === 'mid' ? '手強い' : ''}${foe.n}を倒した。${notes}${F.taken ? `元気 −${F.taken}` : '無傷'}` + (n ? `。${IT[drop].name}×${n}` : ''), F.kind === 'mid' ? 'great' : 'fight');
+    dlog(d, `${F.kind === 'mid' ? '手強い' : ''}${foe.n}を倒した。${notes}${F.taken ? `元気 −${F.taken}` : '無傷'}` + (n ? `。${lootTxt(got)}` : ''), F.kind === 'mid' ? 'great' : 'fight');
     d.last = { k: 'fight', foe: foe.k, dmg: F.taken, item: drop, n, post: true };
     afterRoom(d);
   }
@@ -15308,7 +15323,7 @@ function dvSlash(k, c) {
 // 替えるのは窓に映る景色だけ(探索の計算は dive.js のまま)。景色と敵は d3/d3.js(three・形・歩く仕組み)と
 // d3/<行き先>.js(絵と表)を、その行き先の探索に出た時だけ読んで描く。斬りつけ・品・数字・全滅などは dungeon.js の dvFrame が上に重ねる。
 // 読めない・WebGL が無い・遅い端末では、今までの絵(dvCorridor)のまま。元は manbanya/d3/(作り直し方.txt)。
-const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "9b79c167", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "t_bonepile": "bd0990d3", "t_cursedseal": "dac4da41", "t_dragonbreath": "81f1969e", "t_ghostlight": "f19ca62d", "t_lavavent": "0c545fc1", "t_mud": "df4f3f67", "t_pit": "a4e7c196", "t_rockfall": "ba1f1d50", "t_rotdeck": "60d71523", "t_snare": "18eb1366", "t_spikeplate": "1dfb93ca", "t_spore": "b4329bfe", "t_thinice": "f78810b4", "t_thornroot": "41bdad38", "t_tide": "e395d48f", "t_tripwire": "0b8f50a5", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
+const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "d0103321", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "t_bonepile": "bd0990d3", "t_cursedseal": "dac4da41", "t_dragonbreath": "81f1969e", "t_ghostlight": "f19ca62d", "t_lavavent": "0c545fc1", "t_mud": "df4f3f67", "t_pit": "a4e7c196", "t_rockfall": "ba1f1d50", "t_rotdeck": "60d71523", "t_snare": "18eb1366", "t_spikeplate": "1dfb93ca", "t_spore": "b4329bfe", "t_thinice": "f78810b4", "t_thornroot": "41bdad38", "t_tide": "e395d48f", "t_tripwire": "0b8f50a5", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
 const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0, lt: 0, fade: 0, hold: false };
 const X3_KEY = 'manbanya_d3b';   // 端末ごと(セーブではない): low=軽い / off=今までの絵(No.579 で名前を変えて、1回覚え直す)
 const x3Mem = () => { try { return localStorage.getItem(X3_KEY) || ''; } catch (e) { return ''; } };
@@ -26598,7 +26613,7 @@ function btlPick() {
     `<button class="btn pri" data-bt="go"><b>戦う</b><small>何が来るかは始まるまで分からない・攻めなら素材が増え、受けなら被害が大きく減る</small></button>`;
   for (const k of s.sk) {
     const m = party[k.i];
-    h += `<button class="btn btsk" data-bt="sk" data-i="${k.i}"${k.left ? '' : ' disabled'}>${btlChibi(m, 0)}<span><b>${esc(k.who)}: ${k.n}</b><small>${k.d}</small></span><em>${k.left ? `残り${k.left}` : 'もう使えない'}</em></button>`;
+    h += `<button class="btn btsk" data-bt="sk" data-i="${k.i}"${k.left ? '' : ' disabled'}>${btlChibi(m, 0)}<span><b>${esc(k.who)}: ${k.n}</b><small>${k.d}</small></span><em>${k.left ? `残り${k.left}` : skNo(m)}</em></button>`;
   }
   if (s.pot) h += `<button class="btn heal" data-bt="pot"><b>${IT[s.pot.id].name}を飲む</b><small>元気 +${s.pot.h}・残り${s.pot.n}本・ターンは進まない</small></button>`;
   if (s.flee) h += `<button class="btn" data-bt="flee"><b>逃げる</b><small>${bagHas(d, it => it.id === 'smoke') ? '煙玉で間合いを取る(戻されない)' : s.boss || s.mid ? '一息の場所まで下がる・そこで回復するか帰るかを選べる' : 'たいてい逃げられる・一息の場所まで下がる'}</small></button>`;
@@ -26721,14 +26736,17 @@ function pzPick(d, s) {
   pzMsg(G.pzTut <= 2 && s.t === 0 ? '攻撃の順番は好きに選べます。盤面を見て、使いたいキャラから選んで下さい' : '');
 }
 function pzMsg(t, cls) { const e = document.getElementById('pz-msg'); if (e) { e.textContent = t || ''; e.className = 'pz-msg' + (cls ? ' ' + cls : ''); } }
+// No.606: スキルのボタンが押せないわけ(沈黙・枯渇はギルドの画面と同じ skOff)と、札の名前の横のデバフの印。どちらも 3D の戦い(battle3d.js)と共通
+const skNo = m => skOff(m) || '使い切った';
+const btlName = m => m.ail && AIL[m.ail] ? `<i class="btl-nm"><b>${esc(m.n)}</b><i class="tag ailtag${AIL[m.ail].hv ? ' hv' : ''}">${AIL[m.ail].n}</i></i>` : `<b>${esc(m.n)}</b>`;
 function pzCtl(d, s) {
   s = s || btlState(d); if (!s) return;
   const who = document.getElementById('pz-who'), sk = document.getElementById('pz-sk'), tl = document.getElementById('pz-tools'); if (!who) return;
   who.innerHTML = d.party.map((m, i) => { const u = s.used.includes(i), w = memSpec(m);
-    return `<button class="pz-m${i === PZU.sel ? ' sel' : ''}${u ? ' used' : ''}" data-bt="pzsel" data-i="${i}"${u ? ' disabled' : ''}>${btlChibi(m, 0)}<span><b>${esc(m.n)}</b><small>${u ? '打った' : `♠${Math.round(w.w[0])} ♣${Math.round(w.w[1])} ★${Math.round(w.a)}`}</small></span></button>`; }).join('');
+    return `<button class="pz-m${i === PZU.sel ? ' sel' : ''}${u ? ' used' : ''}" data-bt="pzsel" data-i="${i}"${u ? ' disabled' : ''}>${btlChibi(m, 0)}<span>${btlName(m)}<small>${u ? '打った' : `♠${Math.round(w.w[0])} ♣${Math.round(w.w[1])} ★${Math.round(w.a)}`}</small></span></button>`; }).join('');
   const m = d.party[PZU.sel], k = m && s.sk.find(x => x.i === PZU.sel);
-  sk.innerHTML = !k ? '' : k.cls === 'hero' ? `<button class="btn pz-skb" data-bt="pzhero"${k.left ? '' : ' disabled'} style="--c:${BTL_SK.hero.c}"><b>${k.n}を放つ</b><small>${k.left ? `盤を動かさずに決着・残り${k.left}` : 'もう使えない'}</small></button>`
-    : `<button class="btn pz-skb${PZU.sk ? ' on' : ''}" data-bt="pzsk"${k.left ? '' : ' disabled'} style="--c:${BTL_SK[k.cls].c}"><b>${PZU.sk ? '✔ ' : ''}この手で${k.n}</b><small>${k.left ? `${k.d}・残り${k.left}` : 'もう使えない'}</small></button>`;
+  sk.innerHTML = !k ? '' : k.cls === 'hero' ? `<button class="btn pz-skb" data-bt="pzhero"${k.left ? '' : ' disabled'} style="--c:${BTL_SK.hero.c}"><b>${k.n}を放つ</b><small>${k.left ? `盤を動かさずに決着・残り${k.left}` : skNo(m)}</small></button>`
+    : `<button class="btn pz-skb${PZU.sk ? ' on' : ''}" data-bt="pzsk"${k.left ? '' : ' disabled'} style="--c:${BTL_SK[k.cls].c}"><b>${PZU.sk ? '✔ ' : ''}この手で${k.n}</b><small>${k.left ? `${k.d}・残り${k.left}` : skNo(m)}</small></button>`;
   let h = `<button class="btn" data-bt="pzhint"><b>ヒント</b></button>`;
   if (s.pot) h += `<button class="btn heal" data-bt="pot"><b>${IT[s.pot.id].name}</b><small>元気 +${s.pot.h}・${s.pot.n}本</small></button>`;
   for (const b of s.buffs) h += `<button class="btn${PZU.bomb && b.id === 'bomb' ? ' on' : ''}" data-bt="pzitem" data-id="${b.id}"${s.itemOk ? '' : ' disabled'}><b>${BUFF[b.id].n}</b><small>${b.id === 'bomb' ? '盤の3×3を吹き飛ばす' : b.id === 'p_str' ? '与えるダメージ ×1.2' : b.id === 'p_def' ? '受ける被害 −20%' : '亡者に2倍'}・${b.n}</small></button>`;
@@ -26958,11 +26976,11 @@ function b3Bar() { const v = `scaleX(${Math.max(0, Math.min(1, B3.fhp / B3.fmax)
 function b3Ctl() {
   const d = B3.d, end = !!B3.x || !d.pending || !d.pending.btl, s = end ? null : btlState(d), port = B3.Y.port; if (s) B3.used = s.used;
   if (!end && (B3.used.includes(B3.sel) || B3.sel >= d.party.length)) { B3.sel = pzFirstFree(d, s); B3.sk = false; }
-  b3$('who').innerHTML = d.party.map((m, i) => { const u = B3.used.includes(i), w = memSpec(m); return `<button class="b3-m${i === B3.sel ? ' sel' : ''}${u ? ' used' : ''}" data-m="${i}"${u || end ? ' disabled' : ''}>${btlChibi(m, 0)}<span><b>${esc(m.n)}</b><span class="w">${u ? '打った' : B3_SET === 'A' ? `♠${Math.round(w.w[0])} ♣${Math.round(w.w[1])} ★${Math.round(w.a)}` : `${B3_IC[0]}<em>${Math.round(w.w[0])}</em>${B3_IC[1]}<em>${Math.round(w.w[1])}</em>${B3_IC[2]}<em>${Math.round(w.a)}</em>`}</span></span></button>`; }).join('');
+  b3$('who').innerHTML = d.party.map((m, i) => { const u = B3.used.includes(i), w = memSpec(m); return `<button class="b3-m${i === B3.sel ? ' sel' : ''}${u ? ' used' : ''}" data-m="${i}"${u || end ? ' disabled' : ''}>${btlChibi(m, 0)}<span>${btlName(m)}<span class="w">${u ? '打った' : B3_SET === 'A' ? `♠${Math.round(w.w[0])} ♣${Math.round(w.w[1])} ★${Math.round(w.a)}` : `${B3_IC[0]}<em>${Math.round(w.w[0])}</em>${B3_IC[1]}<em>${Math.round(w.w[1])}</em>${B3_IC[2]}<em>${Math.round(w.a)}</em>`}</span></span></button>`; }).join('');
   if (end) { b3$('tl').querySelectorAll('button').forEach(b => { b.disabled = true; }); b3Me(); return; }
   const k = s.sk.find(x => x.i === B3.sel); let h = '';
-  if (k) h += k.cls === 'hero' ? `<button class="sk" data-t="hero"${k.left ? '' : ' disabled'} style="--c:${BTL_SK.hero.c}"><b>${k.n}を放つ</b><small>${k.left ? `盤を動かさずに決着・残り${k.left}` : 'もう使えない'}</small></button>`
-    : `<button class="sk${B3.sk ? ' on' : ''}" data-t="sk"${k.left ? '' : ' disabled'} style="--c:${BTL_SK[k.cls].c}"><b>${B3.sk ? '✔ ' : ''}${k.n}${k.left ? `<u>残り${k.left}</u>` : ''}</b><small>${k.left ? k.d : 'もう使えない'}</small></button>`;
+  if (k) h += k.cls === 'hero' ? `<button class="sk${k.left ? '' : ' no'}" data-t="hero"${k.left ? '' : ' disabled'} style="--c:${BTL_SK.hero.c}"><b>${k.n}を放つ</b><small>${k.left ? `盤を動かさずに決着・残り${k.left}` : skNo(d.party[k.i])}</small></button>`
+    : `<button class="sk${B3.sk ? ' on' : ''}${k.left ? '' : ' no'}" data-t="sk"${k.left ? '' : ' disabled'} style="--c:${BTL_SK[k.cls].c}"><b>${B3.sk ? '✔ ' : ''}${k.n}${k.left ? `<u>残り${k.left}</u>` : ''}</b><small>${k.left ? k.d : skNo(d.party[k.i])}</small></button>`;
   h += `<button data-t="hint">ヒント</button>`;
   if (s.pot) h += `<button data-t="pot">${IT[s.pot.id].name}<small>+${s.pot.h}・${s.pot.n}本</small></button>`;
   for (const b of s.buffs) h += `<button class="${B3.bomb && b.id === 'bomb' ? 'on' : ''}" data-t="item" data-id="${b.id}"${s.itemOk ? '' : ' disabled'}>${BUFF[b.id].n}<small>${{ bomb: '3×3', p_str: '×1.2', p_def: '−20%', holy: '亡者2倍' }[b.id] || ''}・${b.n}</small></button>`;
@@ -40076,7 +40094,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.4.1';
+const GAME_VER = '5.4.2';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
