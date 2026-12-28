@@ -22,6 +22,8 @@
     snd: function (n) { return '../bgm/' + n; },
     // No.526: 港のクラブのカジノ(竜のパチンコ)。親(本編)の TBL_CAS: coins()・lend(枚)=借りられたら true・pay(玉, 差し引き)=戻した枚数・set()=今夜の設定・save()/keep(o)=途中の台
     cas: (function () { try { return inT && window.parent.TBL_CAS || null; } catch (e) { return null; } })(),
+    // No.609: アクスタ(クレーンの橋渡し)。親(本編)の TBL_ACS: get()={got:{人:回数},all}・add(人, 回数)・all()。親が無い時は null(台が端末に残す)
+    acs: (function () { try { return inT && window.parent.TBL_ACS || null; } catch (e) { return null; } })(),
     // No.562: 冒険者の駆け抜け。帳面は本編のセーブ(src/run.js の TBL_RUN): state()・start()・gate(道, 何番目)・keep()・end()・trade(道, レア)・pref()
     run: (function () { try { return inT && window.parent.TBL_RUN || null; } catch (e) { return null; } })(),
     lx: function (n) { try { var L = inT && window.parent.LX_IMG; if (L && L[n]) return L[n]; } catch (e) { } return '../assets/lux/' + n + '.webp'; },

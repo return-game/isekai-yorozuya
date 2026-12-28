@@ -4355,6 +4355,48 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 #b3.port #b3-tl{gap:4px;height:88px;margin-top:4px;flex-wrap:wrap;align-content:flex-start}#b3.port #b3-tl button{height:42px;font-size:12px}#b3.port #b3-tl small{font-size:11px}#b3.port #b3-tl .sk{flex:0 0 100%;height:42px;display:flex;align-items:center;gap:8px;text-align:left}#b3.port #b3-tl .sk b{font-size:14px;flex:none}#b3.port #b3-tl .sk u{display:block;margin:0;font-size:11px}
 #b3.port #b3-msg{position:absolute;left:0;right:0;bottom:calc(100% + 1px);height:auto;line-height:1.35;white-space:pre-line;font-size:13px;z-index:2}#b3.port #b3-res .btl-res,#b3.port #b3-res p{font-size:15px}
 
+/* ===== No.609: 倉庫の「アクスタ」の飾り棚(src/acs.js)。棚の絵は acs/pic/shelf*(4列と7列) ===== */
+.acs-wall{position:relative;margin:0 auto;width:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.acs-cap,.acs-base{display:block;width:100%;background:no-repeat 0 0/100% 100%}
+.acs-cap{aspect-ratio:900/88;background-image:url(acs/pic/shelf4cap_135853a0.webp)}
+.acs-base{aspect-ratio:900/42;background-image:url(acs/pic/shelf4base_4594c199.webp)}
+.acs-rows{display:grid;grid-template-columns:repeat(4,1fr);padding:0 5.28%;background:url(acs/pic/shelf4row_e35c9e0d.webp) 0 0/100% 14.2857% repeat-y}
+.acs-s{appearance:none;border:0;background:none;padding:0;margin:0;position:relative;display:block;aspect-ratio:2236/3389;min-width:0;cursor:pointer;color:var(--ink);font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+span.acs-s{cursor:default}
+.acs-s::before{content:"";position:absolute;left:11%;right:11%;top:88.6%;height:6.4%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.28) 60%,transparent);display:none}
+.acs-s.ok::before{display:block}
+.acs-s img{position:absolute;left:2.15%;width:95.7%;top:11.5%;height:auto;opacity:0;transition:opacity .2s,transform .16s;transform-origin:50% 92%;user-select:none;-webkit-user-drag:none}
+.acs-s.ok img{opacity:1}
+.acs-nm{position:absolute;left:4%;right:4%;top:44%;text-align:center;font:700 13px/1.3 var(--f-display);color:#f0dcae;text-shadow:0 1px 3px #000}
+.acs-s.ok .acs-nm{opacity:0}
+button.acs-s:focus-visible{outline:2px solid var(--brass-hi);outline-offset:-3px;border-radius:8px}
+@media (hover:hover){.acs-s:not(.none):hover img{transform:scale(1.05)}}
+.acs-s.pick::after,.ed .acs-s.can::after{content:"";position:absolute;inset:8% 4% 5%;border-radius:10px;border:2px solid #ffd98a;box-shadow:0 0 16px rgba(255,205,120,.55),inset 0 0 14px rgba(255,205,120,.25);pointer-events:none}
+.ed .acs-s.can::after{border:2px dashed rgba(255,217,138,.65);box-shadow:none}
+.acs-s.pick img{transform:translateY(-4%) scale(1.05)}
+.acs-empty{position:absolute;left:12%;right:12%;top:calc(50% - 40px);margin:0;padding:12px 16px;text-align:center;font:700 15px/1.7 var(--f-ui);color:#ffeccb;background:rgba(24,13,7,.82);border:1px solid rgba(217,184,116,.5);border-radius:12px}
+.acs-put{margin-top:14px;display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:rgba(24,14,8,.55);border:1px solid var(--hair)}
+.acs-tray{display:flex;flex-wrap:wrap;gap:4px}.acs-tray .acs-s{width:72px}
+@media (max-width:959px){.acspage>.acs-sec{margin-top:-16px}.acs-wall>.acs-empty{top:120px}}
+.acspage>.phead{display:flex;align-items:center;justify-content:space-between;gap:10px}.acspage>.phead .btn{flex:none}
+@media (min-width:960px){
+  .acs-cap{aspect-ratio:1500/88;background-image:url(acs/pic/shelf7cap_f073f7f3.webp)}.acs-base{aspect-ratio:1500/43;background-image:url(acs/pic/shelf7base_acfe20c2.webp)}
+  .acs-rows{grid-template-columns:repeat(7,1fr);padding:0 3.18%;background:url(acs/pic/shelf7row_edf89927.webp) 0 0/100% 25% repeat-y}
+  .acs-rows .acs-s{aspect-ratio:13377/20467}
+}
+/* PC の広い画面: 4段が1画面に入る大きさに */
+@media (min-width:1600px){.acs-wall{width:min(100%,calc((100dvh - 296px)*1.1037))}}
+/* 手に取って見る */
+#acsv{position:fixed;inset:0;z-index:300;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 42%,#5b4636 0,#2c1e18 52%,#120c0b 100%);color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+.acv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:3}.acv-top b{display:block;font:800 25px/1.25 var(--f-display);color:#ffeccb}.acv-top span{font-size:14px;color:#dccaa8}
+.acv-st{position:relative;min-height:0;min-width:0;touch-action:none;cursor:grab;overflow:hidden}.acv-st:active{cursor:grabbing}
+.acv-st img,.acv-st canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);user-select:none}.acv-st img:not([src]){display:none}
+.acv-st canvas{width:100%;height:100%;opacity:0}#acsv.d3 .acv-st canvas{opacity:1}#acsv.d3 .acv-st img{visibility:hidden}
+.acv-tb{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#7d5232,#4a2c1a 70%);box-shadow:0 0 0 3px #a97c3c,0 14px 22px 6px rgba(0,0,0,.5)}
+.acv-ar{position:absolute;top:44%;width:48px;height:64px;border:1px solid rgba(255,210,150,.3);border-radius:12px;background:rgba(20,14,10,.6);color:#ffe9b8;font-size:30px;line-height:1;cursor:pointer;z-index:3}.acv-ar.l{left:8px}.acv-ar.r{right:8px}.acv-ar[hidden]{display:none}
+.acv-bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative;z-index:3}.acv-bt p{flex:1 0 100%;margin:0;min-height:1.4em;text-align:center;font-size:13px;color:#dccaa8}.acv-bt .btn{min-width:140px}
+@media (min-width:960px){.acv-ar.l{left:calc(50% - 400px)}.acv-ar.r{right:calc(50% - 400px)}}
+
 </style>
 <div id="app">
   <div class="side-col">
@@ -9740,6 +9782,7 @@ function newGame() {
     event: null, soldGear: [], stats: { sold: 0, earned: 0, crafted: 0, bought: 0, orders: 0, best: 0 },
     ended: false, sound: true, music: true, vol: { m: 0.5, s: 0.7 }, seenStage: 0, lastSaved: 0, newBookStage: -1, tut: 0, gspeed: 'slow',
     ui31: 1, ui32: 1, ui33: 1, ui34: 1, ui35: 1, ui36: 1, ui39: 1, ui40: 1, ui45: 1, story: { seen: {}, q: [] }, seals: {}, clears: {}, dexNew: [], loan: { paid: 0, ms: 0 }, shelf: [], shelfAutoOn: true, combo: 0, bond: {}, ious: [], vigLast: {}, title: '', hot: null, exp: [], guildDone: 0, guildRep: null, dined: 0, regDay: 0, today: null,
+    tbl: { r: {}, acs: { got: {}, order: [], box: {}, off: {}, fresh: 1 } },   // No.609: fresh=この版から始めた店(端末に残る前の記録を足さない)
   };
   [['ore_iron', 6], ['wood0', 4], ['herb_heal', 2], ['f_wheat', 4], ['f_meat', 3], ['p_heal', 3], ['dagger_iron', 1], ['ration', 3], ['bread', 2]]
     .forEach(([id, n]) => invAdd(id, 0, n, true));
@@ -15323,7 +15366,7 @@ function dvSlash(k, c) {
 // 替えるのは窓に映る景色だけ(探索の計算は dive.js のまま)。景色と敵は d3/d3.js(three・形・歩く仕組み)と
 // d3/<行き先>.js(絵と表)を、その行き先の探索に出た時だけ読んで描く。斬りつけ・品・数字・全滅などは dungeon.js の dvFrame が上に重ねる。
 // 読めない・WebGL が無い・遅い端末では、今までの絵(dvCorridor)のまま。元は manbanya/d3/(作り直し方.txt)。
-const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "d0103321", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "t_bonepile": "bd0990d3", "t_cursedseal": "dac4da41", "t_dragonbreath": "81f1969e", "t_ghostlight": "f19ca62d", "t_lavavent": "0c545fc1", "t_mud": "df4f3f67", "t_pit": "a4e7c196", "t_rockfall": "ba1f1d50", "t_rotdeck": "60d71523", "t_snare": "18eb1366", "t_spikeplate": "1dfb93ca", "t_spore": "b4329bfe", "t_thinice": "f78810b4", "t_thornroot": "41bdad38", "t_tide": "e395d48f", "t_tripwire": "0b8f50a5", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
+const D3_V = {"battlefield": "3d26894f", "crypt": "77814c75", "d3": "28eab508", "dragon": "47e4781c", "dungeon": "7f4ba512", "forest": "560ba68a", "goblin": "c10733bf", "highland": "caebc91e", "marsh": "7b1eb928", "mine": "71178a5d", "moon": "92c63058", "ruins": "f49d4e22", "seacave": "a11f8e65", "snowpass": "c146b1c0", "spring": "327f64c4", "t_bonepile": "bd0990d3", "t_cursedseal": "dac4da41", "t_dragonbreath": "81f1969e", "t_ghostlight": "f19ca62d", "t_lavavent": "0c545fc1", "t_mud": "df4f3f67", "t_pit": "a4e7c196", "t_rockfall": "ba1f1d50", "t_rotdeck": "60d71523", "t_snare": "18eb1366", "t_spikeplate": "1dfb93ca", "t_spore": "b4329bfe", "t_thinice": "f78810b4", "t_thornroot": "41bdad38", "t_tide": "e395d48f", "t_tripwire": "0b8f50a5", "volcano": "3c0edb30", "wolf": "f12ba407", "worldtree": "606c2271", "wreck": "c86f216b", "wyvern": "f9a79487"};
 const X3 = { st: 'off', d: null, area: '', sig: '', seq: -1, sides: {}, b0: 0, show: 0, wait: false, seen: 0, vis: false, visAt: 0, last: 0, cv: null, cx: null, n: 0, sum: 0, slow: 0, tok: 0, bad: '', veil: false, ema: 16, rt: 0, heavy: 0, day: 0, lt: 0, fade: 0, hold: false };
 const X3_KEY = 'manbanya_d3b';   // 端末ごと(セーブではない): low=軽い / off=今までの絵(No.579 で名前を変えて、1回覚え直す)
 const x3Mem = () => { try { return localStorage.getItem(X3_KEY) || ''; } catch (e) { return ''; } };
@@ -18027,7 +18070,7 @@ function render() {
   if (UI.jumpSec && innerWidth > 560 && (UI.tab === 'owner' || UI.tab === 'town') && { '工房の設備': 1, '村長への返済': 1, '店の増築': 1 }[UI.jumpSec]) { UI.pzSel = UI.jumpSec === '村長への返済' ? 'chief' : 'shop'; UI.tab = 'town'; UI.townView = 'map'; }   // No.456
   if (UI.tab === 'owner' && UI.jumpSec && innerWidth <= 560) UI.ownView = /スキル|肩書/.test(UI.jumpSec) ? 'skill' : 'shop';
   if (UI.tab === 'town' && UI.jumpSec) UI.townView = ['施設', '灯り亭'].includes(UI.jumpSec) ? 'fac' : /常連/.test(UI.jumpSec) ? 'reg' : 'map';   // No.458: 建設の画面は地図の窓に入った
-  const _html = UI.tab === 'home' ? vHome() : UI.tab === 'pub' ? vPubPage() : UI.tab === 'fac' ? vFacPage() : UI.tab === 'main' ? vMain() : UI.tab === 'adv' ? vAdv() : UI.tab === 'inv' ? (UI.invView === 'dex' ? vDex() : UI.invView === 'tonya' ? vTonya() : vInv()) : UI.tab === 'town' ? vTown() : vOwner();
+  const _html = UI.tab === 'home' ? vHome() : UI.tab === 'pub' ? vPubPage() : UI.tab === 'fac' ? vFacPage() : UI.tab === 'main' ? vMain() : UI.tab === 'adv' ? vAdv() : UI.tab === 'inv' ? (UI.invView === 'dex' ? vDex() : UI.invView === 'tonya' ? vTonya() : UI.invView === 'acs' && acsShow() ? vAcs() : vInv()) : UI.tab === 'town' ? vTown() : vOwner();
   const soft = !!UI.soft && render._k === key && G.tut < 0 && softPatch(p, _html); UI.soft = false;   // No.409 (作者): 買う・売るで一覧が跳ねないように、変わった行だけ書き換える
   if (!soft) p.innerHTML = _html;
   const sameK = render._k === key;
@@ -18198,7 +18241,7 @@ document.addEventListener('click', e => { const t = e.target; if (!t) return; if
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scenebig')) sceneBig(false); });
 // ---------- where am I: the screen and the part of it you are looking at; tap for the whole tree ----------
 const SCREEN_N = { home: 'ホーム', pub: '灯り亭', adv: '冒険者ギルド', inv: '倉庫', dex: '図鑑', town: '街', owner: '店主' };
-const screenName = (t = UI.tab) => t === 'main' ? VIEW_TITLE() : t === 'inv' && UI.invView === 'dex' ? '図鑑' : t === 'inv' && UI.invView === 'tonya' ? '問屋' : SCREEN_N[t] || '';
+const screenName = (t = UI.tab) => t === 'main' ? VIEW_TITLE() : t === 'inv' && UI.invView === 'dex' ? '図鑑' : t === 'inv' && UI.invView === 'tonya' ? '問屋' : t === 'inv' && UI.invView === 'acs' && acsShow() ? 'アクスタ' : SCREEN_N[t] || '';
 function secText(el) { const c = el.cloneNode(true); c.querySelectorAll('.aside,.hl-x,.n,.qtag,.num').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim().slice(0, 18); }
 function tagSections() {
   const st = document.querySelector('#panel > .stack'), out = [];
@@ -19155,12 +19198,13 @@ function sortInv(list) {
 // 倉庫 holds both what you have and the encyclopedia of everything found
 function invSwitch() {
   const cp = completion(), nw = (G.dexNew || []).length;
-  const v = UI.invView === 'dex' || UI.invView === 'tonya' ? UI.invView : 'items';
+  const v = UI.invView === 'dex' || UI.invView === 'tonya' || (UI.invView === 'acs' && acsShow()) ? UI.invView : 'items';
   return `<div class="subtabs" role="tablist" aria-label="倉庫の中">` +
     `<button class="stab${v === 'items' ? ' on' : ''}" data-act="iview" data-v="items" role="tab" aria-selected="${v === 'items'}"><b>持ち物</b><small>${Object.keys(G.inv).filter(id => IT[id]).length}種類</small></button>` +
     `<button class="stab${v === 'dex' ? ' on' : ''}" data-act="iview" data-v="dex" role="tab" aria-selected="${v === 'dex'}"><b>図鑑${nw ? `<span class="dot">${nw}</span>` : ''}</b><small>${cp.found} / ${cp.total}</small></button>` +
     `<button class="stab${v === 'tonya' ? ' on' : ''}" data-act="iview" data-v="tonya" role="tab" aria-selected="${v === 'tonya'}"><b>問屋</b><small>いつでも買える</small></button>` +
-    `<button class="stab" data-act="roomopen" role="tab" aria-selected="false"><b>陳列室</b><small>祖父の部屋</small></button></div>`;   // No.431
+    `<button class="stab" data-act="roomopen" role="tab" aria-selected="false"><b>陳列室</b><small>祖父の部屋</small></button>` +   // No.431
+    (acsShow() ? `<button class="stab${v === 'acs' ? ' on' : ''}" data-act="iview" data-v="acs" role="tab" aria-selected="${v === 'acs'}"><b>アクスタ</b><small>${acsN()} / ${ACS_MAX}</small></button>` : '') + `</div>`;   // No.609
 }
 function tonyaRows() {
   const sl = shoppingList(), need = new Map(sl.list.concat(sl.missing).map(x => [x.id, x.n]));
@@ -20094,7 +20138,10 @@ function act0(a, d) {
     case 'gofacs': UI.tab = 'town'; UI.townView = 'fac'; UI.jumpSec = null; sfx('tab'); break;
     case 'tab': if (d.v === 'adv' && UI.tab !== 'adv') { UI.gTab = 'adv'; UI.fcLine = null; } if (d.v === 'town' && innerWidth <= 560) UI.townView = 'map'; if (d.v !== 'inv') UI.dexNewShown = null; if (d.v === 'main' && UI.tab === 'main') UI.shopView = null; UI.tab = d.v; UI.confirmReset = false; UI.treeOpen = false; sfx('tab'); break;
     case 'sview': if (d.close) closeSheet(true); UI.shopView = d.v === G.act ? null : d.v; if (d.tonya) UI.tonyaOpen = true; UI.tab = 'main'; if (d.tonya) UI.jumpSec = '体力の回復'; sfx('tab'); break;
-    case 'iview': UI.invView = d.v; if (d.v !== 'dex') UI.dexNewShown = null; sfx('tab'); break;
+    case 'acsedit': UI.acsEdit = !UI.acsEdit; UI.acsPick = null; sfx('tab'); break;   // No.609
+    case 'acs': acsTap(d); return;
+    case 'acsx': case 'acsgo': case 'acsbox': case 'acsoff': acvAct(a, d); return;
+    case 'iview': UI.invView = d.v; UI.acsEdit = false; UI.acsPick = null; if (d.v !== 'dex') UI.dexNewShown = null; sfx('tab'); break;
     case 'settab': UI.setTab = d.v; settingsSheet(); sfx('tab'); return;   // No.456
     case 'settings': UI.confirmReset = false; helpClose(); settingsSheet(); sfx('tap'); return;
     case 'howto': helpClose(); dictSheet(); sfx('tap'); return;
@@ -20954,6 +21001,7 @@ window.addEventListener('message', e => {
   if (e.data.type === 'close') return tblEnd();
   if (e.data.type === 'result' && G) {
     const r = e.data.r || {}, k = e.data.tbl; G.tbl = G.tbl || { r: {} }; const R = G.tbl.r[k] = G.tbl.r[k] || { n: 0, w: 0 };
+    if (k === 'crane' && r.mode === 'bridge') acsAdd(r.box, r.n);   // No.609: PC で直に開いた時(file://)は台から親が見えないので、結果の知らせで残す
     R.n++; if (r.rank === 1 || r.win === true) R.w++; G.tbl.last = { k, day: G.day, r };
     try { if (typeof save === 'function') save(); } catch (er) { }
   }
@@ -21003,6 +21051,130 @@ function vTblBody(at = 'pub') {
     return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
     `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : at === 'knights' ? '斬っても' : at === 'tailor' ? 'そろえても' : at === 'treasury' ? '目利きしても' : at === 'academy' ? '遊んでも' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' || at === 'knights' || at === 'tailor' || at === 'treasury' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
 }
+
+// ---- acs.js ----
+// ===== No.609: アクスタ(クレーンの「橋渡し」で取った箱入りアクリルスタンド)— 倉庫の飾り棚 =====
+// 記録は店のセーブの G.tbl.acs = { got:{人:取るまでの回数}, order:[並び。空いた所は null], box:{人:1=箱に入れて飾る}, off:{人:1=しまった}, all:1=28人の演出を見た, fresh:1=この版から始めた店 }
+// 形(立体)は acs/acst.js の1か所。クレーン(games/crane_acs.js)と同じ物を使う。並べる絵は acs/pic/(先に作った絵)
+const ACS_N = { luca: 'ルカ', mira: 'ミラ', victor: 'ヴィクトル', dahlia: 'ダリア', eir: 'エイル', gozu: 'ゴズ', nene: 'ネネ', gantz: 'ガンツ', bard: 'バルド', colette: 'コレット', pom: 'ポム', licorice: 'リコリス', irma: 'イルマ', chief: '村長', hal: 'ハル', lute: 'リュート', zen: 'ゼンじい', borg: 'ボルグ', mina: 'ミナ', johan: 'ヨハン', tilda: 'ティルダ', dominic: 'ドミニク', marguerite: 'マルグリット', guild: 'エマ', seres: 'セレス', mire: 'ミレ', noel: 'ノエル', jin: 'ジン' };
+const ACS_MAX = 28, ACS_V = '546ffd5a';
+function acsSt() {
+  G.tbl = G.tbl || { r: {} }; const A = G.tbl.acs = G.tbl.acs || {};
+  A.got = A.got || {}; A.box = A.box || {}; A.off = A.off || {}; if (!Array.isArray(A.order)) A.order = [];
+  return A;
+}
+// 並びを整える: 持っている人だけ・同じ人は1回・まだ並んでいない人は次の空いた所へ
+function acsFix(A) {
+  const seen = {}; A.order = A.order.slice(0, ACS_MAX).map(k => k && A.got[k] && !seen[k] && !A.off[k] ? (seen[k] = 1, k) : null);
+  for (const k in A.got) if (!seen[k] && !A.off[k]) { const i = A.order.indexOf(null); if (i >= 0) A.order[i] = k; else A.order.push(k); seen[k] = 1; }
+  while (A.order.length && !A.order[A.order.length - 1]) A.order.pop();
+}
+function acsAdd(k, n) {   // 取った記録。何度呼んでも同じ(少ない方の回数)
+  if (!G || !ACS_N[k]) return; n = Math.max(1, Math.min(9999, n | 0)); const A = acsSt();
+  if (!A.got[k]) A.box[k] = 1;   // 取った直後は箱入り(作者の決め)
+  if (!A.got[k] || n < A.got[k]) A.got[k] = n; acsFix(A);
+}
+// セーブを開いた時: 前の版が端末に残した記録(cgt_box)を足す。この版から始めた店には足さない。cgt_box は消さない・書かない
+function acsMerge() {
+  const A = acsSt();
+  if (!A.fresh) try {
+    const b = JSON.parse(localStorage.getItem('cgt_box') || '{}') || {}; for (const k in b) if (ACS_N[k] && b[k] > 0) { if (!A.got[k]) A.box[k] = 1; A.got[k] = A.got[k] ? Math.min(A.got[k], b[k] | 0) || 1 : Math.max(1, b[k] | 0); }
+    if (localStorage.getItem('cgt_boxall') === 'true') A.all = 1;
+  } catch (e) { }
+  for (const k in A.got) if (!ACS_N[k]) delete A.got[k];
+  acsFix(A);
+}
+// クレーンとのやりとり(games/bridge.js の TBL.acs)
+window.TBL_ACS = {
+  get: () => { if (!G) return { got: {} }; const A = acsSt(); return { got: Object.assign({}, A.got), all: !!A.all }; },
+  add: (k, n) => { if (!G) return; acsAdd(k, n); try { saveNow(); } catch (e) { } },   // 落ちた瞬間に残す
+  all: () => { if (!G) return; acsSt().all = 1; try { saveNow(); } catch (e) { } },
+};
+const acsN = () => Object.keys(acsSt().got).length;
+// 札: 学院の遊技場が開いてから。台の無い claude.ai の版では、1つでも持っている時だけ
+const acsShow = () => !!G && (window.__IMGP ? acsN() > 0 : tblAtCan('academy'));
+let ACS_LD = null;
+const acsScript = () => window.ACST ? Promise.resolve() : ACS_LD = ACS_LD || new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'acs/acst.js' + (ACS_V ? '?v=' + ACS_V : ''); s.onload = () => ok(); s.onerror = () => { s.remove(); ACS_LD = null; ng(); }; document.head.appendChild(s); });
+const acsPic = (k, b) => { const p = window.ACST && window.ACST.pic(k, b); return p ? assetU('acs/pic/' + p.slice(0, -5)) : ''; };   // assetU: claude.ai の版は、まとめた絵から
+const acsImg = (k, b) => `<span class="acs-nm">${ACS_N[k]}</span>${acsPic(k, b) ? `<img src="${acsPic(k, b)}" alt="" draggable="false" decoding="async" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">` : ''}`;
+function vAcs() {
+  const A = acsSt(), n = Object.keys(A.got).length, ed = !!UI.acsEdit && n > 0, put = Object.keys(A.got).filter(k => A.off[k]), pk = ed ? UI.acsPick : null;
+  if (!window.ACST && !vAcs.wait) { vAcs.wait = 1; acsScript().then(() => { if (UI.tab === 'inv' && UI.invView === 'acs') render(); }, () => { }).then(() => { vAcs.wait = 0; }); }
+  let h = `<div class="stack acspage">${invSwitch()}<div class="phead"><div><h1>アクスタ</h1><p>${n ? ed ? pk ? '置きたい所を押す。誰かいれば入れ替わる' : '動かしたい物を押す' : '押すと、手に取って回せる' : 'クレーンで取ったアクリルスタンドを飾る棚'}</p></div>${n ? `<button class="btn sm${ed ? '' : ' ghost'}" data-act="acsedit">${ed ? 'できた' : '並べ替える'}</button>` : ''}</div>`;
+  const slot = i => {
+    const k = A.order[i], on = pk && k === pk;
+    return k ? `<button class="acs-s${on ? ' pick' : ''}" data-act="acs" data-i="${i}" data-v="${k}" aria-label="${ACS_N[k]}${on ? '(動かす物)' : ''}">${acsImg(k, A.box[k])}</button>`
+      : ed ? `<button class="acs-s none${pk ? ' can' : ''}" data-act="acs" data-i="${i}" aria-label="空いた所"></button>` : `<span class="acs-s none"></span>`;
+  };
+  h += `<div class="sec acs-sec${ed ? ' ed' : ''}" data-sec="飾り棚"><div class="acs-wall"><i class="acs-cap"></i><div class="acs-rows">${Array.from({ length: ACS_MAX }, (_, i) => slot(i)).join('')}</div><i class="acs-base"></i>${n ? '' : '<p class="acs-empty">学院の遊技場のクレーン「橋渡し」で取れる</p>'}</div>`;
+  if (put.length) h += `<div class="acs-put"><b>しまってある物</b>${ed ? `<div class="acs-tray">${put.map(k => `<button class="acs-s${pk === k ? ' pick' : ''}" data-act="acs" data-v="${k}" aria-label="${ACS_N[k]}">${acsImg(k, A.box[k])}</button>`).join('')}</div><span class="sub">押すと、棚の空いた所に戻る</span>` : `<span class="sub">${put.map(k => ACS_N[k]).join('・')}(「並べ替える」で戻せる)</span>`}</div>`;
+  return h + `</div></div>`;
+}
+function acsTap(d) {
+  const A = acsSt(), k = d.v, i = d.i === undefined ? -1 : +d.i;
+  if (!UI.acsEdit) { if (k) acsOpen(k); return; }
+  if (i < 0) { delete A.off[k]; acsFix(A); UI.acsPick = null; sfx('tab'); save(); render(); return; }   // しまった物を戻す
+  const p = UI.acsPick;
+  if (!p) { if (!k) return; UI.acsPick = k; sfx('tab'); render(); return; }
+  if (p !== k) { const a = A.order.indexOf(p); while (A.order.length <= Math.max(i, a)) A.order.push(null); A.order[a] = k || null; A.order[i] = p; acsFix(A); save(); sfx('tab'); }
+  UI.acsPick = null; render();
+}
+// ---------- 手に取って見る(ここだけ立体)。three は探索の d3/d3.js の物を借りる ----------
+const ACV = { el: null, k: null, tok: 0, ry: -0.14, rx: 0.13, zm: 1, auto: true, W: 1.46, H: 2.24 };
+function acsOpen(k) {
+  if (ACV.el) return; const el = document.createElement('div'); el.id = 'acsv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="acv-top"><div><b></b><span></span></div><button class="ar-x" data-act="acsx">閉じる</button></div><div class="acv-st"><i class="acv-tb"></i><img alt="" draggable="false"><canvas></canvas></div><button class="acv-ar l" data-act="acsgo" data-v="-1" aria-label="前の人">‹</button><button class="acv-ar r" data-act="acsgo" data-v="1" aria-label="次の人">›</button><div class="acv-bt"><p class="sub"></p><button class="btn" data-act="acsbox"></button><button class="btn ghost" data-act="acsoff">棚からしまう</button></div>`;
+  document.body.appendChild(el); Object.assign(ACV, { el, tok: ACV.tok + 1, zm: 1, auto: true, dead: false, cv: el.querySelector('canvas'), T0: performance.now() }); acvHand(); acvShow(k); addEventListener('resize', acvFit); ACV.raf = requestAnimationFrame(acvLoop);
+}
+function acsClose() {
+  if (!ACV.el) return; ACV.tok++; cancelAnimationFrame(ACV.raf); removeEventListener('resize', acvFit); acvFree();
+  if (ACV.ren) { try { ACV.env && ACV.env.dispose(); ACV.ren.dispose(); ACV.ren.forceContextLoss(); } catch (e) { } } ACV.el.remove(); Object.assign(ACV, { el: null, ren: null, env: null, k: null }); render();
+}
+function acvFree() { if (ACV.obj) { ACV.sc.remove(ACV.obj); window.ACST.free(ACV.obj); ACV.obj = null; } }
+function acvShow(k) {
+  const A = acsSt(), el = ACV.el, b = !!A.box[k]; ACV.k = k; el.querySelector('.acv-top b').textContent = ACS_N[k]; el.querySelector('.acv-top span').textContent = `${A.got[k]}回で取った`;
+  el.querySelector('[data-act=acsbox]').textContent = b ? '箱から出す' : '箱に入れる'; const one = A.order.filter(Boolean).length < 2; el.querySelectorAll('.acv-ar').forEach(e => { e.hidden = one; });
+  const im = el.querySelector('img'), u = acsPic(k, b); el.classList.remove('d3'); el.classList.add('flat'); if (u) im.src = u; else im.removeAttribute('src');
+  acvHint(); acvFit(); acvLoad(k, b);
+}
+const acvHint = () => { ACV.el.querySelector('.acv-bt p').textContent = ACV.dead ? '' : 'なぞると回る・2本指かホイールで大きくなる'; };
+async function acvLoad(k, b) {
+  const tok = ++ACV.tok; acvFree(); if (ACV.dead) return;
+  try {
+    await acsScript(); if (!window.D3) await x3Script('d3'); if (tok !== ACV.tok) return;
+    const S = window.ACST, T = window.D3.T; if (!S.ready) S.init(T);
+    if (!ACV.ren) { const r = new T.WebGLRenderer({ canvas: ACV.cv, antialias: true, alpha: true }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; ACV.ren = r; ACV.env = await S.envOf(r); if (tok !== ACV.tok) return; ACV.sc = S.scene(ACV.env); ACV.cam = new T.PerspectiveCamera(21, 1, 0.1, 60); }
+    else if (!ACV.env) return;
+    const im = await S.img(imgU(`ch_${k}_normal`)); if (tok !== ACV.tok) return;
+    const f = S.stand(k, im), o = new T.Group(); if (b) { const g = S.box(k, f); g.position.y = 0.85; o.add(g); } else { f.scale.setScalar(0.94); o.add(f); }
+    ACV.obj = o; ACV.sc.add(o); ACV.ry = b ? -0.2 : -0.14; ACV.rx = 0.13; ACV.t = 0; acvFit(); acvDraw(); ACV.el.classList.add('d3'); ACV.el.classList.remove('flat');
+  } catch (e) { if (tok !== ACV.tok || !ACV.el) return; console.warn('アクスタの立体を出せないので、絵で見せます', e); if (!ACV.ren) ACV.dead = true; acvHint(); }
+}
+function acvFit() {
+  if (!ACV.el) return; const s = ACV.el.querySelector('.acv-st'), w = s.clientWidth, h = s.clientHeight, u = Math.min(w / ACV.W, h / ACV.H), im = s.querySelector('img'); im.style.width = ACV.W * u + 'px'; im.style.height = 2.02 * u + 'px';
+  const tb = s.querySelector('.acv-tb'); const tw = Math.min(1.9 * u, w - 10); tb.style.width = tw + 'px'; tb.style.height = .42 * u + 'px'; tb.style.top = h / 2 + (.422 * 2.02 - .19) * u + 'px';
+  if (ACV.ren) { ACV.ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ACV.ren.setSize(w, h, false); ACV.cam.aspect = w / h; ACV.fh = h / u; ACV.cam.fov = 2 * Math.atan(ACV.fh / 2 / 11) * 57.2958; ACV.cam.updateProjectionMatrix(); }
+}
+function acvDraw() { const c = ACV.cam, d = 11 / ACV.zm; ACV.obj.rotation.y = ACV.ry; c.position.set(0, .86 + Math.sin(ACV.rx) * d, Math.cos(ACV.rx) * d); c.lookAt(0, .86, 0); ACV.ren.render(ACV.sc, c); }
+function acvLoop(t) {
+  if (!ACV.el) return; ACV.raf = requestAnimationFrame(acvLoop); const dt = Math.min(.05, (t - (ACV.lt || t)) / 1000); ACV.lt = t; if (!ACV.obj || document.hidden || window.__noDraw) return;
+  if (ACV.auto) { ACV.t = (ACV.t || 0) + dt; ACV.ry = -.14 - Math.sin(ACV.t / 1.5) * .5; } acvDraw();
+}
+function acvHand() {   // なぞる・2本指・ホイール
+  const s = ACV.el.querySelector('.acv-st'), P = new Map(); let pd = 0, up = e => { P.delete(e.pointerId); pd = 0; }, z = v => { ACV.zm = Math.max(.8, Math.min(3.5, v)); };
+  s.onpointerdown = e => { s.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; };
+  s.onpointermove = e => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 1) { ACV.auto = false; ACV.ry += dx * .011; ACV.rx = Math.max(-.3, Math.min(1.1, ACV.rx + dy * .008)); } else { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) z(ACV.zm * d / pd); pd = d; } };
+  s.onpointerup = s.onpointercancel = up; s.onwheel = e => { e.preventDefault(); z(ACV.zm * Math.exp(-e.deltaY * .0012)); };
+}
+function acvAct(a, d) {
+  const A = acsSt(), k = ACV.k; if (!ACV.el) return;
+  if (a === 'acsx') return acsClose();
+  if (a === 'acsgo') { const L = A.order.filter(Boolean); acvShow(L[(L.indexOf(k) + +d.v + L.length) % L.length]); sfx('tab'); return; }
+  if (a === 'acsbox') { if (A.box[k]) delete A.box[k]; else A.box[k] = 1; save(); sfx('tab'); acvShow(k); return; }
+  if (a === 'acsoff') { A.off[k] = 1; A.order = A.order.map(x => x === k ? null : x); acsFix(A); save(); sfx('tab'); acsClose(); toast(`<div>${ACS_N[k]}のアクスタをしまった</div>`); }
+}
+document.addEventListener('keydown', e => { if (!ACV.el) return; if (e.key === 'Escape') acsClose(); else if (e.key === 'ArrowLeft') acvAct('acsgo', { v: -1 }); else if (e.key === 'ArrowRight') acvAct('acsgo', { v: 1 }); else return; e.stopPropagation(); }, true);
 
 // ---- meal.js ----
 // ===== 食事 (2026-10-21): 冒険の前に、釣りで料理を決めて冒険者に食べさせる =====
@@ -40094,7 +40266,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.4.2';
+const GAME_VER = '5.5.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -40323,6 +40495,7 @@ function fixLoaded() {
   divePlanMigrate();
   if (!G.seals) G.seals = {};
   if (!G.clears) G.clears = {};
+  acsMerge();   // No.609: アクスタの記録(前の版は端末の中だけにあった)
   runSt();   // No.562: 駆け抜けの帳面(前のセーブには空の帳面)
   // v40: the broken sword hangs on the wall from day 1 (old saves get it once, unless the 凱旋門 already stands)
   if (!G.oldSword) { G.oldSword = 1; if (!G.built.gate && !invCount('k_oldsword')) invAdd('k_oldsword', 0, 1, true); }
