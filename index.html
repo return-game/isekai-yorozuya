@@ -4471,6 +4471,21 @@ button.ecd-c:focus-visible,.ecd-pile:focus-visible,.ecd-wish:focus-visible,#ecdw
 .ecd-yd{display:flex;gap:18px;align-items:center}.ecd-yd>img{height:190px;width:auto}.ecd-yd>div{flex:1;min-width:0}.ecd-yd h2{margin:0 0 6px}.yd-n{margin:0;font-size:16px}.yd-n>b{font-size:22px}.yd-n span{display:block;margin-top:2px}.yd-n .price{font-size:20px}.ecd-yd ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px;font-size:15px}.ecd-yd li i{font-style:normal;opacity:.6;margin:0 7px}.ecd-yd li b{color:hsl(var(--h) 75% 80%)}.yd-t{margin:12px 0 0;font-size:14.5px;line-height:1.6;color:#e5d5b4}.ecd-yd .btn{margin-top:14px}
 @media (max-width:560px){.ecd-yd{gap:12px}.ecd-yd>img{height:150px}.ss-ecd{right:5%;bottom:27%;height:56%}.ss-ecd small{font-size:12px;padding:4px 7px;bottom:-11px}.ss-oth{left:16%;height:76%}}
 @media (prefers-reduced-motion:reduce){.ss-ecd.go>span,.ss-ecd.go i,.ss-ecd.go small,.ecdcust.go .ecd-l p{animation:none!important}}
+/* No.617 謎の品と封印された箱の鑑定(マルグリット) */
+.ap-card.mga{--ink:#f3ead8;--ink-2:#d8c39a;--brass-hi:#f1d99e;--patina:#8fd6c4;width:min(100%,480px)}
+.ap-card.mga .ap-acts .btn{display:inline-flex;flex-direction:column;align-items:center;gap:1px}.ap-card.mga .ap-acts small{font-weight:500;opacity:.85}
+.ap-card.mga .celebrate{gap:8px;padding:0}.ap-card.mga .celebrate p{margin:0;font-size:14px}.ap-card.mga .celebrate h2{font-size:24px;margin:0}
+.mga-box{width:170px}.mga-box>*{transform:scale(1.7)}
+.mga-box.look{animation:mgaBox .42s ease-in-out infinite}@keyframes mgaBox{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateX(-2px)}75%{transform:rotate(3deg) translateX(2px)}}
+.mga-heap{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:14px 0 4px}.mga-heap.look>*{animation:mgaHeap .7s ease-in-out infinite alternate}.mga-heap.look>*:nth-child(2){animation-delay:.2s}.mga-heap.look>*:nth-child(3){animation-delay:.4s}@keyframes mgaHeap{to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mga-box.look,.mga-heap.look>*{animation:none}}
+.mga-skip{color:#c9b48c;font-size:12px}
+.mga-h{width:100%;font-weight:800;font-size:16px;border-bottom:1px solid rgba(255,207,122,.3);padding-bottom:4px}.mga-h small{margin-left:8px;font-weight:600;color:#c9b48c}
+.mga-list{width:100%;display:grid;gap:5px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.mga-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 10px 4px 4px;border-radius:8px;background:rgba(255,230,170,.07)}
+.mga-row b{font-size:14.5px;margin-right:6px}.mga-row small{display:block;font-size:12px;color:#d8c39a}.mga-row small.okc{color:#8fd6c4}.mga-row em{font-style:normal;font-weight:800;font-size:16px}
+.ap-name small{color:#c9b48c}
+.mga-card .fo-in{width:100%}.mga-card .facrow{grid-template-columns:auto minmax(0,1fr) auto}.mga-card .facrow .facbtns{grid-column:auto}.btn.mga-all{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;margin-top:4px}.btn.mga-all small{font-weight:500;opacity:.85}
 
 </style>
 <div id="app">
@@ -8539,7 +8554,7 @@ const RARE_LIST = [
   ['ruins', 'r_hourglass', 'm', 'A', 170, ['mat'], '', null, '砂が下から上へ落ちる砂時計。'],
   ['moon', 'r_moondrop', 'c', 'B', 150, ['mat'], '月の雫', { sh: 'crystal', m: 'moon', fx: ['spark'] }, '満月の夜にだけ葉に結ぶ雫。魔法の品の材料。'],
   ['moon', 'r_star', 'r', 'A', 140, ['mat'], '', null, '夜空から落ちてきた星のかけら。'],
-  ['moon', 'r_mirror', 'm', 'A', 280, ['tool', 'coll'], '月影の鏡', { sh: 'emblem', m: 'silver', a: 'moon', fx: ['spark'] }, '本当の姿だけを映す鏡。持っていると、鑑定のミニゲームが少し易しくなるという。'],
+  ['moon', 'r_mirror', 'm', 'A', 280, ['tool', 'coll'], '月影の鏡', { sh: 'emblem', m: 'silver', a: 'moon', fx: ['spark'] }, '本当の姿だけを映す鏡。持っていると、鑑定でもう見つけた品が出た時に、一度だけ見直せるという。'],
   ['wyvern', 'r_windfeather', 'c', 'B', 160, ['mat'], '飛竜の風切り羽', { sh: 'feather', m: 'wind', fx: ['spark'] }, '飛竜の翼の先の羽。矢や防具を軽くする。'],
   ['wyvern', 'r_thunder', 'r', 'A', 220, ['mat'], '雷鳴の結晶', { sh: 'crystal', m: 'light', a: 'sun', fx: ['spark'] }, '雷が落ちた岩から生まれた結晶。雷の武器の材料。'],
   ['wyvern', 'r_skycompass', 'r', 'A', 240, ['use'], '天空の羅針盤', { sh: 'compass', m: 'gold', a: 'wind', fx: ['spark'] }, '飛竜乗りが使っていた羅針盤。帰り道を指し続ける。'],
@@ -8593,7 +8608,9 @@ const rareEV = area => { const ids = RARES_OF[area], W = ids.reduce((t, x) => t 
 Object.keys(RARES_OF).forEach(area => {
   const id = 'sb_' + area;
   addItem(id, '封印された箱', 'relic', { sh: 'chest', m: 'dark', a: 'gold', fx: ['spark'] }, { v: Math.round(rareEV(area)), st: 0, sub: RARE_AREA_N[area], mystery: true, keep: true, seal: area, nodex: true, pxKey: 'item_sb_forest',   // No.462: どこの箱も同じ絵(No.401 で足した8か所は絵がなく、コードで描いた箱が出ていた)
-    desc: `${RARE_AREA_N[area]}のぬしの奥で見つかった、封印された箱。夜の工房で鑑定すると開く。中にはこの場所でしか手に入らないレアが入っている。` });
+    desc: `${RARE_AREA_N[area]}のぬしの奥で見つかった、封印された箱。` });
+  { const d0 = IT[id].desc;   // No.617: 開ける所は、商人ギルドが建つと変わる
+    Object.defineProperty(IT[id], 'desc', { enumerable: true, configurable: true, get: () => `${d0}${mgApOn() ? '商人ギルドのマルグリットに頼むと開く' : '夜の工房で鑑定すると開く'}。中にはこの場所でしか手に入らないレアが入っている。` }); }
   addRec('APPRAISE', [[id, 1]], 'appraise', 1, 1, { id: 'app_' + id, appraise: id });
 });
 // what the rares make (a recipe appears once its rare has been found). gk: the kind of weapon/armour for the guild.
@@ -12988,6 +13005,13 @@ function appraiseDraw(id, peek) {
   const out = unseen.length && Math.random() < 0.65 ? pick(unseen) : pick(pool);
   return { id: out, area: RARE[out].area, t: 'c', recs: RECIPES.filter(x => x.rare === out && G.found[out] === undefined).map(x => x.out), mystery: true };
 }
+// No.617 月影の鏡: 持っていると、もう見つけた品が出た時に1度だけ引き直す(会心の引き直しと同じ決まり。狙った品なら引き直さない)
+const mirrorOn = () => invCount('r_mirror') > 0;
+function appraiseLook(id, re) {
+  let o = appraiseDraw(id, true), again = null;
+  if (re && G.found[o.id] !== undefined && o.id !== o.aim) { const p = appraiseDraw(id, true); again = { from: o.id, same: p.id === o.id }; o = p; }
+  return { o, again };
+}
 // レア度 (E-S) of any item: the rares by the table, everything else by worth and kind
 const GRADES = ['E', 'D', 'C', 'B', 'A', 'S'];
 function itemGrade(it) {
@@ -13797,7 +13821,7 @@ const SKN = [
   ['co_nose', 'col', '宝の匂い', 2, ['e_ks'], { lxnose: 1 }, '探索で汚れた贅沢品が見つかりやすい(宝箱 5→10%・ぬし 5割→7割5分)。', 2, -1, null, 0, null, 2],
   ['co_pol', 'col', '磨きの腕', 2, ['e_ks'], { polish: 1 }, '汚れた品を磨いて出る贅沢品が、贋作であることが減る(25→10%)。', 2, 0, null, 0, null, 2],
   ['co_rum', 'col', '噂の耳', 2, ['e_ks'], { rumor: 1 }, '灯り亭で聞く「明日の人気★」の噂が、よく当たる(6割→9割)。', 2, 1, null, 0, null, 2],
-  ['co_eye', 'col', '鑑定眼', 2, ['co_pol', 'co_nose'], { apeye: 1 }, '鑑定書のない品に「本物らしい/紛い物の気配」と見立てが出る(帳場の台帳・今夜の目録。たまに外れる)。鑑定料が半分。', 3, -0.45, 'ch3', 0, null, 3],
+  ['co_eye', 'col', '鑑定眼', 2, ['co_pol', 'co_nose'], { apeye: 1 }, '鑑定書のない品に「本物らしい/紛い物の気配」と見立てが出る(帳場の台帳・今夜の目録。たまに外れる)。鑑定料が半分(謎の品も)。', 3, -0.45, 'ch3', 0, null, 3],
   ['co_ks', 'col', '収集家の名声', 3, ['co_eye', 'co_rum'], { collector: 1 }, '祖父の部屋の本物の贅沢品10種ごとに、店のお客が1人増える(+3人まで・上限も上がる)。', 4, 0.2, null, 1, null, 4],
   // 店舗経営の道(16)
   ['t1', 'trade', '口上手', 1, ['root'], { bold: 0.08 }, '「強気で売る」が決まりやすくなる。', 1, -1.5],
@@ -18462,6 +18486,7 @@ function questLine() {
   const un = unmetNeeds().filter(id => { const r = RC_BY_OUT[id]; return r && recUnlocked(r); });
   if (un.length && G.work > 0) return { t: `「${IT[un[0]].name}」を作ろう(建設・注文に必要)`, v: 'main' };
   const box = ITEMS.find(it => it.seal && invCount(it.id) > 0);
+  if (box && mgApOn()) return { t: '封印された箱を開けてもらおう(商人ギルドの帳場)', v: 'fac', desk: 1 };   // No.617
   if (box && G.work > 0) return { t: `封印された箱を開けよう(工房の「鑑定」)`, v: 'main', cat: 'appraise' };
   if (G.work > 0) return { t: `体力があと${G.work}。売れそうな品を作ろう`, v: 'main' };
   if (edibles().length) return { t: '料理や薬で体力を回復すれば、まだ作れる', v: 'main' };
@@ -19113,10 +19138,11 @@ function vWork(off) {
   const cbtn = (k, label, n, on, act, extra) => `<button class="chip cic${extra || ''}${on ? ' on' : ''}" data-act="${act}"${act === 'ccat' ? ` data-v="${k}"` : ''} aria-pressed="${on}" aria-label="${label}${n != null ? ' ' + n : ''}">${lineIcon(CIC[k], 'cicon')}<span class="cl">${label}</span>${n ? `<span class="n">${n}</span>` : ''}</button>`;
   const cchip = k => cbtn(k, k === 'scribe' ? '筆写・仕立て' : CRAFTS[k].n, RECIPES.filter(r => recVisible(r, k) && hasInputs(r)).length, UI.craftOpen && UI.craftCat === k && !tdo, 'ccat', k === 'appraise' ? ' apart' : '');
   h += `<div class="chips cicons" data-sec-pre="レシピ・">` + Object.keys(CRAFTS).filter(k => k !== 'appraise').map(cchip).join('') +
-    (papersOwned().length ? cbtn('lab', '秘伝', papersOwned().length, UI.craftOpen && UI.craftCat === 'lab' && !tdo, 'ccat') : '') + (CRAFTS.appraise ? cchip('appraise') : '') +
+    (papersOwned().length ? cbtn('lab', '秘伝', papersOwned().length, UI.craftOpen && UI.craftCat === 'lab' && !tdo, 'ccat') : '') + (mgApOn() ? cbtn('appraise', phn ? '鑑定' : '鑑定を頼む', mysN() + sealN(), false, 'mgdesk', ' apart') : CRAFTS.appraise ? cchip('appraise') : '') +   // No.617: 商人ギルドの後は、ここから帳場へ
     (phn ? cbtn('ord', '注文', G.orders.length + (G.hot && G.hot.day === G.day + 1 ? 1 : 0) || null, false, 'wktodo', ' apart') : UI.craftCat !== 'lab' ? cbtn('ok', '作れる', null, !!UI.onlyOk, 'onlyok', ' apart') : '') + `</div>`;
   h += callH;
   if (UI.craftCat === 'lab' && !papersOwned().length) UI.craftCat = 'smith';
+  if (UI.craftCat === 'appraise' && mgApOn()) UI.craftCat = 'smith';   // No.617
   // クラウド: the active chip folds the list away (and opens it again), so the rest of the page is a short scroll away
   if (!UI.craftOpen) return h + `<p class="note cfold">上の鍛冶・錬金などを押すと、レシピの一覧が開く。</p>` + (!off && (isWide() || G.work >= 3) ? vStamina() : '') + vOrders() + '</div>';
   if (UI.craftCat === 'lab') return h + vLab() + (!off && (isWide() || G.work >= 3) ? vStamina() : '') + vOrders() + '</div>';
@@ -19911,7 +19937,7 @@ function itemSheet(id, nav) {
 // a rare: where it comes from, how likely, how often the place has been cleared; a sealed box: where to open it
 function rareSec(id) {
   const it = IT[id];
-  if (it.seal) { const r = RC['app_' + id]; return `<div class="callout" style="margin-top:10px"><div style="min-width:0"><div class="t">夜の工房の「鑑定」で開ける</div><div class="sub">作業1・中身は${RARE_AREA_N[it.seal]}のレアのどれか</div><div class="ins" style="margin-top:4px">${RARES_OF[it.seal].map(x => `<span class="in">${ico(x, null, { size: 'xs', sil: G.found[x] === undefined })}${tierTag(x)}</span>`).join('')}</div></div>${inWork() && r ? `<button class="btn gold" data-act="gorec" data-id="${r.id}">開ける</button>` : ''}</div>`; }
+  if (it.seal) { const r = RC['app_' + id], mg = mgApOn(); return `<div class="callout" style="margin-top:10px"><div style="min-width:0"><div class="t">${mg ? '商人ギルドのマルグリットに頼むと開く' : '夜の工房の「鑑定」で開ける'}</div><div class="sub">${mg ? 'お代も体力もいらない' : '作業1'}・中身は${RARE_AREA_N[it.seal]}のレアのどれか</div><div class="ins" style="margin-top:4px">${RARES_OF[it.seal].map(x => `<span class="in">${ico(x, null, { size: 'xs', sil: G.found[x] === undefined })}${tierTag(x)}</span>`).join('')}</div></div>${mg ? (invCount(id) ? '<button class="btn gold" data-act="mgdesk">帳場へ</button>' : '') : inWork() && r ? `<button class="btn gold" data-act="gorec" data-id="${r.id}">開ける</button>` : ''}</div>`; }
   if (!RARE[id]) return '';
   const a = AR[RARE[id].area], o = rareOdds(a.id, null).find(x => x.id === id);
   return `<div class="callout" style="margin-top:10px"><div style="min-width:0"><div class="t">${a.n}・${RARE_T[RARE[id].t].n}</div><div class="sub">ぬしの奥の封印された箱から、およそ${Math.round(o.p * 100)}%で出る${(G.clears || {})[a.id] ? `(攻略 ${G.clears[a.id]}回)` : ''}</div></div>${guildOpen() && areaOpen(a) && !G.dive ? `<button class="btn sm" data-act="gaim" data-area="${a.id}" data-v="${id}">狙って依頼</button>` : ''}</div>`;
@@ -19969,7 +19995,7 @@ function recipeSheet(rid, nav) {
     h += `<p class="note" style="font-size:12.5px;margin-top:10px">熟練 <span class="stars">${'★'.repeat(ms) || '-'}</span>(${made}回)・${mgHint(r)}・判定の幅${recWidth(r) >= 1 ? '広め' : recWidth(r) >= 0.8 ? '普通' : recWidth(r) >= 0.65 ? '狭め' : 'かなり狭い'}<br>${IT[r.out].cat === 'mat' ? '素材なので品質はない(会心は集中にたまる)' : `${mgOn(r) ? 'ミニゲーム' : 'ゲージ'}の品質のくじ: 良品 ${Math.round(od.p1 * 100)}%・上質 ${Math.round(od.p2 * 100)}%・傑作 ${(od.p3 * 100).toFixed(1)}%(会心なら良品以上が確定・良い材料の品質は引き継がれる)。<b>おまかせは普通の品だけ</b>`}</p>`;
   }
   h += `<div class="stack" style="gap:10px;margin-top:14px">`;
-  if (r.craft === 'appraise') h += `<button class="btn pri big" data-act="appraise" data-id="${rid}"${ok ? '' : ' disabled'}>鑑定する</button>${mgOn(r) && invCount('r_mirror') ? '<p class="note" style="font-size:12px">月影の鏡: 鑑定のミニゲームが少し易しくなる</p>' : ''}`;
+  if (r.craft === 'appraise') h += `<button class="btn pri big" data-act="appraise" data-id="${rid}"${ok ? '' : ' disabled'}>鑑定する</button>${mirrorOn() ? '<p class="note" style="font-size:12px">月影の鏡: もう見つけた品が出たら、一度だけ見直す</p>' : ''}`;
   else {
     const mgo = mgOn(r) && !r.repair;
     if (familiar(r)) {   // No.380 手慣れ: 1回の作業で作る数を選ぶ
@@ -20315,7 +20341,10 @@ function act0(a, d) {
     case 'ibdel': { const n = deliverToBuilding(d.b, d.id); if (n) { sfx('coin'); toast(`<div>${BLD[d.b].n}に${IT[d.id].name}を${n}個納品した</div>`); render(); save(); itemSheet(d.id, (UI.sheetHist || []).length > 0); return; } break; }
     case 'icarry': { closeSheet(true); gqCarry(d.id); diveSheet('ros'); save(); sfx('tap'); return; }
     case 'sback': { const p = (UI.sheetHist || []).pop(); if (!p) { closeSheet(); return; } if (p.t === 'rec') recipeSheet(p.id, true); else if (p.t === 'paper') paperSheet(p.id, true); else itemSheet(p.id, true); return; }
-    case 'quest': if (UI.quest && UI.quest.v) { if (innerWidth <= 560 && UI.quest.v === 'town' && !UI.quest.sec) UI.quest.sec = 'いまの建物'; if (innerWidth <= 560 && UI.quest.v === 'owner' && !UI.quest.sec) UI.quest.sec = 'スキル盤'; if (UI.quest.v === 'main') UI.shopView = null; if (UI.quest.cat) { UI.craftCat = UI.quest.cat; UI.craftOpen = true; } UI.tab = UI.quest.v; if (UI.quest.sec) UI.jumpSec = UI.quest.sec; if (UI.quest.v === 'adv' && G.dive && G.dive.pending) { render(); openDecision(); return; } } break;
+    case 'mgdesk': mgDeskGo(); return;   // No.617 鑑定をマルグリットに
+    case 'mgap': sfx('tap'); mgaOpen(d.v ? { only: d.v, one: true } : {}); return;
+    case 'mgseal': sfx('tap'); mgaOpen({ area: d.v }); return;
+    case 'quest': if (UI.quest && UI.quest.desk) { mgDeskGo(); return; } if (UI.quest && UI.quest.v) { if (innerWidth <= 560 && UI.quest.v === 'town' && !UI.quest.sec) UI.quest.sec = 'いまの建物'; if (innerWidth <= 560 && UI.quest.v === 'owner' && !UI.quest.sec) UI.quest.sec = 'スキル盤'; if (UI.quest.v === 'main') UI.shopView = null; if (UI.quest.cat) { UI.craftCat = UI.quest.cat; UI.craftOpen = true; } UI.tab = UI.quest.v; if (UI.quest.sec) UI.jumpSec = UI.quest.sec; if (UI.quest.v === 'adv' && G.dive && G.dive.pending) { render(); openDecision(); return; } } break;
     case 'sbuy': if (buyStall(+d.i, +d.n)) { sfx('buy'); flyCoins(-1); UI.soft = true; } if (d.stay && UI.sheetCur) { const cur = UI.sheetCur; render(); save(); if (cur.t === 'rec') recipeSheet(cur.id); else itemSheet(cur.id, (UI.sheetHist || []).length > 0); return; } break;
     case 'book': if (buyBook()) sfx('level'); break;
     case 'open': if (!d.ok) { openSheet(`<div class="celebrate"><div class="kicker">${G.day}日目の朝</div><h2>朝の仕入れは終わりましたか？</h2>${tutWarn()}<button class="btn pri big" data-act="open" data-ok="1" data-focus>お店を開ける</button><button class="btn ghost big" data-act="sleepno">まだ準備中</button></div>`, { crumb: ['開店'] }); sfx('tap'); return; }
@@ -24629,10 +24658,9 @@ function mg2Begin(g) {
   if (UI.gauge !== g || g.stopped) return;
   for (const id of own.concat(seen)) items[name(id)] = itemIconURL(id);
   const luck = !r.appraise && typeof pubLuckNow === 'function' && pubLuckNow(); if (luck) G.pubLuck = 0;   // 灯り亭のおまけ: the first craft of the day
-  const mir = r.appraise && invCount('r_mirror') > 0;   // No.603 月影の鏡: 鑑定の時だけ、どのミニゲームも少し易しい
-  const z = g.z, wide = (mgCoarse() ? 1.15 : 1) * (luck ? 1.25 : 1) * (mir ? 1.3 : 1);
+  const z = g.z, wide = (mgCoarse() ? 1.15 : 1) * (luck ? 1.25 : 1);
   const run = MG2.play({ game: PRACTICE ? PR.game : undefined, words: r.appraise ? { crit: '中身がよく分かった!', ok: '中身が分かった', fail: '品はそのまま残った' } : undefined, out: name(out), mats: r.ins.flatMap(([id, q]) => Array(Math.min(q, 3)).fill(name(id))), items,
-    D: PRACTICE ? MG2.DIFF[PR.diff] : MG2.diffFrom({ ok: z.ok * wide, crit: z.crit * (luck ? 1.25 : 1) * (mir ? 1.3 : 1) }, mgPace() * (mir ? 0.88 : 1)), bg: s => BG_FILES.has(s) ? `${IMG_BASE}${s}.webp` : s === 'pz_bg_spring' ? imgU(s) : '',   // No.601: 精霊の泉(蛍)は戦闘パズルの下地の絵を使う
+    D: PRACTICE ? MG2.DIFF[PR.diff] : MG2.diffFrom({ ok: z.ok * wide, crit: z.crit * (luck ? 1.25 : 1) }, mgPace()), bg: s => BG_FILES.has(s) ? `${IMG_BASE}${s}.webp` : s === 'pz_bg_spring' ? imgU(s) : '',   // No.601: 精霊の泉(蛍)は戦闘パズルの下地の絵を使う
    
     resultSfx: false, endDelay: 900, onEnd: (hit, why) => mg2End(g, hit, why) });
   const how = $('#mghow'); if (how) how.textContent = run.g.G.hint;
@@ -25158,8 +25186,7 @@ function appraiseResolve(g, hit) {
     if (typeof diveNotify === 'function') diveNotify(G.dive);
     save(); return;
   }
-  let pre = appraiseDraw(r.appraise, true), again = null;
-  if (hit === 'crit' && G.found[pre.id] !== undefined && pre.id !== pre.aim) { const p2 = appraiseDraw(r.appraise, true); again = { from: pre.id, same: p2.id === pre.id }; pre = p2; }
+  const { o: pre, again } = appraiseLook(r.appraise, hit === 'crit' || mirrorOn());   // No.617 月影の鏡でも見直す
   const res = doCraft(r, 0, false, false, pre);
   if (!res) { closeGauge(); return; }
   sfx(hit === 'crit' ? 'crit' : 'craft_appraise');
@@ -25167,14 +25194,14 @@ function appraiseResolve(g, hit) {
   setTimeout(() => {
     closeGauge();
     sfx(o.t === 'm' ? 'level' : 'great');
-    const extra = hit === 'crit' ? `<div class="okc" style="font-weight:800">会心!${again ? (again.same ? ' もう一度よく調べ直した…が、同じ品だった' : ` もう一度よく調べ直すと、別の品だった(${IT[again.from].name}ではなかった)`) : ''}</div>` : '';
+    const extra = hit === 'crit' ? `<div class="okc" style="font-weight:800">会心!${again ? (again.same ? ' もう一度よく調べ直した…が、同じ品だった' : ` もう一度よく調べ直すと、別の品だった(${IT[again.from].name}ではなかった)`) : ''}</div>` : mgaMir({ again });
     queueSheet(celebrate(openKicker(o), IT[res.id].name, extra + openBody(res, o), '閉じる', `<div class="pop">${ico(res.id, 0, { size: 'xl' })}</div>`));
     save();
   }, mgCalm() ? 150 : 350);
 }
 function appraiseNow(rid) {
-  const r = RC[rid], res = doCraft(r, 0, false); closeSheet(true);
-  if (res) { const o = res.opened || {}; sfx(o.t === 'm' ? 'level' : 'great'); queueSheet(celebrate(openKicker(o), IT[res.id].name, openBody(res, o), '閉じる', `<div class="pop">${ico(res.id, 0, { size: 'xl' })}</div>`)); }
+  const r = RC[rid], lk = appraiseLook(r.appraise, mirrorOn()), res = doCraft(r, 0, false, false, lk.o); closeSheet(true);
+  if (res) { const o = res.opened || {}; sfx(o.t === 'm' ? 'level' : 'great'); queueSheet(celebrate(openKicker(o), IT[res.id].name, mgaMir(lk) + openBody(res, o), '閉じる', `<div class="pop">${ico(res.id, 0, { size: 'xl' })}</div>`)); }
   render(); save();
 }
 document.addEventListener('pointerup', () => { if (UI.gauge && UI.gauge.mg === 'pour') mgUp(); });
@@ -25869,8 +25896,9 @@ function helpNow() {
     if (!G.ended && !bs.done && guildOpen() && !G.dive && sp.blds.every(b => G.built[b.id] || b.id === 'gate'))
       L.push({ t: bs.last && !lairOpen() && lucaWaits() && !storySeen('c5_queen') ? `聖剣はできています。ルカに渡すのは、クララの戴冠のあとです。${claraNextTxt()}。` : bs.last && !lairOpen() ? `勇者に選ばれたルカに、聖剣を打ってあげてください。折れた剣を芯にして、アダマンタイトの剣と光の結晶で作ります(伝説の鍛冶書が要ります)。聖剣を渡すと、竜の巣へ行けるようになります。` : bs.last ? `王都の建物がそろいました。あとは竜の巣の古竜です。いちばん良い武具と回復薬を持たせて、2人以上で挑みましょう。戦いを終えると凱旋門を建てられます。`
         : `建物がそろいました。次の章へ進むには、${bs.area.n}の「${bs.n}」を倒すことです。武具を持たせて、回復薬を道具袋に入れて、2人以上で挑みましょう。`, to: { tab: 'adv' } }); }
-  const box = ITEMS.find(it => (it.seal || it.mystery) && invCount(it.id) > 0);
-  if (box) L.push(G.act === 'work' ? { t: `「${IT[box.id].name}」があります。工房の「鑑定」で開けましょう。`, to: { tab: 'main', view: 'work', cat: 'appraise' } } : { t: `「${IT[box.id].name}」は、夜の工房の「鑑定」で開けられます。` });
+  const box = ITEMS.find(it => (it.seal || it.mystery) && !it.dig && invCount(it.id) > 0);
+  if (box && mgApOn()) L.push({ t: `「${IT[box.id].name}」があります。商人ギルドのマルグリットさんに頼めば、見てもらえますよ。`, to: { desk: 1 } });   // No.617
+  else if (box) L.push(G.act === 'work' ? { t: `「${IT[box.id].name}」があります。工房の「鑑定」で開けましょう。`, to: { tab: 'main', view: 'work', cat: 'appraise' } } : { t: `「${IT[box.id].name}」は、夜の工房の「鑑定」で開けられます。` });
   if (G.act === 'work' && G.hot && G.hot.day === G.day + 1 && IT[G.hot.id] && invCount(G.hot.id) < 2) {
     const r = RC_BY_OUT[G.hot.id];
     if (r && recUnlocked(r)) L.push({ t: `明日は「${IT[G.hot.id].name}」の特需です。今夜のうちに作っておくと4割高く売れます。良品以上はミニゲームで。`, to: { tab: 'main', view: 'work', rec: r.id } });
@@ -25936,6 +25964,7 @@ function helpClose() { const e = $('#helpbub'); if (e) e.remove(); UI.help = nul
 function helpGo(to) {
   helpClose(); if (!to) return;
   closeSheet(true); UI.treeOpen = false;
+  if (to.desk) { mgDeskGo(); return; }   // No.617
   if (to.tab) UI.tab = to.tab;
   if (to.tab === 'main') UI.shopView = to.view && to.view !== G.act ? to.view : null;
   if (to.cat) { UI.craftCat = to.cat; UI.craftOpen = true; }
@@ -25978,7 +26007,8 @@ const DICT = [
   { k: 'auto', n: 'おまかせ・まとめて作る・その場で作る', t: ['おまかせ:一度ミニゲームで作ったレシピは、ミニゲームなしで作れる(普通の品・失敗なし)。体力と時間はミニゲームと同じだけ使う。', 'まとめて作る:工房の「建設と注文に足りない品」から、一度作ったレシピを、途中の材料も含めて自動で作る。', 'その場で作る:店先で、在庫がない品を欲しがる客に、素材があればその場で作って渡せる(体力は使わない。作る手間のぶん時計が進む)。'] },
   { k: 'quality', n: '品質と熟練', t: ['品質は 普通・良品・上質・傑作 の4つ。良い品ほど高く売れる。良品以上を求める注文もある。', '品質はくじ引きで、スキル・工房の設備・熟練で良い品が出やすくなる。鉱石などの素材には品質がない。インゴット・炭・羊皮紙・魔法インク・バター・チーズは品質を持ち、作った品の品質は、使った材料の品質の平均より下がらない。', '熟練:同じレシピを作るほど上がる(3・10・25・50回で★が増える)。レシピを開くと見られる。'] },
   { k: 'stamina', n: '体力と食事・灯り亭', t: ['工房の作業で体力が減り、毎晩工房に入ると満タンに戻る。はじめは8で、店の増築・村長の増築許可・スキル(体力の道)で増える。', '作った料理や薬を食べると回復する(料理と薬を合わせて1日1回まで。スキル「もう一皿」で増える)。', '灯り亭の夕食とドリンクは別枠で、1晩にそれぞれ1回(お金がかかる)。体力が戻り、流行の噂も聞ける。品書きから好きな一皿を選べて、皿ごとに値段と回復がちがう。今日のおすすめは2割引きで、たまに「今夜は出来がいい」と体力がたっぷり戻る。冒険者ギルドができると、ほかの客も座るようになり、品書きの皿を隣の人に御馳走できる。バイトもできる。'] },
-  { k: 'appraise', n: '鑑定', t: ['封印された箱や謎の品は、夜の工房の「鑑定」で開ける。作る時と同じ短いミニゲームがどれかひとつ出て、成功すると中身が分かる。失敗すると体力を1使い、箱はそのまま残る。会心なら、もう見つけている品だった時に、一度だけ調べ直す。', '壊れた武具は工房で直せる。金属は鍛冶で(壊れた武具+インゴット)、軽装は筆写・仕立てで(壊れた軽装+糸・裁ちばさみが要る)。街の鍛冶屋(軽装は仕立て屋)でも少し高く引き取ってもらえる。'] },
+  { k: 'appraise', n: '鑑定', get t() { return [mgApOn() ? '謎の品と封印された箱は、商人ギルドの帳場でマルグリットに見てもらう。朝・昼・夜のいつでもよく、体力も時間も使わない。謎の品はまとめて頼めて、鑑定料は1個につき「章×10G」。封印された箱は無料で、1つずつ開ける。月影の鏡を持っていると、もう見つけている品が出た時に、一度だけ見直してもらえる。'
+    : '封印された箱や謎の品は、夜の工房の「鑑定」で開ける。作る時と同じ短いミニゲームがどれかひとつ出て、成功すると中身が分かる。失敗すると体力を1使い、箱はそのまま残る。会心なら、もう見つけている品だった時に、一度だけ調べ直す。商人ギルドが建つと、マルグリットに頼めるようになる。', '壊れた武具は工房で直せる。金属は鍛冶で(壊れた武具+インゴット)、軽装は筆写・仕立てで(壊れた軽装+糸・裁ちばさみが要る)。街の鍛冶屋(軽装は仕立て屋)でも少し高く引き取ってもらえる。']; } },   // No.617
   { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 体力・工房・冒険者探索・遊戯・コレクター・店舗経営 の六つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す(「第○章のレア」はその章から先の行き先のレアならどれでもよい)、⬢要の節は遊び方が変わる。「第○章」と出ている節は、その章になると取れる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
   { k: 'upgrade', n: '工房の設備と店の増築', t: ['工房の設備(街の地図の「万事屋」。スマホはホームの「店主」からも):鍛冶・錬金・調理・筆写の道具をお金で良くする。判定が広がり、良い品が出やすくなる。', '店の増築(街の地図の「万事屋」):体力の最大が増え、朝市の入荷(1段ごとに1割)とお客さんも増える。章が進むと、次の増築ができる。'] },
   { k: 'town', n: '街を育てる', t: ['「街」の建物に必要な品を納品すると建物が建つ。建物ごとに、店や村に良いことが起きる(完成すると何が起きるかは、建物の欄に書いてある)。', 'その章の建物3つがそろい、討伐の場所の「ぬし」を冒険者が倒したら、街の「次の章へ」(いまやることからも)で次の章へ進む。急がなくてよい。村は町へ、町は街へと育ち、新しい建物と探索の場所が増える。'] },
@@ -26321,7 +26351,7 @@ function diveReportBody(rep) {
     if (rep.holyBack) h += `<div class="callout" style="margin-top:8px">${ico('lg_holy', null, { size: 'sm' })}<div style="min-width:0"><div class="t">ルカが聖剣を店に返した</div><div class="sub">勇者の凱旋門に納める剣。倉庫に入った。</div></div></div>`;
     h += `<div class="sub" style="margin-top:8px">${a.id === 'dragon' && rep.beat ? '約束の贈り物' : '持ち帰った品'}</div><div class="ins dvhaul">${rep.items.filter(x => !IT[x.id].seal).map(x => `<span class="in">${linkIco(x.id, 0, { size: 'sm' })}${IT[x.id].name}×${x.n}${x.first ? '<span class="qtag q3">新発見</span>' : ''}</span>`).join('')}${rep.gold ? `<span class="in price">${fmt(rep.gold)}G</span>` : ''}</div>`;
     if (rep.lxd && rep.lxd.length && typeof lxDirtyRep === 'function') h += lxDirtyRep(rep.lxd);   // No.431
-    if (rep.seals) h += `<div class="callout sealnote">${ico('sb_' + rep.area, null, { size: 'sm', cnt: rep.seals > 1 ? rep.seals : null })}<div style="min-width:0"><div class="t">封印された箱 ×${rep.seals}</div><div class="sub">夜の工房で鑑定すると開く。中身は${a.n}でしか手に入らないレア${rep.aim ? `(狙い: ${G.found[rep.aim] !== undefined ? IT[rep.aim].name : '？？？'}・少し出やすい)` : ''}。</div></div></div>`;
+    if (rep.seals) h += `<div class="callout sealnote">${ico('sb_' + rep.area, null, { size: 'sm', cnt: rep.seals > 1 ? rep.seals : null })}<div style="min-width:0"><div class="t">封印された箱 ×${rep.seals}</div><div class="sub">${mgApOn() ? '商人ギルドのマルグリットに頼むと開く' : '夜の工房で鑑定すると開く'}。中身は${a.n}でしか手に入らないレア${rep.aim ? `(狙い: ${G.found[rep.aim] !== undefined ? IT[rep.aim].name : '？？？'}・少し出やすい)` : ''}。</div></div></div>`;
     else if (rep.room < rep.N) h += `<p class="note" style="font-size:12.5px">途中で引き返したので、ぬしの奥の封印された箱は手に入らなかった。持ち帰ったのは道中の収穫だけ。</p>`;
     h += `<div class="gsum"><div class="row between"><span>持ち帰った価値</span><b class="${rep.value >= rep.fee ? 'okc' : 'bad'}">約${fmt(rep.value)}G</b></div><div class="row between"><span>依頼料</span><b>${fmt(rep.fee)}G</b></div>` +
       (rep.back && rep.back.length ? `<div class="row between"><span>持ち帰った道具袋の品</span><span class="ins">${rep.back.map(x => `<span class="in">${ico(x.id, null, { size: 'xs' })}${x.n}</span>`).join('')}</span></div>` : '') + `</div>`;
@@ -28208,6 +28238,8 @@ const HINTS = [
     text: '施設が建つと、そこで品物を売れます。毎朝ひとつ、高く買ってもらえる『お目当て』の品も出ますよ。頼みごとを受けたり、けがや不調を治してもらったり、施設ごとにできることも違うんです。のぞいてみてくださいね。' },
   { id: 'seal', k: 'appraise', sel: '[data-act=ccat][data-v=appraise]', when: () => ownAny(it => it.seal || it.mystery),
     text: '封印された箱や謎の品は、ここの「鑑定」で開けられます。作る時と同じように、短いミニゲームがどれかひとつ出ます。うまくいくと、中身が分かりますよ。' },
+  { id: 'seal2', k: 'appraise', sel: '.chip[data-act=mgdesk]', when: () => ownAny(it => (it.seal || it.mystery) && !it.dig),   // No.617 商人ギルドの後
+    text: '封印された箱や謎の品は、商人ギルドのマルグリットさんが見てくれます。ここから帳場へ行けますよ。体力はいりません。謎の品は、まとめて頼めます。' },
   { id: 'broken', k: 'appraise', get sel() { return ownAny(it => it.broken && !it.lt) ? '[data-act=ccat][data-v=smith]' : '[data-act=ccat][data-v=scribe]'; }, when: () => G.act === 'work' && ownAny(it => it.broken),
     text: '壊れた武具は工房で直せます。金属の武具は鍛冶でインゴット、軽装は筆写・仕立てで糸と裁ちばさみを使います。直さずに、街の鍛冶屋(軽装は仕立て屋)へ売ることもできますよ。' },
   { id: 'lab', k: 'collect', sel: '[data-act=ccat][data-v=lab]', when: () => true,
@@ -33782,7 +33814,7 @@ function vFacPage() {
   if (f.id === 'market' && tab !== 'desk') tab = 'auc';   // No.431: 商人ギルドは競りだけ(売る・頼まれごとはなし)   // No.223 (作者): 闘技場は入ったら賭けだけ(売る・頼まれごとはなし) UI.facTab = tab;
   const T = (k, b, s) => `<button class="stab${tab === k ? ' on' : ''}" data-act="factab" data-v="${k}" role="tab" aria-selected="${tab === k}"><b>${b}</b><small>${s}</small></button>`;
   const tabs = f.id === 'market' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('auc', '今夜のオークション', auDone() ? '今夜は終わった' : auIsNight() ? '目録が出ている' : '夜だけ')}${T('desk', '帳場', lxDeskSub())}</div>` : f.id === 'arena' ? `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${T('bout', '勝ち抜き戦', arDone() ? '今夜は終わった' : arIsNight() ? '今夜の興行' : '夜だけ')}</div>` : `<div class="subtabs pubswitch" role="tablist" aria-label="${f.n}の中">${facSellTab(f, tab, 'factab')}${f.id === 'inn' && typeof onOpen === 'function' && onOpen() ? T('onsen', '温泉', onDone() ? '今夜は済' : onNight() ? '夜に一度' : '夜だけ') : ''}${f.id === 'smithy' ? T('forge', '鍛え直し', '焼き入れ・打ち直し') : ''}${f.id === 'tailor' ? T('forge', '仕立て直し', '手直し・仕立て直し') : ''}${f.id === 'church' && clOpen() ? T('clara', 'クララ', clDone() ? '今日は済' : '1日に一度') : ''}${typeof tblAtCan === 'function' && TBL_AT[f.id] && TBL_AT[f.id].fac && tblAtCan(f.id) ? T('play', '遊ぶ', f.id === 'academy' ? '地下の遊技場' : TBL_GAMES.filter(g => g.at === f.id).map(g => g.n).join('・')) : ''}${f.id !== 'arena' && ailSick(f.id).length ? T('ail', '治す', `${ailSick(f.id).length}人`) : ''}${f.id === 'dragon' && typeof rcFacTab === 'function' ? rcFacTab() : ''}${f.id === 'arena' && typeof arTabBody === 'function' ? T('bout', '勝ち抜き戦', arDone() && !(G.arenaRun && G.arenaRun.day === G.day) ? '今日は終わった' : '1日1回') : ''}</div>`;
-  const body = tab === 'desk' && f.id === 'market' ? (typeof tblDeskCard === 'function' ? tblDeskCard() : '') + lxDeskBody() + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
+  const body = tab === 'desk' && f.id === 'market' ? (mysN() + sealN() ? mgApCard() : '') + (typeof tblDeskCard === 'function' ? tblDeskCard() : '') + lxDeskBody() + (mysN() + sealN() ? '' : mgApCard()) + `<p class="note" style="font-size:12px">マルグリットを押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'auc' && f.id === 'market' ? auTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'bout' && f.id === 'arena' ? arTabBody() + `<p class="note" style="font-size:12px">${esc(f.who)}を押すと話ができる。所持金 <span class="price">${fmt(G.gold)}G</span></p>` : tab === 'onsen' && f.id === 'inn' ? onTabBody() : tab === 'ail' ? ailFacBody(f.id) : tab === 'clara' && f.id === 'church' ? clTabBody(): tab === 'play' ? (tblAtOK(f.id) ? vTblBody(f.id) : '') : tab === 'forge' && (f.id === 'smithy' || f.id === 'tailor') ? rfTabBody() : facSellAll(f);   // No.449: 仕立て屋は自分のページ   // No.217 / No.287: 宿屋の温泉: 闘技場の勝ち抜き戦
   return facFrame(f, tab, tabs, body, f.id === 'market' && tab === 'desk' ? 'マルグリット・鑑定と帳場' : `${f.who}・得意: ${f.fav}`);   // No.434 / No.440
 }
 // No.233 (作者): 「売る・頼まれごと」の札(どの施設も同じ。空いた所に、いずれ施設ごとの色の札を足す)
@@ -41618,6 +41650,146 @@ function apAct(a) {
   }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#apscene [data-act]'); if (!b || b.disabled) return; e.stopPropagation(); apAct(b.dataset.act); }, true);
+// ---------- 謎の品と封印された箱の鑑定(No.617・作者 2026-12-30) ----------
+// 商人ギルドが建った後は、帳場のマルグリットに頼む。体力・時間・ミニゲーム・失敗は無い。建つまでは今までどおり工房で(minigame.js)。
+// 謎の品=まとめて頼める・1個 章×10G(鑑定眼で半額)/封印された箱=1つずつ・無料。出方は appraiseDraw のまま(dive.js)。
+// お金を払う・箱が減る・品が入る・記録が進むのは、頼んだ瞬間に全部済ませて保存する(見せている途中で閉じても、食い違わない)。
+const MYS = ['q_box', 'q_scroll', 'q_stone'];
+const mgApOn = () => !!(G && G.built && G.built.market);
+const mgApFee = () => Math.round(10 * Math.min(5, Math.max(2, lxStageCh())) * (pk('apeye') ? 0.5 : 1));
+const mysN = () => MYS.reduce((t, id) => t + invCount(id), 0);
+const sealAreas = () => Object.keys(RARES_OF).filter(a => invCount('sb_' + a) > 0);
+const sealN = () => sealAreas().reduce((t, a) => t + invCount('sb_' + a), 0);
+const MGA_T = {
+  hi: [['normal', '謎の品も、箱も、わたしが見ます。開ける所までが、鑑定ですので']],
+  all: [['normal', 'まとめてで結構です。並べた順に、見てまいります'], ['normal', '全部、お預かりします。数が多くても、一つずつ見ます'], ['normal', '布の上に、出してください。端から見ます']],
+  seal: [['normal', '封は、古い物です。……先に、継ぎ目を見ます'], ['normal', 'ぬしの奥にあった箱ですね。傷の付き方が、違います'], ['normal', '中身は、まだ申しません。開けてからです'], ['normal', '蝶番は、生きています。開きます']],
+  good: [['smile', '良い品です。……手袋を、替えてきます'], ['smile', '本物です。帳面の、新しい頁に書きます'], ['smile', '……失礼しました。良い品だったもので'], ['surprise', '…………灯りを、もう少し寄せてください']],
+  dup: [['normal', '前にも出た品です。二つあって、困る物ではありません'], ['normal', '一度、見た品です。値も、前と同じです']],
+  mir: [['smile', '月影の鏡に映すと、別の物が見えました。こちらです'], ['smile', '見直しました。鏡の中では、別の品です']],
+  same: [['normal', '鏡でも、同じ品でした。見立ては、変わりません']],
+  next: [['normal', '次は、こちらです']],
+  end: [['normal', '見終わりました。帳面に、写しておきます']],
+  none: [['normal', '今は、見る品がありません。……拾った箱は、こちらへどうぞ'], ['normal', '箱のない日は、帳面がはかどります']],
+};
+function mgaSay(k) {   // 順番に使う(続けて同じ言葉を出さない)
+  const M = G.mgAp = G.mgAp || {}, i = (M[k] || 0) % MGA_T[k].length; M[k] = i + 1; return MGA_T[k][i];
+}
+// 1つ見る: 工房の鑑定(doCraft)と同じ記録を進める(作った数・店主の経験値・図鑑・レシピ)。体力と冒険者の1ターンは使わない
+function mgApTake(id) {
+  const r = RC['app_' + id]; if (!r || invCount(id) < 1) return null;
+  const { o, again } = appraiseLook(id, mirrorOn());
+  invTake(id, 1);
+  if (IT[id].seal) { const q = (G.seals || {})[IT[id].seal]; if (q) q.shift(); }
+  G.made[r.id] = (G.made[r.id] || 0) + 1; G.stats.crafted++;
+  const first = G.found[o.id] === undefined, n0 = FX.length;
+  invAdd(o.id, 0, 1);
+  for (let i = FX.length - 1; i >= n0; i--) if (FX[i].t === 'found' && FX[i].id === o.id) FX.splice(i, 1);   // 新発見は窓で大きく見せるので、小さな知らせは出さない
+  gainXp(craftXp(r, 0) + (first ? 8 : 0));
+  return { id: o.id, first, opened: o, again };
+}
+function mgApMys(only, max) {   // 謎の品。お金の足りる数だけ
+  const fee = mgApFee(), L = MYS.filter(id => !only || id === only).flatMap(id => Array(invCount(id)).fill(id));
+  const n = Math.min(L.length, max || Infinity, Math.floor(G.gold / fee)); if (n < 1) return null;
+  G.gold -= fee * n;
+  const res = L.slice(0, n).map(mgApTake).filter(Boolean); saveNow(); return res;
+}
+function mgApSeal(area) { const res = mgApTake('sb_' + area); if (res) saveNow(); return res; }
+const MGA = { on: false };
+function mgaOpen(o) {
+  if (MGA.on || !mgApOn()) return;
+  const el = document.createElement('div'); el.id = 'mgascene'; el.className = 'ap-scene'; document.body.appendChild(el);
+  Object.assign(MGA, { on: true, el, ph: 'ask', res: null, i: 0, only: null, one: false, area: null }, o);
+  const M = G.mgAp = G.mgAp || {};
+  if (!M.met) { M.met = 1; MGA.say = mgaSay('hi'); save(); }
+  else MGA.say = MGA.area ? mgaSay('seal') : MGA.one ? ['normal', `鑑定料は${fmt(mgApFee())}Gです。お預かりします`] : mgaSay('all');
+  mgaView();
+}
+function mgaClose() { if (!MGA.on) return; clearTimeout(MGA.t); MGA.on = false; MGA.el.remove(); MGA.el = null; MGA.res = null; save(); render(); }
+function mgaAsk() {   // 頼む数と値段
+  const fee = mgApFee(), have = MGA.only ? invCount(MGA.only) : mysN(), want = MGA.one ? 1 : have, can = Math.min(want, Math.floor(G.gold / fee));
+  return { fee, want, can };
+}
+const mgaBig = (x, kick, extra, btns) => celebrate(kick, IT[x.id].name, extra + openBody(x, x.opened), '', `<div class="pop">${ico(x.id, 0, { size: 'xl' })}</div>`).replace(/<button[\s\S]*<\/button>(?=<\/div>$)/, btns);
+const mgaMir = x => x.again ? `<div class="okc" style="font-weight:800">月影の鏡で見直した${x.again.same ? '…が、同じ品だった' : `(${IT[x.again.from].name}ではなかった)`}</div>` : '';
+const mgaBtn = (a, t, s, pri) => `<button class="btn${pri ? ' pri' : ''}" data-act="${a}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</button>`;
+function mgaListHTML() {
+  const m = new Map();
+  for (const x of MGA.res) { const g = m.get(x.id) || { id: x.id, n: 0, first: false, mir: 0, recs: [] }; g.n++; if (x.first) { g.first = true; g.recs = x.opened.recs || []; } if (x.again) g.mir++; m.set(x.id, g); }
+  const L = [...m.values()].sort((a, b) => (b.first - a.first) || IT[b.id].v - IT[a.id].v), mir = L.reduce((t, g) => t + g.mir, 0);
+  return `<div class="mga-h">鑑定結果<small>${MGA.res.length}個</small></div><div class="mga-list">` + L.map(g => `<div class="mga-row">${ico(g.id, 0, { size: 'sm' })}<span><b>${IT[g.id].name}</b>${g.first ? '<span class="qtag q3">新発見</span>' : ''}` +
+    (g.recs.length ? `<small class="okc">新しい作り方: ${g.recs.map(x => IT[x].name).join('・')}</small>` : '') + (g.mir ? `<small>鏡で見直した ${g.mir}個</small>` : '') + `</span><em>×${g.n}</em></div>`).join('') + `</div>` +
+    (mir ? `<p class="ap-note">月影の鏡: もう見つけていた品は、一度だけ見直してもらった</p>` : '');
+}
+function mgaView() {
+  const S = MGA, [ex, line] = S.ph === 'look' && !S.area ? ['normal', '…………'] : S.say; let body = '', acts = '';
+  if (S.ph === 'ask' && S.area) {
+    body = `<div class="ap-item mga-box">${ico('sb_' + S.area, null, { size: 'xl' })}</div><div class="ap-name"><b>封印された箱</b><small>${RARE_AREA_N[S.area]}</small></div>`;
+    acts = mgaBtn('mgno', 'やめる') + mgaBtn('mgyes', '開けてもらう', 'お代はいらない', true);
+  } else if (S.ph === 'ask') {
+    const { fee, want, can } = mgaAsk(), ids = MYS.filter(id => S.only ? id === S.only : invCount(id) > 0);
+    body = `<div class="mga-heap">${ids.map(id => ico(id, null, { size: 'lg', cnt: S.one ? undefined : invCount(id) })).join('')}</div><div class="ap-name"><b>${S.only ? IT[S.only].name : '謎の品'} ${want}個</b></div>` + (can < want ? `<p class="ap-note">${can ? `お金の足りる ${can}個だけ頼む(残りはそのまま)` : 'お金が足りない'}</p>` : '');
+    acts = mgaBtn('mgno', 'やめる') + `<button class="btn pri" data-act="mgyes"${can ? '' : ' disabled'}><b>${can && can < want ? `${can}個を鑑定してもらう` : '鑑定してもらう'}</b><small>${can ? `${fmt(fee * can)}G(1個 ${fee}G)` : `1個 ${fee}G`}</small></button>`;
+  } else if (S.ph === 'look') {
+    body = S.area ? `<div class="ap-item mga-box look">${ico('sb_' + S.area, null, { size: 'xl' })}</div><div class="ap-name"><b>封印された箱</b><small>${RARE_AREA_N[S.area]}</small></div>`
+      : `<div class="mga-heap look">${[...new Set(S.src)].map(id => ico(id, null, { size: 'lg' })).join('')}</div><div class="ap-name"><b>${S.res.length}個を見ている</b></div>`;
+    acts = '<small class="mga-skip">押すと、すぐ見られる</small>';
+  } else if (S.ph === 'open') {   // 封印された箱の中身
+    const x = S.res[0], left = sealN();
+    body = mgaBig(x, openKicker(x.opened), mgaMir(x), '');
+    acts = mgaBtn('mgno', '閉じる', '', !left) + (left ? mgaBtn('mgnext', '次の箱を開ける', `あと${left}個`, true) : '');
+  } else if (S.ph === 'new') {   // 初めて見つけた品を1つずつ
+    const x = S.show[S.i], k = S.show.length;
+    body = mgaBig(x, k > 1 ? `鑑定結果・新発見 ${S.i + 1}/${k}` : '鑑定結果', mgaMir(x), '');
+    acts = S.res.length === 1 ? mgaBtn('mgno', '閉じる', '', true) : (S.i < k - 1 ? mgaBtn('mglist', '一覧へ') + mgaBtn('mgnew', '次へ', '', true) : mgaBtn('mglist', '一覧を見る', '', true));
+  } else { body = mgaListHTML(); acts = mgaBtn('mgno', '閉じる', '', true); }
+  S.el.innerHTML = `<div class="ap-card mga ${S.ph}"><div class="ap-mc"><img src="${chURL('marguerite', ex)}" alt="マルグリット"><div><b>マルグリット</b><small>商人ギルド 鑑定士</small><p>${line}</p></div></div>${body}<div class="ap-acts">${acts}</div></div>`;
+}
+function mgaWord(x) {   // 中身への一言。幻の品だけは灯りを寄せる
+  if (x.again) return mgaSay(x.again.same ? 'same' : 'mir');
+  if (!x.first) return mgaSay('dup');
+  if (x.opened.t === 'm') return MGA_T.good[3];
+  const M = G.mgAp = G.mgAp || {}, i = (M.good || 0) % 3; M.good = i + 1; return MGA_T.good[i];
+}
+function mgaGo() {   // 頼む: 先に全部決めて保存してから見せる
+  const S = MGA;
+  if (S.area) { const r = mgApSeal(S.area); if (!r) return mgaClose(); S.res = [r]; }
+  else { S.src = MYS.filter(id => S.only ? id === S.only : invCount(id) > 0); const r = mgApMys(S.only, S.one ? 1 : 0); if (!r) return; S.res = r; sfx('coin'); auGold(); }
+  S.ph = 'look'; mgaView(); S.t = setTimeout(mgaShow, mgCalm() ? 200 : S.area ? 1300 : 1500);
+}
+function mgaShow() {
+  const S = MGA; if (!S.on || S.ph !== 'look') return; clearTimeout(S.t);
+  S.at = performance.now();
+  if (S.area) { const x = S.res[0]; S.ph = 'open'; S.say = mgaWord(x); sfx(x.opened.t === 'm' ? 'level' : 'great'); }
+  else {
+    S.show = S.res.length === 1 ? S.res : S.res.filter(x => x.first); S.i = 0;
+    if (S.show.length) { S.ph = 'new'; S.say = mgaWord(S.show[0]); sfx('great'); }
+    else { S.ph = 'list'; S.say = mgaSay(S.res.some(x => x.again && !x.again.same) ? 'mir' : 'dup'); sfx('good'); }
+  }
+  mgaView();
+}
+function mgaAct(a) {
+  const S = MGA;
+  if (S.ph === 'look') { mgaShow(); return; }
+  if (!a || performance.now() - (S.at || 0) < 350) return;   // 早送りの続けて押しで、窓が閉じないように
+  if (a === 'mgno') { sfx('tap'); mgaClose(); }
+  else if (a === 'mgyes' && S.ph === 'ask') mgaGo();
+  else if (a === 'mgnext' && S.ph === 'open') { const L = sealAreas(); if (!L.length) return mgaClose(); if (!L.includes(S.area)) S.area = L[0]; S.say = mgaSay('seal'); mgaGo(); }
+  else if (a === 'mgnew' && S.ph === 'new' && S.i < S.show.length - 1) { S.i++; S.at = performance.now(); { const x = S.show[S.i]; S.say = x.again ? mgaWord(x) : mgaSay('next'); } sfx('found'); mgaView(); }
+  else if (a === 'mglist' && S.ph === 'new') { S.ph = 'list'; S.say = mgaSay('end'); sfx('tap'); mgaView(); }
+}
+document.addEventListener('click', e => { const s = MGA.on && e.target.closest && e.target.closest('#mgascene'); if (!s) return; e.stopPropagation(); const b = e.target.closest('[data-act]'); if (b && b.disabled) return; mgaAct(b && b.dataset.act); }, true);
+// 工房・いまの目標・品の窓から帳場へ
+function mgDeskGo() { if (!mgApOn()) return; closeSheet(true); UI.facId = 'market'; UI.facTab = 'desk'; UI.fcLine = null; UI.rfPick = null; UI.treeOpen = false; UI.tab = 'fac'; sfx('door'); render(); const p = $('#panel'), c = document.querySelector('.mga-card'); if (p) p.scrollTop = 0; if (c && mysN() + sealN()) c.scrollIntoView({ block: 'nearest' }); }
+function mgApCard() {
+  if (!mgApOn()) return '';
+  const fee = mgApFee(), n = mysN(), can = Math.min(n, Math.floor(G.gold / fee)), S = sealAreas(), sn = sealN();
+  const rows = MYS.filter(id => invCount(id) > 0).map(id => `<div class="facrow">${ico(id, null, { size: 'sm', cnt: invCount(id) })}<div style="min-width:0"><div class="t">${IT[id].name}</div></div>${n > 1 ? `<span class="facbtns"><button class="btn sm" data-act="mgap" data-v="${id}"${can ? '' : ' disabled'}>1個だけ ${fmt(fee)}G</button></span>` : ''}</div>`).join('');
+  const h = (n ? `<div class="lxd-h">謎の品<small>${n}個・1個 ${fmt(fee)}G</small></div>${rows}<button class="btn pri mga-all" data-act="mgap" data-v=""${can ? '' : ' disabled'}><b>${can && can < n ? `お金の足りる ${can}個を鑑定` : n > 1 ? 'まとめて鑑定' : '鑑定してもらう'}</b><small>${can ? `${can}個 ${fmt(fee * can)}G` : 'お金が足りない'}</small></button>` : '') +
+    (sn ? `<div class="lxd-h">封印された箱<small>${sn}個・お代はいらない</small></div>` + S.map(a => `<div class="facrow">${ico('sb_' + a, null, { size: 'sm', cnt: invCount('sb_' + a) })}<div style="min-width:0"><div class="t">${RARE_AREA_N[a]}</div></div><span class="facbtns"><button class="btn sm pri" data-act="mgseal" data-v="${a}">開けてもらう</button></span></div>`).join('') : '');
+  return `<div class="fo-card lxd mga-card"><div class="fo-in"><div class="t"><b>謎の品と封印された箱</b> <span class="sub">体力も時間も使わない</span></div>` +
+    (h || `<div class="sub ap-none">いまは持っていない。謎の品はお客さんの持ち込みや探索で、封印された箱は探索のぬしの奥で手に入る</div>`) + `</div></div>`;
+}
 function grAct(a, v) {
   if (a === 'grclose') { roomClose(); return; }
   if (a === 'grcat') { GR.cat = v; sfx('tap'); grView(); return; }
@@ -41632,13 +41804,15 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 // 中身: 手持ちの品の台帳(本物の値打ちの合計・落とした額との差・1品1行で鑑定/出品/依頼に合う/磨く)と外商の依頼。
 const MG_BG = 'bg_mguild_desk';
 const mgBg = f => facBg(BG_FILES.has(MG_BG) ? { ...f, bg: MG_BG } : f);
-function lxDeskSub() { const L = lxState(), w = L.own.filter(lxUnap).length; return w ? `鑑定待ち ${w}点` : `手持ち ${L.own.length}点`; }
+function lxDeskSub() { const L = lxState(), w = L.own.filter(lxUnap).length + mysN() + sealN();   // No.617 謎の品と箱も
+  return w ? `鑑定待ち ${w}点` : `手持ち ${L.own.length}点`; }
 const MG_HI = ['帳場です。品の出入りは、すべてこの帳面に書きます', '手持ちの品の値打ちは、毎朝書き直しております。上がる物もあります', '鑑定は、昼でも夜でも。灯りがあれば見えます'];
 function mgGreet() {
   lxDaily(); const L = lxState(), w = L.own.filter(lxUnap).length, R = L.req && L.req.until >= G.day ? L.req : null;
   if (w) return ['normal', `鑑定書のない品が、${w}点。見ましょうか`];
   if (R && lxRealOwn(R.cat).length) return ['normal', `${R.who}から依頼です。手持ちに、合う品があります`];
-  return ['normal', MG_HI[G.day % MG_HI.length]];
+  if (mysN() + sealN()) return ['normal', MG_HI[2]];   // No.617
+  { const L2 = MG_HI.concat(MGA_T.none.map(x => x[1])); return ['normal', L2[G.day % L2.length]]; }
 }
 const MG_TALK = [
   `marguerite normal 「ドミニクさんは壇の上。わたしは帳場です」\nmarguerite normal 「声の大きい方が前に出る。それで、うまく回っております」`,
@@ -42345,7 +42519,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.6.0';
+const GAME_VER = '5.6.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -42874,7 +43048,7 @@ function boot(local, fresh) {
     shopView, openDecision, settingsSheet, pubSheet, TUT, tutUpdate, questLine, guildOpen,
     MG, MGK, mgParams, mgOn, mgStep, mgDown, mgUp, mgEnd, mgJudgeBeat, mgMarkBeat, mgJudgeLevel, mgMarkRing, mgJudgeRing, firePos, startCraftGame, shadowOpts, failAppraise, appraiseNow, helpTips, helpNow, helpOpen, helpGo, helpClose, sellableStock, diveAsks, craftResolve, MG2, mgRand, promoHtml, PUB_MENU, pubToday, pubPrice, pubHeal,
     cancelOrder, orderOffSeason, sortInv, season, regularToday, REG, REGULARS, iconURL, AU, TRACKS, auBuild, AUS, ringFx, orderCap, genStall, makeHotCust, storyPlay, storySeen, storyHook, storyKick, storyLater, storyView, chURL, MOB_OF, BLD, REG, STORY, REG_STORY, storyFlushChapter, recUnlocked, flushFX, wsGift, wsBg, TOOLS, buyTool, lucaJoin, lucaHero, lucaTakeSword, lairOpen, bossWin, storyOff,
-    RARE, RARES_OF, RARE_T, rareW, rareEV, rareOdds, drawRare, appraiseDraw, itemGrade, itemUses, breathInfo, haulK, isBreath, sealP2, divePlanMigrate, itemSheet, RARE_LIST, lastStand, trapRoom, goHome, sealsAdd, healOf,
+    RARE, RARES_OF, RARE_T, rareW, rareEV, rareOdds, drawRare, appraiseDraw, appraiseLook, mgApOn, mgApFee, mgApMys, mgApSeal, mysN, sealAreas, mgDeskGo, MGA, mgaAct, itemGrade, itemUses, breathInfo, haulK, isBreath, sealP2, divePlanMigrate, itemSheet, RARE_LIST, lastStand, trapRoom, goHome, sealsAdd, healOf,
     pubTonight, pubKnown, pubLearn, mealDishes, dishBuff, fgSeen, makeablePool, FG, GOZ_DISH,   // No.355
   btlStart, btlAct, btlSkDo, btlEnd, btlState, btlFlee, btlOpen, btlOpenMini, BTLMG, BTLU, PZU, pzHint, btlPzMove, btlPzItem, btlPzHero, B3, b3Move, b3Close, x3Give, fightKind, devPz, BTL_SK, btlSkMax, dragoonK, diveRankOk, resolveTrapMan, resolveChestMan,   // No.262
   };
