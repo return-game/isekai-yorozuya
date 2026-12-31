@@ -4249,6 +4249,21 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 @media (max-width:560px){.tbl-desk .tbl-pic{width:96px}.tbl-desk .tbl-b{padding:10px 8px}.tbl-desk .tbl-b b{font-size:18px}.tbl-go{padding:7px 13px;margin:0 10px 0 0;font-size:15px}}
 #tblv{position:fixed;inset:0;z-index:9000;background:#000}
 #tblv iframe{width:100%;height:100%;border:0;display:block}
+/* No.623: 灯り亭の夜。台の絵が出るまで、黒い画面にしない */
+#tblv.nt{background:linear-gradient(rgba(16,7,2,.62),rgba(16,7,2,.62)),var(--nt-bg) 50% 40%/cover,#1b0f08}
+.nt-go{display:grid;gap:10px;margin-top:10px;justify-items:center}
+.nt-go .btn{width:min(100%,420px);height:64px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px}
+.nt-go .btn small{font-size:14px;opacity:.8}
+.nt-rec{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;font-size:13.5px}.nt-rec b{color:#ffd58a;font-size:17px;margin-left:3px}
+@media (max-width:560px){.gozjob.ntj{padding:7px 10px}.gozjob.ntj .gj-say{display:none}.gozjob.ntj .gj-next{font-size:11.5px;line-height:1.4}.gozjob.ntj .gj-pay{font-size:13px}.nt-go{margin-top:8px;gap:7px}.nt-go .btn{height:54px;font-size:18px}.nt-rec{font-size:12px}}
+.nt-learn{margin-top:14px;padding:12px;border-radius:14px;border:1px solid rgba(255,210,140,.25);background:rgba(0,0,0,.18)}
+.nt-lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.nt-lh>b{font-family:var(--f-display);font-size:17px}.nt-lh span{font-size:13px}.nt-lh span b{color:#bfe9ff;font-size:20px;margin-left:4px}
+.nt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:5px}
+.nt-dish{appearance:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;text-align:left;padding:6px 11px 6px 7px;border-radius:12px;border:1px solid rgba(255,210,140,.16);background:rgba(20,14,8,.5);color:#f6e7cc;font:inherit;min-height:56px}
+.nt-dish .pubic{width:42px;height:42px;border-radius:9px;background:radial-gradient(circle at 50% 40%,rgba(255,220,160,.18),rgba(0,0,0,.35))}
+.nt-dish b{font-family:var(--f-display);font-size:13.5px;line-height:1.3}.nt-dish span{font-size:16px;font-weight:700;color:#bfe9ff;font-variant-numeric:tabular-nums}
+.nt-dish:disabled{opacity:.5}.nt-dish.can{cursor:pointer;border-color:#e0a84c;background:linear-gradient(180deg,rgba(232,180,90,.3),rgba(60,34,12,.6))}.nt-dish.can:hover{transform:translateY(-2px)}
+@media (max-width:560px){.nt-learn{padding:10px 8px}.nt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nt-dish{grid-template-columns:auto minmax(0,1fr);gap:3px 7px;padding:6px 7px}.nt-dish .pubic{width:36px;height:36px;grid-row:span 2}.nt-dish b{font-size:12px}.nt-dish span{font-size:15px}}
 .subtabs.pubswitch.four{grid-template-columns:repeat(4,1fr)}   /* No.490: 卓で遊ぶ */
 .rf-rsv { position: absolute; top: 2px; left: 2px; background: #3d6a9a; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 8px; line-height: 1.3; }
 .rf-cell { position: relative; }
@@ -18168,6 +18183,7 @@ function softPatch(p, html) {
 function gozScene() { const sc = UI.gozSc; if (!sc) return; UI.gozSc = null; setTimeout(() => storyPlay(sc), 250); }
 function render() {
   if (typeof fgMark === 'function') fgMark();
+  if (G && G.nt && G.nt.mk && !TBL_V) ntSettle();   // No.623: 結果の画面のままアプリを閉じた時のまかない
   paperCheck(); achCheck(); skSync(); skNotice(); storyHook('any'); if (typeof ecdAfterRender === 'function') ecdAfterRender();   // No.613
  
   $('#app').classList.toggle('scene-open', !!G.sceneOpen);
@@ -19569,12 +19585,12 @@ function pubRow() {
 // No.409 (作者): バイトの札の頭。ゴズの絵・いまの段と次の段まで・お礼とまかない
 function gozJobHead() {
   const n = jobCount(), ri = gozRank(), R = GOZ_RANKS[ri], N = GOZ_RANKS[ri + 1];
-  const pct = N ? Math.min(100, Math.round((n - R.at) / (N.at - R.at) * 100)) : 100;
-  const nextT = N ? `次の「${N.n}」まで あと${Math.max(0, N.at - n)}回・お礼 +${N.b}G と「${IT[N.dish] ? IT[N.dish].name : ''}」の作り方` : 'ゴズの右腕。これより上の段はない';
-  return `<div class="gozjob">${portrait({ cls: 'villager', ch: PUB.master.ch, img: PUB.master.img }, 'lg', 'smile')}<div class="gj-b">` +
+  const pct = N ? Math.min(100, Math.round((n - R.at) / (N.at - R.at) * 100)) : 100, late = N && (N.st || 0) > G.stage;   // No.623: 章が足りない段
+  const nextT = late ? `次の「${N.n}」は 第${N.st + 1}章から` : N ? `次の「${N.n}」まで あと${Math.max(0, N.at - n)}回・${ntForm() ? `約${fmt(ntPayAbout(N))}G${N.mk > R.mk ? `・まかない${N.mk}品` : ''}` : `お礼 +${N.b}G`} と「${IT[N.dish] ? IT[N.dish].name : ''}」の作り方` : 'ゴズの相棒。これより上の段はない';
+  return `<div class="gozjob${ntForm() ? ' ntj' : ''}">${portrait({ cls: 'villager', ch: PUB.master.ch, img: PUB.master.img }, 'lg', 'smile')}<div class="gj-b">` +
     `<div class="gj-say">「手が空いてるなら、ちょいと手伝ってくれ」</div>` +
     `<div class="gj-rank"><b>${R.n}</b><span>バイト ${n}回</span></div><div class="gj-bar"><i style="width:${pct}%"></i></div><div class="gj-next">${nextT}</div>` +
-    `<div class="gj-pay"><span>お礼 <b class="price">約${fmt(jobBase())}G</b></span><span class="okc">まかない 必ず1品</span></div></div></div>`;
+    `<div class="gj-pay">${ntForm() ? `<span>一晩のお礼 <b class="price">約${fmt(ntPayAbout())}G</b></span><span class="okc">まかない ${R.mk}品${R.pick ? '・選べる' : ''}</span>` : `<span>お礼 <b class="price">約${fmt(jobBase())}G</b></span><span class="okc">まかない 必ず1品</span>`}</div></div></div>`;
 }
 function vPubPage() {
   const night = G.act === 'work', dined = G.dined === G.day, drank = G.drank === G.day, full = night && G.work >= workMax();
@@ -19596,7 +19612,7 @@ function vPubPage() {
   const gl = tab === 'guest' ? pgGozLine() : line;
   const scene = `<div class="cbox market pubc">` + pgScene(`<div class="msgwin"><div class="nameplate"><b>${PUB.master.n}</b><span>${PUB.master.sub}</span></div><p class="say">${gl}</p>${tab === 'guest' ? '' : talk}</div>`, tab) + `</div>`;
   // No.200b (作者): 札は右上へ(店の「市場・店先・工房」と同じ形)。下を広く使う。「ほかの客」もここに並べる予定
-  const tabs = `<div class="subtabs pubswitch${tblOpen() ? ' four' : ''}" role="tablist" aria-label="灯り亭の中"><button class="stab${tab === 'goz' ? ' on' : ''}" data-act="pubtab" data-v="goz" role="tab" aria-selected="${tab === 'goz'}"><b>品書き</b><small>ゴズの料理</small></button><button class="stab${tab === 'job' ? ' on' : ''}" data-act="pubtab" data-v="job" role="tab" aria-selected="${tab === 'job'}"><b>バイト</b><small>体力1</small></button><button class="stab${tab === 'guest' ? ' on' : ''}" data-act="pubtab" data-v="guest" role="tab" aria-selected="${tab === 'guest'}"><b>ほかの客</b><small>${!pgOpen() ? 'ギルドの後' : night ? pgSeats().ks.length + '人' + (pgTieTonight() >= 0 && !pgS().night.tie ? '・話し声' : '') : '夜に来る'}</small></button>${tblOpen() ? `<button class="stab${tab === 'table' ? ' on' : ''}" data-act="pubtab" data-v="table" role="tab" aria-selected="${tab === 'table'}"><b>卓で遊ぶ</b><small>麻雀・撞球</small></button>` : ''}</div>`;   // No.490
+  const tabs = `<div class="subtabs pubswitch${tblOpen() ? ' four' : ''}" role="tablist" aria-label="灯り亭の中"><button class="stab${tab === 'goz' ? ' on' : ''}" data-act="pubtab" data-v="goz" role="tab" aria-selected="${tab === 'goz'}"><b>品書き</b><small>ゴズの料理</small></button><button class="stab${tab === 'job' ? ' on' : ''}" data-act="pubtab" data-v="job" role="tab" aria-selected="${tab === 'job'}"><b>バイト</b><small>体力${ntForm() ? NT_WORK : 1}</small></button><button class="stab${tab === 'guest' ? ' on' : ''}" data-act="pubtab" data-v="guest" role="tab" aria-selected="${tab === 'guest'}"><b>ほかの客</b><small>${!pgOpen() ? 'ギルドの後' : night ? pgSeats().ks.length + '人' + (pgTieTonight() >= 0 && !pgS().night.tie ? '・話し声' : '') : '夜に来る'}</small></button>${tblOpen() ? `<button class="stab${tab === 'table' ? ' on' : ''}" data-act="pubtab" data-v="table" role="tab" aria-selected="${tab === 'table'}"><b>卓で遊ぶ</b><small>麻雀・撞球</small></button>` : ''}</div>`;   // No.490
   let body = '';
   if (tab === 'guest') body = vPgBody();
   else if (tab === 'table') body = vTblBody();   // No.490
@@ -19611,8 +19627,9 @@ function vPubPage() {
       (drinks.length ? gh('飲み物', 'ひと晩に一杯', drank) + `<div class="pubmenu book">${byCat(drinks).map(card).join('')}</div>` : '') +
       gh('料理', 'ひと晩に一皿', dined) + `<div class="pubmenu book">${byCat(foods).map(card).join('')}</div>` + `</div>` +
       `<p class="note" style="font-size:12px">品書きは毎晩かわる。料理を食べると、流行と明日の特需の噂が聞けて、冒険者も1歩進む。</p>`;
-  } else {
-    body = gozJobHead() + `<div class="sub" style="margin-top:6px">体力1・材料いらず・失敗はお礼が半分・完璧なら1.5倍</div><div class="pubmenu jobs">${jobsToday().map(j => { const done = jobDone(j.k), off = !night || done || G.work < 1;
+  } else if (ntForm()) body = gozJobHead() + ntBody();   // No.623
+  else {
+    body = gozJobHead() + (ntHas() ? `<div class="nt-go"><button class="btn" data-act="ntretry"${ntWhy() ? ' disabled' : ''}><b>もう一度、店に立つ</b><small>${ntWhy() || `体力${NT_WORK}`}</small></button></div>` : '') + `<div class="sub" style="margin-top:6px">体力1・材料いらず・失敗はお礼が半分・完璧なら1.5倍</div><div class="pubmenu jobs">${jobsToday().map(j => { const done = jobDone(j.k), off = !night || done || G.work < 1;
       return `<button class="pubcard job" data-act="pubjob" data-v="${j.k}"${off ? ' disabled' : ''}>${ico(j.dish, 0, { size: 'md' })}<span class="pc-b"><b>${j.n}</b><span class="pc-d">${j.d}</span><span class="pc-fx"><i class="bn">${done ? '今夜は済' : 'ミニゲーム'}</i></span></span><span class="pc-p">体力1</span></button>`; }).join('')}</div>`;
   }
   return `<div class="stack pubpage"><div class="phead"><div><h1>灯り亭</h1><p class="sub" style="margin:0">${PUB.master.n}の酒場${night ? '' : '・夜に開く'}</p></div>${tabs}</div><div class="sec pubdesk" data-sec="カウンター">` + scene + `<div class="pub-body">` + body + `</div></div></div>`;
@@ -20460,6 +20477,9 @@ function act0(a, d) {
     case 'pgbook': sfx('tap'); pgBookSheet(); return;
     case 'pubcat': UI.pubCat = d.v; sfx('tap'); break;
     case 'pubjob': startJob(d.v); return;
+    case 'ntgo': sfx('door'); ntGo(); return;   // No.623
+    case 'ntretry': sfx('door'); NT_BAD = 0; ntGo(); return;
+    case 'ntlearn': if (ntLearn(d.id)) { sfx('good'); toast(`<div>工房で「${PUB_BY[d.id].n}」を作れるようになった</div>`, 'good'); } break;
     case 'mealsheet': mealSheet(); sfx('tap'); return;
     case 'mealpick': mealPickSheet(d.v); sfx('tap'); return;
     case 'mealgive': { const o = mealGive(d.v, d.id, +d.q); if (!o) { mealSheet(); return; } sfx('good'); render(); mealSheet(); mealReveal(o.r, o.hit); toast(`<div><div class="t1">${o.m.n}が${dishName(o.r.dish)}を食べた</div>${mealLine(o.r)}</div>`); return; }
@@ -20892,7 +20912,7 @@ function pubOrder(id) {
   }
   G.pubVisits = (G.pubVisits || 0) + 1;
   if (typeof achInc === 'function') achInc('pub_' + x.id);   // No.376 実績: 頼んだ品
-  if (x.k === 'food' && typeof pubLearn === 'function' && pubLearn(x.id)) r.lines.push({ k: 'learn', t: `作り方? いいぜ、教えてやる。……工房で「${x.n}」を作れるようになった` });   // No.355 食べる=覚える
+  if (x.k === 'food' && !ntForm() && typeof pubLearn === 'function' && pubLearn(x.id)) r.lines.push({ k: 'learn', t: `作り方? いいぜ、教えてやる。……工房で「${x.n}」を作れるようになった` });   // No.355 食べる=覚える
   if (x.bonus === 'luck') { G.pubLuck = G.day + 1; r.lines.push({ k: 'luck', t: '明日の最初の製作は、手がよく動きそうだ。' }); }
   if (x.bonus === 'dive' && G.dive && !G.dive.done) { playerTurn(); r.lines.push({ k: 'dive', t: '冒険者たちに差し入れが届いた。一歩進んだぞ。' }); }
   if (x.bonus === 'rumor') { const rr = guildOpen() ? dgRumor() : null; const N = TREND[G.trendNext]; r.lines.push({ k: 'dg', t: rr ? rr.text : `来週は「${N.n}」が来る。${N.d}。` }); }
@@ -20938,13 +20958,16 @@ const PUB_JOBS = [
 const JOB_MULT = { fail: 0.5, ok: 1, crit: 1.5 };
 // ゴズの段(バイトの回数)。段が上がると、お礼の上乗せと、ゴズの皿の作り方(覚えていたら50G)と短い場面
 const GOZ_RANKS = [
-  { n: '見習い', at: 0, b: 0 },
-  { n: '手伝い', at: 6, b: 3, dish: 'p_wanderersoup', sc: 'goz_rank1' },
-  { n: '板場', at: 18, b: 6, dish: 'p_riverfish', sc: 'goz_rank2' },
-  { n: '右腕', at: 36, b: 10, dish: 'p_gozspecial', sc: 'goz_rank3' },
+  // No.623: st=この章から上がれる段/many・shelf・mk・pick=灯り亭の夜の、注文が多い・棚の材料・まかないの品数・選べる
+  { n: '見習い', at: 0, b: 0, shelf: 6, mk: 1 },
+  { n: '手伝い', at: 6, b: 3, dish: 'p_wanderersoup', sc: 'goz_rank1', shelf: 6, mk: 1 },
+  { n: '板場', at: 18, b: 6, dish: 'p_riverfish', sc: 'goz_rank2', shelf: 8, mk: 2 },
+  { n: '右腕', at: 36, b: 10, dish: 'p_gozspecial', sc: 'goz_rank3', shelf: 8, mk: 2, many: 1, pick: 1 },
+  { n: '板長', at: 70, b: 14, dish: 'p_beastpie', sc: 'goz_rank4', st: 3, shelf: 10, mk: 3, many: 1, pick: 1 },
+  { n: '相棒', at: 110, b: 18, dish: 'p_triumphplatter', sc: 'goz_rank5', st: 4, shelf: 10, mk: 3, many: 1, pick: 1 },
 ];
 const jobCount = () => G.jobN !== undefined ? G.jobN : PUB_JOBS.reduce((a, j) => a + (typeof achC === 'function' ? (achC('job_' + j.k) || 0) : 0), 0);
-const gozRankOf = n => GOZ_RANKS.reduce((r, x, i) => n >= x.at ? i : r, 0);
+const gozRankOf = n => GOZ_RANKS.reduce((r, x, i) => n >= x.at && (x.st || 0) <= G.stage ? i : r, 0);   // No.623: 章が足りない段には上がらない
 const gozRank = () => G.gozRank || 0;
 const jobBase = () => 25 + 5 * G.stage + GOZ_RANKS[gozRank()].b;
 // まかない(作者): 仕事に関係なく、章ごとの表から1品。表にない皿は出ない(上のランクの皿を出さない)
@@ -20968,16 +20991,118 @@ function jobResolve(j, hit) {
   const meal = pick(makanaiList()); if (meal) invAdd(meal, 0, 1);
   // ゴズの段: 回数が足りていれば、1回のバイトで1段ずつ上がる(前のセーブで回数が多い店も、順に場面を見る)
   G.jobN = jobCount() + (G.jobN === undefined ? 0 : 1);
-  let up = null;
-  if (gozRankOf(G.jobN) > gozRank()) {
-    G.gozRank = gozRank() + 1; const R = GOZ_RANKS[G.gozRank];
-    const learned = !(typeof pubKnown === 'function' && pubKnown(R.dish)) && typeof pubLearn === 'function' && pubLearn(R.dish);
-    if (!learned) { G.gold += 50; G.jobPaid += 50; }
-    up = { r: R, learned };
-  }
+  const up = gozUp();
   playerTurn();
   save();
   return { pay, meal, hit, up };
+}
+function gozUp() {   // 1晩に1段(No.623: 灯り亭の夜と同じ物を使う)
+  if (gozRankOf(G.jobN) <= gozRank()) return null;
+  G.gozRank = gozRank() + 1; const R = GOZ_RANKS[G.gozRank];
+  const learned = !(typeof pubKnown === 'function' && pubKnown(R.dish)) && typeof pubLearn === 'function' && pubLearn(R.dish);
+  if (!learned) { G.gold += 50; G.jobPaid += 50; }
+  return { r: R, learned };
+}
+
+// ===== No.623: ゴズのバイト「灯り亭の夜」 — 遊技場の台と同じく iframe(games/yoru.html)で開く。1晩1回・体力3 =====
+// 中身(材料を選ぶ・調理・届ける)は tools/yoru/ のソース。本編は、開く時に今夜の決まり(ntCfg)を渡し、結果を1回だけ受け取る(ntResult)。
+// G.nt = { day: 店に立った最後の日, n: 晩の数, exp: バイトの経験値(皿の作り方を覚える時に使う), best: 一番多く届けた数, streak:「美味しい」が一番続いた数, mk: まだ渡していないまかない }
+const NT_WORK = 3, NT_JOBS = 3, NT_TIP = 0.12;
+// games/ がある版か(claude.ai 版・練習場には無い)
+const ntHas = () => typeof window !== 'undefined' && !window.__IMGP && !window.__practice;
+// どちらの形か: true=灯り亭の夜(覚えるのは経験値)/false=短い3つのミニゲームと「食べて覚える」。台が開けなかった日は、その日だけ false
+let NT_BAD = 0;
+const ntForm = () => ntHas() && !(G && NT_BAD === G.day);
+const ntSt = () => G.nt = G.nt || { day: 0, n: 0, exp: 0, best: 0, streak: 0 };
+const ntDone = () => !!(G.nt && G.nt.day === G.day) || !!(G.jobs && G.jobs.day === G.day && G.jobs.ks.length);
+const ntWhy = () => G.act !== 'work' ? '夜に開く' : ntDone() ? '今夜は済' : G.work < NT_WORK ? `体力が${NT_WORK}いる` : '';
+// 段ごとの店(GOZ_RANKS の many・shelf・mk・pick)
+const ntR = () => GOZ_RANKS[gozRank()];
+const ntPayAbout = (R = ntR()) => Math.round((25 + 5 * G.stage + R.b) * NT_TIP * (R.many ? 72 : 33) / 10) * 10;   // 1晩のお礼の見こみ(自動の遊び手30晩の平均から)
+// 覚えられる皿(今の章まで・まだ覚えていない物)。結果の画面と札「バイト」で同じ並び: 章 → 使う経験値
+const ntCost = id => { const st = IT[id].st || 0; return st >= 4 ? 180 : st >= 3 ? 150 : staminaOf(IT[id]) * 10; };
+const ntLearnList = () => GOZ_DISH.map(([id]) => id).filter(id => PUB_BY[id] && IT[id] && RC_BY_OUT[id] && RC_BY_OUT[id].goz && (IT[id].st || 0) <= G.stage && !pubKnown(id))
+  .map((id, i) => ({ id, n: PUB_BY[id].n, st: IT[id].st || 0, c: ntCost(id), i })).sort((a, b) => a.st - b.st || a.c - b.c || a.i - b.i);
+function ntLearn(id) {
+  const x = ntLearnList().find(y => y.id === id), t = ntSt(); if (!x || t.exp < x.c || !pubLearn(id)) return false;
+  t.exp -= x.c; if (typeof achInc === 'function') achInc('nt_learn'); save(); return true;
+}
+function ntLearnHtml() {
+  const L = ntLearnList(), e = ntSt().exp, sts = [...new Set(L.map(x => x.st))];
+  return `<div class="nt-learn"><div class="nt-lh"><b>料理を覚える</b><span>バイトの経験値 <b>${fmt(e)}</b></span></div>` + (L.length ? '' : `<p class="note">今教えられる皿は、全部教えた</p>`) +
+    sts.map(st => `<div class="pb-g">第${st + 1}章の皿</div><div class="nt-grid">${L.filter(x => x.st === st).map(x => `<button class="nt-dish${e >= x.c ? ' can' : ''}" data-act="ntlearn" data-id="${x.id}"${e >= x.c ? '' : ' disabled'}>${pubIcon(PUB_BY[x.id])}<b>${x.n}</b><span>${x.c}</span></button>`).join('')}</div>`).join('') + `</div>`;
+}
+// 札「バイト」の中身
+function ntBody() {
+  const t = ntSt(), why = ntWhy();
+  return `<div class="nt-go"><button class="btn gold big" data-act="ntgo"${why ? ' disabled' : ''}><b>店に立つ</b><small>${why || `体力${NT_WORK}`}</small></button>` +
+    `<div class="nt-rec"><span>一番多く届けた数 <b>${t.best}</b></span><span>「美味しい」が一番続いた数 <b>${t.streak}</b></span></div></div>` + ntLearnHtml();
+}
+// 今夜の決まり。皿と材料は GOZ_DISH の表だけ(倉庫の品は見ない)。絵が無い皿は出さない
+function ntCfg() {
+  const PX = typeof PX_IMG !== 'undefined' ? PX_IMG : {}, keyOf = id => { const it = IT[id]; return it && [it.pxKey, 'item_' + id].find(k => k && PX[k]) || null; }, px = {}, R = ntR(), t = ntSt();
+  const dishes = []; for (const [id, , ins] of GOZ_DISH) { const x = PUB_BY[id]; if (!x || x.st > G.stage || !PX['pub_' + id] || !ins.every(([y]) => keyOf(y))) continue; px[id] = 'pub_' + id; for (const [y] of ins) px[y] = keyOf(y); dishes.push([id, x.st, ins]); }
+  const drinks = pubMenuNow().drink.filter(x => PX['pub_' + x.id]).map(x => (px[x.id] = 'pub_' + x.id, x.id));
+  const pics = f => { const o = {}; for (const e of ['normal', 'smile', 'trouble', 'surprise']) { const u = f(e); if (u) o[e] = u; } return o; };
+  const cast = pgSeats().ks.map(k => PG[k]).filter(Boolean).map(g => ({ k: g.k, fav: g.adv ? null : g.fav, img: pics(e => pgPic(g, e)) })).filter(c => c.img.normal);
+  const mobs = ['villager_f', 'villager_m', 'novice_f', 'novice_m', 'hunter_f', 'hunter_m', 'dwarf_f', 'dwarf_m', 'peddler_f', 'peddler_m'].concat(G.stage >= 1 ? ['elf_f', 'elf_m', 'mage_f', 'mage_m', 'warrior_m'] : [], G.stage >= 3 ? ['knight_f', 'knight_m'] : [])
+    .filter(k => CH_FILES.has(`ch_mob_${k}_normal`) && !cast.some(c => c.img.normal === chURL('mob_' + k, 'normal'))).map(k => ({ k: 'mob_' + k, fav: null, img: pics(e => e === 'surprise' ? null : chURL('mob_' + k, e)) }));
+  return { dishes, drinks, px, cast, mobs, goz: pics(e => chURL('gozu', e)), wait: G.craftEasy ? 1.5 : 1, shelf: R.shelf, many: R.many ? 1 : 0, tip: jobBase() * NT_TIP, tut: !t.n, bgm: AUS.music && !AUS.mute, se: AUS.sound && !AUS.mute };
+}
+let NT = null;   // 開いている晩 { day, res }。閉じると消える。結果が出るまで G には何も書かない
+function ntOpen() {
+  if (TBL_V || !G || !ntForm() || ntWhy()) return;
+  TBL_CUR = 'yoru'; NT = { day: G.day, res: null };
+  const v = document.createElement('div'); v.id = 'tblv'; v.className = 'nt'; v.style.setProperty('--nt-bg', `url(${imgOf('bg_pub')})`);
+  v.innerHTML = `<iframe src="games/yoru.html" title="灯り亭の夜" allow="autoplay; fullscreen"></iframe>`;
+  const f = v.firstChild, me = NT; f.onload = () => setTimeout(() => { if (NT === me && !me.hello) ntFail(); }, 1500);   // 読めた物が台ではなかった(電波が無い時の、ブラウザの知らせの紙など)
+  me.timer = setTimeout(() => { if (NT === me && !me.hello) ntFail(); }, 20000);
+  document.body.appendChild(v); TBL_V = v;
+  try { if (AU && AU.ctx) AU.ctx.suspend(); } catch (e) { }
+  setTimeout(() => { try { f.focus(); } catch (e) { } }, 50);
+}
+// 初めて「店に立つ」を押した時だけ、場面(goz_yoru)の後に始まる
+function ntGo() { if (!ntForm() || ntWhy()) { render(); return; } if (!storySeen('goz_yoru')) { storyPlay('goz_yoru'); return; } ntOpen(); }
+function ntFail() {   // 台を読めなかった。体力もお金も動いていない。今日は短い3つの形にする
+  if (!NT || NT.res) return; NT_BAD = G.day; tblEnd();
+  toast('<div><div class="t1">店の支度を読み込めなかった</div>体力は減っていない。通信を確かめてから、もう一度どうぞ。今夜は、短い手伝いもできる</div>', 'warn', 6000);
+}
+// 1晩の結果。ここで体力・お金・経験値・回数・まかないを1回だけ動かして保存する
+function ntResult(r) {
+  if (!NT || !G || !r) return null; if (NT.res) return NT.res;
+  if (NT.day !== G.day || ntWhy()) return null;
+  const n = (v, m) => Math.max(0, Math.min(m, Math.round(+v || 0))), t = ntSt(), food = n(r.food, 60), drink = n(r.drink, 60), streak = n(r.streak, 99), pay = n(r.pay, 99999), exp = n(r.exp, 999), all = food + drink, R0 = ntR();
+  t.day = G.day; t.n++; t.exp += exp; t.best = Math.max(t.best, all); t.streak = Math.max(t.streak, streak);
+  G.work = Math.max(0, G.work - NT_WORK); G.gold += pay; G.jobPaid = (G.jobPaid || 0) + pay;
+  G.jobs = { day: G.day, ks: PUB_JOBS.map(j => j.k), hs: [] };   // 短い3つの形の版で続けても、今夜は済
+  if (typeof achInc === 'function') {
+    achInc('nt'); achMax('nt_food', food); achMax('nt_drink', drink); achMax('nt_streak', streak);
+    if (all && !(+r.cancel)) achInc('nt_keep'); if (gozRank() >= 3) achMax('nt_full', all); if (all && r.perfect === true) achInc('nt_perfect');
+  }
+  t.mk = { n: R0.mk, ids: [], pick: !!R0.pick };   // まかないは閉じる時に渡す(選んでいない分は乱数。途中でアプリを閉じても、次に開いた時に渡る)
+  if (!R0.pick) for (let i = 0; i < R0.mk; i++) t.mk.ids.push(pick(makanaiList()));
+  G.jobN = jobCount() + NT_JOBS; const up = gozUp();
+  if (up) UI.gozSc = up.r.sc;
+  for (let i = 0; i < 3; i++) playerTurn();   // 前の短い3つの分
+  save();
+  const pic = id => IT[id].pxKey && PX_IMG[IT[id].pxKey] ? IT[id].pxKey : 'item_' + id;
+  return NT.res = { food, drink, streak, pay, exp, work: G.work, mk: { n: R0.mk, pick: !!R0.pick, ids: t.mk.ids.slice(), list: makanaiList().map(id => ({ id, n: IT[id].name, px: pic(id) })) },
+    up: up ? { n: up.r.n, b: up.r.b, dish: up.learned ? IT[up.r.dish].name : '' } : null };
+}
+const ntBank = () => ({ exp: ntSt().exp, list: ntLearnList().map(x => ({ id: x.id, n: x.n, st: x.st, c: x.c, px: 'pub_' + x.id })) });
+// まかないを渡す。選んでいない分は、今の章の表から乱数
+function ntSettle() {
+  const k = G && G.nt && G.nt.mk; if (!k) return; const L = makanaiList(); while (k.ids.length < k.n && L.length) k.ids.push(pick(L));
+  const got = k.ids.slice(0, k.n); got.forEach(id => { if (IT[id]) invAdd(id, 0, 1); }); delete G.nt.mk; save(); return got;
+}
+function ntMsg(d, reply) {
+  if (!NT) return; NT.hello = 1;
+  if (d.type === 'hello') reply({ nt: 'cfg', cfg: ntCfg() });
+  else if (d.type === 'fail') ntFail();
+  else if (d.type === 'result') { const res = ntResult(d.r); if (res) reply({ nt: 'res', res, bank: ntBank() }); }
+  else if (d.type === 'learn') { const ok = NT.res && ntLearn(d.id); reply({ nt: 'bank', bank: ntBank(), id: ok ? d.id : null }); }
+  else if (d.type === 'meal') { const k = NT.res && G.nt.mk, L = makanaiList(); if (k && k.pick && Array.isArray(d.ids)) { k.ids = d.ids.filter(id => L.includes(id)).slice(0, k.n); save(); } }
+  else if (d.type === 'close') tblEnd();
 }
 
 // ===== No.490 (2026-12-16): 灯り亭の卓 — 遊技場の台(games/<台>.html)を本編から開く =====
@@ -21066,8 +21191,9 @@ window.TBL_MEK = {
   set: o => { if (!G || !o) return; G.tbl = G.tbl || { r: {} }; G.tbl.mek = JSON.parse(JSON.stringify(o)); try { if (typeof save === 'function') save(); } catch (e) { } },
 };
 function tblEnd() {
-  if (!TBL_V) return; TBL_V.remove(); TBL_V = null;
+  if (!TBL_V) return; TBL_V.remove(); TBL_V = null; if (NT) { clearTimeout(NT.timer); NT = null; }
   try { if (AU && AU.ctx && !document.hidden) AU.ctx.resume(); } catch (e) { }
+  if (TBL_CUR === 'yoru') { UI.tab = 'pub'; UI.pubTab = 'job'; const got = ntSettle(); if (got && got.length) FX.push({ t: 'toast', msg: `まかないに${got.map(id => IT[id].name).join('・')}をもらった` }); render(); gozScene(); return; }   // No.623: 段が上がった場面は、閉じた後
   if (TBL_CUR === 'mine') { } else if (TBL_CUR === 'guild') { RUN_ON = null; UI.tab = 'adv'; UI.gTab = 'run'; UI.fcLine = null; } else if (TBL_CUR === 'casino') { if (typeof CAS !== 'undefined' && CAS.on) { casRefreshBar(); casDraw(); } } else if (TBL_CUR === 'pub') { UI.tab = 'pub'; UI.pubTab = 'table'; } else if (TBL_AT[TBL_CUR] && TBL_AT[TBL_CUR].fac) { UI.tab = 'fac'; UI.facId = TBL_CUR; UI.facTab = 'play'; } else if (TBL_CUR === 'desk') tblGoDesk(); else tblGoPage(TBL_CUR);
   render();
 }
@@ -21125,6 +21251,7 @@ function vTblPage(at) {
 }
 window.addEventListener('message', e => {
   if (!TBL_V || !e.data || !e.data.tbl) return; const f = TBL_V.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
+  if (TBL_CUR === 'yoru') { if (G && e.data.tbl === 'yoru') ntMsg(e.data, o => f.contentWindow.postMessage(o, location.origin === 'null' || location.protocol === 'file:' ? '*' : location.origin)); return; }   // No.623
   if (e.data.type === 'close') return tblEnd();
   if (e.data.type === 'result' && G) {
     const r = e.data.r || {}, k = e.data.tbl; G.tbl = G.tbl || { r: {} }; const R = G.tbl.r[k] = G.tbl.r[k] || { n: 0, w: 0 };
@@ -21768,7 +21895,7 @@ function mealSheet() {
   }).join('');
   const h = `${xBtn}<div class="lead"><div style="min-width:0"><div class="sub">冒険者ギルド</div><h2>食事</h2></div></div>` +
     `<p class="note">工房で作った料理を冒険者に食べさせます。効き目は皿で決まっていて、上質以上だと上振れします。食べた冒険者は、次に出発する冒険の間だけ料理のバフがつきます。</p>` +
-    (mealDishes().length ? '' : `<p class="note" style="margin-top:4px"><b>渡せる料理がありません。</b>夜の工房で料理を作ると渡せます(灯り亭で食べた皿は、作り方を覚えます)。</p>`) +
+    (mealDishes().length ? '' : `<p class="note" style="margin-top:4px"><b>渡せる料理がありません。</b>夜の工房で料理を作ると渡せます(${ntForm() ? 'ゴズの皿の作り方は、灯り亭のバイトの経験値で覚えます' : '灯り亭で食べた皿は、作り方を覚えます'})。</p>`) +
     `<div class="rows">${rows}</div>`;
   openSheet(h, { cur: 'meal' });
 }
@@ -21786,7 +21913,7 @@ function mealGive(advId, id, q) {
   if (!m || !f || mealOf(advId) || !mealCan(m) || !invTake(id, 1, q)) return null;
   const hit = q >= 2 ? 'crit' : 'ok', r = mealRoll(f.tier, hit);
   G.meals = G.meals || {}; G.meals[m.id] = { dish: r.dish, buff: r.buff, s: r.s, day: G.day, fish: id };
-  if (typeof pubLearn === 'function') pubLearn(r.dish);   // No.355: ゴズが作った皿は、作り方も覚える
+  if (!ntForm() && typeof pubLearn === 'function') pubLearn(r.dish);   // No.355: ゴズが作った皿は、作り方も覚える
   save();
   return { m, r, hit };
 }
@@ -21806,7 +21933,7 @@ const dishBuffLine = id => { const b = dishBuff(id), x = MEAL_B[b]; return x ? x
 // ---- food.js ----
 // ===== No.355 料理の作り直し(2026-11-22・作者「ゴズの料理と冒険者の料理を一度ガラポンして、ひとつの楽しみに」) =====
 // 設計: プロジェクト「00_料理の作り直し_決まったこと(2026-11-22)」・72皿の材料「表_ゴズの皿72品の材料(案・2026-11-22)」
-// 工房の料理・灯り亭のゴズの皿・冒険者の食事を1つにつなぐ。ゴズの皿は、灯り亭で食べると作り方を覚える(食べる=覚える)。
+// 工房の料理・灯り亭のゴズの皿・冒険者の食事を1つにつなぐ。ゴズの皿の作り方は、灯り亭のバイトの経験値で覚える(No.623。games/ が無い版だけ、食べる=覚える)。
 // 新しい素材は Work の絵が届くまで入れない(コードで描いた仮の絵は使わない)。その素材を使う皿も、絵が届くまで作れない。
 const foodArt = id => !!window.__foodArtAll || typeof PX_IMG !== 'undefined' && !!PX_IMG['item_' + id];
 const FOOD_NEW = [
@@ -26014,7 +26141,7 @@ const DICT = [
   { k: 'craft', n: '作る(ミニゲーム)', t: ['作るたびに、短いミニゲームがどれかひとつ出る(44種類)。最初に大きく出る一言(「叩け!」「注げ!」など)が合図。結果は失敗・成功・会心の3つ。成功なら完成、失敗は体力-1(素材は残るが、まれにだめになる)。会心なら良品以上が確定する。', '難しい品ほど判定が狭く速い。会心を3回ためると「集中」で体力が1戻る。', '設定で「製作ごと(前の形)」や「かんたん(前のゲージ)」にもできる。'] },
   { k: 'auto', n: 'おまかせ・まとめて作る・その場で作る', t: ['おまかせ:一度ミニゲームで作ったレシピは、ミニゲームなしで作れる(普通の品・失敗なし)。体力と時間はミニゲームと同じだけ使う。', 'まとめて作る:工房の「建設と注文に足りない品」から、一度作ったレシピを、途中の材料も含めて自動で作る。', 'その場で作る:店先で、在庫がない品を欲しがる客に、素材があればその場で作って渡せる(体力は使わない。作る手間のぶん時計が進む)。'] },
   { k: 'quality', n: '品質と熟練', t: ['品質は 普通・良品・上質・傑作 の4つ。良い品ほど高く売れる。良品以上を求める注文もある。', '品質はくじ引きで、スキル・工房の設備・熟練で良い品が出やすくなる。鉱石などの素材には品質がない。インゴット・炭・羊皮紙・魔法インク・バター・チーズは品質を持ち、作った品の品質は、使った材料の品質の平均より下がらない。', '熟練:同じレシピを作るほど上がる(3・10・25・50回で★が増える)。レシピを開くと見られる。'] },
-  { k: 'stamina', n: '体力と食事・灯り亭', t: ['工房の作業で体力が減り、毎晩工房に入ると満タンに戻る。はじめは8で、店の増築・村長の増築許可・スキル(体力の道)で増える。', '作った料理や薬を食べると回復する(料理と薬を合わせて1日1回まで。スキル「もう一皿」で増える)。', '灯り亭の夕食とドリンクは別枠で、1晩にそれぞれ1回(お金がかかる)。体力が戻り、流行の噂も聞ける。品書きから好きな一皿を選べて、皿ごとに値段と回復がちがう。今日のおすすめは2割引きで、たまに「今夜は出来がいい」と体力がたっぷり戻る。冒険者ギルドができると、ほかの客も座るようになり、品書きの皿を隣の人に御馳走できる。バイトもできる。'] },
+  { k: 'stamina', n: '体力と食事・灯り亭', get t() { return ['工房の作業で体力が減り、毎晩工房に入ると満タンに戻る。はじめは8で、店の増築・村長の増築許可・スキル(体力の道)で増える。', '作った料理や薬を食べると回復する(料理と薬を合わせて1日1回まで。スキル「もう一皿」で増える)。', '灯り亭の夕食とドリンクは別枠で、1晩にそれぞれ1回(お金がかかる)。体力が戻り、流行の噂も聞ける。品書きから好きな一皿を選べて、皿ごとに値段と回復がちがう。今日のおすすめは2割引きで、たまに「今夜は出来がいい」と体力がたっぷり戻る。冒険者ギルドができると、ほかの客も座るようになり、品書きの皿を隣の人に御馳走できる。'].concat(ntForm() ? ['灯り亭のバイトは、夜に1回・体力3。客の注文を見て材料を選び、料理と飲み物を出す。お礼とまかないと、バイトの経験値がもらえる。経験値を使うと、ゴズの皿の作り方を覚えて、工房で作れるようになる(札「バイト」)。途中でやめたら、何も減らず、もう一度始められる。'] : ['灯り亭ではバイトもできる。灯り亭で食べた皿は、作り方を覚える。']); } },
   { k: 'appraise', n: '鑑定', get t() { return [mgApOn() ? '謎の品と封印された箱は、商人ギルドの帳場でマルグリットに見てもらう。朝・昼・夜のいつでもよく、体力も時間も使わない。謎の品はまとめて頼めて、鑑定料は1個につき「章×10G」。封印された箱は無料で、1つずつ開ける。月影の鏡を持っていると、もう見つけている品が出た時に、一度だけ見直してもらえる。'
     : '封印された箱や謎の品は、夜の工房の「鑑定」で開ける。作る時と同じ短いミニゲームがどれかひとつ出て、成功すると中身が分かる。失敗すると体力を1使い、箱はそのまま残る。会心なら、もう見つけている品だった時に、一度だけ調べ直す。商人ギルドが建つと、マルグリットに頼めるようになる。', '壊れた武具は工房で直せる。金属は鍛冶で(壊れた武具+インゴット)、軽装は筆写・仕立てで(壊れた軽装+糸・裁ちばさみが要る)。街の鍛冶屋(軽装は仕立て屋)でも少し高く引き取ってもらえる。']; } },   // No.617
   { k: 'skill', n: 'スキル盤', t: ['店主の画面。真ん中から 体力・工房・冒険者探索・遊戯・コレクター・店舗経営 の六つの道がのびていて、習得した節のとなりから選ぶ。◆鍵の節は探索のレアをひとつ差し出す(「第○章のレア」はその章から先の行き先のレアならどれでもよい)、⬢要の節は遊び方が変わる。「第○章」と出ている節は、その章になると取れる。', 'ポイントは、レベルが上がる・肩書が変わる・探索のレアを初めて手に入れる・ぬしを初めて倒す・常連さんの物語を見届ける・図鑑の節目・初めての傑作で増える。1回目の振り直しは無料。'] },
@@ -26513,7 +26640,7 @@ function mealEditor(m) {
   const fish = mealFish(), dishes = mealDishes();   // No.355: 作った料理も渡せる
   const dh = dishes.length ? `<div class="sub" style="margin:2px 0 4px">作った料理を渡す(効き目は皿で決まっている)</div><div class="fxlist">` + dishes.map(c => `<button class="fxrow pick" data-act="gmeal" data-v="${m.id}" data-id="${c.id}" data-q="${c.q}">${ico(c.id, c.q, { size: 'sm', cnt: c.n })}<div class="fxb"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${dishBuffLine(c.id)}${c.q >= 2 ? '・上振れ' : ''}</span></div></button>`).join('') + `</div>` : '';
   let h = `<div class="gedit">${dh}<span class="sub">工房で作った料理を${m.n}に食べさせる。バフは次に出発する冒険の間だけ。</span>`;   // No.399: 魚を渡す形はやめた
-  if (!fish.length) return h + (dishes.length ? '' : `<p class="note" style="margin:4px 0 0;font-size:12px"><b>渡せる料理がない。</b>夜の工房で料理を作ると渡せる(灯り亭で食べた皿は、作り方を覚える)。</p>`) + `</div>`;
+  if (!fish.length) return h + (dishes.length ? '' : `<p class="note" style="margin:4px 0 0;font-size:12px"><b>渡せる料理がない。</b>夜の工房で料理を作ると渡せる(${ntForm() ? 'ゴズの皿の作り方は、灯り亭のバイトの経験値で覚える' : '灯り亭で食べた皿は、作り方を覚える'})。</p>`) + `</div>`;
   h += `<div class="fxlist">` + fish.map(c => `<button class="fxrow pick" data-act="gmeal" data-v="${m.id}" data-id="${c.id}" data-q="${c.q}">${ico(c.id, c.q, { size: 'sm', cnt: c.n })}<div class="fxb"><b>${IT[c.id].name}</b> <span class="sub">${QUAL[c.q].n}・${MEAL_TIER_N[c.f.tier]}料理${c.q >= 2 ? '・上振れ' : ''}</span></div></button>`).join('') + `</div>`;
   return h + `</div>`;
 }
@@ -28540,6 +28667,9 @@ Object.assign(STORY_TITLE, {
   goz_rank1: '旅人の一杯',
   goz_rank2: '板場のとなり',
   goz_rank3: '二つの杯',
+  goz_rank4: '短くなった包丁',
+  goz_rank5: '最後のランプ',
+  goz_yoru: '手の足りない夜',
   tbl_gantz_dig: '浅い掘り場',
   tbl_desk_fuda: '稽古の札',
   port_cargo: '港の荷積み',
@@ -28558,7 +28688,7 @@ const ALB_DAYS = [
   ['クララ', 'reg_clara_0 c2_smile_clara new_c2_church_candle new_c3_church_night reg_clara_2 reg_clara_3 new_c5_crown_fuss'],
   ['店主の夜', 'new_c2_bedtime new_c4_bedtime gr_key gr_diary1 gr_diary2'],
   ['釣り場', 'fish_inv_river fish_meet_river fish_lord_river fish_inv_lake fish_meet_lake fish_lord_lake fish_inv_sea fish_meet_sea fish_lord_sea'],
-  ['灯り亭', 'pub_table goz_rank1 goz_rank2 goz_rank3'],
+  ['灯り亭', 'pub_table goz_yoru goz_rank1 goz_rank2 goz_rank3 goz_rank4 goz_rank5'],
   ['遊び場', 'run_first tbl_gantz_dig tbl_desk_fuda port_cargo tbl_academy_hall tbl_tailor_iro tbl_knights_wara lib_table tbl_treasury_moku cas_invite'],
 ].map(([n, s]) => ({ n, ids: s.split(' ') }));
 const storyDaysAlbum = () => ALB_DAYS.map(g => ({ n: g.n, rows: g.ids.filter(id => STORY[id] && storyDay(id) > 0).map(id => ({ id, st: 'seen', t: storyTitle(id), bg: storyThumb(id) })) })).filter(g => g.rows.length);
@@ -30431,6 +30561,37 @@ gozu normal 「右腕なんざ、要らねえと思ってたんだがな」
 gozu smile 「ゴズの気まぐれ一皿だ。作り方なんてねえ。その日の仕入れで、うまいと思った物を出す。……それが作り方だ」
 owner2 normal 「・・・」(杯を、軽く合わせた)
 gozu smile 「へっ。……閉めねえでおいた甲斐が、あったってもんだ」
+`);
+
+// No.623: 灯り亭の夜(バイト)。初めて「店に立つ」を押した時。終わると店が始まる
+S('goz_yoru', { when: 'never', end: () => { if (typeof ntOpen === 'function') { if (typeof render === 'function') { UI.tab = 'pub'; UI.pubTab = 'job'; render(); } ntOpen(); } } }, `
+@bg bg_pub
+(席が、端まで埋まっていた。ゴズが鍋の前から、顎でこちらを呼んだ。)
+gozu normal 「見てのとおりだ。今夜は手が足りねえ」
+gozu normal 「注文を見て、材料を選んで、冷めねえうちに出す。それだけだ」
+owner normal 「・・・」(袖をまくった)
+gozu smile 「材料はうちのを使いな。間違えたって、食えねえ物は出ねえよ」
+`);
+// 段が上がった夜(板長=第4章から・相棒=第5章から)
+S('goz_rank4', { when: 'never' }, `
+@bg bg_pub
+(閉めた後の板場。ゴズが、壁の包丁を一本外して、布で拭いた。)
+gozu normal 「隊商の料理番だった頃から使ってる。研ぎすぎて、ずいぶん短くなっちまった」
+(柄のほうを、こちらに向けた。)
+gozu normal 「やるんじゃねえぞ。うちの板場に、掛けとくだけだ。……お前さんの手の届く所にな」
+owner2 normal 「・・・」(受け取って、いちばん取りやすい釘に掛けた)
+gozu smile 「へっ。うちに板長ができるのに、三十年かかっちまった」
+`);
+S('goz_rank5', { when: 'never' }, `
+@bg bg_pub
+(最後の客が帰った。ゴズが、吊りランプをひとつ落とした。)
+gozu normal 「客のいねえ晩も、こいつだけは点けてた。ひとりで点けて、ひとりで消してな」
+(反対の端から、ランプを落としていく。右と左から、ひとつずつ。)
+gozu normal 「それが今じゃ、消すほうが追いつかねえと思ってたんだが」
+(真ん中で、最後のひとつの前に並んだ。)
+gozu smile 「……早えな。二人だと」
+owner2 normal 「・・・」
+gozu smile 「明日も頼むぜ、相棒」
 `);
 
 // No.492 (2026-12-16 作者了承・台詞はメイン): 港・王立図書館の「遊ぶ」を初めて押した時。終わると台へ(港=荷積み)/台の選びへ(図書館)。No.499: 台が1つでも札の一覧を出す
@@ -33085,7 +33246,7 @@ function pgTreat(k, id) {
   const g = PG[k], p = pgS(), x = PUB_BY[id];
   if (!g || !x || x.k !== 'food' || !pgSeatOf(k) || !pubTonightAll().includes(x) || pgWhy(g, 'treat', x)) return;
   const one = pgTreatPrice(x), fav = pgIsFavDish(g, x);
-  const learned = typeof pubLearn === 'function' && pubLearn(x.id);   // No.393: 御馳走も、二人で同じ皿を食べる=覚える
+  const learned = !ntForm() && typeof pubLearn === 'function' && pubLearn(x.id);   // No.393: 御馳走も、二人で同じ皿を食べる=覚える(No.623: 台が無い版だけ)
   G.gold -= one; p.night.treat = k; p.met[k] = 1;
   const ei = fav ? pgEpNext(g) : -1;
   if (fav) { p.treat[k] = (p.treat[k] || 0) + 1; p.fav[k] = 1; }
@@ -42086,8 +42247,10 @@ function achBuild() {
   steps('town', 'pg', k => k >= PG_LIST.length ? '相席の客 全員' : `相席の客 ${k}人`, k => `灯り亭の相席で${k}人と知り合う`, (k, i) => i === 2 ? 'm' : 's', [10, 20, PG_LIST.length], () => pgN('met'));
   steps('town', 'pp', k => k >= PG_PAIR.length ? '掛け合い 全部' : `掛け合い ${k}`, k => `灯り亭の客どうしの掛け合いを${k}つ見る`, (k, i) => i ? 'm' : 's', [5, PG_PAIR.length], () => pgN('pair'));
   steps('town', 'pq', k => k === 1 ? 'ゴズの頼みごと' : `ゴズの頼みごと ${k}`, k => `ゴズの頼みごとを${k}回こなす`, (k, i) => i === 2 ? 'm' : 's', [1, 10, 30], () => G.pubDone || 0);
-  for (const j of PUB_JOBS) add('town', 'jb_' + j.k, `バイト ${j.n}`, `灯り亭のバイト「${j.n}」をする`, 's', () => 1, () => achC('job_' + j.k));
-  add('town', 'jb_all', 'バイトをやり通す', '灯り亭のバイトを、ひと晩で3つとも失敗なしでやる', 'm', () => 1, () => achC('job_all'));
+  // No.623: 灯り亭の夜の8つ。id は前のまま。前の短いバイトで果たした分(job_…)も、そのまま認める。games/ が無い版では、前の名前と条件を出す
+  const JB = { prep: ['灯り亭の夜', '灯り亭の店に1回立つ', 1, () => achC('nt')], serve: ['皿の山', '灯り亭のバイトで、一晩に料理を10皿届ける', 10, () => achC('nt_food')], deliver: ['杯の山', '灯り亭のバイトで、一晩に飲み物を5杯届ける', 5, () => achC('nt_drink')], fire: ['うまいの声', '灯り亭のバイトで「美味しい」を10続ける', 10, () => achC('nt_streak')],
+    song: ['待たせない', '灯り亭のバイトで、だれも帰さずに一晩を終える', 1, () => achC('nt_keep')], barrel: ['満員御礼', 'ゴズの右腕になって、一晩に20届ける', 20, () => achC('nt_full')], dish: ['ゴズの弟子', 'バイトの経験値で料理を10皿覚える', 10, () => achC('nt_learn')], all: ['完璧な夜', '灯り亭のバイトで、一晩ぜんぶ「美味しい」', 1, () => achC('nt_perfect')] };
+  for (const j of PUB_JOBS.concat([{ k: 'all' }])) { const x = JB[j.k], all = j.k === 'all', nw = ntHas(); add('town', 'jb_' + j.k, nw ? x[0] : all ? 'バイトをやり通す' : `バイト ${j.n}`, nw ? x[1] : all ? '灯り亭のバイトを、ひと晩で3つとも失敗なしでやる' : `灯り亭のバイト「${j.n}」をする`, all ? 'm' : 's', () => x[2], () => achC('job_' + j.k) ? x[2] : x[3]()); }
   for (const f of FACS) add('town', 'fo_' + f.id, `${f.n}の頼みごと`, `${f.n}の頼みごとをこなす`, 's', () => 1, () => achC('fo_' + f.id));
   steps('town', 'fon', k => `施設の頼みごと ${k}`, k => `施設の頼みごとを合わせて${k}回こなす`, (k, i) => i ? 'm' : 's', [10, 30], () => G.foDone || 0);
   const MK = MERCHANTS.map(m => [m.k, m.n]);   // ハルの隊商(caravan)は talk.js で足される
@@ -42538,7 +42701,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.6.4';
+const GAME_VER = '5.7.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -43069,6 +43232,7 @@ function boot(local, fresh) {
     cancelOrder, orderOffSeason, sortInv, season, regularToday, REG, REGULARS, iconURL, AU, TRACKS, auBuild, AUS, ringFx, orderCap, genStall, makeHotCust, storyPlay, storySeen, storyHook, storyKick, storyLater, storyView, chURL, MOB_OF, BLD, REG, STORY, REG_STORY, storyFlushChapter, recUnlocked, flushFX, wsGift, wsBg, TOOLS, buyTool, lucaJoin, lucaHero, lucaTakeSword, lairOpen, bossWin, storyOff,
     RARE, RARES_OF, RARE_T, rareW, rareEV, rareOdds, drawRare, appraiseDraw, appraiseLook, mgApOn, mgApFee, mgApMys, mgApSeal, mysN, sealAreas, mgDeskGo, MGA, mgaAct, itemGrade, itemUses, breathInfo, haulK, isBreath, sealP2, divePlanMigrate, itemSheet, RARE_LIST, lastStand, trapRoom, goHome, sealsAdd, healOf,
     pubTonight, pubKnown, pubLearn, mealDishes, dishBuff, fgSeen, makeablePool, FG, GOZ_DISH,   // No.355
+    ntForm, ntCfg, ntLearnList, ntLearn, ntResult, ntOpen, ntWhy, ntPayAbout, GOZ_RANKS, jobsToday, jobResolve, PUB_JOBS, pubOrder, pubTonightAll, tblEnd,   // No.623
   btlStart, btlAct, btlSkDo, btlEnd, btlState, btlFlee, btlOpen, btlOpenMini, BTLMG, BTLU, PZU, pzHint, btlPzMove, btlPzItem, btlPzHero, B3, b3Move, b3Close, x3Give, fightKind, devPz, BTL_SK, btlSkMax, dragoonK, diveRankOk, resolveTrapMan, resolveChestMan,   // No.262
   };
 }
