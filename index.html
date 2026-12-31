@@ -439,6 +439,10 @@ details[open] summary::after { content: '閉じる'; }
 
 /* ---------- links ---------- */
 .lnk { appearance: none; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 10px; display: inline-flex; }
+.lnk-w { cursor: pointer; padding: 5px 0; }   /* No.620: 行の中の品の名前(上下の余白は行の高さを変えない) */
+.lnk-b { cursor: pointer; position: relative; }   /* No.620: 絵の右の文字の塊 */
+.lnk-b::after { content: ''; position: absolute; inset: -5px 0; }
+.lnk-w:hover, .lnk-b:hover .t, button.fo-mat:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lnk:hover .ic { box-shadow: inset 0 0 0 1px var(--brass-hi), 0 0 12px -4px var(--brass); }
 .lnkrow { appearance: none; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; color: inherit; font: inherit; grid-template-columns: auto minmax(0, 1fr) auto; border-radius: 0; }
 .lnkrow:hover { background: rgba(255, 255, 255, .035); }
@@ -2908,6 +2912,8 @@ body.practice #app { display: none; }
 .fo-mats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .fo-mat { display: inline-flex; align-items: center; gap: 3px; color: #e7a58c; }
 .fo-mat.ok { color: var(--ink-2); }
+button.fo-mat { appearance: none; background: none; border: 0; padding: 0; margin: 0; letter-spacing: inherit; text-align: inherit; cursor: pointer; position: relative; }   /* No.620 */
+button.fo-mat::after { content: ''; position: absolute; inset: -2px -4px; }
 /* No.215: お目当ての札の売るボタン・使う予定の目印 */
 .fc-want .facbtns { display: flex; gap: 6px; flex: none; }
 .fc-resv { color: #e7a58c; }
@@ -18137,7 +18143,8 @@ function orderDue(o) {
   if (o.reg) return '急ぎではない';
   return `<span class="bad">${-left}日遅れ・報酬${Math.round(orderMult(o) * 100)}%</span>`;
 }
-const linkIco = (id, q, o = {}) => (G.found[id] !== undefined || invCount(id)) ? `<button class="lnk" data-act="goto" data-id="${id}" aria-label="${IT[id].name}">${ico(id, q, o)}</button>` : ico(id, q, o);
+// No.620: まだ見つけていない品も押せる(goto が作り方か手がかりの窓を出す)。影絵の時は、読み上げの名前も「？？？」。lnk-n=前は押せなかった所(softSig が数えない印)
+const linkIco = (id, q, o = {}) => `<button class="lnk${G.found[id] !== undefined || invCount(id) ? '' : ' lnk-n'}" data-act="goto" data-id="${id}" aria-label="${o.sil ? '？？？' : IT[id].name}">${ico(id, q, o)}</button>`;
 // products you could put in front of a customer right now
 // v54l: 売れるのは棚と特需の枠の品だけ(v53)なので、売り物の数もそこだけを数える(素材も棚にあれば数える)
 const sellableStock = () => { const ids = new Set((G.shelf || []).filter(s => s && IT[s.id]).map(s => s.id)), h = hotShelfId(); if (h) ids.add(h); for (const it of wareSellable()) ids.add(it.id); let t = 0; for (const id of ids) t += invCount(id); return t; };   // v54s: 棚と、倉庫の売れる品
@@ -18145,7 +18152,7 @@ const sellableStock = () => { const ids = new Set((G.shelf || []).filter(s => s 
 // ---------- render root ----------
 // No.409: 朝市・問屋・施設で買う/売る時、行の並び・必要の札が変わらなければ、その行の中だけ入れ替える(巻いた位置が動かない)
 const SOFT_ROWS = '.ri, .facrow, .fc-want, .shelf-item';
-function softSig(r) { const b = r.matches('[data-act]') ? r : r.querySelector('[data-act]'); if (!b) return r.className; const o = Object.assign({}, b.dataset); delete o.n; return r.className.replace(/\b(selected|eye|on)\b/g, '') + JSON.stringify(o); }
+function softSig(r) { const b = r.matches('[data-act]') ? r : r.querySelector('[data-act]:not(.lnk-n)'); if (!b) return r.className; const o = Object.assign({}, b.dataset); delete o.n; return r.className.replace(/\b(selected|eye|on)\b/g, '') + JSON.stringify(o); }
 function softPatch(p, html) {
   const fresh = document.createElement('div'); fresh.innerHTML = html;
   const nr = [...fresh.querySelectorAll(SOFT_ROWS)], or = [...p.querySelectorAll(SOFT_ROWS)];
@@ -18882,7 +18889,7 @@ function vOrdersList() {
     const ready = G.orders.filter(o => orderHave(o) >= o.qty), rest = G.orders.filter(o => orderHave(o) < o.qty);
     return `<div class="sec orders-sec"><h2>受けている注文<span class="aside">${G.orders.length}件${ready.length ? `・納品できる ${ready.length}件` : ''}</span></h2>` +
       (ready.length ? `<div class="rows">` + ready.map(o => `<div class="ri">${linkIco(o.item, o.minQ || null, { size: 'sm' })}<div style="min-width:0"><div class="t">${IT[o.item].name} ×${o.qty}${o.reg ? '<span class="qtag reg">常連</span>' : ''}${o.night ? '<span class="qtag ord">閉店後</span>' : ''}</div><div class="m"><span>${o.name}</span><span>${orderDue(o)}</span><span class="price">${fmt(orderReward(o))}G</span></div></div><button class="btn sm pri" data-act="deliver" data-id="${o.id}">納品</button></div>`).join('') + `</div>` : '') +
-      (rest.length ? `<div class="ins">` + rest.map(o => `<span class="in" title="${IT[o.item].name}">${linkIco(o.item, o.minQ || null, { size: 'sm', sil: G.found[o.item] === undefined })}<span style="font-family:var(--f-ui);font-weight:500">${orderHave(o)}/${o.qty}・${orderDue(o)}</span></span>`).join('') + `</div>` +
+      (rest.length ? `<div class="ins">` + rest.map(o => `<span class="in" title="${G.found[o.item] === undefined ? '？？？' : IT[o.item].name}">${linkIco(o.item, o.minQ || null, { size: 'sm', sil: G.found[o.item] === undefined })}<span style="font-family:var(--f-ui);font-weight:500">${orderHave(o)}/${o.qty}・${orderDue(o)}</span></span>`).join('') + `</div>` +
         (G.tut >= 0 ? '' : `<details class="ocx"${UI.ocxOpen ? ' open' : ''}><summary data-act="ocxopen">注文を取り消す</summary><div class="rows">` + rest.map(o => `<div class="ri">${ico(o.item, o.minQ || null, { size: 'sm', sil: G.found[o.item] === undefined })}<div style="min-width:0"><div class="t">${G.found[o.item] === undefined ? '？？？' : IT[o.item].name} ×${o.qty}${o.reg ? '<span class="qtag reg">常連</span>' : ''}</div><div class="m"><span>${o.name}</span><span>${orderDue(o)}</span>${offSeasonTag(o)}</div></div>${cancelBtn(o)}</div>`).join('') +
         `<p class="note" style="font-size:12px;margin:6px 0 0">普通の注文を取り消すと名声が1下がる(閉店後の注文は3)。常連さんの依頼は、日をおいてまた頼みに来る。</p></div></details>`) : '') + `</div>`;
   }
@@ -33593,7 +33600,9 @@ const foSets = o => Math.ceil(o.qty / (RC[o.rid].n || 1));
 const foNeed = o => RC[o.rid].ins.map(([x, n]) => [x, n * foSets(o)]);
 const foHave = o => foNeed(o).every(([x, n]) => invCount(x) >= n) && (!RC[o.rid].tool || invCount(RC[o.rid].tool) > 0);   // No.440 裁ちばさみ
 const foWhy = o => G.act !== 'work' ? '夜の工房の時間に作れる' : !foHave(o) ? '材料が足りない' : G.work < foT(o) ? '体力が足りない' : '';
-function foMatHTML(o) { const t = RC[o.rid].tool; return foNeed(o).map(([x, n]) => { const h = invCount(x); return `<span class="fo-mat${h >= n ? ' ok' : ''}">${ico(x, null, { size: 'xs' })}${IT[x].name} ${Math.min(h, n)}/${n}</span>`; }).join(' ') + (t ? ` <span class="fo-mat${invCount(t) ? ' ok' : ''}">${ico(t, null, { size: 'xs' })}${IT[t].name}(減らない)</span>` : ''); }
+// No.620: 頼み事・材料・お目当ての絵と名前を押すと、品か作り方の窓(goto)
+const facIco = (id, o) => linkIco(id, null, o).replace(/^<button class="lnk(?: lnk-n)?"/, '<button class="lnk lnk-n"');
+function foMatHTML(o) { const t = RC[o.rid].tool; return foNeed(o).map(([x, n]) => { const h = invCount(x); return `<button class="lnk-n fo-mat${h >= n ? ' ok' : ''}" data-act="goto" data-id="${x}">${ico(x, null, { size: 'xs' })}${IT[x].name} ${Math.min(h, n)}/${n}</button>`; }).join(' ') + (t ? ` <button class="lnk-n fo-mat${invCount(t) ? ' ok' : ''}" data-act="goto" data-id="${t}">${ico(t, null, { size: 'xs' })}${IT[t].name}(減らない)</button>` : ''); }
 const foOpenAll = () => FACS.map(f => f.id).map(fid => [fid, foGet(fid)]).filter(([, o]) => o && !o.done);
 function foAskText(fid, o) { const fc = FC[fid]; return fc.ord.why[o.why] + fc.ord.ask[1].replace('{item}', IT[o.id].name).replace('{n}', o.qty); }
 function foStart(fid) {
@@ -33789,7 +33798,7 @@ function facSellBody(f) {
   const grp = (h, a) => { a = one(a); return a.length ? `<div class="sub" style="margin-top:8px">${h}</div><div class="facrows">${a.map(rowOne).join('')}</div>` : ''; };
   const w = fcWant(f.id), wit = w && IT[w.id], wn = wit ? fcWantCan(f, wit) : 0, wsell = Math.min(wn, w ? w.left : 0);
   const wbtn = !wit ? '' : w.left <= 0 ? '' : wsell > 0 ? `<span class="facbtns"><button class="btn sm pri" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="1">売る</button>${wsell > 1 ? `<button class="btn sm" data-act="facsell" data-v="${f.id}" data-id="${wit.id}" data-q="w" data-n="${wsell}">${wsell}個売る</button>` : ''}</span>` : `<span class="sub">${invCount(wit.id) > 0 ? '買った品は対象外' : '持っていない'}</span>`;
-  const want = wit ? `<div class="fc-want">${ico(wit.id, null, { size: 'sm', sil: G.found[wit.id] === undefined, cnt: invCount(wit.id) || undefined })}<div style="min-width:0;flex:1"><div class="t">今日の${esc(f.who)}のお目当て: <b>${wit.name}</b></div><div class="sub"><b class="fc-eye">お目当て ×${FAC_EYE}</b>・自分で作った物なら出来は問わない・${w.left > 0 ? (pk('favx') ? `今日はあと${w.left}個(お得意さま)` : '1日1個だけ') : '今日はもう買い取った'}${resvNote(wit.id)}</div></div>${wbtn}</div>` : '';
+  const want = wit ? `<div class="fc-want">${facIco(wit.id, { size: 'sm', sil: G.found[wit.id] === undefined, cnt: invCount(wit.id) || undefined })}<div style="min-width:0;flex:1"><div class="t">今日の${esc(f.who)}のお目当て: <span class="lnk-n lnk-w" data-act="goto" data-id="${wit.id}"><b>${wit.name}</b></span></div><div class="sub"><b class="fc-eye">お目当て ×${FAC_EYE}</b>・自分で作った物なら出来は問わない・${w.left > 0 ? (pk('favx') ? `今日はあと${w.left}個(お得意さま)` : '1日1個だけ') : '今日はもう買い取った'}${resvNote(wit.id)}</div></div>${wbtn}</div>` : '';
   return want + (goods.length ? grp(`得意な品(${f.fav}・相場どおり)`, fav) + grp('壊れた武具', broken) + grp('そのほかの品(相場の9割)', rest) + grp('素材(基準値の6割)', raw)
     : `<p class="note">いま${f.n}に売れる物を持っていない。${f.fav}などを作って持ってこよう。</p>`);
 }
@@ -33798,7 +33807,7 @@ function facOrdBody(f) {
   if (!o) return `<p class="note">今は頼みごとはない。</p>`;
   if (o.done) return `<p class="note">${IT[o.id].name} ×${o.qty} を届けた(代金 ${fmt(o.pay)}G)。次の頼みごとは${o.next - G.day <= 1 ? '明日' : (o.next - G.day) + '日後'}。</p>`;
   const why = foWhy(o), left = o.due - G.day, r = RC[o.rid];
-  return `<div class="fo-card">${ico(o.id, null, { size: 'md', sil: G.found[o.id] === undefined })}<div class="fo-in"><div class="t"><b>${IT[o.id].name} ×${o.qty}</b> <span class="sub">${left <= 0 ? '今日まで' : left === 1 ? '明日まで' : 'あと' + left + '日'}</span></div>` +
+  return `<div class="fo-card">${facIco(o.id, { size: 'md', sil: G.found[o.id] === undefined })}<div class="fo-in"><div class="t"><span class="lnk-n lnk-w" data-act="goto" data-id="${o.id}"><b>${IT[o.id].name} ×${o.qty}</b></span> <span class="sub">${left <= 0 ? '今日まで' : left === 1 ? '明日まで' : 'あと' + left + '日'}</span></div>` +
     `<div class="sub fo-mats">材料(自分で用意): ${foMatHTML(o)}</div>` +
     `<div class="sub">代金 普通 <span class="price">${fmt(foPay(o, 0))}G</span> 〜 傑作 <span class="price">${fmt(foPay(o, 3))}G</span>(相場どおり)・失敗しても頼まれた数はそろう</div>` +
     `<div class="fo-bs"><button class="btn pri" data-act="focraft" data-v="${f.id}"${why ? ' disabled' : ''}><b>一回でまとめて作る</b><small>${why || 'ミニゲーム・体力' + foT(o)}</small></button></div></div></div>` +
@@ -33885,7 +33894,7 @@ function vFacWork(off) {
   if (off) return '';
   const os = foOpenAll(), ds = digOwned(); if (!os.length && !ds.length) return '';
   const orow = ([fid, o]) => { const f = FAC[fid], why = foWhy(o);
-    return `<div class="facrow">${ico(o.id, null, { size: 'sm', sil: G.found[o.id] === undefined })}<div style="min-width:0"><div class="t">${f.who}の頼み: ${IT[o.id].name} ×${o.qty}</div><div class="sub">${foHave(o) ? '材料はそろっている' : '材料が足りない'}・代金 ${fmt(foPay(o, 0))}〜${fmt(foPay(o, 3))}G</div></div><span class="facbtns"><button class="btn sm pri" data-act="focraft" data-v="${fid}"${why ? ' disabled' : ''}>まとめて作る</button></span></div>`; };
+    return `<div class="facrow">${facIco(o.id, { size: 'sm', sil: G.found[o.id] === undefined })}<div class="lnk-n lnk-b" data-act="goto" data-id="${o.id}" style="min-width:0"><div class="t">${f.who}の頼み: ${IT[o.id].name} ×${o.qty}</div><div class="sub">${foHave(o) ? '材料はそろっている' : '材料が足りない'}・代金 ${fmt(foPay(o, 0))}〜${fmt(foPay(o, 3))}G</div></div><span class="facbtns"><button class="btn sm pri" data-act="focraft" data-v="${fid}"${why ? ' disabled' : ''}>まとめて作る</button></span></div>`; };
   const drow = it => `<div class="facrow">${ico(it.id, 0, { size: 'sm', cnt: invCount(it.id) })}<div style="min-width:0"><div class="t">${it.name}</div><div class="sub">磨くと、腕しだいで良い品に・体力1</div></div><span class="facbtns"><button class="btn sm pri" data-act="polish" data-v="${it.id}"${polWhy() ? ' disabled' : ''}>磨く</button></span></div>`;
   return `<div class="callout fcwork"><div style="min-width:0;width:100%">${os.length ? `<div class="t">施設の頼み事</div><div class="facrows">${os.map(orow).join('')}</div>` : ''}${ds.length ? `<div class="t"${os.length ? ' style="margin-top:6px"' : ''}>掘り出し物を磨く</div><div class="facrows">${ds.map(drow).join('')}</div>` : ''}</div></div>`;
 }
@@ -36608,7 +36617,7 @@ function ecdElig() {
   for (const id in ECD_GATE) { const g = ECD_GATE[id], d = STORY[g]; let ok = storySeen(g); try { ok = ok || !!(d && d.past && d.past()); } catch (e) { } if (ok) out.push(id); }
   return out;
 }
-// 本編の場面がある日か(もう見た・これから流れる)。ネズは次の日に送る
+// 本編の場面がある日か(もう見た・これから流れる)。カードの出来事(ecdDayOpen)は次の日に送る
 function ecdMainToday() {
   const st = storyState(), main = id => { const d = STORY[id]; return !!d && (storyIsMain(d) || storyIsEdge(id)); }; if (UI.story || st.q.length || (st.pend && st.pend.length)) return true;
   for (const id in st.seen) if (st.seen[id] === G.day && main(id)) return true;
@@ -36616,7 +36625,16 @@ function ecdMainToday() {
   return false;
 }
 function ecdGive(keys) { const E = ecdSt(); E.bag = E.bag || {}; for (const k of keys) if (E.bag[k] === undefined) E.bag[k] = G.day; }
-S('ecd_dai', { when: 'morning', cond: () => storySeen('bld_port') && G.day >= storyDay('bld_port') + 2 && !ecdMainToday(), end: () => {
+// No.620: その朝に本編の場面(when: 'morning')が流れるか(並んだ・開いている・今朝見た物も)。閉店後・店を開けた時・眠る前の本編は数えない
+function ecdMainMorning() {
+  const st = storyState(), main = id => { const d = STORY[id]; return !!d && d.when === 'morning' && storyIsMainAlbum(id, d); };
+  if ((UI.story && main(UI.story.id)) || st.q.some(e => main(e.id))) return true;
+  for (const id in STORY) { if (!main(id)) continue; if (storySeen(id)) { if (st.seen[id] === G.day) return true; continue; } let ok = false; try { ok = !!STORY[id].cond(); } catch (e) { } if (ok) return true; }
+  return false;
+}
+// No.620: 第3章の建物(港・魔法学院・闘技場)が全部建った日より後
+const ecdBuilt3 = () => chBuilt(2) && Math.max(...['port', 'academy', 'arena'].map(k => +G.built[k] || 0)) < G.day;
+S('ecd_dai', { when: 'morning', cond: () => ecdBuilt3() && !ecdMainMorning(), end: () => {
   const E = ecdSt(); if (E.dai !== undefined) return; E.dai = G.day; E.last = G.day; ecdGive(ECD_FIRST.concat(ecdElig()));
   G.gold += ECD_CUT; if (!ecdHas('chief_1')) ecdTake('chief_1');   // 場面のとおり: ネズが試しに引いた1枚(村長 Ⅰ)と、その取り分
   FX.push({ t: 'toast', msg: '店に、絵姿カードの台が置かれた。倉庫に「カード」の札ができた' });
@@ -36667,7 +36685,7 @@ function ecdMorning() {
   }
   // ネズの新しい束
   E.bag = E.bag || {}; const W = E.wait = E.wait || {}; for (const k of ecdElig()) if (E.bag[k] === undefined && W[k] === undefined) W[k] = G.day;
-  const due = Object.keys(W).filter(k => E.bag[k] === undefined && G.day - W[k] >= 2); if (!due.length || G.day - (E.last || 0) < 3 || ecdMainToday()) return;
+  const due = Object.keys(W).filter(k => E.bag[k] === undefined && G.day - W[k] >= 2); if (!due.length || G.day - (E.last || 0) < 3 || ecdMainMorning()) return;
   ecdGive(due); for (const k of due) delete W[k]; E.last = G.day; E.show = storyOff() ? [] : (E.show || []).concat(due);
 }
 function ecdTrace(met, pool) {   // 台に残った跡の一言(時々)
@@ -42520,7 +42538,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.6.3';
+const GAME_VER = '5.6.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
