@@ -57,12 +57,10 @@ h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 800; text-wr
 .stage { grid-area: stage; position: relative; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #0b0e18; isolation: isolate;
   box-shadow: 0 0 0 1px var(--hair-2), 0 0 0 4px var(--night), 0 0 0 5px var(--hair), 0 22px 40px -22px rgba(0, 0, 0, .9); }
 .stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 256 / 112; image-rendering: pixelated; }
-.stage::before, .stage::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
-.stage::before { top: 0; height: 48%; background: linear-gradient(rgba(8, 10, 17, .78), rgba(8, 10, 17, 0)); }
-.stage::after { bottom: 0; height: 44%; background: linear-gradient(rgba(8, 10, 17, 0), rgba(8, 10, 17, .82)); }
+.stage::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 56%; pointer-events: none; z-index: 1; background: linear-gradient(rgba(8, 10, 17, .78), rgba(8, 10, 17, 0)); }
 .stage-top, .stage-bot { position: absolute; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; padding-inline: 14px; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
 .stage-top { top: 0; align-items: flex-start; padding-top: 10px; }
-.stage-bot { bottom: 0; align-items: flex-end; padding-bottom: 10px; }
+.stage-bot { top: 56px; align-items: center; }   /* No.629: 日付・体力・Lv の段は、店の名前の下(空) */
 .shopname { font-family: var(--f-display); font-weight: 800; font-size: 19px; line-height: 1.25; letter-spacing: .05em; }
 .shopsub { font-size: 11px; color: var(--ink-2); margin-top: 1px; }
 .readouts { display: flex; gap: 14px; align-items: center; }
@@ -1091,7 +1089,7 @@ details[open] summary::after { content: '閉じる'; }
   .stage-top > div:first-child { min-width: 0; }
   .shopsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #app:not(.scene-open) .stage { margin-top: 8px; border-radius: 12px; background: linear-gradient(180deg, #1b2131, #131824); box-shadow: 0 0 0 1px var(--hair-2); }
-  #app:not(.scene-open) .stage canvas, #app:not(.scene-open) .stage::before, #app:not(.scene-open) .stage::after { display: none; }
+  #app:not(.scene-open) .stage canvas, #app:not(.scene-open) .stage::before { display: none; }
   #app:not(.scene-open) .stage-top, #app:not(.scene-open) .stage-bot { position: static; text-shadow: none; }
   #app:not(.scene-open) .stage-top { padding: 7px 10px 0 12px; align-items: center; }
   #app:not(.scene-open) .stage-bot { padding: 3px 12px 8px; align-items: center; }
@@ -1992,14 +1990,13 @@ body.practice #app { display: none; }
 .dw-backtag { display: inline-block; margin-bottom: 4px; padding: 2px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; color: #1c160a; background: linear-gradient(180deg, var(--brass-hi), var(--brass)); box-shadow: 0 0 14px -2px rgba(217, 184, 116, .8); animation: ringpulse 2.4s ease-in-out infinite; }
 
 /* v54b: 体力ゲージ(日付の帯) */
-.stam { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; background: rgba(142, 125, 230, .22); border: 1px solid rgba(169, 156, 242, .55); text-shadow: none; }
+.stam { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; }   /* No.629: 丸い枠と下地はなし */
 .stam > b { font-size: 12px; color: #d6ccff; }
 .stam .num { font-size: 16px; color: #fff; font-family: var(--f-display); } .stam .num small { font-size: 11px; color: #b9b0e8; }
-.stam .sbar { display: inline-flex; gap: 2px; }
-.stam .sbar i { width: 7px; height: 14px; border-radius: 2px; background: rgba(255, 255, 255, .12); }
+.stam .sbar { display: inline-flex; gap: 1px; }
+.stam .sbar i { width: 7px; height: 8px; border-radius: 1px; background: rgba(10, 12, 24, .55); }
 .stam .sbar i.on { background: linear-gradient(180deg, #c5b8ff, #8e7de6); box-shadow: 0 0 6px -1px #a99cf2; }
-.stam.low { border-color: var(--ember); background: rgba(236, 139, 98, .18); } .stam.low .sbar i.on { background: linear-gradient(180deg, #ffc0a0, var(--ember)); }
-@media (max-width: 420px) { .stam .sbar i { width: 5px; height: 12px; } }
+.stam.low .sbar i.on { background: linear-gradient(180deg, #ffc0a0, var(--ember)); }
 .spbtn { appearance: none; border: 0; cursor: pointer; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--brass); color: #1c160a; font: 800 11px var(--f-ui); }
 .lv b .spbtn { color: #1c160a; }
 
@@ -4510,7 +4507,31 @@ button.ecd-c:focus-visible,.ecd-pile:focus-visible,.ecd-wish:focus-visible,#ecdw
 .mga-card .fo-in{width:100%}.mga-card .facrow{grid-template-columns:auto minmax(0,1fr) auto}.mga-card .facrow .facbtns{grid-column:auto}.btn.mga-all{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;margin-top:4px}.btn.mga-all small{font-weight:500;opacity:.85}
 /* No.624: 一番上の枠。体力の上限が大きい人は、棒の方を縮める(「スキル+」と Lv を切らない) */
 .stage-bot .dateline{min-width:0}.stam{min-width:0;max-width:100%;box-sizing:border-box}.stam>b{flex:none;white-space:nowrap}.stam .sbar{flex:0 1 auto;min-width:0}.stam .sbar i{flex:0 1 7px;min-width:1px}#daytag .lv{flex:none}
-@media (max-width:420px){.stam .sbar i{flex-basis:5px}.stam .sbar:has(i:nth-child(21)){gap:1px}}
+/* No.629: 街の窓の中の段。境目は窓の幅で決める(PC 1600以上=600px・1366=410px・スマホ=330〜380px)。狭い窓は目盛りなしの1本の棒、祭りの札は日付の下の段、もっと狭い窓は「スキル+」を Lv の下へ */
+.stage{container:townwin/inline-size}
+.stage .stage-top>div:first-child{min-width:0}.stage .shopname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#daytag .dateline{flex:1 1 auto;flex-wrap:nowrap}#daytag .dateline>:not(.stam){flex:none;white-space:nowrap}
+@container townwin (min-width:1px){.stage .shopsub{width:0;white-space:nowrap;overflow:visible;margin-top:3px}#daytag .stam .num{font-size:14px;white-space:nowrap}}
+@container townwin (max-width:520px){
+ .stage::before{height:66%;background:linear-gradient(rgba(8,10,17,.78),rgba(8,10,17,.5) 62%,rgba(8,10,17,0))}
+ #daytag{gap:8px}.stage .readouts{gap:10px}#daytag .dateline{gap:6px}#daytag .stam{flex:1 1 auto;padding:0}
+ #daytag .sbar{flex:1 1 auto;gap:0;border-radius:4px;overflow:hidden}#daytag .sbar i{flex:1 1 0;min-width:0;border-radius:0;box-shadow:none}
+ #daytag .evchip{position:absolute;left:14px;top:30px;background:rgba(10,12,24,.6)}
+}
+@container townwin (max-width:400px){
+ #daytag .evchip{top:25px}
+ .stage .stage-top{padding-top:8px}.stage .readouts{gap:6px}.stage .ro{font-size:14px}.stage .shopname{font-size:15px;letter-spacing:0}.stage .shopsub{margin-top:9px}
+ #daytag{top:54px;gap:8px;align-items:flex-start}#daytag .dateline{gap:6px;min-height:20px}#daytag .stam{gap:4px}
+ #daytag .lv{position:relative;gap:0}#daytag .lv .spbtn{position:absolute;right:0;top:26px;margin:0;white-space:nowrap}#daytag .xp{width:38px}
+}
+@container townwin (max-width:345px){.stage .stage-top{gap:6px}.stage .readouts{gap:5px}.stage .ro{font-size:13px;gap:3px}.stage .scenetog,.stage .gearbtn,.stage .mutebtn{width:28px;height:28px}}
+@media (max-width:560px){
+ /* たたんだ帯は、体力の枠を外しただけ。並びは前のまま */
+ #app:not(.scene-open) .stage{container:none}#app:not(.scene-open) .shopname{white-space:normal;overflow:visible}
+ #app:not(.scene-open) #daytag .dateline{flex:0 1 auto;flex-wrap:wrap}#app:not(.scene-open) .stam{padding:2px 10px 2px 8px}
+ #app:not(.scene-open) .stam .sbar{gap:2px}#app:not(.scene-open) .stam .sbar i{height:14px;border-radius:2px;background-color:rgba(255,255,255,.12)}
+}
+@media (max-width:420px){#app:not(.scene-open) .stam .sbar i{width:5px;height:12px;flex-basis:5px}#app:not(.scene-open) .stam .sbar:has(i:nth-child(21)){gap:1px}}
 /* No.624: 会場の右上のボタンは折らない */
 .ar-x{white-space:nowrap;flex:none}
 @media (max-width:520px){.rc-scene .ar-top{padding-left:10px;padding-right:8px;gap:6px}.rc-scene .ar-where{min-width:0}.rc-scene .ar-where b{font-size:clamp(13px,3.9vw,16px);letter-spacing:0;white-space:nowrap}.rc-topr{flex:none}.rc-topr .rc-coins{padding:2px 7px 2px 2px}.rc-topr .rc-coins img{width:20px;height:20px}.rc-topr .rc-coins b{font-size:14px}.rc-topr .ar-x{padding:8px 9px;font-size:12px!important}}
@@ -16736,8 +16757,21 @@ function scSpriteInit(){const s=SC_SPRITES;if(s.image)return;s.image=new Image()
 function scSpriteActor(id,i,kind='person'){const m=SC_SPRITE_DATA.meta[id];return {id,kind,x:(150+i*230)%1536,y:kind==='bird'?280:599+i%3*12,dir:i%2?-1:1,speed:id==='village3'?.017:kind==='bird'?.09:kind==='animal'?.026:.022+i%4*.004,walk:i*180,wait:0,rest:false,pauseIn:2800+i*650,height:m.height};}
 function scSpriteReset(ph){const s=SC_SPRITES,ids=['village','post','trade','fort','capital'],st=Math.max(0,Math.min(4,G.stage));let cast=[0,1,2,3].map(i=>ids[st]+i);if(st>0)cast.push(st===1?'village0':'post0');if(ph==='night')cast=st>=3?[ids[st]+(st===4?2:0),'post0']:['post0',ids[st]+'0'];s.people=cast.map((id,i)=>scSpriteActor(id,i));if(ph!=='night')s.people.push(scSpriteActor(['child0','child1','child2','child1','child3'][st],5));s.people.push(scSpriteActor(st>=3?'cat1':'cat0',6,'animal'));if(st>0&&ph!=='night')s.people.push(scSpriteActor(st===4?'dog1':'dog0',7,'animal'));s.people.push(scSpriteActor(ph==='night'?'owl':ph==='evening'?'crow':ph==='morning'?'pigeon':'sparrow',8,'bird'));s.traffic=null;s.wait=1200;s.last=performance.now();}
 function scSpriteTraffic(){const s=SC_SPRITES,st=G.stage,a=st===0?['goods','handcart','horse0']:st===1?['covered','horse1','goods']:st===2?['goods','covered','horse0']:st===3?['mounted','goods','horse1']:['royal','horse2','mounted'],id=a[Math.floor(Math.random()*a.length)];s.traffic={id,x:-220,y:635,dir:1,walk:0,speed:id==='handcart'?.026:.04,height:SC_SPRITE_DATA.meta[id].height};}
-function scSpritePaint(cx,a,ph){const s=SC_SPRITES,m=SC_SPRITE_DATA.meta[a.id],idx=a.rest?1:Math.floor(a.walk/(a.kind==='bird'?150:a.id==='village3'?235:170))%4,f=m.frames[idx];let im=s.image,sx=f.x,sy=f.y;if(ph==='night'){const key=a.id+'|'+idx;let cv=s.night.get(key);if(!cv){cv=document.createElement('canvas');cv.width=f.w;cv.height=f.h;const p=cv.getContext('2d');p.drawImage(im,f.x,f.y,f.w,f.h,0,0,f.w,f.h);p.globalCompositeOperation='source-atop';p.fillStyle='rgba(12,28,72,.4)';p.fillRect(0,0,f.w,f.h);s.night.set(key,cv)}im=cv;sx=sy=0;}const h=a.height*f.h/m.max/4,w=h*f.w/f.h,y=a.y/4+(a.rest?Math.sin(s.clock/550)*.09:0);cx.save();cx.translate(a.x/4,y);cx.scale(a.dir||1,1);cx.globalAlpha=1;cx.imageSmoothingEnabled=false;cx.drawImage(im,sx,sy,f.w,f.h,-w/2,-h,w,h);cx.restore();}
-function scSpriteFrame(cx,t,ph){scSpriteInit();const s=SC_SPRITES;if(!s.ready)return false;const key=G.stage+'|'+ph+'|'+season();if(s.key!==key){s.key=key;scSpriteReset(ph)}const now=performance.now(),dt=Math.max(0,Math.min(120,now-s.last));s.last=now;s.clock+=dt;for(const a of s.people){a.rest=false;if(a.wait>0){a.rest=true;a.wait=Math.max(0,a.wait-dt)}else{const yielding=s.traffic&&a.kind!=='bird'&&Math.abs(a.x-s.traffic.x)<120&&a.x>s.traffic.x;a.rest=!!yielding;if(!yielding){a.x+=a.dir*a.speed*dt;a.walk+=dt;a.pauseIn-=dt;if(a.kind!=='bird'&&a.pauseIn<=0){a.wait=700+Math.random()*900;a.pauseIn=4500+Math.random()*6000}}}if(a.x>1666)a.x=-130;if(a.x< -130)a.x=1666;}if(s.traffic){s.traffic.x+=s.traffic.speed*dt;s.traffic.walk+=dt;if(s.traffic.x>1776){s.traffic=null;s.wait=(ph==='night'?16000:4500)+Math.random()*6000}}else{s.wait-=dt;if(s.wait<=0)scSpriteTraffic();}const all=[...s.people];if(s.traffic)all.push(s.traffic);all.sort((a,b)=>a.y-b.y);for(const a of all){if(ph==='night'&&a.kind==='bird'&&Math.sin(s.clock/10000)<-.5)continue;scSpritePaint(cx,a,ph)}s.draws++;return true;}
+function scSpritePaint(cx,a,ph){const s=SC_SPRITES,m=SC_SPRITE_DATA.meta[a.id],idx=a.rest?1:Math.floor(a.walk/(a.kind==='bird'?150:a.id==='village3'?235:170))%4,f=m.frames[idx];let im=s.image,sx=f.x,sy=f.y;if(ph==='night'){const key=a.id+'|'+idx;let cv=s.night.get(key);if(!cv){cv=document.createElement('canvas');cv.width=f.w;cv.height=f.h;const p=cv.getContext('2d');p.drawImage(im,f.x,f.y,f.w,f.h,0,0,f.w,f.h);p.globalCompositeOperation='source-atop';p.fillStyle='rgba(12,28,72,.12)';p.fillRect(0,0,f.w,f.h);s.night.set(key,cv)}im=cv;sx=sy=0;}const h=a.height*f.h/m.max/4,w=h*f.w/f.h,y=a.y/4+(a.rest?Math.sin(s.clock/550)*.09:0);cx.save();cx.translate(a.x/4,y);cx.scale(a.dir||1,1);cx.globalAlpha=1;cx.imageSmoothingEnabled=false;cx.drawImage(im,sx,sy,f.w,f.h,-w/2,-h,w,h);cx.restore();}
+// No.629: 道の街灯。柱は人の後ろ、光は人の上から。柱も光も1度だけ描いて使い回す。夕方は夜の半分、朝と昼は消えている
+const SC_LAMP={x:[[104,214,330],[98,196,292,372],[108,208,318,374],[46,150,262,350],[40,140,258,366]],y:150,art:{}};
+function scLampPost(on){const k=on?'on':'off';if(SC_LAMP.art[k])return SC_LAMP.art[k];const cv=document.createElement('canvas');cv.width=14;cv.height=66;const p=cv.getContext('2d'),r=(c,x,y,w,h)=>{p.fillStyle=c;p.fillRect(x,y,w,h)},D='#23242c',M='#54545f';
+ r('rgba(0,0,0,.28)',0,64,14,2);r('rgba(0,0,0,.28)',2,63,10,1);
+ r(D,6,0,2,2);r(D,4,2,6,2);r(D,2,4,10,2);r(M,5,2,2,1);r(M,3,4,3,1);
+ r(D,2,6,10,9);r(D,3,15,8,2);r(on?'#ffd27a':'#a9b6bc',3,6,8,9);r(on?'#fff2c4':'#d3dcde',4,7,4,7);r(D,2,12,1,3);r(D,11,12,1,3);p.clearRect(2,11,1,4);p.clearRect(11,11,1,4);r(D,7,6,1,9);
+ r(D,5,17,4,1);r(D,2,20,10,1);r(D,6,18,3,46);r(M,6,21,1,32);r(D,5,54,5,7);r(M,5,54,1,6);r(D,3,61,9,4);r(M,4,61,4,1);
+ return SC_LAMP.art[k]=cv;}
+function scLampGlow(k,col,a){if(SC_LAMP.art[k])return SC_LAMP.art[k];const cv=document.createElement('canvas');cv.width=cv.height=128;const p=cv.getContext('2d'),g=p.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.45,`rgba(${col},${a*.5})`);g.addColorStop(1,`rgba(${col},0)`);p.fillStyle=g;p.fillRect(0,0,128,128);return SC_LAMP.art[k]=cv;}
+function scLampPosts(cx,ph){const im=scLampPost(ph==='night'||ph==='evening');for(const x of SC_LAMP.x[G.stage]||SC_LAMP.x[2])cx.drawImage(im,x-3.5,SC_LAMP.y-32,7,33);}
+function scLampLight(cx,ph,c){if(ph!=='night'&&ph!=='evening')return;const k=ph==='night'?1:.5;cx.save();cx.imageSmoothingEnabled=true;(SC_LAMP.x[G.stage]||SC_LAMP.x[2]).forEach((x,i)=>{cx.globalAlpha=k*(.97+Math.sin(c/700+i*2)*.03);
+ const e=(im,y,rx,ry,op)=>{cx.globalCompositeOperation=op;cx.drawImage(im,x-rx,y-ry,rx*2,ry*2)};
+ e(scLampGlow('a','255,196,110',.62),151,56,15,'overlay');e(scLampGlow('b','255,186,96',.34),151,52,12,'screen');e(scLampGlow('c','255,214,130',.7),123.5,15,15,'screen');});cx.restore();}
+function scSpriteFrame(cx,t,ph){scSpriteInit();const s=SC_SPRITES;if(!s.ready)return false;const key=G.stage+'|'+ph+'|'+season();if(s.key!==key){s.key=key;scSpriteReset(ph)}const now=performance.now(),dt=Math.max(0,Math.min(120,now-s.last));s.last=now;s.clock+=dt;for(const a of s.people){a.rest=false;if(a.wait>0){a.rest=true;a.wait=Math.max(0,a.wait-dt)}else{const yielding=s.traffic&&a.kind!=='bird'&&Math.abs(a.x-s.traffic.x)<120&&a.x>s.traffic.x;a.rest=!!yielding;if(!yielding){a.x+=a.dir*a.speed*dt;a.walk+=dt;a.pauseIn-=dt;if(a.kind!=='bird'&&a.pauseIn<=0){a.wait=700+Math.random()*900;a.pauseIn=4500+Math.random()*6000}}}if(a.x>1666)a.x=-130;if(a.x< -130)a.x=1666;}if(s.traffic){s.traffic.x+=s.traffic.speed*dt;s.traffic.walk+=dt;if(s.traffic.x>1776){s.traffic=null;s.wait=(ph==='night'?16000:4500)+Math.random()*6000}}else{s.wait-=dt;if(s.wait<=0)scSpriteTraffic();}const all=[...s.people];if(s.traffic)all.push(s.traffic);all.sort((a,b)=>a.y-b.y);scLampPosts(cx,ph);for(const a of all){if(ph==='night'&&a.kind==='bird'&&Math.sin(s.clock/10000)<-.5)continue;scSpritePaint(cx,a,ph)}scLampLight(cx,ph,s.clock);s.draws++;return true;}
 scSpriteInit();
 
 // ---- chibi.js ----
@@ -42729,7 +42763,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.7.3';
+const GAME_VER = '5.7.4';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
