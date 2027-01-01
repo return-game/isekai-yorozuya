@@ -4508,6 +4508,17 @@ button.ecd-c:focus-visible,.ecd-pile:focus-visible,.ecd-wish:focus-visible,#ecdw
 .mga-row b{font-size:14.5px;margin-right:6px}.mga-row small{display:block;font-size:12px;color:#d8c39a}.mga-row small.okc{color:#8fd6c4}.mga-row em{font-style:normal;font-weight:800;font-size:16px}
 .ap-name small{color:#c9b48c}
 .mga-card .fo-in{width:100%}.mga-card .facrow{grid-template-columns:auto minmax(0,1fr) auto}.mga-card .facrow .facbtns{grid-column:auto}.btn.mga-all{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;margin-top:4px}.btn.mga-all small{font-weight:500;opacity:.85}
+/* No.624: 一番上の枠。体力の上限が大きい人は、棒の方を縮める(「スキル+」と Lv を切らない) */
+.stage-bot .dateline{min-width:0}.stam{min-width:0;max-width:100%;box-sizing:border-box}.stam>b{flex:none;white-space:nowrap}.stam .sbar{flex:0 1 auto;min-width:0}.stam .sbar i{flex:0 1 7px;min-width:1px}#daytag .lv{flex:none}
+@media (max-width:420px){.stam .sbar i{flex-basis:5px}.stam .sbar:has(i:nth-child(21)){gap:1px}}
+/* No.624: 会場の右上のボタンは折らない */
+.ar-x{white-space:nowrap;flex:none}
+@media (max-width:520px){.rc-scene .ar-top{padding-left:10px;padding-right:8px;gap:6px}.rc-scene .ar-where{min-width:0}.rc-scene .ar-where b{font-size:clamp(13px,3.9vw,16px);letter-spacing:0;white-space:nowrap}.rc-topr{flex:none}.rc-topr .rc-coins{padding:2px 7px 2px 2px}.rc-topr .rc-coins img{width:20px;height:20px}.rc-topr .rc-coins b{font-size:14px}.rc-topr .ar-x{padding:8px 9px;font-size:12px!important}}
+/* No.624: 競り相手の吹き出しが、値段の段(木槌の丸)にかぶらない */
+@media (max-width:600px){.au-scene .au-pads{padding-top:28px}.au-say{bottom:calc(100% + 2px);line-height:1.5}.au-count{white-space:nowrap;grid-column:1/-1;grid-row:2}}
+/* No.624: 低い画面(iPhone の Safari・小さい Android)では、闘技場とオークションの下の段を詰めて、真ん中を広くする */
+@media (max-width:520px) and (max-height:740px){.ar-scene .ar-panel{gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}.ar-scene .ar-mc img{width:42px;height:42px}.ar-scene .ar-mc p{font-size:13px;line-height:1.45;margin:0}.ar-scene .ar-chips{gap:4px}.ar-scene .ar-chip{padding:3px 7px;font-size:12px}.ar-scene .ar-betrow{gap:3px 8px}.ar-scene .ar-betnote{font-size:10.5px}.ar-scene .ar-help{gap:0 10px;font-size:10px;line-height:1.4}.ar-scene .ar-go{min-height:44px;padding:4px 12px}.ar-scene .ar-stage{padding:4px 10px}.ar-scene .ar-cardin{padding:6px 9px 7px;gap:3px}.ar-scene .ar-nm b{font-size:16px}.ar-scene .ar-odds b{font-size:20px}
+.au-scene .au-stage{gap:5px;padding:4px 10px}.au-scene .au-popular{padding:2px 14px}.au-scene .au-podium{gap:4px}.au-scene .au-board{padding:4px 10px}.au-scene .au-plate{padding:4px 12px;gap:1px}.au-scene .au-plate b{font-size:15px}.au-scene .au-count{display:flex;gap:8px;align-items:center}.au-scene .au-pads{gap:6px}.au-scene .au-pad{padding:3px 4px;width:74px}.au-scene .au-padno{width:36px;height:36px;font-size:16px}.au-scene .au-pad.up{transform:translateY(-6px)}}
 
 </style>
 <div id="app">
@@ -35031,7 +35042,7 @@ function arenaOpen() {
     `<div class="ar-stage" id="arstage"></div><div class="ar-panel" id="arpanel"></div><div class="ar-fx" id="arfx"></div>`;
   document.body.appendChild(el);
   Object.assign(ARN, { on: true, el, fast: false });
-  arResize(); window.addEventListener('resize', arResize);
+  arResize(); window.addEventListener('resize', arResize); sceneFit($('#arstage'), arFit);
   el.addEventListener('pointerdown', () => { if (ARN.anim) ARN.fast = true; });
   ARN.run = { pot: 0, bet: 0, round: 0, used: [], n: 0 }; arBout(null); arBetView(true);
   if (typeof musicFor === 'function' && AUS.music) musicFor(musicKey());
@@ -35052,6 +35063,15 @@ function arResize() {
   ARN.el.classList.toggle('docked', arDocked());
   if (arDocked()) { const r = $('#panel').getBoundingClientRect(); Object.assign(ARN.el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); }
   else ['left', 'top', 'width', 'height'].forEach(k => ARN.el.style.removeProperty(k));
+}
+// No.624: 低い画面(スマホ)では、真ん中の絵を縮めて、上の段・下の段と重ならないようにする。中身か大きさが変わるたびに測る(描く前に済む)
+function sceneFit(st, fn) { fn(); if (window.MutationObserver) new MutationObserver(fn).observe(st, { childList: true }); if (window.ResizeObserver) new ResizeObserver(fn).observe(st); }
+function arFit() {
+  const S = $('#arstage'), V = S && S.querySelector('.ar-vs'); if (!V) return;
+  const L = [...V.querySelectorAll('.ar-cardpic')]; L.forEach(p => p.style.height = ''); V.style.maxHeight = V.style.overflowY = ''; if (innerWidth >= 900 || !L.length) return;
+  const room = S.clientHeight - 12, over = V.offsetHeight - room;
+  if (over > 0) { const h = Math.max(56, L[0].offsetHeight - over); L.forEach(p => p.style.height = h + 'px'); }
+  if (V.offsetHeight > room) { V.style.maxHeight = room + 'px'; V.style.overflowY = 'auto'; }   // それでも入らない時は、札だけ巻ける
 }
 // ---------- 画面: 闘士の札(賭ける前) ----------
 const arPic = (f, ex) => chURL(f.ch, ex || 'normal');
@@ -41267,6 +41287,14 @@ function auResize() {
   if (auDocked()) { const r = $('#panel').getBoundingClientRect(); Object.assign(AUN.el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); }
   else ['left', 'top', 'width', 'height'].forEach(k => AUN.el.style.removeProperty(k));
 }
+// No.624: 低い画面(スマホ)では、品の絵とドミニクを縮めて、競り相手の札と重ならないようにする
+function auFit() {
+  const S = $('#austage'), P = S && S.querySelector('.au-podium'); if (!P) return; const im = P.querySelector('.au-item > img'), dm = P.querySelector('.au-dom'), gl = P.querySelector('.au-glow'), pl = P.querySelector('.au-plate');
+  P.style.flex = im.style.width = dm.style.maxHeight = gl.style.width = gl.style.height = ''; if (innerWidth >= 900) return;
+  P.style.flex = '1 0 auto'; dm.style.maxHeight = im.offsetHeight + pl.offsetHeight + 6 + 'px';
+  const over = S.scrollHeight - S.clientHeight; if (over <= 0) return;
+  const h = Math.max(56, im.offsetHeight - over - 2); im.style.width = h + 'px'; gl.style.width = gl.style.height = h * 1.3 + 'px'; dm.style.maxHeight = h + pl.offsetHeight + 6 + 'px';
+}
 async function auctionOpen() {
   if (AUN.on) return;
   if (!auIsNight()) { toast('<div>オークションは夜だけ。日が落ちたら、また来てくれ</div>'); return; }
@@ -41279,7 +41307,7 @@ async function auctionOpen() {
     `<div class="au-stage" id="austage"></div><div class="ar-panel au-panel" id="aupanel"></div>`;
   document.body.appendChild(el);
   Object.assign(AUN, { on: true, el, t: 0, lot: null });
-  auResize(); window.addEventListener('resize', auResize);
+  auResize(); window.addEventListener('resize', auResize); sceneFit($('#austage'), auFit);
   auCatalog();
   if (typeof musicFor === 'function' && AUS.music) musicFor(musicKey());   // No.434: 競りの曲
 }
@@ -42701,7 +42729,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.7.0';
+const GAME_VER = '5.7.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
