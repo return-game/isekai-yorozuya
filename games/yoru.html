@@ -15,7 +15,7 @@ h2{font-size:26px;letter-spacing:.08em;text-align:center;margin-bottom:12px}.go{
 @media(max-width:760px){.box{padding:14px 14px;border-width:7px}#result .box{display:block}h2{font-size:21px;margin-bottom:6px}#learn{max-height:none;overflow:visible;padding:0}.sum dl{gap:3px 10px;font-size:16px}.sum dd{font-size:20px}.sum .m+dd,.sum .e+dd{font-size:24px}.lh{margin:10px 0 6px;font-size:17px}.lg{gap:5px}.card{min-height:136px;padding:8px 3px 7px}.card img{width:60px}.card b{font-size:11px;height:44px}.card span{font-size:17px}.steps i{display:none}.steps>div{width:45%}.go{height:64px}#result{padding-bottom:92px}#result::after{content:'';position:fixed;left:0;right:0;bottom:0;height:88px;background:linear-gradient(#1b0f0800,#1b0f08f2 45%);z-index:1}#back{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);margin:0!important;z-index:2}}
 </style></head><body><canvas id="cv"></canvas><div id="load"><p>灯り亭の夜</p><div><i></i></div></div>
 <div id="bar" hidden><button id="bHelp">遊び方</button><button id="bSnd" aria-label="音">音</button><button id="bQuit">やめる</button></div>
-<div class="dlg" id="help" hidden><div class="box" style="--w:760px"><h2>遊び方</h2><div class="steps"><div><img data-img="p_pumpkin" alt="">客の注文を押す</div><i>▶</i><div><img data-img="i_f_veg" alt="">札の数だけ<br>材料を押す</div><i>▶</i><div><img data-img="z_smile" alt="">「調理」</div><i>▶</i><div><img data-img="cust" alt="">頼んだ客を<br>押して届ける</div></div><p class="note">入れた材料は、鉢の中を押すと戻る。<span class="key"><br>キー: 材料 1〜0/調理・届ける Enter/客 ←→/戻す Backspace/下げる Delete</span></p><button class="go close">つづける</button></div></div>
+<div class="dlg" id="help" hidden><div class="box" style="--w:760px"><h2>遊び方</h2><div class="steps"><div><img data-img="p_pumpkin" alt="">客の注文を押す</div><i>▶</i><div><img data-img="i_f_veg" alt="">札の数だけ<br>材料を押す</div><i>▶</i><div><img data-img="z_smile" alt="">「調理」</div><i>▶</i><div><img data-img="cust" alt="">頼んだ客を<br>押して届ける</div></div><p class="note">入れた材料は、鉢の中を押すと戻る。<span class="key">右クリックでも1つ戻る。<br>キー: 材料 1〜0/調理・届ける Enter/客 ←→/戻す Backspace/下げる Delete</span></p><button class="go close">つづける</button></div></div>
 <div class="dlg" id="pause" hidden><div class="box" style="--w:340px"><button class="go close" style="margin-top:0">つづける</button></div></div>
 <div class="dlg" id="quit" hidden><div class="box" style="--w:460px"><h2>バイトをやめる?</h2><p class="note">何も減らず、何ももらえない。今夜のうちなら、もう一度始められる。</p><button class="go close">つづける</button><button class="lnkb" id="quitGo">やめて戻る</button></div></div>
 <div class="dlg" id="result" hidden><div class="box"><h2>灯り亭の夜 おわり</h2><div class="sum"><dl><dt>届けた料理</dt><dd data-k="food"></dd><dt>届けたドリンク</dt><dd data-k="drink"></dd><dt>「美味しい」が続いた数</dt><dd data-k="best"></dd><dt class="m">バイト代</dt><dd data-k="pay"></dd><dt class="e">経験値</dt><dd data-k="exp"></dd></dl><div id="up" hidden></div><div id="meal"></div></div><div class="ln"><div class="lh"><span>料理を覚える</span><span>経験値 <em id="bank"></em></span></div><div id="learn"></div></div><button class="go" id="back">灯り亭に戻る</button></div></div>
@@ -147,12 +147,12 @@ function mkGame(o) {
 const $ = s => document.querySelector(s), IMG = {}, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
 const cv = $('#cv'), cx = cv.getContext('2d'), FONT = "'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif";
 const SET = { mute: false }; let CFG = null;   // CFG=本編から届いた今夜の決まり
-let A = null, S = null, L = null, FX = [], T = 0, paused = false, ended = false, cast = [], cur = -1, keyOn = false, tileHit = {}, bowlHit = 0, shakeP = 0, rush = 0, multPop = 0, mv = 1, showG = 0, showE = 0, holdT = 0, selT = 0, hits = [], cookHit = -9, faceT = [], plateAt = -9;
+let HOV = null, mx = -1, my = -1, A = null, S = null, L = null, FX = [], T = 0, paused = false, ended = false, cast = [], cur = -1, keyOn = false, tileHit = {}, bowlHit = 0, shakeP = 0, rush = 0, multPop = 0, mv = 1, showG = 0, showE = 0, holdT = 0, selT = 0, hits = [], cookHit = -9, faceT = [], plateAt = -9;
 
 // ───────── 配置(仮の座標。PC=横・スマホ=縦) ─────────
 function layout() {
   const w = innerWidth, h = innerHeight, P = w < h * .92, dpr = Math.min(2, devicePixelRatio || 1);
-  const n = S ? S.n : P ? 5 : 6, u = P ? Math.min(w / 412, h / 800) : Math.min(h / 930, w / 1360), W = w / u, H = h / u;
+  const n = S ? S.n : 5, u = P ? Math.min(w / 412, h / 800) : Math.min(h / 930, w / 1360), W = w / u, H = h / u;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); L = { P, u, W, H, n, k: u * dpr };
   if (P) {
     const sm = H < 880, lane = sm ? 110 : 150, pan = Math.max(320 + lane, H - 452), c = pan - lane;       // 棚の上のふち・カウンターの上
@@ -161,20 +161,21 @@ function layout() {
     L.ticket = { x: 8, y: pan + (sm ? 8 : 14), w: W - 16, h: sm ? 88 : 98 }; const ty = pan + (sm ? 102 : 120), by = H - (sm ? 78 : 92); L.tiles = { x: 8, y: ty, w: W - 16, h: by - 8 - ty };
     L.bowl = { x: 8, y: by, w: W * .5 - 12, h: sm ? 74 : 84 }; L.cook = { x: W * .5 + 4, y: by + 4, w: W * .5 - 12, h: sm ? 66 : 76 };
   } else {
-    const pan = H - 232, c = pan - 190;
-    const x0 = 656, x1 = W - 14; Object.assign(L, { pan, cy: c, ch: 178, by: c - 392, gw: Math.min(300, (x1 - x0) / n * 1.5), stove: { x: 14, y: pan - 226, w: 346 }, gozu: { x: 222, w: 262, y: pan - 424 }, dr: { x: 378, y: c - 246, w: 268 } }); L.fs = L.gw * 1.06; L.kx = 360 + L.fs * .17; L.dx = 560;
-    L.gt = c + 12 - L.gw * 1.25; L.br = Math.min(58, (x1 - x0) / n / 2 - 8); L.by = Math.max(66 + L.br, L.gt - L.br + 14);
-    L.gx = Array.from({ length: n }, (_, i) => x0 + (x1 - x0) * (i + .5) / n);
-    L.ticket = { x: 22, y: pan + 40, w: 452, h: 150 }; const r = 330; L.tiles = { x: 492, y: pan + 24, w: W - 492 - r - 22, h: 190 };
-    L.bowl = { x: W - r - 4, y: pan + 14, w: r - 20, h: 112 }; L.cook = { x: W - r + 24, y: pan + 130, w: r - 76, h: 92 };
+    // No.625: 下の段は、札・材料(2段)・鉢と調理を、くっつけて1かたまりに。材料はいつも客の真下(客 → 材料 → 調理 → 客 の手の動きが短い)
+    const pan = H - 292, c = pan - 166;
+    const x0 = 614, x1 = W - 14, sp = Math.min(252, (x1 - x0) / n), gc = (x0 + x1) / 2; Object.assign(L, { pan, cy: c, ch: 168, gw: Math.min(262, sp * 1.12), stove: { x: 14, y: pan - 226, w: 346 }, gozu: { x: 222, w: 262, y: pan - 424 }, dr: { x: 378, y: c - 212, w: 230 } }); L.fs = clamp(L.gw * 1.4, 312, 350); L.kx = 360 + L.fs * .17; L.dx = 540;
+    L.gt = c + 12 - L.gw * 1.25; L.br = 58; L.by = Math.max(66 + L.br, L.gt - L.br + 14);
+    L.gx = Array.from({ length: n }, (_, i) => gc + sp * (i - (n - 1) / 2));
+    const y = pan + 18, h = 256, g = 14, tw = Math.ceil(CFG.shelf / 2) * 132 - 8, kw = CFG.shelf > 8 ? 386 : 430, cw = CFG.shelf > 8 ? 250 : 280, x = clamp(gc - tw / 2, 16 + kw + g, W - 16 - cw - g - tw);
+    L.tiles = { x, y, w: tw, h }; L.ticket = { x: x - g - kw, y, w: kw, h }; L.bowl = { x: x + tw + g, y: y - 2, w: cw, h: 112 }; L.cook = { x: x + tw + g, y: y + 118, w: cw, h: h - 118 };
   }
   POS.k = L.kx / W; POS.d = L.dx / W; POS.g = L.gx.map(x => x / W); POS.off = L.fs * .27 / W; POS.side = P ? L.gx.map((_, i) => i < n / 2 ? 1 : -1) : null; if (S && !S.go) S.x = S.where();
   document.documentElement.style.setProperty('--u', u); document.body.classList.toggle('P', P);
 }
 const POS = { k: 0, d: 0, g: [], off: 0, side: null };
 function tilesRect(n, drink) {
-  const b = L.tiles, r = []; if (drink) { const s = Math.min(b.h * (L.P ? .62 : .96), b.w / 3 - 12), g = Math.min(34, (b.w - s * 3) / 3), x0 = b.x + (b.w - s * 3 - g * 2) / 2; for (let i = 0; i < 3; i++) r.push({ x: x0 + i * (s + g), y: b.y + (b.h - s) / 2, s }); return r; }
-  const rows = L.P || b.w / n < 96 ? 2 : 1, cols = Math.ceil(n / rows), g = L.P ? 6 : 10, s = Math.min(L.P ? 124 : 172, (b.w - g * (cols - 1)) / cols, (b.h - g * (rows - 1)) / rows);
+  const b = L.tiles, r = []; if (drink) { const bw = L.P ? b.w : Math.max(b.w, 560), s = L.P ? Math.min(b.h * .62, b.w / 3 - 12) : 176, g = Math.min(34, (bw - s * 3) / 3), x0 = b.x + (bw - s * 3 - g * 2) / 2; for (let i = 0; i < 3; i++) r.push({ x: x0 + i * (s + g), y: b.y + (b.h - s) / 2, s }); return r; }
+  const rows = 2, cols = Math.ceil(n / rows), g = L.P ? 6 : 8, s = Math.min(L.P ? 124 : 172, (b.w - g * (cols - 1)) / cols, (b.h - g * (rows - 1)) / rows);
   const x0 = b.x + (b.w - s * cols - g * (cols - 1)) / 2, y0 = b.y + (b.h - s * rows - g * (rows - 1)) / 2;
   for (let i = 0; i < n; i++) r.push({ x: x0 + (i % cols) * (s + g), y: y0 + Math.floor(i / cols) * (s + g), s }); return r;
 }
@@ -299,7 +300,7 @@ function guest(i) {
 }
 function bubble(i) {
   const g = S.guests[i], od = g.order; if (!od) return; const f = clamp(od.left / od.max, 0, 1), age = T - (faceT[i] ?? -9), sel = S.sel && S.sel.oid === od.id, m = S.hold && !S.deliver && A.match(od), hot = f < .3;
-  let r = L.br * back(clamp(age / .25, 0, 1)), x = L.gx[i], y = L.by; if (sel) r *= 1.08; if (m) { y += Math.sin(T * 8) * 5 * U(); r *= 1.08; } if (hot) { x += Math.sin(T * 30) * 1.8 * U(); r *= 1 + Math.sin(T * 9) * .025; }
+  let r = L.br * back(clamp(age / .25, 0, 1)), x = L.gx[i], y = L.by; if (sel || HOV === 'g' + i) r *= 1.08; if (m) { y += Math.sin(T * 8) * 5 * U(); r *= 1.08; } if (hot) { x += Math.sin(T * 30) * 1.8 * U(); r *= 1 + Math.sin(T * 9) * .025; }
   if (sel || m) glow('gold', x, y, r * 3.5, .7 + Math.sin(T * 7) * .15); cx.globalAlpha = .45; cx.drawImage(GL.dark, x - r * 1.35, y - r * 1.2, r * 2.7, r * 2.7); cx.globalAlpha = 1;
   mid('plate', x, y, r * 2); if (od.kind === 'drink') { cx.fillStyle = 'rgba(90,150,190,.28)'; cx.beginPath(); cx.arc(x, y, r * .8, 0, TAU); cx.fill(); }
   mid(od.dish, x, y + r * .02, r * 1.36); cx.lineCap = 'round'; cx.lineWidth = r * .2; cx.strokeStyle = 'rgba(32,14,5,.88)'; cx.beginPath(); cx.arc(x, y, r * .9, 0, TAU); cx.stroke(); cx.lineWidth = r * .14; cx.strokeStyle = HCOL(f); cx.beginPath(); cx.arc(x, y, r * .9, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(.004, f)); cx.stroke(); cx.lineCap = 'butt';
@@ -310,8 +311,8 @@ function panel() {
   let gr = cx.createLinearGradient(0, pan, 0, H); gr.addColorStop(0, 'rgba(255,190,110,.1)'); gr.addColorStop(.25, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(12,4,0,.5)'); cx.fillStyle = gr; cx.fillRect(0, pan, W, H - pan);
   const N = SET.now.shelf, drink = s && s.kind === 'drink', R = tilesRect(s ? s.shelf.length : N, drink), op = s ? back(clamp((T - selT) / .2, 0, 1)) : 0;
   if (!h) R.forEach((q, k) => {
-    const x = s && s.shelf[k], e = T - (tileHit[k] ?? -9), hop = e < .24 ? Math.sin(e / .24 * Math.PI) : 0, on = s && !s.want; cx.globalAlpha = s ? 1 : .42; di('crate', q.x, q.y + (e < .1 ? 3 : 0), q.s, q.s);
-    if (x) { const z = q.s * (drink ? .8 : .8) * op * (1 + hop * .16); cx.globalAlpha = .4; cx.drawImage(GL.dark, q.x + q.s * .16, q.y + q.s * .3, q.s * .68, q.s * .62); cx.globalAlpha = on || drink && s.want === x ? 1 : .55; mid(drink ? x : itemKey(x), q.x + q.s / 2, q.y + q.s * .5 - hop * q.s * .13, z); cx.globalAlpha = 1; if (e < .2) glow('gold', q.x + q.s / 2, q.y + q.s / 2, q.s * 1.5, .5 * (1 - e / .2)); if (keyOn) txt((k + 1) % 10, q.x + q.s * .15, q.y + q.s * .16, q.s * .17, { c: '#ffe9b8' }); hits.push({ id: 'm' + k, x: q.x - 2, y: q.y - 2, w: q.s + 4, h: q.s + 4, f: () => mat(k) }); }
+    const x = s && s.shelf[k], e = T - (tileHit[k] ?? -9), hop = e < .24 ? Math.sin(e / .24 * Math.PI) : 0, on = s && !s.want, hv = on && HOV === 'm' + k; cx.globalAlpha = s ? 1 : .42; di('crate', q.x, q.y + (e < .1 ? 3 : 0), q.s, q.s); if (hv) glow('warm', q.x + q.s / 2, q.y + q.s / 2, q.s * 1.5, .6);
+    if (x) { const z = q.s * (hv ? .87 : .8) * op * (1 + hop * .16); cx.globalAlpha = .4; cx.drawImage(GL.dark, q.x + q.s * .16, q.y + q.s * .3, q.s * .68, q.s * .62); cx.globalAlpha = on || drink && s.want === x ? 1 : .55; mid(drink ? x : itemKey(x), q.x + q.s / 2, q.y + q.s * .5 - hop * q.s * .13, z); cx.globalAlpha = 1; if (e < .2) glow('gold', q.x + q.s / 2, q.y + q.s / 2, q.s * 1.5, .5 * (1 - e / .2)); if (keyOn) txt((k + 1) % 10, q.x + q.s * .15, q.y + q.s * .16, q.s * .17, { c: '#ffe9b8' }); const pd = P ? 2 : 4; hits.push({ id: 'm' + k, x: q.x - pd, y: q.y - pd, w: q.s + pd * 2, h: q.s + pd * 2, f: () => mat(k) }); }
     cx.globalAlpha = 1;
   });
   if (s) ticket(s, op);
@@ -322,21 +323,32 @@ function panel() {
     if (!drink) button(c, '調理', s && s.picks.length && !s.want ? 1 : s && s.want ? .75 : .38, () => A.pressCook(), 'cook');
   } else {
     const p = holdPos(), z = Math.min(L.tiles.h * (P ? .7 : .92), 240), e = clamp((T - holdT) / .25, 0, 1); glow('gold', p.x, p.y, z * 2, .28); mid('tray', p.x, p.y + z * .26, z * 1.15 * back(e)); mid(h.dish, p.x, p.y - z * .04, z * .92 * back(e)); if (Math.random() < .06 && h.kind === 'food') steam(p.x, p.y - z * .3, 1, 60 * U());
-    if (!S.deliver) button({ x: c.x + c.w * .12, y: c.y + c.h * .08, w: c.w * .76, h: c.h * .84 }, '下げる', .8, () => A.drop(), 'drop', 1);
+    if (!S.deliver) button(P ? { x: c.x + c.w * .12, y: c.y + c.h * .08, w: c.w * .76, h: c.h * .84 } : { x: L.ticket.x + L.ticket.w - 204, y: L.ticket.y + 92, w: 190, h: 72 }, '下げる', .8, () => A.drop(), 'drop', 1);
   }
   cx.restore();
 }
 function button(c, s, a, f, id, dull) {
   const e = T - cookHit, d = id === 'cook' && e < .15 ? 4 : 0, lit = id === 'cook' && a === 1 && A.errOf(S.sel) === 0; if (lit) glow('fire', c.x + c.w / 2, c.y + c.h / 2, c.w * 1.6, .35 + Math.sin(T * 8) * .1);
-  cx.globalAlpha = Math.max(.42, a); if (dull) cx.filter = 'saturate(.25) brightness(.72)'; cx.drawImage(IMG.button, c.x, c.y + d, c.w, c.h); cx.filter = 'none'; txt(s, c.x + c.w / 2, c.y + d + c.h * .5, Math.min(c.h * .46, c.w * .2)); cx.globalAlpha = 1; hits.push({ id, x: c.x - 6, y: c.y - 4, w: c.w + 12, h: c.h + 10, f });
+  cx.globalAlpha = Math.max(.42, a); if (dull) cx.filter = 'saturate(.25) brightness(.72)'; else if (HOV === id && a >= .8) cx.filter = 'brightness(1.16)'; cx.drawImage(IMG.button, c.x, c.y + d, c.w, c.h); cx.filter = 'none'; txt(s, c.x + c.w / 2, c.y + d + c.h * .5, Math.min(c.h * .46, c.w * .2)); cx.globalAlpha = 1; hits.push({ id, x: c.x - 6, y: c.y - 4, w: c.w + 12, h: c.h + 10, f });
 }
 function ticket(s, op) {
-  const k = L.ticket; cx.save(); cx.translate(k.x, k.y - (1 - op) * 30); cx.globalAlpha = clamp(op, 0, 1); cx.drawImage(IMG.ticket, 0, 0, k.w, k.h); const h = k.h;
+  const k = L.ticket; cx.save(); cx.translate(k.x, k.y - (1 - op) * 30); cx.globalAlpha = clamp(op, 0, 1); if (L.P) cx.drawImage(IMG.ticket, 0, 0, k.w, k.h); else nine(IMG.ticket, k.w, k.h, 60, 30); const h = k.h;
   if (s.kind === 'drink') { mid(s.dish, k.w / 2, h / 2, h * .84); cx.restore(); return; }
+  if (!L.P) {   // PC: 上に皿、下に材料と数
+    mid(s.dish, k.w / 2, 74, 118); cx.fillStyle = 'rgba(90,50,20,.35)'; cx.fillRect(34, 136, k.w - 68, 2);
+    const R = REC[s.dish], w = Math.min(112, (k.w - 44) / R.length), z = Math.min(w * .84, 66); R.forEach(([x, q], i) => need(s, x, q, k.w / 2 + w * (i - (R.length - 1) / 2), 174, z, 218, 34));
+    if (s.dead) { cx.globalAlpha = .45; cx.fillStyle = '#3a2413'; rr(4, 4, k.w - 8, h - 8, 6); cx.fill(); } cx.restore(); return;
+  }
   mid(s.dish, h * .62, h * .5, h * .82); cx.fillStyle = 'rgba(90,50,20,.35)'; cx.fillRect(h * 1.13, h * .2, 2, h * .6);
   const R = REC[s.dish], w = (k.w - h * 1.2 - 14) / Math.max(3, R.length), z = Math.min(w * .84, h * .56); R.forEach(([x, q], i) => { const n = s.picks.filter(y => y === x).length, X = h * 1.2 + w * (i + .5) + (Math.max(3, R.length) - R.length) * w / 2, ok = n === q; cx.globalAlpha = ok ? .45 : 1; mid(itemKey(x), X, h * .37, z); cx.globalAlpha = 1; txt('×' + q, X, h * .76, h * .27, { c: n > q ? '#c22a14' : ok ? '#4f7d2c' : '#3a1b0b', st: h * .05, sc: '#f6e3bd' }); if (ok) { cx.strokeStyle = '#4f8a2a'; cx.lineWidth = h * .065; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(X - z * .24, h * .38); cx.lineTo(X - z * .05, h * .5); cx.lineTo(X + z * .3, h * .2); cx.stroke(); cx.lineCap = 'butt'; } });
   if (s.dead) { cx.globalAlpha = .45; cx.fillStyle = '#3a2413'; rr(4, 4, k.w - 8, h - 8, 6); cx.fill(); } cx.restore();
 }
+function need(s, x, q, X, y, z, y2, f) {
+  const n = s.picks.filter(v => v === x).length, ok = n === q; cx.globalAlpha = ok ? .45 : 1; mid(itemKey(x), X, y, z); cx.globalAlpha = 1; txt('×' + q, X, y2, f, { c: n > q ? '#c22a14' : ok ? '#4f7d2c' : '#3a1b0b', st: f * .18, sc: '#f6e3bd' });
+  if (ok) { cx.strokeStyle = '#4f8a2a'; cx.lineWidth = z * .13; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(X - z * .26, y); cx.lineTo(X - z * .06, y + z * .2); cx.lineTo(X + z * .32, y - z * .28); cx.stroke(); cx.lineCap = 'butt'; }
+}
+// 札の枠を、縦に伸ばしても太らせない(角はそのまま・間だけ伸ばす)
+function nine(i, w, h, a, b) { const X = [0, a, i.width - a, i.width], Y = [0, a, i.height - a, i.height], U = [0, b, w - b, w], V = [0, b, h - b, h]; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cx.drawImage(i, X[c], Y[r], X[c + 1] - X[c], Y[r + 1] - Y[r], U[c], V[r], U[c + 1] - U[c] + (c < 2 ? .6 : 0), V[r + 1] - V[r] + (r < 2 ? .6 : 0)); }
 function fxDraw() {
   for (const p of FX) { if (p.dl > 0) continue; const a = p.t / p.l; if (a >= 1) continue;
     if (p.k === 'pt') { const s = p.s * (p.soft ? .7 + a : 1 - a * .6); if (p.g === 'steam') { cx.globalAlpha = (1 - a) * .55; cx.drawImage(GL.steam, p.x - s / 2, p.y - s / 2, s, s); cx.globalAlpha = 1; } else glow(p.g, p.x, p.y, s, (1 - a) * (p.g === 'gold' ? .7 : .85)); }
@@ -370,7 +382,10 @@ function mat(k) {
   if (dr) { se('chip', .4, 1.2); return; } if (tileHit['x' + x] === undefined || !s.picks.slice(0, -1).includes(x)) tileHit['x' + x] = T; else tileHit['x' + x] = T; bowlHit = T + .16;
   const n = s.picks.length; se('chip', .45, 1 + n * .07); pluck(PENTA[Math.min(8, n - 1)], .16); fx({ k: 'fly', im: itemKey(x), x: r.x + r.s / 2, y: r.y + r.s / 2, x2: L.bowl.x + L.bowl.w / 2, y2: L.bowl.y + L.bowl.h * .45, s: r.s * .8, l: .17 });
 }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); sndInit(); keyOn = false; if (paused || ended) return; const x = e.clientX / L.u, y = e.clientY / L.u; for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { h.f(); tick(0); return; } } }, { passive: false });
+// マウス: 乗せた物が光る。右クリック=最後に入れた材料を戻す
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; } }); cv.addEventListener('pointerleave', () => { mx = my = -1; }); cv.addEventListener('contextmenu', e => e.preventDefault());
+function hover() { HOV = null; let on = 0; if (mx >= 0 && !paused && !ended) { const x = mx / L.u, y = my / L.u; for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { HOV = h.id; on = h.id[0] !== 'g' || !!S.guests[+h.id.slice(1)].order; break; } } } const c = on ? 'pointer' : 'default'; if (cv.style.cursor !== c) cv.style.cursor = c; }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); sndInit(); keyOn = false; if (paused || ended) return; if (e.button === 2) { A.unpick(); return; } if (e.button > 0) return; const x = e.clientX / L.u, y = e.clientY / L.u; for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { h.f(); tick(0); return; } } }, { passive: false });
 addEventListener('keydown', e => {
   if (e.repeat && !e.key.startsWith('Arrow')) return; if (e.target.closest && e.target.closest('.dlg')) { if (e.key === 'Escape') closeDlg(); return; } if (paused) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); closeDlg(); } return; } if (ended) return; sndInit(); const k = e.key; let used = 1; const was = keyOn; keyOn = true;
   if (/^[0-9]$/.test(k)) { mat((+k + 9) % 10); cur = -1; }
@@ -388,7 +403,7 @@ function tick(dt) {
   shakeP = Math.max(0, shakeP - dt); showG = lerp(showG, S.tip, 1 - Math.exp(-dt * 9)); showE = lerp(showE, S.exp, 1 - Math.exp(-dt * 9)); if (S.streak === 0) mv = 1;
   for (const p of FX) { if (p.dl > 0) { p.dl -= dt; continue; } p.t += dt; if (p.k === 'pt') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.gr * dt; } if (p.k === 'coin' && p.t >= p.l && !p.d) { p.d = 1; se('chip', .16, 1.6); } } FX = FX.filter(p => p.dl > 0 || p.t < p.l); if (FX.length > 420) FX.splice(0, FX.length - 420);
 }
-function loop(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; if (!document.hidden) { if (!paused) tick(dt); draw(); } requestAnimationFrame(loop); }
+function loop(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; if (!document.hidden) { if (!paused) tick(dt); hover(); draw(); } requestAnimationFrame(loop); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (SND.cx) SND.cx.suspend(); if (SND.el) SND.el.pause(); if (!ended && !paused) dlg('pause'); } else { last = performance.now(); sndInit(); } });
 addEventListener('resize', () => { if (CFG) layout(); });
 
