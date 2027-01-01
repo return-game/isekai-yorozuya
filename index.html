@@ -9797,7 +9797,7 @@ const VIGNETTES = [
 ];
 
 // a new supplier (repaying the chief): Haru's caravan
-MERCHANTS.push({ k: 'caravan', ch: 'hal', img: 23, n: 'ハルの隊商', who: 'ハル', subs: [], look: { hair: 'hairK', style: 'long', cloth: 'clothN', eye: '#7a3ac0', skin: 'skin0' }, line: '遠い土地の品だよ。村長さんの頼みだから、特別に寄り道したんだ。' });
+MERCHANTS.push({ k: 'caravan', ch: 'hal', img: 23, n: 'ハルの隊商', who: 'ハル', subs: [], look: { hair: 'hairK', style: 'long', cloth: 'clothN', eye: '#7a3ac0', skin: 'skin0' }, get line() { return G && G.built && G.built.port ? '船から降ろしたばかりの荷だよ。潮の匂いがするだろ。遠くから来た証拠さ' : '遠い土地の品だよ。村長さんの頼みだから、特別に寄り道したんだ。'; } });   // No.630: 港が建った後は船の荷
 
 // ---------- the shop clock: who comes in at which hour ----------
 // cls: class weights / cat, sub: what sells / sell: how often people bring things in
@@ -21182,7 +21182,7 @@ const TBL_GAMES = [
 ];
 TBL_GAMES.forEach(g => { g.at = g.at || 'pub'; });
 // No.551: who・say(場面の台詞から)・pbg=カードとページの背景(初めての場面の背景 bg は変えない)
-const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'borg', who: 'ボルグ', pbg: 'bg_port', say: '万事屋、暇なら手伝え。積み残した船は、港の恥だ' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan', who: 'ヨハン', pbg: 'bg_royallib', say: '札も牌も、片付けば、片付いた分だけ気が晴れます' },
+const TBL_AT = { pub: { n: '灯り亭', scene: 'pub_table' }, port: { n: '港', scene: 'port_cargo', face: 'hal', who: 'ハル', pbg: 'bg_port', say: '今日の船も、荷が多くてさ。万事屋さん、ちょっと積んでいかない?' }, library: { n: '王立図書館', scene: 'lib_table', face: 'johan', who: 'ヨハン', pbg: 'bg_royallib', say: '札も牌も、片付けば、片付いた分だけ気が晴れます' },
   knights: { n: '騎士団詰所', scene: 'tbl_knights_wara', fac: 1 }, tailor: { n: '仕立て屋', scene: 'tbl_tailor_iro', fac: 1 }, treasury: { n: '王家の宝物庫', scene: 'tbl_treasury_moku', face: 'marguerite', who: 'マルグリット', bg: 'bg_treasury', say: '一つだけ、贋作があります。……見てみますか' },
   academy: { n: '魔法学院', scene: 'tbl_academy_hall', fac: 1, face: 'noel', who: 'ノエル', bg: 'bg_academy_hall', say: '店主さんも、どうぞ。お代はいただきません。学院の、ただの地下室ですから' }, mine: { n: 'ガンツの穴掘り', scene: 'tbl_gantz_dig', bg: 'bg_gantz_mine', mkt: 1 },
   desk: { n: '帳場', scene: 'tbl_desk_fuda', bg: 'bg_mguild_desk', host: 'market' } };   // No.569: host=その施設のページの中(札「帳場」)から開く
@@ -29164,14 +29164,20 @@ chief smile 「じゃから、あんたが店を開くと聞いたとき、つ�
 
 // ---------------- 第3章 交易の街「覚えていない」 ----------------
 const builtN = st => BUILDINGS.filter(b => b.st === st && G.built[b.id]).length;
-S('c3_start', { ch: 2, past: () => G.stage >= 2 }, `
+// No.630: もう会っている人(灯り亭の pub_table を見た・隊商が朝市に来ている=返済1000G)には、初対面の挨拶をしない
+const halMet = () => storySeen('pub_table') || (G.loan || {}).ms >= 2;
+const C3_START_TXT = met => `
 @bg bg_town_3
 (季節がまた巡った。入り江に、帆を張った異国の船が入ってくるようになった。)
 chief smile 「港町、じゃと。……わしはもう、驚くのをやめたよ」
-hal normal 「やあ、ここが噂の万事屋かい。隊商のハルだ。南の街道から来た」
+${met ? `hal smile 「やあ、万事屋さん。見てよ、あの帆。南の島の船だ」
+hal normal 「うちの隊商も、これからは船の荷を追うことにしたんだ。この町にいる日が、増えそうだよ」
 hal normal 「辺境に、品の確かな店がある。王都の市場じゃ、もう誰も言わない言葉だよ」
-owner normal 「・・・」
-`);
+` : `hal normal 「やあ、ここが噂の万事屋かい。隊商のハルだ。南の街道から来た」
+hal normal 「辺境に、品の確かな店がある。王都の市場じゃ、もう誰も言わない言葉だよ」
+`}owner normal 「・・・」
+`;
+S('c3_start', { ch: 2, past: () => G.stage >= 2, late: halMet, lateLines: storyParse(C3_START_TXT(true)) }, C3_START_TXT(false));
 S('bld_port', { ch: 2, main: true, need: bldPast('port'), past: bldPast('port') }, `
 @bg bg_port
 (朝の港。異国の船から、見たことのない色の箱が次々と降ろされていく。)
@@ -30648,6 +30654,10 @@ borg normal 「……そこじゃねえ。重いのは下、樽は寝かせて�
 owner normal 「……慣れてるな」
 borg normal 「沖を降りても、船倉の形は膝より先に覚えてる」
 borg smile 「万事屋、暇なら手伝え。積み残した船は、港の恥だ」
+(ボルグは膝をさすって、釣り小屋の方へ帰っていった。入れかわりに、ハルが荷の札を手に駆けてくる)
+hal smile 「助かった。船の積み方は、荷車とは勝手が違ってね」
+owner normal 「・・・」
+hal smile 「万事屋さん、よかったら、うちの荷で試していかない?」
 `);
 S('lib_table', { when: 'never', end: () => { if (typeof tblAfterScene === 'function') tblAfterScene('library'); } }, `
 @bg bg_royallib_night
@@ -32096,7 +32106,7 @@ borg trouble 「親父のやつ、まだ川で竿を振ってんのか」
 owner normal 「・・・」(うなずく)
 borg smile 「……そうか。あの爺さんから竿を取ったら、何も残らねえからな」`);
 // --- ハル ---
-T('hal', null, `
+T('hal', () => !pgSn('c4_fall'), `
 hal smile 「次の行き先、王都の手前の宿場なんだ。何か運んでほしい物ある?」
 owner normal 「・・・」
 hal smile 「ないか。じゃあ、万事屋さんの噂だけ運んどくよ。北の端に、いい店があるって」`);
@@ -35843,7 +35853,7 @@ const ECD_TALK = [
   { id: 'mina_mina3', by: 'mina', card: 'mina_3', l: [['mina', 'surprise', 'わたしが船長! 帽子、父さんのだ!'], ['mina', 'trouble', '……この下、海ですよね']] },
   { id: 'mina_zen1', by: 'mina', card: 'zen_1', l: [['mina', 'smile', 'じいちゃんだ。……お弁当、また食べ忘れてます。かごの横、見てください']] },
   { id: 'mina_zen3', by: 'mina', card: 'zen_3', l: [['mina', 'normal', 'じいちゃん、白いのも似合うんだ。……今年の灯籠、いっしょに流しに行こうかな']] },
-  { id: 'mina_borg1', by: 'mina', card: 'borg_1', l: [['mina', 'smile', '父さん、笑ってる。……港では、こういう顔なんだ']] },
+  { id: 'mina_borg1', by: 'mina', card: 'borg_1', l: [['mina', 'smile', '父さん、笑ってる。……海では、こういう顔なんだ']] },
   { id: 'mina_borg3', by: 'mina', card: 'borg_3', l: [['mina', 'surprise', '……すごい。父さん、嵐なのに'], ['mina', 'normal', 'この顔、知らなかったな']] },
   { id: 'mina_pom1', by: 'mina', card: 'pom_1', l: [['mina', 'smile', 'ポムちゃん、しりもち! ……わたしも、櫂を引っぱると、こうなります']] },
   { id: 'mina_loic3', by: 'mina', card: 'loic_3', l: [['mina', 'smile', '灯台の人! うちの桟橋にも、来てくれないかな。……霧の日だけでも']] },
@@ -36261,7 +36271,7 @@ const ECD_TALK = [
   { id: 'tio_rine1', by: 'tio', card: 'rine_1', l: [['tio', 'trouble', 'この人と当たった日、始まる前に『右足から来るわ』って。……右足からしか、出られなくなりました']] },
   { id: 'colette_rine2', by: 'colette', card: 'rine_2', l: [['colette', 'smile', '朝の食堂で、毎日ちがう席に座るお客さん! ……ひょっとして、わたしも、書かれてます?']] },
   { id: 'sera_bran2', by: 'sera', card: 'bran_2', l: [['sera', 'smile', 'はははっ! 髭の槌が、花束になってる! ……起こすなよ、絶対']] },
-  { id: 'hal_borg1', by: 'hal', card: 'borg_1', l: [['hal', 'smile', '港の親父さんだ。秤の皿に、いつも一匹、余計にのせるんだよ。……商売、へただなあ。好きだなあ']] },
+  { id: 'hal_borg1', by: 'hal', card: 'borg_1', l: [['hal', 'smile', '釣り小屋の親父さんだ。秤の皿に、いつも一匹、余計にのせるんだよ。……商売、へただなあ。好きだなあ']] },
   { id: 'nene_marguerite3', by: 'nene', card: 'marguerite_3', l: [['nene', 'surprise', 'きれい……!'], ['nene', 'smile', 'この人、わたしの掘り出し物も、笑わないで、ちゃんと見てくれるんだよ']] },
   { id: 'mira_priest1', by: 'mira', card: 'priest_1', c: { st: [2, 3] }, l: [['mira', 'smile', '魔法じゃなくて、火の付いた棒なんですね。……わたしも、朝は、そっちのほうが好きです']] },
   { id: 'clara_ownerx', by: 'clara', card: 'owner_*', c: { seen: ['c5_queen'], no: ['c5_confess'] }, l: [['clara', 'smile', '執務の机の、いちばん上の引き出しに、入れておきます'], ['clara', 'trouble', '……開けるたびに、手が止まりそうですけれど']] },
@@ -42763,7 +42773,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.7.4';
+const GAME_VER = '5.7.5';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
