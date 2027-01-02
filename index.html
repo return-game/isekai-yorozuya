@@ -4540,6 +4540,9 @@ button.ecd-c:focus-visible,.ecd-pile:focus-visible,.ecd-wish:focus-visible,#ecdw
 /* No.624: 低い画面(iPhone の Safari・小さい Android)では、闘技場とオークションの下の段を詰めて、真ん中を広くする */
 @media (max-width:520px) and (max-height:740px){.ar-scene .ar-panel{gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}.ar-scene .ar-mc img{width:42px;height:42px}.ar-scene .ar-mc p{font-size:13px;line-height:1.45;margin:0}.ar-scene .ar-chips{gap:4px}.ar-scene .ar-chip{padding:3px 7px;font-size:12px}.ar-scene .ar-betrow{gap:3px 8px}.ar-scene .ar-betnote{font-size:10.5px}.ar-scene .ar-help{gap:0 10px;font-size:10px;line-height:1.4}.ar-scene .ar-go{min-height:44px;padding:4px 12px}.ar-scene .ar-stage{padding:4px 10px}.ar-scene .ar-cardin{padding:6px 9px 7px;gap:3px}.ar-scene .ar-nm b{font-size:16px}.ar-scene .ar-odds b{font-size:20px}
 .au-scene .au-stage{gap:5px;padding:4px 10px}.au-scene .au-popular{padding:2px 14px}.au-scene .au-podium{gap:4px}.au-scene .au-board{padding:4px 10px}.au-scene .au-plate{padding:4px 12px;gap:1px}.au-scene .au-plate b{font-size:15px}.au-scene .au-count{display:flex;gap:8px;align-items:center}.au-scene .au-pads{gap:6px}.au-scene .au-pad{padding:3px 4px;width:74px}.au-scene .au-padno{width:36px;height:36px;font-size:16px}.au-scene .au-pad.up{transform:translateY(-6px)}}
+/* No.635: 昼の店の窓。町の風景の上に重ねて、営業中の店先の間だけ見せる */
+.stage #shopwin{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;image-rendering:auto;opacity:0;transition:opacity .2s;pointer-events:none}
+#scenebig>canvas{grid-area:1/1}#scenebig #shopwin{image-rendering:auto;opacity:0;pointer-events:none}.stage #shopwin.on,#scenebig #shopwin.on{opacity:1}
 
 </style>
 <div id="app">
@@ -4572,7 +4575,7 @@ const assetU = p => { const P = window.__IMGP, v = P && P[p]; if (!v) return p +
 const imgU = n => assetU(IMG_BASE + n);
 const CH_FILES = new Set(["ch_bard_normal", "ch_bard_smile", "ch_bard_surprise", "ch_bard_trouble", "ch_borg_normal", "ch_borg_smile", "ch_borg_surprise", "ch_borg_trouble", "ch_chancellor_normal", "ch_chancellor_smile", "ch_chancellor_surprise", "ch_chancellor_trouble", "ch_chief_normal", "ch_chief_smile", "ch_chief_surprise", "ch_chief_trouble", "ch_clara_blush", "ch_clara_joy", "ch_clara_normal", "ch_clara_pout", "ch_clara_smile", "ch_clara_surprise", "ch_clara_tears", "ch_clara_trouble", "ch_colette_normal", "ch_colette_pout", "ch_colette_smile", "ch_colette_surprise", "ch_colette_trouble", "ch_dahlia_normal", "ch_dahlia_smile", "ch_dahlia_surprise", "ch_dahlia_trouble", "ch_dealer_normal", "ch_dealer_smile", "ch_dealer_surprise", "ch_dealer_trouble", "ch_dominic_normal", "ch_dominic_smile", "ch_dominic_surprise", "ch_dominic_trouble", "ch_eir_normal", "ch_eir_smile", "ch_eir_surprise", "ch_eir_trouble", "ch_gantz_normal", "ch_gantz_smile", "ch_gantz_surprise", "ch_gantz_trouble", "ch_gozu_normal", "ch_gozu_smile", "ch_gozu_surprise", "ch_gozu_trouble", "ch_guild_normal", "ch_guild_smile", "ch_guild_surprise", "ch_guild_trouble", "ch_hal_normal", "ch_hal_smile", "ch_hal_surprise", "ch_hal_trouble", "ch_irma_normal", "ch_irma_pout", "ch_irma_smile", "ch_irma_surprise", "ch_irma_trouble", "ch_jin_normal", "ch_jin_smile", "ch_jin_surprise", "ch_jin_trouble", "ch_johan_normal", "ch_johan_smile", "ch_johan_surprise", "ch_johan_trouble", "ch_licorice_normal", "ch_licorice_smile", "ch_licorice_surprise", "ch_licorice_trouble", "ch_luca2_normal", "ch_luca2_smile", "ch_luca2_surprise", "ch_luca2_trouble", "ch_luca_normal", "ch_luca_smile", "ch_luca_surprise", "ch_luca_trouble", "ch_lute_normal", "ch_lute_smile", "ch_lute_surprise", "ch_lute_trouble", "ch_madame_normal", "ch_madame_smile", "ch_madame_surprise", "ch_madame_trouble", "ch_marguerite_normal", "ch_marguerite_smile", "ch_marguerite_surprise", "ch_marguerite_trouble", "ch_mina_normal", "ch_mina_smile", "ch_mina_surprise", "ch_mina_trouble", "ch_mira2_normal", "ch_mira2_smile", "ch_mira2_surprise", "ch_mira2_trouble", "ch_mira_normal", "ch_mira_smile", "ch_mira_surprise", "ch_mira_trouble", "ch_mire_normal", "ch_mire_smile", "ch_mire_surprise", "ch_mire_trouble", "ch_mob_dragoon_f", "ch_mob_dragoon_f_normal", "ch_mob_dragoon_f_smile", "ch_mob_dragoon_f_surprise", "ch_mob_dragoon_f_trouble", "ch_mob_dragoon_m", "ch_mob_dragoon_m_normal", "ch_mob_dragoon_m_smile", "ch_mob_dragoon_m_surprise", "ch_mob_dragoon_m_trouble", "ch_mob_dwarf_f", "ch_mob_dwarf_f_normal", "ch_mob_dwarf_f_smile", "ch_mob_dwarf_f_surprise", "ch_mob_dwarf_f_trouble", "ch_mob_dwarf_m", "ch_mob_dwarf_m_normal", "ch_mob_dwarf_m_smile", "ch_mob_dwarf_m_surprise", "ch_mob_dwarf_m_trouble", "ch_mob_elf_f", "ch_mob_elf_f_normal", "ch_mob_elf_f_smile", "ch_mob_elf_f_surprise", "ch_mob_elf_f_trouble", "ch_mob_elf_m", "ch_mob_elf_m_normal", "ch_mob_elf_m_smile", "ch_mob_elf_m_surprise", "ch_mob_elf_m_trouble", "ch_mob_hero_f", "ch_mob_hero_f_normal", "ch_mob_hero_f_smile", "ch_mob_hero_f_surprise", "ch_mob_hero_f_trouble", "ch_mob_hero_m", "ch_mob_hero_m_normal", "ch_mob_hero_m_smile", "ch_mob_hero_m_surprise", "ch_mob_hero_m_trouble", "ch_mob_hunter_f", "ch_mob_hunter_f_normal", "ch_mob_hunter_f_smile", "ch_mob_hunter_f_surprise", "ch_mob_hunter_f_trouble", "ch_mob_hunter_m", "ch_mob_hunter_m_normal", "ch_mob_hunter_m_smile", "ch_mob_hunter_m_surprise", "ch_mob_hunter_m_trouble", "ch_mob_knight_f", "ch_mob_knight_f_normal", "ch_mob_knight_f_smile", "ch_mob_knight_f_surprise", "ch_mob_knight_f_trouble", "ch_mob_knight_m", "ch_mob_knight_m_normal", "ch_mob_knight_m_smile", "ch_mob_knight_m_surprise", "ch_mob_knight_m_trouble", "ch_mob_mage_f", "ch_mob_mage_f_normal", "ch_mob_mage_f_smile", "ch_mob_mage_f_surprise", "ch_mob_mage_f_trouble", "ch_mob_mage_m", "ch_mob_mage_m_normal", "ch_mob_mage_m_smile", "ch_mob_mage_m_surprise", "ch_mob_mage_m_trouble", "ch_mob_noble_f", "ch_mob_noble_f_normal", "ch_mob_noble_f_smile", "ch_mob_noble_f_trouble", "ch_mob_noble_m", "ch_mob_noble_m_normal", "ch_mob_noble_m_smile", "ch_mob_noble_m_trouble", "ch_mob_novice_f", "ch_mob_novice_f_normal", "ch_mob_novice_f_smile", "ch_mob_novice_f_surprise", "ch_mob_novice_f_trouble", "ch_mob_novice_m", "ch_mob_novice_m_normal", "ch_mob_novice_m_smile", "ch_mob_novice_m_surprise", "ch_mob_novice_m_trouble", "ch_mob_peddler_f", "ch_mob_peddler_f_normal", "ch_mob_peddler_f_smile", "ch_mob_peddler_f_trouble", "ch_mob_peddler_m", "ch_mob_peddler_m_normal", "ch_mob_peddler_m_smile", "ch_mob_peddler_m_trouble", "ch_mob_royal_f", "ch_mob_royal_m", "ch_mob_villager_f", "ch_mob_villager_f_normal", "ch_mob_villager_f_smile", "ch_mob_villager_f_trouble", "ch_mob_villager_m", "ch_mob_villager_m_normal", "ch_mob_villager_m_smile", "ch_mob_villager_m_trouble", "ch_mob_warrior_f", "ch_mob_warrior_f_normal", "ch_mob_warrior_f_smile", "ch_mob_warrior_f_surprise", "ch_mob_warrior_f_trouble", "ch_mob_warrior_m", "ch_mob_warrior_m_normal", "ch_mob_warrior_m_smile", "ch_mob_warrior_m_surprise", "ch_mob_warrior_m_trouble", "ch_nene_normal", "ch_nene_smile", "ch_nene_surprise", "ch_nene_trouble", "ch_nezu_normal", "ch_nezu_smile", "ch_nezu_surprise", "ch_nezu_trouble", "ch_noel_normal", "ch_noel_smile", "ch_noel_surprise", "ch_noel_trouble", "ch_owner_2_down", "ch_owner_2_normal", "ch_owner_down", "ch_owner_normal", "ch_owner_smile", "ch_owner_soft", "ch_owner_surprise", "ch_owner_teen_normal", "ch_owner_trouble", "ch_pom_normal", "ch_pom_smile", "ch_pom_surprise", "ch_pom_trouble", "ch_popo_normal", "ch_priest_normal", "ch_priest_smile", "ch_priest_surprise", "ch_priest_trouble", "ch_queen_blush", "ch_queen_joy", "ch_queen_normal", "ch_queen_normal_2", "ch_queen_pout", "ch_queen_smile", "ch_queen_surprise", "ch_queen_trouble", "ch_seres_normal", "ch_seres_smile", "ch_seres_surprise", "ch_seres_trouble", "ch_tilda_normal", "ch_tilda_smile", "ch_tilda_surprise", "ch_tilda_trouble", "ch_victor_normal", "ch_victor_smile", "ch_victor_surprise", "ch_victor_trouble", "ch_zen_normal", "ch_zen_smile", "ch_zen_surprise", "ch_zen_trouble"]);
 const BG_FILES = new Set(["bg_academy", "bg_academy_evening", "bg_academy_hall", "bg_academy_night", "bg_academy_yard", "bg_academy_yard_evening", "bg_academy_yard_night", "bg_altar", "bg_arena", "bg_arena_night", "bg_auction", "bg_cathedral", "bg_chief", "bg_church", "bg_church_evening", "bg_church_night", "bg_clinic", "bg_clinic_evening", "bg_clinic_night", "bg_club_door", "bg_club_in", "bg_club_table", "bg_fish_hut_lake", "bg_fish_hut_lake_evening", "bg_fish_hut_lake_night", "bg_fish_hut_river", "bg_fish_hut_river_evening", "bg_fish_hut_river_night", "bg_fish_hut_sea", "bg_fish_hut_sea_evening", "bg_fish_hut_sea_night", "bg_fish_lake", "bg_fish_lake_evening", "bg_fish_lake_night", "bg_fish_lake_off", "bg_fish_lake_off_evening", "bg_fish_lake_off_night", "bg_fish_river", "bg_fish_river_evening", "bg_fish_river_night", "bg_fish_river_pool", "bg_fish_river_pool_evening", "bg_fish_river_pool_night", "bg_fish_sea", "bg_fish_sea_evening", "bg_fish_sea_night", "bg_fish_sea_pier", "bg_fish_sea_pier_evening", "bg_fish_sea_pier_night", "bg_gallery", "bg_gantz_mine", "bg_gate", "bg_gate_night", "bg_grand_hall", "bg_guild", "bg_guild_evening", "bg_guild_night", "bg_inn", "bg_inn_evening", "bg_inn_night", "bg_knights", "bg_knights_evening", "bg_knights_night", "bg_library", "bg_library_night", "bg_market", "bg_market_night", "bg_mguild", "bg_mguild_desk", "bg_mguild_desk_evening", "bg_mguild_desk_night", "bg_mguild_evening", "bg_mguild_night", "bg_office", "bg_office_night", "bg_onsen_f", "bg_onsen_m", "bg_port", "bg_port_night", "bg_pub", "bg_rc_venue", "bg_royallib", "bg_royallib_night", "bg_shop_day", "bg_shop_evening", "bg_shop_night", "bg_shop_old", "bg_smithy", "bg_smithy_evening", "bg_smithy_night", "bg_stable", "bg_stable_evening", "bg_stable_night", "bg_storage", "bg_storage_night", "bg_tailor", "bg_tailor_evening", "bg_tailor_night", "bg_town_0", "bg_town_1", "bg_town_1_evening", "bg_town_1_morning", "bg_town_1_night", "bg_town_2", "bg_town_2_evening", "bg_town_2_morning", "bg_town_2_night", "bg_town_3", "bg_town_3_evening", "bg_town_3_morning", "bg_town_3_night", "bg_town_4", "bg_town_4_evening", "bg_town_4_morning", "bg_town_4_night", "bg_town_5", "bg_town_5_evening", "bg_town_5_morning", "bg_town_5_night", "bg_treasury", "bg_treasury_night", "bg_workshop", "bg_workshop_up", "ev_diary", "ev_ending", "ev_fall", "ev_forge", "ev_forget", "ev_guild_run", "ev_orm", "ev_pact", "ev_rescue", "ev_return", "ev_square", "ev_tailor"]);
-const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_ecard_dai", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_sword", "obj_tiara"]);
+const OBJ_FILES = new Set(["obj_board_boss", "obj_board_bossfail", "obj_board_lose", "obj_board_pact", "obj_board_win", "obj_cas_card_back", "obj_cas_card_club_a", "obj_cas_card_club_j", "obj_cas_card_club_k", "obj_cas_card_club_q", "obj_cas_card_diamond_a", "obj_cas_card_diamond_j", "obj_cas_card_diamond_k", "obj_cas_card_diamond_q", "obj_cas_card_face", "obj_cas_card_heart_a", "obj_cas_card_heart_j", "obj_cas_card_heart_k", "obj_cas_card_heart_q", "obj_cas_card_joker", "obj_cas_card_spade_a", "obj_cas_card_spade_j", "obj_cas_card_spade_k", "obj_cas_card_spade_q", "obj_cas_chip_black", "obj_cas_chip_blue", "obj_cas_chip_green", "obj_cas_chip_red", "obj_cas_chip_white", "obj_cas_roulette_board", "obj_cas_roulette_wheel", "obj_cas_rulebook_cover", "obj_cas_rulebook_page", "obj_cas_slot_body", "obj_cas_slot_body_sea", "obj_cas_slot_body_sky", "obj_cas_slot_lever", "obj_cas_slot_lever_sea", "obj_cas_slot_lever_sky", "obj_cas_suit_club", "obj_cas_suit_diamond", "obj_cas_suit_heart", "obj_cas_suit_spade", "obj_cas_sym_bell", "obj_cas_sym_bell_sea", "obj_cas_sym_bell_sky", "obj_cas_sym_coin", "obj_cas_sym_coin_sea", "obj_cas_sym_coin_sky", "obj_cas_sym_crown", "obj_cas_sym_crown_sea", "obj_cas_sym_crown_sky", "obj_cas_sym_dragon", "obj_cas_sym_dragon_sea", "obj_cas_sym_dragon_sky", "obj_cas_sym_fish", "obj_cas_sym_fish_sea", "obj_cas_sym_fish_sky", "obj_cas_sym_gem", "obj_cas_sym_gem_sea", "obj_cas_sym_gem_sky", "obj_cas_sym_potion", "obj_cas_sym_potion_sea", "obj_cas_sym_potion_sky", "obj_cas_sym_seven", "obj_cas_sym_seven_sea", "obj_cas_sym_seven_sky", "obj_cas_sym_sword", "obj_cas_sym_sword_sea", "obj_cas_sym_sword_sky", "obj_cas_ui_big", "obj_cas_ui_big_down", "obj_cas_ui_btn", "obj_cas_ui_btn_off", "obj_cas_ui_btn_on", "obj_disp_adamant", "obj_disp_copper", "obj_disp_dragongold", "obj_disp_dusk", "obj_disp_empty", "obj_disp_gale", "obj_disp_gold", "obj_disp_iron", "obj_disp_mithril", "obj_disp_seajade", "obj_disp_silver", "obj_disp_starplat", "obj_ecard_dai", "obj_grandpa_cabinet", "obj_newsword", "obj_oldsword", "obj_rc_cloud", "obj_rc_goal", "obj_rc_ground", "obj_rc_mist_b", "obj_rc_mist_i", "obj_rc_mist_w", "obj_rc_mist_wd", "obj_rc_obsidian_b", "obj_rc_obsidian_i", "obj_rc_obsidian_w", "obj_rc_obsidian_wd", "obj_rc_ruby_b", "obj_rc_ruby_i", "obj_rc_ruby_w", "obj_rc_ruby_wd", "obj_rc_sky", "obj_rc_smoke_b", "obj_rc_smoke_i", "obj_rc_smoke_w", "obj_rc_smoke_wd", "obj_rc_storm_b", "obj_rc_storm_i", "obj_rc_storm_w", "obj_rc_storm_wd", "obj_rc_thunder_b", "obj_rc_thunder_i", "obj_rc_thunder_w", "obj_rc_thunder_wd", "obj_rc_venus_b", "obj_rc_venus_i", "obj_rc_venus_w", "obj_rc_venus_wd", "obj_rc_wave_b", "obj_rc_wave_i", "obj_rc_wave_w", "obj_rc_wave_wd", "obj_shop_counter", "obj_sword", "obj_tiara"]);
 // ---- sprites.js ----
 // ===== Pixel sprites (16x16) =====
 // legend: . clear / o outline / d m l w = main ramp (dark,mid,light,hi)
@@ -15806,6 +15809,7 @@ function sceneInit(cv) {
     if (document.hidden) return;
     if (ts - SCENE.last < 90) return;
     SCENE.last = ts; SCENE.t++;
+    swPoll(); if (swCovers()) return;   // No.635: 昼の店の窓
     sceneDraw();
   };
   SCENE.raf = requestAnimationFrame(loop);
@@ -16941,6 +16945,390 @@ function chibiFor(c) {
     ears: !!L.ears, beard: !!L.beard, mood: ['smile', 'smile', 'grin', 'calm', 'wink'][(h >> 7) % 5],
   };
 }
+
+// ---- shopwin.js ----
+// ===== No.635 昼の店の窓: 昼の営業中、札「店」の店先の間だけ、左上の窓に店の中を映す =====
+// 上半分 ShopWindow = 絵と動き(ゲームの中身を知らない)。下半分 sw… = 本編とのつなぎ(見るだけ。お金・品・セーブ・乱数に触らない)
+// 絵は img/sd_<id>.webp(1人1枚)と img/obj_shop_counter.webp。作り方は tools/shopwin/
+// 1人の表: [体の幅, 体の高さ, 足のコマの切れ目, 足もと, 足のコマの高さ, 顔の左, 顔の上, 顔の幅, 顔の高さ]。並び: 正面・右・後ろの立ち姿 → 足だけ8コマ → 笑う顔・困る顔
+const SD_SHEETS = (T => Object.fromEntries(Object.entries(T).map(([k, a]) => [k, { w: a[0], h: a[1], cut: a[2], foot: a[3], sh: a[4], fc: a.length > 5 ? a.slice(5) : null }])))({
+  mob_dragoon_f: [134, 226, 196, 225.5, 30, 42, 46, 51, 41],
+  mob_dragoon_m: [124, 233, 200, 232.5, 33, 43, 46, 50, 43],
+  mob_dwarf_f: [106, 178, 150, 176.5, 28, 23, 30, 45, 39],
+  mob_dwarf_m: [116, 184, 150, 182.5, 34, 37, 24, 46, 41],
+  mob_elf_f: [120, 219, 191, 218.5, 28, 34, 40, 52, 42],
+  mob_elf_m: [120, 226, 195, 225.5, 31, 38, 43, 50, 40],
+  mob_hero_f: [128, 219, 189, 218.5, 30, 35, 35, 53, 43],
+  mob_hero_m: [120, 226, 196, 225.5, 30, 35, 44, 52, 41],
+  mob_hunter_f: [112, 217, 191, 216.5, 26, 39, 43, 47, 40],
+  mob_hunter_m: [104, 224, 182, 223.5, 42, 28, 39, 49, 43],
+  mob_knight_f: [116, 222, 195, 221.5, 27, 34, 38, 50, 41],
+  mob_knight_m: [124, 230, 202, 229.5, 28, 37, 34, 53, 44],
+  mob_mage_f: [130, 226, 206, 224.5, 20, 44, 57, 50, 43],
+  mob_mage_m: [136, 229, 211, 228.5, 18, 48, 51, 52, 42],
+  mob_noble_f: [118, 219, 209, 218.5, 10, 34, 43, 51, 42],
+  mob_noble_m: [128, 224, 192, 223.5, 32, 41, 37, 49, 40],
+  mob_novice_f: [98, 215, 182, 214.5, 33, 22, 49, 50, 41],
+  mob_novice_m: [104, 220, 175, 219.5, 45, 27, 49, 52, 37],
+  mob_peddler_f: [114, 216, 192, 215.5, 24, 33, 40, 50, 42],
+  mob_peddler_m: [120, 224, 197, 223.5, 27, 40, 40, 49, 41],
+  mob_villager_f: [98, 215, 197, 214.5, 18, 20, 45, 52, 42],
+  mob_villager_m: [98, 220, 175, 219.5, 45, 24, 40, 52, 39],
+  mob_warrior_f: [102, 221, 178, 219.5, 43, 22, 52, 50, 41],
+  mob_warrior_m: [102, 228, 189, 227.5, 39, 26, 43, 50, 43],
+  chief: [122, 221, 162, 220.5, 59, 38, 37, 53, 44],
+  colette: [118, 209, 192, 208.5, 17, 34, 43, 52, 43],
+  johan: [98, 224, 182, 223.5, 42, 25, 42, 55, 40],
+  mira: [138, 235, 207, 234.5, 28, 47, 65, 55, 36],
+  nene: [116, 208, 172, 207.5, 36, 39, 48, 54, 41],
+  dahlia: [106, 227, 176, 226.5, 51, 30, 38, 53, 42],
+  dominic: [120, 229, 202, 228.5, 27, 37, 31, 54, 43],
+  irma: [94, 201, 184, 200.5, 17, 20, 35, 54, 40],
+  seres: [120, 215, 188, 214.5, 27, 39, 32, 50, 42],
+  victor: [128, 235, 196, 234.5, 39, 38, 30, 57, 40],
+  bard: [132, 214, 173, 213.5, 41, 41, 24, 50, 49],
+  eir: [118, 224, 192, 223.5, 32, 33, 42, 54, 42],
+  guild: [120, 213, 185, 212.5, 28, 41, 41, 53, 40],
+  marguerite: [94, 221, 203, 220.5, 18, 21, 38, 53, 40],
+  tilda: [108, 211, 180, 209.5, 31, 37, 37, 51, 38],
+  borg: [134, 236, 179, 235.5, 57, 37, 29, 60, 45],
+  hal: [120, 227, 180, 226.5, 47, 37, 37, 53, 44],
+  mina: [98, 205, 174, 204.5, 31, 24, 34, 53, 42],
+  noel: [112, 210, 190, 209.5, 20, 29, 41, 55, 39],
+  zen: [130, 218, 167, 216.5, 51, 39, 34, 55, 42],
+  gantz: [112, 232, 188, 231.5, 44, 28, 28, 57, 42],
+  licorice: [140, 222, 210, 221.5, 12, 47, 37, 51, 41],
+  lute: [134, 233, 213, 232.5, 20, 43, 50, 51, 42],
+  mire: [96, 211, 150, 210.5, 61, 24, 38, 51, 41],
+  pom: [116, 212, 149, 211.5, 63, 35, 39, 51, 40],
+  jin: [96, 218, 160, 217.5, 58, 25, 36, 51, 41],
+  owner: [108, 219, 178, 218.5, 41],
+  chancellor: [134, 228, 207, 227.5, 21, 39, 50, 58, 47],
+  dealer: [112, 226, 195, 225.5, 31, 26, 55, 64, 44],
+  luca2: [160, 238, 210, 237.5, 28, 54, 53, 57, 38],
+  madame: [126, 223, 207, 222.5, 16, 35, 58, 57, 41],
+  mira2: [144, 216, 196, 215.5, 20, 46, 41, 56, 42],
+  nezu: [134, 175, 154, 174.5, 21, 37, 41, 59, 43],
+  popo: [98, 153, 136, 152.5, 17, 25, 32, 48, 40],
+  priest: [128, 229, 209, 228.5, 20, 36, 53, 58, 44],
+  queen: [154, 212, 201, 211.5, 11, 49, 47, 57, 42],
+  luca: [96, 210, 159, 209.5, 51, 28, 44, 47, 39],
+  clara: [112, 206, 192, 205.5, 14, 37, 38, 46, 32],
+  gozu: [106, 236, 201, 235.5, 35, 25, 38, 57, 45]
+});
+/* 今の姿: {time:'day|evening|night', open, dai:台があるか, special:品id|null, cur:{key,id,kind:'sell'|'buy'|'com'|'ecd',icon,done}|null, next:[{key,id},{key,id}]}
+   setState(姿)=すぐその並びで描く / sync(姿)=歩いてその並びになる / result(種類,{icon,nextSpecial})=今の客の取り引きの動き / part(品)=続けて買う客が1つ受け取る。どれも待たなくてよい */
+function ShopWindow(cv, opt){
+  'use strict';
+  const g = cv.getContext('2d'), SH = opt.sheets, BW = 1536;
+  const clamp = (v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
+
+  /* ---- 絵 ---- */
+  const imgs = new Map();
+  function img(kind,id){
+    const k=kind+':'+id; let o=imgs.get(k);
+    if(!o){ const src=opt.url(kind,id); if(!src) return null; o=new Image(); o.decoding='async'; o.onload=()=>{o.ok=true; if(kind==='bg')bgKey='';}; o.onerror=()=>{o.bad=true;}; imgs.set(k,o); o.src=src; }
+    return o.ok?o:null;
+  }
+  const bad=(kind,id)=>{ const o=imgs.get(kind+':'+id); return !!(o&&o.bad); };
+
+  // 夜は少し暗く・わずかに橙へ、夕方はその半分。1枚ずつ1回だけ塗って、しまっておく
+  const TINT={evening:'rgb(232,212,190)',night:'rgb(208,172,140)'}, tints=new Map(); let tintT='';
+  function pic(kind,id){
+    const i=img(kind,id), c=TINT[st.time]; if(!i||!c) return i;
+    if(tintT!==st.time){ tints.clear(); tintT=st.time; }
+    const k=kind+':'+id; let t=tints.get(k); if(t){ tints.delete(k); tints.set(k,t); return t; }
+    t=document.createElement('canvas'); t.width=i.naturalWidth; t.height=i.naturalHeight; const q=t.getContext('2d');
+    q.drawImage(i,0,0); q.globalCompositeOperation='multiply'; q.fillStyle=c; q.fillRect(0,0,t.width,t.height); q.globalCompositeOperation='destination-in'; q.drawImage(i,0,0);
+    tints.set(k,t); if(tints.size>14) tints.delete(tints.keys().next().value);
+    return t;
+  }
+
+  /* ---- 置く所。u=横(0〜1)、v=奥行き(0=戸口 1=手前 負=戸口の外) ---- */
+  const P = { owner:[.22,.81], counter:[.3175,.88], cust:[.423,.81], wait:[.56,1], door:[.667,0], dai:[.925,.9], ecd:[.84,1.02] };
+  const SPOT = { counter:P.cust, wait:P.wait, door:P.door, machine:P.ecd };
+  const IN0=[.772,-.75], IN1=[.685,-.6], OUT0=[.475,.12], OUT1=[.594,-.1], OUT2=[.58,-.75], OUT3=[.485,-.85];
+  const JAMB=[822/BW,1113/BW];           // 戸口の左右の柱
+  let W=600,H=262,top=85,dpr=1,L=null,bgKey='',bgCv=document.createElement('canvas');
+  function resize(w,h,t){
+    W=w;H=h;top=t; dpr=Math.min(clamp(window.devicePixelRatio||1,1,3),Math.max(1,1800/w));
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    const s=w/BW, ph=Math.min(h*.4,(h-14-top)/1.03), tall=ph*1.03;
+    const wait=h*.905>top+tall+4?h*.905:Math.min(h-5,top+tall+9);
+    const door=Math.max(h*.656,top+tall*.8+1);
+    // 小さい窓では背景ごと下げて、戸口の人の足と敷居をそろえる
+    L={s,ph,door,wait,by:clamp(740-door/s,0,1024-h/s), cw:h*.175*1.55, ch:h*.175, ic:Math.max(20,w*.048), sp:Math.max(25,w*.06)};
+    bgKey=''; draw(0);
+  }
+  const X=u=>u*W, Y=v=>v<0?L.door+v*26*L.s:lerp(L.door,L.wait,v), K=v=>v<0?.8+v*.08:lerp(.8,1,Math.min(v/.8,1));
+
+  /* ---- 中身 ---- */
+  let st={time:'day',open:true,dai:false,special:null,cur:null,next:[]};
+  let actors=[], fx=[], ci=null, sp={icon:null,a:1}, glow=0, clock=0, pace=1.5, lastSync=-9;
+  const BASE=.2;                         // ふつうの歩き(窓の幅/秒)
+  const legLen=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*.12);
+  const alive=()=>actors.filter(a=>!a.leaving);
+  const curA=()=>actors.find(a=>a.cur&&!a.leaving);
+
+  function walk(a,legs,time){            // legs=[u,v,向き]。time 秒までには着く速さ
+    a.legs=legs; let d=0,p=[a.u,a.v]; for(const l of legs){d+=legLen(p,l);p=l;}
+    a.speed=clamp(d/time,BASE,1.6);
+  }
+  function go(a,role,late){
+    a.role=role; const s=SPOT[role], legs=[];
+    if(a.v<-.3 && a.u>.6) { if(a.u>.7) legs.push([...IN1,'left']); if(role==='door') legs.push([...s,'left']); else legs.push([...P.door,'front']); }
+    if(role!=='door'){
+      const du=s[0]-(legs.length?P.door[0]:a.u);
+      legs.push([...s, du>.05?'right':du<-.2?'left':a.v<.6&&role==='wait'?'front':'left']);
+    } else if(!legs.length) legs.push([...s,'left']);
+    walk(a,legs,clamp(pace*.95,.28,1.5)*(late||1));
+  }
+  function leave(a){
+    if(a.leaving) return; a.leaving=true; a.cur=false; a.hold=0;
+    if(a.face&&a.v>=-.1){ a.turn=pace>=1.2?.75:.2; a.f='front'; }   // 帰る前に正面を向いて、表情を見せる
+    const legs=[]; if(a.u<.5&&a.v>.3) legs.push([...OUT0,'back']); if(a.v>=-.1) legs.push([...OUT1,'back']); legs.push([...OUT2,'back'],[...OUT3,'left']);
+    walk(a,legs,clamp(pace*1.7,.55,2.2));
+    const out=actors.filter(b=>b.leaving); if(out.length>3) out[0].fade=Math.min(out[0].fade,.15);   // たまりすぎたら古い人から消す
+  }
+  const mk=(c,u,v,f)=>({key:c.key,id:c.id,u,v,f,role:'',legs:[],speed:BASE,ph:(c.key*2.7)%8,br:(c.key*1.7)%6.28,hold:0,fade:9,leaving:false,cur:false,carry:null,face:null,turn:0});
+  function roles(s){
+    const m=[]; if(!s.open) return m;
+    if(s.cur&&!s.cur.done) m.push([s.cur,s.cur.kind==='ecd'?'machine':'counter']);
+    (s.next||[]).slice(0,2).forEach((c,i)=>c&&m.push([c,i?'door':'wait']));
+    return m;
+  }
+  const copy=s=>({time:s.time||'day',open:s.open!==false,dai:!!s.dai,special:s.special||null,cur:s.cur?{...s.cur}:null,next:(s.next||[]).map(c=>c&&({...c}))});
+
+  function setState(s){                  // 途中から開いた時: 動きは捨てて今の並びに
+    st=copy(s); fx=[]; glow=0; sp={icon:st.special,a:1};
+    actors=roles(st).map(([c,r])=>{const a=mk(c,SPOT[r][0],SPOT[r][1],r==='machine'?'back':'left');a.role=r;a.cur=c===st.cur;return a;});
+    ci=null; if(st.open&&st.cur&&!st.cur.done&&st.cur.icon&&st.cur.kind!=='ecd') ci={icon:st.cur.icon,a:1,key:st.cur.key};
+    pace=1.5; const a=curA(); if(a&&a.role==='machine') arrive(a); draw(0);
+  }
+  function sync(s){
+    const gap=clock-lastSync, n=copy(s), moved=(n.cur&&n.cur.key)!==(st.cur&&st.cur.key);
+    if(moved){ pace=gap>2.2?1.5:gap; lastSync=clock; if(gap<.12){ setState(s); pace=.3; return; } }   // 速すぎる時は今の姿へ
+    st=n;
+    if(sp.icon!==st.special&&!fx.some(f=>f.newSp!==undefined)) sp={icon:st.special,a:0};
+    const want=roles(st), keys=new Map(want.map(([c,r])=>[c.key,[c,r]]));
+    for(const a of alive()) if(!keys.has(a.key)){
+      // カードを引く客は、次の客が来ても引き終えてから帰る(台は空いていないといけない時と、押して飛ばす時は帰る)
+      if(a.role==='machine'&&!(st.cur&&st.cur.kind==='ecd')&&pace>.6&&(!a.doneAt||a.hold>0)&&st.open){ a.cur=false; continue; }
+      leave(a);
+    }
+    let spawn=0;
+    for(const [c,r] of want){
+      let a=alive().find(b=>b.key===c.key);
+      if(!a&&(a=actors.find(b=>b.key===c.key&&b.leaving&&b.v>=-.1))) Object.assign(a,{leaving:false,doneAt:false,hold:0,turn:0,face:null,fade:9,role:''});   // 帰りかけて「これも1回」と戻る客
+      const fresh=!a;
+      if(fresh){ a=mk(c,IN0[0]+spawn*.085,IN0[1],'left'); spawn++; actors.push(a); }
+      a.cur=c===st.cur;
+      if(a.role!==r) go(a,r,fresh?1.25+spawn*.2:1);
+    }
+    if(ci&&(!st.cur||ci.key!==st.cur.key)) dropItem();
+    const a=curA(), c=st.cur;            // 同じ客のまま品が替わった(続けて買う・作ってもらった)
+    if(a&&c&&!c.done&&a.role==='counter'&&!a.legs.length&&c.icon!==(ci&&ci.icon)){ if(ci) dropItem(); if(c.icon) ci={icon:c.icon,a:0,key:c.key}; }
+  }
+  function dropItem(){ if(ci){ fx.push({icon:ci.icon,t:0,d:.2,at:()=>itemAt(),a:t=>1-t}); ci=null; } }
+
+  /* ---- 取り引きの動き ---- */
+  const itemAt=()=>{const h=L.ch;return [X(P.counter[0]),Y(P.counter[1])-h*.93-L.ic*.36,L.ic];};
+  const handAt=a=>()=>{const k=K(a.v)*L.ph;return [X(a.u)-(a.f==='left'?k*.13:0),Y(a.v)-k*.4,L.ic];};
+  const ownAt=()=>[X(P.owner[0])+L.ph*.12,Y(P.owner[1])-L.ph*.42,L.ic];
+  const spAt=()=>[66*L.s+Math.max(0,L.sp/2-60*L.s),(694-L.by)*L.s-L.sp*.5,L.sp];
+  function result(type,o){
+    const a=curA(); if(!a||!st.cur||st.cur.done) return false;
+    o=o||{}; const c=st.cur, q=clamp(pace/1.3,.35,1); st.cur={...c,done:true};
+    const icon=o.icon||(ci&&ci.icon)||c.icon, hand=handAt(a); let hold=.12;
+    const fly=(icon,from,to,d,delay,arc,end)=>fx.push({icon,t:-(delay||0),d,at:t=>{const p=from(),r=to(),e=ease(t);return [lerp(p[0],r[0],e),lerp(p[1],r[1],e)-arc*L.ph*4*t*(1-t),lerp(p[2],r[2],e)];},a:t=>t>.72?(1-t)/.28:1,end});
+    if(type==='sold'&&icon){ ci=null; fly(icon,itemAt,hand,.42*q,0,.05); coin(q); hold=.5; }
+    else if(type==='bought'&&icon){
+      let dl=0; if(!ci){ dl=.3*q; fx.push({icon,t:0,d:dl,at:t=>{const p=hand(),r=itemAt(),e=ease(t);return [lerp(p[0],r[0],e),lerp(p[1],r[1],e),L.ic];},a:t=>Math.min(1,t*4)}); }
+      ci=null; if(!dl){ dl=.15*q; fx.push({icon,t:0,d:dl,at:itemAt,a:()=>1}); }
+      fly(icon,itemAt,ownAt,.45*q,dl,.04); hold=.55;
+    }
+    else if(type==='com'&&icon){ ci=null; fx.push({icon,t:0,d:.5*q,at:itemAt,a:()=>1,light:t=>Math.sin(Math.PI*t)}); fly(icon,itemAt,hand,.4*q,.5*q,.05); hold=.95; }
+    else if(type==='special'&&sp.icon){
+      dropItem(); const ic=sp.icon; sp={icon:null,a:0}; st.special=o.nextSpecial||null; coin(q);
+      const to=()=>{const h=hand();return [h[0],h[1],L.ic];};
+      fx.push({icon:ic,t:0,d:.6*q,at:t=>{const p=spAt(),r=to(),e=ease(t);return [lerp(p[0],r[0],e),lerp(p[1],r[1],e)-.1*L.ph*4*t*(1-t),lerp(p[2],r[2],e)];},a:()=>1,newSp:st.special,
+        end:()=>{a.carry=ic;sp={icon:st.special,a:0};}}); hold=.7;
+    }
+    else if(type==='ecd'){ glow=1; hold=.9; }
+    else dropItem();
+    a.face=type==='left'?'trouble':type==='order'||type==='story'||type==='ecd'?null:'smile';
+    a.hold=hold*q; a.doneAt=true; return true;
+  }
+  function part(icon){                   // 続けて買う客: 1つ目を受け取って、そのまま立っている
+    const a=curA(); if(!a||a.role!=='counter') return; const hand=handAt(a); ci=null;
+    fx.push({icon,t:0,d:.42,at:t=>{const p=itemAt(),r=hand(),e=ease(t);return [lerp(p[0],r[0],e),lerp(p[1],r[1],e)-.05*L.ph*4*t*(1-t),L.ic];},a:t=>t>.72?(1-t)/.28:1}); coin(1);
+  }
+  function coin(q){ fx.push({icon:'coin',t:-.12*q,d:.6*q,top:true,at:t=>{const p=itemAt();return [p[0]-L.cw*.22*t-L.cw*.08,p[1]-L.ph*(.3*4*t*(1-t))+L.ic*.1,L.ic*.62];},a:t=>t>.8?(1-t)/.2:1}); }
+
+  /* ---- 進める ---- */
+  function step(dt){
+    clock+=dt; if(clock-lastSync>2.2) pace=1.5;
+    for(const a of actors){
+      if(a.doneAt&&!a.leaving&&!(a.role==='machine'&&a.legs.length)){ a.hold-=dt; if(a.hold<=0) leave(a); }
+      if(a.fade<9) a.fade-=dt;
+      if(a.turn>0){ a.turn-=dt; continue; }
+      let r=a.speed*dt; const was=a.legs.length;
+      while(r>0&&a.legs.length){
+        const l=a.legs[0], d=legLen([a.u,a.v],l); a.f=l[2];
+        if(d<=r){ a.u=l[0];a.v=l[1];r-=d;a.legs.shift(); } else { a.u+=(l[0]-a.u)*r/d;a.v+=(l[1]-a.v)*r/d;r=0; }
+      }
+      if(was) a.ph=(a.ph+dt*clamp(12*Math.sqrt(a.speed/BASE),12,20))%8;
+      if(was&&!a.legs.length&&!a.leaving){ a.f=a.role==='machine'?'back':'left'; if(a.cur||a.role==='machine') arrive(a); }
+    }
+    actors=actors.filter(a=>!(a.leaving&&!a.legs.length)&&a.fade>0);
+    for(const f of fx) f.t+=dt;
+    const fin=fx.filter(f=>f.t>=f.d); fx=fx.filter(f=>f.t<f.d); fin.forEach(f=>f.end&&f.end());
+    if(ci&&ci.a<1&&!ci.wait) ci.a=Math.min(1,ci.a+dt/.18);
+    if(sp.icon&&sp.a<1) sp.a=Math.min(1,sp.a+dt/.5);
+    if(glow>0) glow=Math.max(0,glow-dt/.95);
+  }
+  function arrive(a){                    // カウンターに着いたら品が載る。買い取りは客が置く
+    if(a.role==='machine'){ if(!a.doneAt){ glow=1; a.hold=.9*clamp(pace/1.3,.35,1); a.doneAt=true; if(st.cur&&st.cur.key===a.key) st.cur={...st.cur,done:true}; } return; }
+    const c=st.cur; if(a.role!=='counter'||!c||c.done||!c.icon||c.key!==a.key) return;
+    if(c.kind==='sell'){ ci={icon:c.icon,a:0,key:c.key}; return; }
+    ci={icon:c.icon,a:0,key:c.key,wait:true}; const me=ci,h=handAt(a);
+    fx.push({icon:c.icon,t:0,d:.28,at:t=>{const p=h(),r=itemAt(),e=ease(t);return [lerp(p[0],r[0],e),lerp(p[1],r[1],e),L.ic];},a:t=>ci===me?Math.min(1,t*4):0,end:()=>{me.wait=false;me.a=1;}});
+  }
+
+  /* ---- 描く ---- */
+  function light(x,y,r,c,a){ if(a<=0) return; const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2); }
+  function shadow(x,y,w,a){ g.save();g.translate(x,y);g.scale(1,.24);light(0,0,w,'30,14,4',a);g.restore(); }
+  function icon(id,p,a){ const i=img('item',id); if(!i||a<=0) return; g.globalAlpha=clamp(a,0,1); g.drawImage(i,p[0]-p[2]/2,p[1]-p[2]/2,p[2],p[2]); g.globalAlpha=1; }
+  function person(id,f,fr,u,v,br,face){
+    if(!SH[id]||bad('sd',id)) id=opt.fallback; const m=SH[id], i=pic('sd',id); if(!i||!m) return;
+    const k=K(v)*L.ph/230, x=X(u), y=Y(v), col={front:0,right:1,left:1,back:2}[f]*m.w;
+    shadow(x,y-1,m.w*k*.46,.42);
+    g.save(); g.translate(x,y); g.scale(f==='left'?-k:k,k*(1+(br?Math.sin(clock*1.9+br)*.5*Math.max(1,W/600*1.1)/(m.h*k):0)));
+    if(!fr){ g.drawImage(i,col,0,m.w,m.h,-m.w/2,-m.foot,m.w,m.h);
+      if(face&&m.fc){ const [a,b,w,h]=m.fc; g.drawImage(i,face==='trouble'?w+2:0,m.h+2+8*(m.sh+2),w,h,a-m.w/2,b-m.foot,w,h); } }
+    else { g.drawImage(i,col,0,m.w,m.cut,-m.w/2,-m.foot,m.w,m.cut+.25);
+           g.drawImage(i,col,m.h+2+(fr-1)*(m.sh+2),m.w,m.sh,-m.w/2,m.cut-m.foot,m.w,m.sh); }
+    g.restore();
+  }
+  function draw(){
+    if(!L) return;
+    const key=st.time+cv.width, b=img('bg',st.time);
+    if(b&&bgKey!==key){ bgCv.width=cv.width;bgCv.height=cv.height;const q=bgCv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(b,0,L.by,BW,H/L.s,0,0,cv.width,cv.height);bgKey=key; }
+    g.setTransform(1,0,0,1,0,0); if(bgKey) g.drawImage(bgCv,0,0);
+    g.setTransform(dpr,0,0,dpr,0,0); g.imageSmoothingQuality='high';
+    // 特需の品
+    if(sp.icon){ const p=spAt(); light(p[0],p[1],L.sp*.95,'255,222,130',.6*sp.a); icon(sp.icon,p,sp.a); }
+    const list=[];
+    list.push([Y(P.owner[1]),()=>person('owner','right',0,P.owner[0],P.owner[1],1)]);
+    list.push([Y(P.counter[1]),()=>{ const i=pic('obj','counter'),x=X(P.counter[0]),y=Y(P.counter[1]); shadow(x,y-2,L.cw*.62,.4); if(i) g.drawImage(i,x-L.cw/2,y-L.ch,L.cw,L.ch); if(ci) icon(ci.icon,itemAt(),ci.a); fx.forEach(f=>f.top||drawFx(f)); }]);
+    if(st.dai) list.push([Y(P.dai[1]),()=>{ const i=pic('obj','dai'),x=X(P.dai[0]),y=Y(P.dai[1]),h=L.ph*1.0,w=h*637/960,e=Math.sin(Math.PI*glow);
+      shadow(x,y-2,w*.55,.4); light(x,y-h*.55,h*.8,'255,226,150',.75*e); if(i){ g.drawImage(i,x-w/2,y-h,w,h); if(e>0){g.globalCompositeOperation='lighter';g.globalAlpha=.3*e;g.drawImage(i,x-w/2,y-h,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over';} } }]);
+    for(const a of actors) list.push([Y(a.v)+(a.turn>0?.5:a.leaving?-.01:0),()=>{
+      const out=a.v<-.2; if(out){ g.save();g.beginPath();g.rect(JAMB[0]*W,0,(JAMB[1]-JAMB[0])*W,H);g.clip(); }
+      if(a.fade<9) g.globalAlpha=clamp(a.fade/.15,0,1);
+      const tn=a.turn>0, mv=a.legs.length>0&&!tn; person(a.id,a.f,mv?1+(a.ph|0):0,a.u,a.v,mv?0:a.br,tn?a.face:null);
+      if(a.carry){ const k=K(a.v)*L.ph,i=img('item',a.carry),z=L.ic*.85*K(a.v); if(i) g.drawImage(i,X(a.u)+k*.2-z/2,Y(a.v)-k*.36-z/2,z,z); }
+      g.globalAlpha=1; if(out) g.restore();
+    }]);
+    list.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
+    fx.forEach(f=>f.top&&drawFx(f));
+  }
+  function drawFx(f){ if(f.t<0) return; const t=clamp(f.t/f.d,0,1), p=f.at(t); if(f.light) light(p[0],p[1],p[2]*1.1,'255,240,180',.95*f.light(t)); icon(f.icon,p,f.a(t)); if(f.light){g.globalCompositeOperation='lighter';icon(f.icon,p,.7*f.light(t));g.globalCompositeOperation='source-over';} }
+
+  /* ---- 回す ---- */
+  let raf=0,last=0;
+  const busy=()=>fx.length||glow>0||(ci&&ci.a<1)||(sp.icon&&sp.a<1)||actors.some(a=>a.legs.length||a.turn>0||a.hold>0);
+  function loop(t){ raf=requestAnimationFrame(loop); const ms=t-last; if(ms<(busy()?30:80)) return; last=t;   // 動いている時は1秒に30回、誰も動いていない間は町の風景と同じくらい(町より重くしない)
+    try { const dt=ms/1000;
+      if(dt>1) setState(st); else step(clamp(dt,0,.05)+Math.max(0,Math.min(dt,.3)-.05));   // 長く止まっていたら今の姿で描き直す
+      draw();
+    } catch(e){ cancelAnimationFrame(raf); raf=0; if(opt.fail) opt.fail(e); } }
+  return { resize, setState, sync, result, part, paint:draw,
+    ready(t,dai){ const a=img('bg',t),b=img('sd','owner'),c=img('obj','counter'); if(dai) img('obj','dai'); return !!(a&&b&&c); },
+    broken:t=>bad('bg',t)||bad('sd','owner')||bad('obj','counter'),
+    load:ids=>ids.forEach(i=>img('sd',i)),
+    start(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop);} },
+    stop(){ cancelAnimationFrame(raf); raf=0; },
+    busy, debug:()=>({actors:actors.map(a=>({key:a.key,id:a.id,role:a.role,u:a.u,v:a.v,leaving:a.leaving,legs:a.legs.length,f:a.f,cur:a.cur,turn:a.turn,face:a.face})),fx:fx.length,ci:ci&&ci.icon,sp:sp.icon,pace,L,Ytop:actors.filter(a=>a.v>=0).map(a=>Y(a.v)-SH[a.id].foot*K(a.v)*L.ph/230)}) };
+}
+
+/* ---------- 本編とのつなぎ ---------- */
+const SW = { win: null, cv: null, on: false, dead: false, at: 0, off: 0, G: null, obj: null, done: false, got: 0, hot: null, sig: '', keys: new WeakMap(), n: 0, sheets: () => SD_SHEETS };
+const swSdU = u => u.endsWith('.webp') ? u + '?v=8a8bbe7c' : u;   // 絵を描き直した時に、しまってある古い絵を使わないための印(build.py)
+const swTime = () => G.phase === 'night' || G.phase === 'evening' ? G.phase : 'day';
+const swWant = () => !SW.dead && !!G && G.act === 'shop' && UI.tab === 'main' && shopView() === 'shop' && !(innerWidth <= 560 && !G.sceneOpen);
+function swKey(c) {   // 客ごとの印。セーブには書かない。買い物の最後にカードを引く客(same)は、前の客と同じ人
+  let k = SW.keys.get(c); if (k) return k;
+  if (c.same) { const p = G.cust[G.cust.indexOf(c) - 1]; if (p) k = swKey(p); }
+  SW.keys.set(c, k = k || ++SW.n); return k;
+}
+function swId(c) {   // メインの窓の立ち絵と同じ人(章で絵が変わる人も chURL と同じ決まり)
+  const sp = chibiFor(c); let ch = sp && sp.ch;
+  if (CH_GROWN[ch] && G.stage >= 4 && CH_FILES.has(`ch_${CH_GROWN[ch]}_normal`)) ch = CH_GROWN[ch];
+  return SD_SHEETS[ch] ? ch : SD_SHEETS[CH_ALIAS[ch]] ? CH_ALIAS[ch] : 'mob_villager_m';
+}
+function swIcon(c) {   // カウンターに載る品(売り買いしている物だけ)
+  if (c.type === 'sell') return c.lot && c.lot[0] ? c.lot[0].id : null;
+  if (c.type === 'com') { if (c.com) return c.want; const m = comMats(c)[0]; return m ? m[0] : null; }
+  return c.type === 'buy' && c.want && invCount(c.want) > 0 ? c.want : null;
+}
+function swState() {
+  const c = curCust(), who = x => ({ key: swKey(x), id: swId(x) });
+  const cur = !c ? null : c.type === 'ecd' ? { ...who(c), kind: 'ecd', icon: null, done: false }
+    : { ...who(c), kind: c.type === 'sell' ? 'buy' : c.type === 'com' ? 'com' : 'sell', icon: c.done ? null : swIcon(c), done: !!c.done };
+  return { time: swTime(), open: true, dai: !!(G.ecd && G.ecd.dai !== undefined), special: hotShelfId(), cur, next: G.cust.slice(G.ci + 1, G.ci + 3).map(who) };
+}
+function swResult(c, hot) {   // 取り引きが終わった客の動き
+  const r = c.result || {}, k = r.kind;
+  if (k === 'sold') { const sp = SW.hot && (c.want === SW.hot || (c.got || []).slice(SW.got).some(x => x.id === SW.hot)); SW.win.result(sp ? 'special' : 'sold', { icon: c.want, nextSpecial: hot }); }
+  else if (k === 'bought') SW.win.result('bought', { icon: c.lot && c.lot[0] ? c.lot[0].id : null });
+  else if (k === 'com') SW.win.result('com', { icon: c.want });
+  else SW.win.result(k === 'left' ? 'left' : k === 'order' ? 'order' : 'story');
+}
+function swRemember(s) { const c = curCust(); SW.G = G; SW.obj = c; SW.done = !!(c && c.done); SW.got = c && c.got ? c.got.length : 0; SW.hot = s.special; SW.sig = JSON.stringify(s); }
+function swLook() {   // 前に見た時から変わった所だけを、窓に知らせる
+  const s = swState(), sig = JSON.stringify(s), c = curCust(), was = SW.obj;
+  if (SW.G !== G) { SW.win.setState(s); swRemember(s); return; }   // セーブを読み直した
+  if (sig === SW.sig && c === was && SW.got === (c && c.got ? c.got.length : 0)) return;
+  if (was && was.type !== 'ecd') {
+    if (was.done && !SW.done) swResult(was, s.special);
+    else if (was === c && !was.done && (was.got || []).length > SW.got) SW.win.part(was.got[was.got.length - 1].id);
+  }
+  SW.win.sync(s); swRemember(s);
+}
+function swSize() {
+  if (!SW.cv || !SW.win) return; const w = SW.cv.clientWidth, h = SW.cv.clientHeight; if (w < 40 || h < 20) return;
+  SW.win.resize(w, h, SW.cv.parentNode && SW.cv.parentNode.id === 'scenebig' ? h * .325 : w >= 520 ? 85 : w > 400 ? 84 : 78);   // 店の名前・お金・日付の段の下の端
+}
+function swDie(e) { SW.dead = true; SW.on = false; try { console.info('店の窓を止めました', e); if (SW.win) SW.win.stop(); if (SW.cv) SW.cv.remove(); } catch (_) { } }   // 町の風景のまま、ゲームは続く
+function swMake() {
+  const cv = document.createElement('canvas'); cv.id = 'shopwin'; cv.setAttribute('aria-hidden', 'true'); $('#scene').after(cv); SW.cv = cv;
+  SW.win = ShopWindow(cv, { sheets: SD_SHEETS, fallback: 'mob_villager_m', fail: swDie,
+    url: (k, id) => k === 'bg' ? imgU('bg_shop_' + id) : k === 'sd' ? swSdU(imgU('sd_' + id)) : k === 'obj' ? imgU(id === 'dai' ? 'obj_ecard_dai' : 'obj_shop_counter') : (u => u === ICON_BLANK ? '' : u)(itemIconURL(id === 'coin' ? 'r_coin' : String(id).split('__p')[0], false)) });
+  if (window.ResizeObserver) new ResizeObserver(() => { try { if (SW.on) swSize(); } catch (e) { swDie(e); } }).observe(cv);
+}
+// 町の風景の見回り(scene.js・1秒に11回)から呼ばれる
+function swPoll() {
+  if (SW.dead) return;
+  try {
+    const now = performance.now();
+    if (!swWant()) {
+      if (SW.on) { SW.on = false; SW.off = now; SW.cv.classList.remove('on'); }
+      else if (SW.off && now - SW.off > 260) { SW.off = 0; SW.win.stop(); }
+      return;
+    }
+    if (!SW.win) swMake();
+    if (SW.on) return swLook();
+    const t = swTime(), dai = !!(G.ecd && G.ecd.dai !== undefined);
+    if (SW.win.broken(t)) return swDie('絵が読めない');
+    if (!SW.win.ready(t, dai)) return;   // 読めるまでは町の風景のまま
+    const s = swState(), c = curCust(), first = c && !c.done && G.ci === 0 && (G.clock || OPEN_AT) === OPEN_AT && SW.obj !== c;
+    swSize();
+    if (first) { SW.win.setState({ ...s, cur: null, next: [] }); SW.win.sync(s); } else SW.win.setState(s);   // 店を開けたばかりなら、客は歩いて入って来る
+    swRemember(s); SW.on = true; SW.at = now; SW.off = 0; SW.win.start(); SW.cv.classList.add('on');
+  } catch (e) { swDie(e); }
+}
+const swCovers = () => SW.on && performance.now() - SW.at > 260;   // 店の中で隠れている間は、町の方を描かない
 
 // ---- fx.js ----
 // ===== Juice: transitions, coins, confetti, bursts =====
@@ -18412,8 +18800,8 @@ if (window.ResizeObserver) new ResizeObserver(scheduleCounterFit).observe($('#pa
 function sceneBig(on) {
   const cv = $('#scene'), st = $('#stage'); if (!cv || !st) return;
   let ov = $('#scenebig');
-  if (on) { if (ov) return; st.style.height = st.offsetHeight + 'px'; ov = document.createElement('div'); ov.id = 'scenebig'; ov.title = '押すと戻る'; ov.appendChild(cv); document.body.appendChild(ov); }
-  else if (ov) { st.insertBefore(cv, st.firstChild); st.style.height = ''; ov.remove(); }
+  if (on) { if (ov) return; st.style.height = st.offsetHeight + 'px'; ov = document.createElement('div'); ov.id = 'scenebig'; ov.title = '押すと戻る'; ov.appendChild(cv); const sw = $('#shopwin'); if (sw) ov.appendChild(sw); document.body.appendChild(ov); }
+  else if (ov) { st.insertBefore(cv, st.firstChild); const sw = $('#shopwin'); if (sw) cv.after(sw); st.style.height = ''; ov.remove(); }
 }
 document.addEventListener('click', e => { const t = e.target; if (!t) return; if (t.id === 'scenebig' || (t.id === 'scene' && $('#scenebig'))) sceneBig(false); else if (t.id === 'scene' && isWide()) sceneBig(true); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scenebig')) sceneBig(false); });
@@ -42773,7 +43161,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.7.5';
+const GAME_VER = '5.8.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -43291,7 +43679,7 @@ function boot(local, fresh) {
     makeComCust, comMake, comPay, comFee, comN, buyerChain, buyerStop, counterCraftWhy, dayCraftMin, custCount, makeBuyer, CLASSES, clockText,
     skMigrate6, skMigrate3, retryLeft, casSt, skSheet, workOk, isSnack, snackOf, bagUseB, fishPrice, arCap, casTableGrace, casXchg, casPrizeCost, onAfterglow, focusN, boldPump, skBoard, skList, SKM,
     get G() { return G; },
-    jobResolve, fishRiverReady, SYNC, syncAll, syncOne, act, render, sceneDraw, sceneWalkers, SCENE, IT, RC, RC_BY_OUT, RECIPES, ITEMS, BUILDINGS, STAGES, METALS, SHOP_LV, FX, UI,
+    jobResolve, fishRiverReady, SYNC, syncAll, syncOne, act, render, sceneDraw, sceneWalkers, SCENE, SW, IT, RC, RC_BY_OUT, RECIPES, ITEMS, BUILDINGS, STAGES, METALS, SHOP_LV, FX, UI,
     doCraft, batchCraft, makeVignette, hasInputs, maxCraftable, recUnlocked, curCust, deliverToBuilding, deliverOrder, neededRaws, invCount, orderHave,
     recCenter, zones, startGauge, centerTag, recWidth, buyStall, buyBook, autoNeeds, paperCheck, paperState, grantPaper, paperRandom, papersOwned, PAPERS, PAPER, paperSrcMet, paperSrcSt, isWeapon, isArmor, isRing, SKN, SKM, SK_TOTAL, pk, shelfSize, skLearn, skWhy, skReset, skResetCost, skSync, skMigrate, skAutoLearn, spSources, spTotal, spFree, spSpent, graceUse, graceLeft, diveCap, skHas, sellTo, buyFrom, acceptOrder, convertToOrder, openShop, closeShop, sleep, nextCust, upgradeShop, learnSkill, craftTime, completion, xpNeed, autoQuality,
     hotNow, pickHot, ateToday, FACS, FAC, facGoods, facSell, facPrice, facOpen, WORK_BASE, eatGain, EAT_MULT, askCall, diveNotify, closeSheet, failCraft, rollQuality, qualOdds, gaugeHit, orderPick, orderQualMult, orderReward, returnQuests, AREAS, AR, rankMax, guildOpen, questFee, questOdds, expectQty, areaOpen, areaBonus, beginAct, endAct, workMax, custCount, sellBold, boldOdds, haggle, sellHot, hotOdds, hotPrice, HOT_MAX, buyAt, buyOdds, buyPrice, BUY_MIN, BUY_MAX, sellBase, sellQty, sellPrice, fairPrice, mktMult, eat, edibles, staminaOf, dine, buyTonya, tonyaList, shopBand, shopClosed, CLOSE_AT,
