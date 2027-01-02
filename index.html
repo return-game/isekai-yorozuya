@@ -4258,9 +4258,9 @@ html:has(body > .ar-scene) #toasts,html:has(body > .fsh-scene) #toasts{z-index:9
 .nt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:5px}
 .nt-dish{appearance:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;text-align:left;padding:6px 11px 6px 7px;border-radius:12px;border:1px solid rgba(255,210,140,.16);background:rgba(20,14,8,.5);color:#f6e7cc;font:inherit;min-height:56px}
 .nt-dish .pubic{width:42px;height:42px;border-radius:9px;background:radial-gradient(circle at 50% 40%,rgba(255,220,160,.18),rgba(0,0,0,.35))}
-.nt-dish b{font-family:var(--f-display);font-size:13.5px;line-height:1.3}.nt-dish span{font-size:16px;font-weight:700;color:#bfe9ff;font-variant-numeric:tabular-nums}
-.nt-dish:disabled{opacity:.5}.nt-dish.can{cursor:pointer;border-color:#e0a84c;background:linear-gradient(180deg,rgba(232,180,90,.3),rgba(60,34,12,.6))}.nt-dish.can:hover{transform:translateY(-2px)}
-@media (max-width:560px){.nt-learn{padding:10px 8px}.nt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nt-dish{grid-template-columns:auto minmax(0,1fr);gap:3px 7px;padding:6px 7px}.nt-dish .pubic{width:36px;height:36px;grid-row:span 2}.nt-dish b{font-size:12px}.nt-dish span{font-size:15px}}
+.nt-dish b{font-family:var(--f-display);font-size:13.5px;line-height:1.3}.nt-dish{grid-template-columns:auto minmax(0,1fr);gap:2px 9px}.nt-dish .pubic{grid-row:span 2}.nt-dish b{align-self:end}.nt-sub{display:flex;flex-wrap:wrap;gap:0 12px;align-self:start;font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.nt-sub i{font-style:normal;color:#b9f0a0}.nt-sub span{color:#bfe9ff}
+.nt-dish:disabled .pubic{opacity:.5}.nt-dish:disabled b{color:#b7a88e}.nt-dish:disabled span{color:#8fb0c2}.nt-ask .nt-sub{justify-content:center;font-size:18px}.nt-ask p b{color:#bfe9ff;font-size:20px;margin:0 3px}.nt-ask .nt-left{font-size:14px;color:var(--ink-2)}.nt-yn{display:flex;gap:12px;justify-content:center;width:100%}.nt-yn .btn{flex:1 1 0;max-width:200px;justify-content:center}.nt-dish.can{cursor:pointer;border-color:#e0a84c;background:linear-gradient(180deg,rgba(232,180,90,.3),rgba(60,34,12,.6))}.nt-dish.can:hover{transform:translateY(-2px)}
+@media (max-width:560px){.nt-learn{padding:10px 8px}.nt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nt-dish{gap:2px 7px;padding:6px 6px}.nt-dish .pubic{width:36px;height:36px}.nt-dish b{font-size:12px}.nt-sub{gap:0 7px;font-size:11.5px}}@media (max-width:380px){.nt-dish{gap:2px 5px;padding:6px 5px}.nt-dish .pubic{width:32px;height:32px}.nt-sub{gap:0 5px;font-size:11px}}
 .subtabs.pubswitch.four{grid-template-columns:repeat(4,1fr)}   /* No.490: 卓で遊ぶ */
 .rf-rsv { position: absolute; top: 2px; left: 2px; background: #3d6a9a; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 8px; line-height: 1.3; }
 .rf-cell { position: relative; }
@@ -20934,7 +20934,8 @@ function act0(a, d) {
     case 'pubjob': startJob(d.v); return;
     case 'ntgo': sfx('door'); ntGo(); return;   // No.623
     case 'ntretry': sfx('door'); NT_BAD = 0; ntGo(); return;
-    case 'ntlearn': if (ntLearn(d.id)) { sfx('good'); toast(`<div>工房で「${PUB_BY[d.id].n}」を作れるようになった</div>`, 'good'); } break;
+    case 'ntlearn': if (ntAsk(d.id)) sfx('tap'); return;   // No.643: 覚える前に聞く
+    case 'ntlearnok': closeSheet(); ntLearnGo(d.id); return;
     case 'mealsheet': mealSheet(); sfx('tap'); return;
     case 'mealpick': mealPickSheet(d.v); sfx('tap'); return;
     case 'mealgive': { const o = mealGive(d.v, d.id, +d.q); if (!o) { mealSheet(); return; } sfx('good'); render(); mealSheet(); mealReveal(o.r, o.hit); toast(`<div><div class="t1">${o.m.n}が${dishName(o.r.dish)}を食べた</div>${mealLine(o.r)}</div>`); return; }
@@ -21025,7 +21026,7 @@ function act0(a, d) {
     case 'reset1': UI.confirmReset = true; break;
     case 'reset0': UI.confirmReset = false; break;
     case 'reset2': case 'tutnew': { const nm = G && G.name; UI.confirmReset = false; newGame(); if (nm && a === 'tutnew') G.name = nm; UI.tab = 'main'; UI.shopView = null; UI.invView = 'items'; UI.craftCat = 'smith'; closeSheet(true); sceneWalkers(); saveNow(); if (a === 'reset2') storyPlay('c1_pro'); else storyPlay('c1_open'); break; }   // v52h: 名前を残して始める時も、開店とエマの初対面は出す
-    case 'sclose': closeSheet(); break;
+    case 'sclose': { const nt = UI.sheet && UI.sheet.nt; closeSheet(); if (nt) return; break; }   // No.643: 覚えるのをやめた時は描き直さない(見ている所が動かない)
     case 'intro': { const v = ($('#shopname') || {}).value; G.name = (v || '').trim().slice(0, 12) || '万事屋'; closeSheet(); sfx('door'); storyPlay('c1_open'); break; }
     case 'rename': { const v = ($('#shopname2') || {}).value; const n = (v || '').trim().slice(0, 12); if (n) { G.name = n; toast(`<div>店の名前を「${esc(n)}」にした</div>`); } break; }
     case 'tutnext': if (UI.skBig) { UI.skBig = false; UI.skInfo = null; } tutNext(); break;   // No.408: 習得の後の「なるほど」で広げた盤を閉じてから次へ(Esc と同じ)
@@ -21482,10 +21483,25 @@ function ntLearn(id) {
   const x = ntLearnList().find(y => y.id === id), t = ntSt(); if (!x || t.exp < x.c || !pubLearn(id)) return false;
   t.exp -= x.c; if (typeof achInc === 'function') achInc('nt_learn'); save(); return true;
 }
+// No.643: 皿の回復量は、工房で食べた時に出る数と同じ(普通の出来。スキルの分も入る)
+const ntHeal = id => eatGain(IT[id], 0);
+// 覚える前に聞く窓。最初に選ばれているのは「やめる」
+function ntAsk(id) {
+  const x = ntLearnList().find(y => y.id === id), e = ntSt().exp; if (!x || e < x.c) return false;
+  openSheet(`<div class="celebrate nt-ask"><div class="pop">${pubIcon(PUB_BY[id])}</div><h2>${x.n}</h2><div class="nt-sub"><i>体力+${ntHeal(id)}</i></div><p>経験値<b>${fmt(x.c)}</b>を使って覚えますか?</p><p class="nt-left">今の経験値 ${fmt(e)} → 残り ${fmt(e - x.c)}</p>` +
+    `<div class="nt-yn"><button class="btn big" data-act="sclose" data-focus>やめる</button><button class="btn gold big" data-act="ntlearnok" data-id="${id}">覚える</button></div></div>`, { nt: 1 });
+  return true;
+}
+// 覚える。上の段の高さが変わっても(ゴズの一言など)、一覧の見ている所は動かさない
+function ntLearnGo(id) {
+  const at = () => { const e = document.querySelector('.nt-learn'); let b = e; while (b && !(b.scrollTop > 0)) b = b.parentElement; return b ? { b, y: e.getBoundingClientRect().top - b.getBoundingClientRect().top } : null; }, a = at(); if (!ntLearn(id)) return;
+  sfx('good'); render(); const z = a && at(); if (z) z.b.scrollTop += z.y - a.y;
+  toast(`<div>工房で「${PUB_BY[id].n}」を作れるようになった</div>`, 'good');
+}
 function ntLearnHtml() {
   const L = ntLearnList(), e = ntSt().exp, sts = [...new Set(L.map(x => x.st))];
   return `<div class="nt-learn"><div class="nt-lh"><b>料理を覚える</b><span>バイトの経験値 <b>${fmt(e)}</b></span></div>` + (L.length ? '' : `<p class="note">今教えられる皿は、全部教えた</p>`) +
-    sts.map(st => `<div class="pb-g">第${st + 1}章の皿</div><div class="nt-grid">${L.filter(x => x.st === st).map(x => `<button class="nt-dish${e >= x.c ? ' can' : ''}" data-act="ntlearn" data-id="${x.id}"${e >= x.c ? '' : ' disabled'}>${pubIcon(PUB_BY[x.id])}<b>${x.n}</b><span>${x.c}</span></button>`).join('')}</div>`).join('') + `</div>`;
+    sts.map(st => `<div class="pb-g">第${st + 1}章の皿</div><div class="nt-grid">${L.filter(x => x.st === st).map(x => `<button class="nt-dish${e >= x.c ? ' can' : ''}" data-act="ntlearn" data-id="${x.id}"${e >= x.c ? '' : ' disabled'}>${pubIcon(PUB_BY[x.id])}<b>${x.n}</b><em class="nt-sub"><i>体力+${ntHeal(x.id)}</i><span>経験値${x.c}</span></em></button>`).join('')}</div>`).join('') + `</div>`;
 }
 // 札「バイト」の中身
 function ntBody() {
@@ -21546,7 +21562,7 @@ function ntResult(r) {
   return NT.res = { food, drink, streak, pay, exp, work: G.work, mk: { n: R0.mk, pick: !!R0.pick, ids: t.mk.ids.slice(), list: makanaiList().map(id => ({ id, n: IT[id].name, px: pic(id) })) },
     up: up ? { n: up.r.n, b: up.r.b, dish: up.learned ? IT[up.r.dish].name : '' } : null };
 }
-const ntBank = () => ({ exp: ntSt().exp, list: ntLearnList().map(x => ({ id: x.id, n: x.n, st: x.st, c: x.c, px: 'pub_' + x.id })) });
+const ntBank = () => ({ exp: ntSt().exp, list: ntLearnList().map(x => ({ id: x.id, n: x.n, st: x.st, c: x.c, h: ntHeal(x.id), px: 'pub_' + x.id })) });
 // まかないを渡す。選んでいない分は、今の章の表から乱数
 function ntSettle() {
   const k = G && G.nt && G.nt.mk; if (!k) return; const L = makanaiList(); while (k.ids.length < k.n && L.length) k.ids.push(pick(L));
@@ -43197,7 +43213,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.10.0';
+const GAME_VER = '5.10.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
