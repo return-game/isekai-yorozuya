@@ -9930,6 +9930,7 @@ function newGame() {
     shop: 0, work: 0, orders: [], cust: [], ci: 0, stall: [], stallBook: null, report: null,
     event: null, soldGear: [], stats: { sold: 0, earned: 0, crafted: 0, bought: 0, orders: 0, best: 0 },
     ended: false, sound: true, music: true, vol: { m: 0.5, s: 0.7 }, seenStage: 0, lastSaved: 0, newBookStage: -1, tut: 0, gspeed: 'slow',
+    n642: 1,   // No.642: この版から始めた店(灯り亭の夜のお知らせを出さない)
     ui31: 1, ui32: 1, ui33: 1, ui34: 1, ui35: 1, ui36: 1, ui39: 1, ui40: 1, ui45: 1, story: { seen: {}, q: [] }, seals: {}, clears: {}, dexNew: [], loan: { paid: 0, ms: 0 }, shelf: [], shelfAutoOn: true, combo: 0, bond: {}, ious: [], vigLast: {}, title: '', hot: null, exp: [], guildDone: 0, guildRep: null, dined: 0, regDay: 0, today: null,
     tbl: { r: {}, acs: { got: {}, order: [], box: {}, off: {}, fresh: 1 } },   // No.609: fresh=この版から始めた店(端末に残る前の記録を足さない)
   };
@@ -21492,16 +21493,18 @@ function ntBody() {
   return `<div class="nt-go"><button class="btn gold big" data-act="ntgo"${why ? ' disabled' : ''}><b>店に立つ</b><small>${why || `体力${NT_WORK}`}</small></button>` +
     `<div class="nt-rec"><span>一番多く届けた数 <b>${t.best}</b></span><span>「美味しい」が一番続いた数 <b>${t.streak}</b></span></div></div>` + ntLearnHtml();
 }
+// No.642: 台の中の客はデフォルメ。今の立ち絵(章で変わる姿・冒険者の職と男女も決まった後)の名前から、デフォルメの id を取る。絵の表は台が持つ(tools/yoru/sd.json)。無い人・読めない時は、立ち絵のまま
+const ntSd = u => { const m = /ch_(\w+?)_(?:normal|smile|trouble)\b/.exec(u || ''); return m ? m[1] : null; };
 // 今夜の決まり。皿と材料は GOZ_DISH の表だけ(倉庫の品は見ない)。絵が無い皿は出さない
 function ntCfg() {
   const PX = typeof PX_IMG !== 'undefined' ? PX_IMG : {}, keyOf = id => { const it = IT[id]; return it && [it.pxKey, 'item_' + id].find(k => k && PX[k]) || null; }, px = {}, R = ntR(), t = ntSt();
   const dishes = []; for (const [id, , ins] of GOZ_DISH) { const x = PUB_BY[id]; if (!x || x.st > G.stage || !PX['pub_' + id] || !ins.every(([y]) => keyOf(y))) continue; px[id] = 'pub_' + id; for (const [y] of ins) px[y] = keyOf(y); dishes.push([id, x.st, ins]); }
   const drinks = pubMenuNow().drink.filter(x => PX['pub_' + x.id]).map(x => (px[x.id] = 'pub_' + x.id, x.id));
   const pics = f => { const o = {}; for (const e of ['normal', 'smile', 'trouble', 'surprise']) { const u = f(e); if (u) o[e] = u; } return o; };
-  const cast = pgSeats().ks.map(k => PG[k]).filter(Boolean).map(g => ({ k: g.k, fav: g.adv ? null : g.fav, img: pics(e => pgPic(g, e)) })).filter(c => c.img.normal);
+  const cast = pgSeats().ks.map(k => PG[k]).filter(Boolean).map(g => ({ k: g.k, fav: g.adv ? null : g.fav, sd: ntSd(pgPic(g, 'normal')), img: pics(e => pgPic(g, e)) })).filter(c => c.img.normal);
   const mobs = ['villager_f', 'villager_m', 'novice_f', 'novice_m', 'hunter_f', 'hunter_m', 'dwarf_f', 'dwarf_m', 'peddler_f', 'peddler_m'].concat(G.stage >= 1 ? ['elf_f', 'elf_m', 'mage_f', 'mage_m', 'warrior_m'] : [], G.stage >= 3 ? ['knight_f', 'knight_m'] : [])
-    .filter(k => CH_FILES.has(`ch_mob_${k}_normal`) && !cast.some(c => c.img.normal === chURL('mob_' + k, 'normal'))).map(k => ({ k: 'mob_' + k, fav: null, img: pics(e => e === 'surprise' ? null : chURL('mob_' + k, e)) }));
-  return { dishes, drinks, px, cast, mobs, goz: pics(e => chURL('gozu', e)), wait: G.craftEasy ? 1.5 : 1, shelf: R.shelf, many: R.many ? 1 : 0, tip: jobBase() * NT_TIP, tut: !t.n, bgm: AUS.music && !AUS.mute, se: AUS.sound && !AUS.mute };
+    .filter(k => CH_FILES.has(`ch_mob_${k}_normal`) && !cast.some(c => c.img.normal === chURL('mob_' + k, 'normal'))).map(k => ({ k: 'mob_' + k, fav: null, sd: ntSd(chURL('mob_' + k, 'normal')), img: pics(e => e === 'surprise' ? null : chURL('mob_' + k, e)) }));
+  return { dishes, drinks, px, cast, mobs, goz: pics(e => chURL('gozu', e)), gsd: 'gozu', wait: G.craftEasy ? 1.5 : 1, shelf: R.shelf, many: R.many ? 1 : 0, tip: jobBase() * NT_TIP, tut: !t.n, bgm: AUS.music && !AUS.mute, se: AUS.sound && !AUS.mute };
 }
 let NT = null;   // 開いている晩 { day, res }。閉じると消える。結果が出るまで G には何も書かない
 function ntOpen() {
@@ -43194,7 +43197,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.9.2';
+const GAME_VER = '5.10.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -43610,6 +43613,13 @@ function news565Sheet() {
     `<p><b>街の遊び場</b>灯り亭の麻雀と撞球のほか、街が育つと、「遊ぶ」のある場所が増えていきます。</p>` +
     `</div><button class="btn pri big" data-act="sclose" data-focus>わかった</button></div>`, { sticky: true });
 }
+// No.642: 灯り亭の夜(端末ごとに一度だけ)
+function news642Sheet() {
+  openSheet(`<div class="celebrate"><div class="pop">${portrait({ cls: 'villager', ch: 'guild' }, '', 'smile')}</div><div class="kicker">お知らせ</div><h2>灯り亭の夜が変わりました</h2><div class="howto" style="text-align:left">` +
+    `<p>カウンターのお客とゴズが、店主と同じ姿になりました。待たせると困った顔、美味しければ笑顔になります</p>` +
+    `<p>料理の作り方は、ゴズのバイトの経験値で覚えます。灯り亭の札「バイト」から</p>` +
+    `</div><button class="btn pri big" data-act="sclose" data-focus>わかった</button></div>`, { sticky: true });
+}
 // No.384: 章の進み方とセーブの写す・消す(端末ごとに一度だけ)
 function news384Sheet() {
   openSheet(`<div class="celebrate"><div class="pop">${portrait({ cls: 'villager', ch: 'guild' }, '', 'smile')}</div><div class="kicker">お知らせ</div><h2>章の進み方と、セーブの写し</h2><div class="howto" style="text-align:left">` +
@@ -43700,6 +43710,7 @@ function boot(local, fresh) {
   { let seen = true; try { seen = localStorage.getItem('manbanya_news406') === '1'; if (!UI.sheet) localStorage.setItem('manbanya_news406', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news406Sheet(); }   // No.407: 端末ごとに一度だけ(前のお知らせを出した時は次に開いた時)
   { let seen = true; try { seen = localStorage.getItem('manbanya_news458') === '1'; if (!UI.sheet) localStorage.setItem('manbanya_news458', '1'); } catch (e) { /* ignore */ } if (local && !seen && !UI.sheet && !UI.story) news458Sheet(); }   // No.459: 3.0 のお知らせ(端末ごとに一度だけ)
   if (local && !DEV.on && !window.__IMGP && guildOpen() && !UI.sheet && !UI.story) { let seen = true; try { seen = localStorage.getItem('manbanya_news565') === '1'; if (!seen) localStorage.setItem('manbanya_news565', '1'); } catch (e) { /* ignore */ } if (!seen) news565Sheet(); }   // No.565: 4.0 のお知らせ(出した時だけ印を付ける。ギルドが建つまでは出さず、印も付けない)
+  if (local && !DEV.on && ntForm() && !G.n642 && G.tut < 0 && !UI.sheet && !UI.story) { let seen = true; try { seen = localStorage.getItem('manbanya_news642') === '1'; if (!seen) localStorage.setItem('manbanya_news642', '1'); } catch (e) { /* ignore */ } if (!seen) news642Sheet(); }   // No.642: 灯り亭の夜のお知らせ(バイトがもうできる店だけ。G.n642=この版から始めた店には出さない)
   storyKick();
   connectCloud();
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
@@ -43718,7 +43729,7 @@ function boot(local, fresh) {
     hotNow, pickHot, ateToday, FACS, FAC, facGoods, facSell, facPrice, facOpen, WORK_BASE, eatGain, EAT_MULT, askCall, diveNotify, closeSheet, failCraft, rollQuality, qualOdds, gaugeHit, orderPick, orderQualMult, orderReward, returnQuests, AREAS, AR, rankMax, guildOpen, questFee, questOdds, expectQty, areaOpen, areaBonus, beginAct, endAct, workMax, custCount, sellBold, boldOdds, haggle, sellHot, hotOdds, hotPrice, HOT_MAX, buyAt, buyOdds, buyPrice, BUY_MIN, BUY_MAX, sellBase, sellQty, sellPrice, fairPrice, mktMult, eat, edibles, staminaOf, dine, buyTonya, tonyaList, shopBand, shopClosed, CLOSE_AT,
     save, invAdd, invTake, advOut, REQ_TIER, GSL, slotsOf, slotN, WPN_OF, gearKey, gearTier, fightOdds, fightLoss, partyHP, FT, wpnVal, armVal, memSpec, pzNew, pzPlay, pzMoves, pzHint, diveSheet, renderDive, diveStatus, beastSprite, BEAST, dvAttach, dvFrame, DV, X3, DTH, sendDive, advRecruit, bagAdd, bagsClean, autoBags, bagPut, bagPull, bagEmpty, advBag, gqState, diveFx, bagSlots, TOOL_FX, diveTurn, diveChoose, diveAuto, diveOptions, diveSettle, diveEstimate, diveCamp, newDive, packList, gearFrac, DG, MON, DIVE_CAP, playerTurn, estWord, ensureRoster, advById, advReady, advHurt, autoEquip, equipAdv, unequipAdv, treatAdv, partyFee, reqTier, partyTier, tierGap, dgRumor, minorPending, bestOwnedQ,
     shelfAuto, shelfPut, shelfClean, makeCustomer, shelfGenre, counterCraft, counterCraftWhy, nightLeft, hotShelfId, onShelf, repay, loanLeft, storyChoose, shoppingList, buyList, reservedNeeds, migrate, fixLoaded, TREND, LOAN_MS,
-    CH_BOSS, bossCleared, chBoss, chReady, chBase, storyMainLeft, storySubLeft, stageGo, slotCopy, slotDelete, slotGen, slotInfo, news384Sheet, news399Sheet, news406Sheet, news458Sheet, news565Sheet, gateLocked, checkStage, stageProgress, news39Sheet, news40Sheet, TITLES, titleNow, titleCheck, holdHoly, shelfOk, sellToStall, catWeight, gainFame,
+    CH_BOSS, bossCleared, chBoss, chReady, chBase, storyMainLeft, storySubLeft, stageGo, slotCopy, slotDelete, slotGen, slotInfo, news384Sheet, news399Sheet, news406Sheet, news458Sheet, news565Sheet, news642Sheet, gateLocked, checkStage, stageProgress, news39Sheet, news40Sheet, TITLES, titleNow, titleCheck, holdHoly, shelfOk, sellToStall, catWeight, gainFame,
     FISH, FISH_BY, FISH_SPOTS, mg2End, FS, fishSceneOpen, fsTurn, fsLand, fsHook, ensureRoster, AR, fishGo, fishLeave, fishCatch, fishPool, fishRoll, fishState, fishSell, fishBuyBait, fishGear, completion,
     shopView, openDecision, settingsSheet, pubSheet, TUT, tutUpdate, questLine, guildOpen,
     MG, MGK, mgParams, mgOn, mgStep, mgDown, mgUp, mgEnd, mgJudgeBeat, mgMarkBeat, mgJudgeLevel, mgMarkRing, mgJudgeRing, firePos, startCraftGame, shadowOpts, failAppraise, appraiseNow, helpTips, helpNow, helpOpen, helpGo, helpClose, sellableStock, diveAsks, craftResolve, MG2, mgRand, promoHtml, PUB_MENU, pubToday, pubPrice, pubHeal,

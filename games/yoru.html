@@ -8,7 +8,7 @@
 .dlg{position:fixed;inset:0;background:#0c0400a8;display:grid;place-items:center;padding:12px;overflow:auto;z-index:5}.dlg[hidden]{display:none}
 .box{width:min(100%,var(--w,640px));background:linear-gradient(#f4e0b8f2,#e8cd9bf2),var(--ticket) center/cover;border:10px solid;border-image:linear-gradient(#8a5129,#5a2f14) 1;box-shadow:0 14px 50px #000c,inset 0 0 40px #9c6a3250;padding:20px 24px;margin:auto}
 h2{font-size:26px;letter-spacing:.08em;text-align:center;margin-bottom:12px}.go{display:block;margin:16px auto 0;font-weight:800;font-size:23px;line-height:1;font-family:inherit;color:#fff3d6;text-shadow:0 2px 3px #3a1200,0 0 6px #3a1200;background:var(--button) center/100% 100%;border:0;min-width:210px;height:74px;padding:0 24px;cursor:pointer}.go:hover{filter:brightness(1.12)}.go:active{transform:translateY(3px)}
-.steps{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.steps>div{width:122px;text-align:center;font-weight:800;font-size:15px;line-height:1.35}.steps img{height:74px;display:block;margin:0 auto 4px}.steps i{font-style:normal;color:#a0561f;font-size:22px}.note{font-size:14px;line-height:1.7;margin-top:12px;text-align:center}.P .key{display:none}
+.steps{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.steps>div{width:122px;text-align:center;font-weight:800;font-size:15px;line-height:1.35}.steps img,.steps canvas{height:74px;display:block;margin:0 auto 4px}.steps i{font-style:normal;color:#a0561f;font-size:22px}.note{font-size:14px;line-height:1.7;margin-top:12px;text-align:center}.P .key{display:none}
 #result .box{--w:1040px;display:grid;grid-template-columns:330px 1fr;gap:4px 26px}#result h2{grid-column:1/-1}.sum{position:relative}.sum dl{display:grid;grid-template-columns:1fr auto;gap:9px 12px;font-weight:800;font-size:18px;align-items:baseline}.sum dd{font-size:25px;text-align:right}.sum .m{border-top:2px solid #a8713a80;padding-top:9px}.sum .m+dd{color:#a04f08;font-size:32px}.sum .e+dd{color:#1f6488;font-size:32px}
 #up{margin-top:10px;padding:9px 12px;border-radius:10px;background:#8a451c;color:#fff0cc;text-align:center;line-height:1.5}#up b{display:block;font-size:19px}#up span{font-size:14px;font-weight:700}#meal h3{font-size:17px;margin:12px 0 5px}#meal small{font-size:13px;color:#7a4a22}.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mk>*{position:relative;font-family:inherit;display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:9px;border:2px solid #b98a55;background:#f8ebcd;color:#4a2510}.mk button{cursor:pointer}.mk .on{border-color:#c2560e;background:#ffe3a6}.mk img{width:42px;height:42px;object-fit:contain}.mk b{font-size:12px;line-height:1.25}.mk i{position:absolute;right:5px;top:2px;font-style:normal;font-weight:800;color:#b0400a;font-size:17px}.lh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:19px;margin-bottom:8px}.lh em{font-style:normal;color:#1f6488;font-size:28px}
 #learn{max-height:min(54vh,520px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}#learn h4{font-size:15px;margin:8px 0 5px;color:#7a4a22}.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lnkb{display:block;margin:8px auto 0;font-family:inherit;font-size:16px;font-weight:800;color:#6b3412;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 16px}.card{position:relative;font-family:inherit;color:#fbe6bd;background:linear-gradient(#0000,#2a100488),var(--crate) center/100% 100%;border:0;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-height:150px;filter:saturate(.7) brightness(.72)}.card.can{filter:none}.card.can::after{content:'';position:absolute;inset:3px;border:2px solid #ffd76a;border-radius:6px;box-shadow:0 0 10px #ffc34a88}.card.can:hover{transform:translateY(-3px)}.card img{width:70px}.card b{font-size:13px;line-height:1.3;height:35px;display:grid;place-items:center;text-shadow:0 1px 3px #200a00,0 0 5px #200a00}.card span{margin-top:auto;font-weight:800;font-size:20px;color:#cdeeff;text-shadow:0 1px 3px #000,0 0 5px #200a00}.card.got span{color:#ffe27a}.pop{animation:pop .5s}@keyframes pop{30%{transform:scale(1.14);filter:brightness(1.6)}}#result .go{grid-column:1/-1;margin-top:10px}
@@ -19,7 +19,7 @@ h2{font-size:26px;letter-spacing:.08em;text-align:center;margin-bottom:12px}.go{
 <div class="dlg" id="pause" hidden><div class="box" style="--w:340px"><button class="go close" style="margin-top:0">つづける</button></div></div>
 <div class="dlg" id="quit" hidden><div class="box" style="--w:460px"><h2>バイトをやめる?</h2><p class="note">何も減らず、何ももらえない。今夜のうちなら、もう一度始められる。</p><button class="go close">つづける</button><button class="lnkb" id="quitGo">やめて戻る</button></div></div>
 <div class="dlg" id="result" hidden><div class="box"><h2>灯り亭の夜 おわり</h2><div class="sum"><dl><dt>届けた料理</dt><dd data-k="food"></dd><dt>届けたドリンク</dt><dd data-k="drink"></dd><dt>「美味しい」が続いた数</dt><dd data-k="best"></dd><dt class="m">バイト代</dt><dd data-k="pay"></dd><dt class="e">経験値</dt><dd data-k="exp"></dd></dl><div id="up" hidden></div><div id="meal"></div></div><div class="ln"><div class="lh"><span>料理を覚える</span><span>経験値 <em id="bank"></em></span></div><div id="learn"></div></div><button class="go" id="back">灯り亭に戻る</button></div></div>
-<script>const ASSET={"own": "a/7aa1fa3071a5.webp", "bg": "a/ede842be900d.webp", "drinks": "a/100b6bcdb274.webp", "counter": "a/16574035fa4d.webp", "worktop": "a/0c95ac49bdb3.webp", "stove": "a/4ea5c68916e1.webp", "tray": "a/84afa7a1b214.webp", "bowl": "a/e2ae698fe14b.webp", "crate": "a/965a56074824.webp", "button": "a/ab32d2ebe823.webp", "plate": "a/aec47ffcbaeb.webp", "ticket": "a/40093ff332e8.webp"};
+<script>const ASSET={"own": "a/7aa1fa3071a5.webp", "bg": "a/ede842be900d.webp", "drinks": "a/100b6bcdb274.webp", "counter": "a/16574035fa4d.webp", "worktop": "a/0c95ac49bdb3.webp", "stove": "a/4ea5c68916e1.webp", "tray": "a/84afa7a1b214.webp", "bowl": "a/e2ae698fe14b.webp", "crate": "a/965a56074824.webp", "button": "a/ab32d2ebe823.webp", "plate": "a/aec47ffcbaeb.webp", "ticket": "a/40093ff332e8.webp"},SD={"bard":{"f":"a/sdn_89bc4b7e44.webp","b":[124,56,263,380],"c":[84,52,97,92]},"borg":{"f":"a/sdn_b01a8ca623.webp","b":[131,12,250,424],"c":[68,61,115,85]},"chancellor":{"f":"a/sdn_2a339e05fd.webp","b":[125,28,263,408],"c":[76,102,112,90]},"chief":{"f":"a/sdn_f5a4aa1b0c.webp","b":[146,43,221,393],"c":[64,74,103,85]},"clara":{"f":"a/sdn_94e41d1518.webp","b":[148,72,218,364],"c":[71,81,89,60]},"colette":{"f":"a/sdn_917e7e8ce7.webp","b":[140,65,232,371],"c":[65,89,102,81]},"dahlia":{"f":"a/sdn_932e9ea0eb.webp","b":[156,28,199,408],"c":[55,81,102,78]},"dominic":{"f":"a/sdn_4412b97146.webp","b":[138,26,236,410],"c":[71,63,107,82]},"eir":{"f":"a/sdn_b71e829e59.webp","b":[139,36,234,400],"c":[69,86,101,79]},"gantz":{"f":"a/sdn_2a9e9587cc.webp","b":[147,21,218,415],"c":[56,57,107,81]},"gozu":{"f":"a/sdn_7473e47b32.webp","b":[152,11,208,425],"c":[51,74,108,91]},"guild":{"f":"a/sdn_44458ae8b9.webp","b":[141,57,230,379],"c":[79,85,102,75]},"hal":{"f":"a/sdn_f3468e1ea0.webp","b":[142,29,228,407],"c":[70,78,100,81]},"irma":{"f":"a/sdn_d03f09d891.webp","b":[165,81,182,355],"c":[41,73,101,74]},"jin":{"f":"a/sdn_e24bfb43ae.webp","b":[178,48,156,388],"c":[34,75,97,75]},"johan":{"f":"a/sdn_5f55af6d7b.webp","b":[159,36,194,400],"c":[52,87,104,76]},"licorice":{"f":"a/sdn_86c46ad6bd.webp","b":[123,40,266,396],"c":[89,76,99,77]},"luca":{"f":"a/sdn_ddcc0ddd76.webp","b":[171,65,169,371],"c":[48,89,90,75]},"luca2":{"f":"a/sdn_f53514b3d3.webp","b":[106,8,300,428],"c":[101,109,107,73]},"lute":{"f":"a/sdn_718e839b7a.webp","b":[123,18,266,418],"c":[86,103,102,76]},"marguerite":{"f":"a/sdn_eddfe1c695.webp","b":[170,42,170,394],"c":[37,79,101,80]},"mina":{"f":"a/sdn_fad6befb33.webp","b":[166,73,180,363],"c":[44,73,102,77]},"mira":{"f":"a/sdn_35e390165e.webp","b":[118,13,275,423],"c":[98,133,101,71]},"mira2":{"f":"a/sdn_12c8b389c1.webp","b":[114,55,284,381],"c":[91,82,109,77]},"mire":{"f":"a/sdn_45bf151810.webp","b":[168,62,176,374],"c":[40,78,101,76]},"mob_dragoon_f":{"f":"a/sdn_e1dab76a96.webp","b":[124,31,264,405],"c":[86,94,96,76]},"mob_dragoon_m":{"f":"a/sdn_938447644d.webp","b":[133,18,246,418],"c":[88,96,93,78]},"mob_dwarf_f":{"f":"a/sdn_33b1d3b990.webp","b":[150,130,212,306],"c":[49,61,84,75]},"mob_dwarf_m":{"f":"a/sdn_59f28926c2.webp","b":[141,118,230,318],"c":[75,48,87,79]},"mob_elf_f":{"f":"a/sdn_28228bfc3f.webp","b":[138,45,236,391],"c":[68,84,100,77]},"mob_elf_m":{"f":"a/sdn_5360758833.webp","b":[139,33,235,403],"c":[76,86,95,78]},"mob_hero_f":{"f":"a/sdn_4ff57a65c5.webp","b":[130,45,252,391],"c":[72,75,100,78]},"mob_hero_m":{"f":"a/sdn_b2fc090d5d.webp","b":[138,33,236,403],"c":[68,89,101,77]},"mob_hunter_f":{"f":"a/sdn_f7bddecb2b.webp","b":[147,52,219,384],"c":[71,85,95,76]},"mob_hunter_m":{"f":"a/sdn_cb91a2f4b0.webp","b":[154,36,204,400],"c":[57,80,96,82]},"mob_knight_f":{"f":"a/sdn_b963e585ac.webp","b":[141,40,230,396],"c":[70,77,94,78]},"mob_knight_m":{"f":"a/sdn_c77d04f7eb.webp","b":[134,23,244,413],"c":[75,73,100,80]},"mob_mage_f":{"f":"a/sdn_0bb30c45e7.webp","b":[127,35,258,401],"c":[90,117,95,78]},"mob_mage_m":{"f":"a/sdn_99f409018f.webp","b":[122,25,268,411],"c":[98,107,97,78]},"mob_noble_f":{"f":"a/sdn_340e8b1d53.webp","b":[148,47,214,389],"c":[61,87,95,79]},"mob_noble_m":{"f":"a/sdn_e5501e4367.webp","b":[131,35,248,401],"c":[80,76,96,77]},"mob_novice_f":{"f":"a/sdn_97f5f71031.webp","b":[162,54,188,382],"c":[38,101,101,75]},"mob_novice_m":{"f":"a/sdn_585df74999.webp","b":[159,42,195,394],"c":[50,104,99,75]},"mob_peddler_f":{"f":"a/sdn_59dd84a674.webp","b":[143,53,226,383],"c":[69,82,95,77]},"mob_peddler_m":{"f":"a/sdn_480bcf90b4.webp","b":[137,37,238,399],"c":[80,80,97,78]},"mob_villager_f":{"f":"a/sdn_7df17ea8fb.webp","b":[162,55,188,381],"c":[39,91,99,78]},"mob_villager_m":{"f":"a/sdn_8901150924.webp","b":[167,43,178,393],"c":[41,85,101,73]},"mob_warrior_f":{"f":"a/sdn_4640f3596e.webp","b":[165,45,183,391],"c":[35,105,95,78]},"mob_warrior_m":{"f":"a/sdn_05b20b21ae.webp","b":[156,27,200,409],"c":[52,89,99,81]},"nene":{"f":"a/sdn_b0c69fe39f.webp","b":[149,67,213,369],"c":[69,99,105,77]},"noel":{"f":"a/sdn_c197b2442d.webp","b":[153,64,206,372],"c":[51,83,105,74]},"pom":{"f":"a/sdn_9b50e8ea35.webp","b":[142,60,228,376],"c":[69,81,104,73]},"priest":{"f":"a/sdn_54ee7fdd9e.webp","b":[128,28,256,408],"c":[74,101,111,91]},"queen":{"f":"a/sdn_b51e2493b6.webp","b":[123,73,267,363],"c":[77,85,110,76]},"seres":{"f":"a/sdn_94231d7c9b.webp","b":[137,53,238,383],"c":[81,67,95,77]},"tilda":{"f":"a/sdn_cb050ff886.webp","b":[151,63,211,373],"c":[72,76,102,73]},"victor":{"f":"a/sdn_21944b0282.webp","b":[130,13,252,423],"c":[78,65,107,78]},"zen":{"f":"a/sdn_bd0102780c.webp","b":[128,51,257,385],"c":[76,68,108,80]}};
 // 灯り亭の夜 — 遊びの芯(絵を知らない)。皿は GOZ_DISH の表だけで動く
 // 皿・飲み物・材料は、開く時に本編から届く(ntCfg)。[皿, 章, [[材料, 数]…]]。本編の倉庫は見ない
 let USE_DISH = [], USE_DRINK = [], REC = {}, POOL = [];
@@ -29,7 +29,7 @@ const LOOK = [['f_meat','m_game','m_bird','m_beast','m_wyvern','grilled_meat','h
   ['d_ale','d_goblinbrew','d_lavaale','d_knightale'],['d_herbtea','d_snowmilk','d_royaltea'],['d_moonmilk','d_seasalt'],['d_mikan','d_cider']];
 const lookOf = x => { const i = LOOK.findIndex(g => g.includes(x)); return i < 0 ? x : i; };
 const RULE = {
-  len: 110, waitFood: 30, waitDrink: 20, drink: .35,
+  len: 110, waitFood: 30, waitDrink: 20, drink: .35, fav: .3,
   phase: [[30, 2], [80, 3], [110, 5]],            // [この秒まで, 同時の注文]
   // 注文の波[秒]。続けて来て重なり、少し息をつける。80秒からが山場。±1秒ずれる
   wave: { few: [.6,4, 17,21, 34,38, 53,57, 68, 81,83,86,95],
@@ -52,15 +52,17 @@ function mkGame(o) {
   };
   const ev = (k, d) => S.ev.push(Object.assign({ k }, d));
   const phaseI = () => { const i = RULE.phase.findIndex(p => S.t < p[0]); return i < 0 ? RULE.phase.length - 1 : i; };
-  const cap = () => Math.min(n, RULE.phase[phaseI()][1] + (o.many > 0 ? 1 : o.many < 0 && phaseI() ? -1 : 0));
+  // No.642: 客が時間切れで帰るたびに、その夜は同時の注文を1つ減らす(3つまで・1より下にしない)
+  const cap = () => Math.max(1, Math.min(n, RULE.phase[phaseI()][1] + (o.many > 0 ? 1 : o.many < 0 && phaseI() ? -1 : 0)) - Math.min(3, S.cnt.cancel));
   const wave = RULE.wave[o.many > 0 ? 'many' : o.many < 0 ? 'few' : 'mid'].map((x, i) => i ? x + rnd() * (x > 80 ? .4 : 2) - (x > 80 ? .2 : 1) : x).slice(o.tutorial ? 1 : 0);
   function spawn(force) {
     const el = S.guests.map((g, i) => i).filter(i => !S.guests[i].order && S.guests[i].cool <= 0); if (!el.length) return false;
     const i = force && force.g != null ? force.g : pick(el);
     const act = S.guests.filter(g => g.order).map(g => g.order.dish);
-    const kind = force ? force.kind : rnd() < RULE.drink ? 'drink' : 'food';
+    const fv = !force && o.fav && o.fav[i], fk = fv ? USE_DISH.includes(fv) ? 'food' : USE_DRINK.includes(fv) ? 'drink' : null : null, like = fk && rnd() < RULE.fav;   // No.642: 好物のある客は、3割で好物を頼む
+    const kind = force ? force.kind : like ? fk : rnd() < RULE.drink ? 'drink' : 'food';
     let L = (kind === 'drink' ? USE_DRINK : USE_DISH).filter(d => d !== S.last); if (rnd() > .2) { const M = L.filter(d => !act.includes(d)); if (M.length) L = M; }
-    const dish = force && force.dish ? force.dish : pick(L); S.last = dish;
+    const dish = force && force.dish ? force.dish : like ? fv : pick(L); S.last = dish;
     const max = (kind === 'drink' ? RULE.waitDrink : RULE.waitFood) * (o.wait || 1);
     S.guests[i].order = { id: ++S.id, g: i, kind, dish, max, left: max, born: S.t }; ev('order', { g: i, kind, dish }); return true;
   }
@@ -134,7 +136,7 @@ function mkGame(o) {
     if (q === 'good') { S.streak++; S.best = Math.max(S.best, S.streak); } else if (q === 'bad') S.streak = 0;
     const m = multOf(S.streak), tip = Math.round(RULE.tip * RULE.rate[q] * m); S.tip += tip; S.exp += e;
     const fav = q === 'good' && !!o.fav && o.fav[i] === od.dish;   // その人の好物
-    g.order = null; g.cool = 3.5 + rnd() * 3; g.eat = { dish: h.dish, t: 3.4 }; g.mood = q === 'good' ? 'smile' : q === 'bad' ? 'trouble' : 'normal'; g.moodT = fav ? 5 : 2.6;
+    g.order = null; g.cool = 3.5 + rnd() * 3; g.eat = { dish: h.dish, t: 3.4, good: q === 'good' }; g.mood = q === 'good' ? 'smile' : q === 'bad' ? 'trouble' : 'normal'; g.moodT = fav ? 5 : 2.6;
     S.hold = null; S.deliver = null; S.happy = q === 'good' ? .5 : .15; ev('serve', { g: i, q, tip, exp: e, m, streak: S.streak, kind: h.kind, fav });
     if (S.tut) { S.tut = 0; S.frozen = false; S.next = .5; S.t = wave[0] - .6; }
     flush();
@@ -147,7 +149,7 @@ function mkGame(o) {
 const $ = s => document.querySelector(s), IMG = {}, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
 const cv = $('#cv'), cx = cv.getContext('2d'), FONT = "'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif";
 const SET = { mute: false }; let CFG = null;   // CFG=本編から届いた今夜の決まり
-let HOV = null, mx = -1, my = -1, A = null, S = null, L = null, FX = [], T = 0, paused = false, ended = false, cast = [], cur = -1, keyOn = false, tileHit = {}, bowlHit = 0, shakeP = 0, rush = 0, multPop = 0, mv = 1, showG = 0, showE = 0, holdT = 0, selT = 0, hits = [], cookHit = -9, faceT = [], plateAt = -9;
+let GZ = null, gozSad = 0, HOV = null, mx = -1, my = -1, A = null, S = null, L = null, FX = [], T = 0, paused = false, ended = false, cast = [], cur = -1, keyOn = false, tileHit = {}, bowlHit = 0, shakeP = 0, rush = 0, multPop = 0, mv = 1, showG = 0, showE = 0, holdT = 0, selT = 0, hits = [], cookHit = -9, faceT = [], plateAt = -9;
 
 // ───────── 配置(仮の座標。PC=横・スマホ=縦) ─────────
 function layout() {
@@ -169,6 +171,9 @@ function layout() {
     const y = pan + 18, h = 256, g = 14, tw = Math.ceil(CFG.shelf / 2) * 132 - 8, kw = CFG.shelf > 8 ? 386 : 430, cw = CFG.shelf > 8 ? 250 : 280, x = clamp(gc - tw / 2, 16 + kw + g, W - 16 - cw - g - tw);
     L.tiles = { x, y, w: tw, h }; L.ticket = { x: x - g - kw, y, w: kw, h }; L.bowl = { x: x + tw + g, y: y - 2, w: cw, h: 112 }; L.cook = { x: x + tw + g, y: y + 118, w: cw, h: h - 118 };
   }
+  // No.642: 客とゴズはデフォルメ。箱 gs の中の高さ cut の所を、カウンターの上の線に合わせる。注文の丸は、今夜の一番背の高い人の頭の上で横一列
+  if (P) { L.gs = H < 880 ? 168 : 190; L.cut = .74; L.gz = { s: 122, x: 40, y: L.cy - 46 }; } else { L.gs = 372; L.cut = .72; L.gz = { s: 372, x: 196, y: L.pan - 426 }; }
+  { const hd = cast.length ? Math.min(...cast.map(c => c.sd ? SD[c.sd].b[1] / 512 : 1)) : 0; L.by = Math.max(66 + L.br * (P ? .6 : 1), L.cy - L.gs * (L.cut - (hd < 1 ? hd : 0)) - L.br + 6); if (cast.some(c => !c.sd)) L.by = Math.min(L.by, P ? 96 : Math.max(66 + L.br, L.gt - L.br + 14)); }
   POS.k = L.kx / W; POS.d = L.dx / W; POS.g = L.gx.map(x => x / W); POS.off = L.fs * .27 / W; POS.side = P ? L.gx.map((_, i) => i < n / 2 ? 1 : -1) : null; if (S && !S.go) S.x = S.where();
   document.documentElement.style.setProperty('--u', u); document.body.classList.toggle('P', P);
 }
@@ -246,7 +251,7 @@ function onEv(e) {
   else if (e.k === 'pour') { plateAt = holdT = T; se('pour', .5, 1.2); pluck(784, .1, .25, 'sine'); }
   else if (e.k === 'nope') { se('nope', .26); }
   else if (e.k === 'drop') { se('chip', .4, .6); }
-  else if (e.k === 'cancel') { pluck(262, .14, .3); setTimeout(() => pluck(208, .12, .4), 110); for (let i = 0; i < 6; i++) fx({ k: 'pt', g: 'steam', x: g.x + (Math.random() - .5) * 40, y: L.by, vx: (Math.random() - .5) * 60, vy: -30, gr: 0, s: 50 * U(), l: .6 }); if (e.lost >= 3) multPop = -T; }
+  else if (e.k === 'cancel') { gozSad = T + 1.1; pluck(262, .14, .3); setTimeout(() => pluck(208, .12, .4), 110); for (let i = 0; i < 6; i++) fx({ k: 'pt', g: 'steam', x: g.x + (Math.random() - .5) * 40, y: L.by, vx: (Math.random() - .5) * 60, vy: -30, gr: 0, s: 50 * U(), l: .6 }); if (e.lost >= 3) multPop = -T; }
   else if (e.k === 'serve') {
     faceT[e.g] = T; se('put', .5); const w = e.q === 'good' ? '美味しい' : e.q === 'ok' ? '普通' : 'いまいち', big = e.q === 'good'; let lv = big ? (e.streak >= 10 ? 3 : e.streak >= 6 ? 2 : e.streak >= 3 ? 1 : 0) : 0; if (e.fav) lv = Math.max(lv, 2);
     fx({ k: 'word', s: w, x: g.x, y: L.by, l: 1.25, q: e.q, lv }); fx({ k: 'plus', s: '+' + e.exp, x: g.x, y: L.by + L.br * .95, l: 1.2 });
@@ -279,7 +284,7 @@ function draw() {
   const st = L.stove, sh = st.w * IMG.stove.height / IMG.stove.width, z = L.gozu; if (P) { cx.fillStyle = 'rgba(16,6,1,.55)'; rr(d.x - 5, d.y - 5, d.w + 10, 110, 6); cx.fill(); di('drinks', d.x, d.y, d.w); cx.strokeStyle = '#5d3216'; cx.lineWidth = 4; cx.strokeRect(d.x, d.y, d.w, d.w * .93); glow('warm', d.x + d.w / 2, d.y + 10, 150, .3); }
   if (!P) { gr = cx.createLinearGradient(0, L.cy - 130, 0, L.cy + 60); gr.addColorStop(0, 'rgba(18,8,2,0)'); gr.addColorStop(1, 'rgba(18,8,2,.88)'); cx.fillStyle = gr; cx.fillRect(0, L.cy - 130, 353, H); }
   cx.save(); cx.globalAlpha = .5; cx.drawImage(GL.dark, z.x - z.w * .6, z.y, z.w * 1.2, z.w * 1.5); cx.restore();
-  { const im = IMG[S.cook > 0 || S.happy > 0 ? 'z_smile' : 'z_normal'], zx = z.x, zy = z.y + Math.sin(now * 1.7) * 1.5; cx.save(); cx.beginPath(); cx.rect(0, 0, W, st.y + sh * .4); cx.clip(); cx.drawImage(im, zx - z.w / 2, zy, z.w, z.w * 1.25); cx.restore(); }
+  { const gm = T < gozSad ? 'trouble' : S.cook > 0 || S.happy > 0 ? 'smile' : 'normal', im = IMG['z_' + gm] || IMG.z_normal, zx = z.x, zy = z.y + Math.sin(now * 1.7) * 1.5; cx.save(); cx.beginPath(); cx.rect(0, 0, W, st.y + sh * .4); cx.clip(); if (GZ) sdDraw(GZ, im, L.gz.x - L.gz.s / 2, L.gz.y + zy - z.y, L.gz.s); else cx.drawImage(im, zx - z.w / 2, zy, z.w, z.w * 1.25); cx.restore(); }
   di('stove', st.x, st.y, st.w); { const ox = st.x + st.w * .525, oy = st.y + sh * .9; for (let i = 0; i < 6; i++) { const p = (now * 1.6 + i * .37) % 1; glow('fire', ox + (i - 2.5) * st.w * .042 + Math.sin(now * 7 + i) * 3, oy - p * sh * .2, st.w * (.17 - p * .09), (1 - p) * .85); } glow('warm', ox, oy, st.w * .9, .36 + Math.sin(now * 9) * .04 + (S.cook > 0 ? .4 : 0)); if (Math.random() < .05) steam(st.x + st.w * .255, st.y + 4, 1, 46 * U()); }
   // 店主
   { const run = !!S.go, it = S.hold && S.hold.dish, pose = S.cook > 0 ? 'cook' : S.give > 0 ? 'give' : run ? (it ? 'carry' : 'run') : S.happy > 0 ? 'happy' : it ? 'hold' : 'idle'; OWNER.draw(pose, pose === 'cook' ? RULE.cook - S.cook : pose === 'give' ? RULE.give - S.give : now, S.x * W, L.pan - 9, L.fs, S.face, it); }
@@ -291,13 +296,14 @@ function draw() {
   if (S.tut) tutor();
 }
 function guest(i) {
-  const g = S.guests[i], k = cast[i].k, od = g.order, f = od ? od.left / od.max : 1; let m = g.mood; if (m === 'normal' && od && f < .3) m = 'trouble'; if (g.shake > 0) m = 'surprise';
-  const im = IMG[`c_${k}_${m}`] || IMG[`c_${k}_trouble`] || IMG[`c_${k}_normal`], w = L.gw, h = w * 1.25, x = L.gx[i], a = T * 1.5 + i * 1.9;
+  const g = S.guests[i], k = cast[i].k, od = g.order, f = od ? od.left / od.max : 1; let m = g.mood; if (m === 'normal' && od && f < .3) m = 'trouble'; if (m === 'normal' && g.eat && g.eat.good) m = 'smile'; if (g.shake > 0) m = 'surprise';
+  const im = IMG[`c_${k}_${m}`] || IMG[`c_${k}_trouble`] || IMG[`c_${k}_normal`], sd = cast[i].sd, w = sd ? L.gs * .7 : L.gw, h = sd ? L.gs : w * 1.25, x = L.gx[i], a = T * 1.5 + i * 1.9;
   let dx = g.shake > 0 ? Math.sin(g.shake * 34) * w * .03 : 0, hop = 0; if (od && f < .3 && !S.frozen) dx += Math.sin(T * 26) * 1.6 * U(); const p = T - (faceT[i] ?? -9); if (p < .35) hop = -Math.sin(p / .35 * Math.PI) * w * .035; if (g.mood === 'smile') hop -= Math.abs(Math.sin(T * 7)) * w * (g.moodT > 2.6 ? .03 : .012);
-  cx.save(); cx.translate(x + dx, L.gt + h + hop); cx.scale(1, 1 + Math.sin(a) * .004); if (g.shake > 0) cx.rotate(Math.sin(g.shake * 34) * .02); cx.globalAlpha = .4; cx.drawImage(GL.dark, -w * .56, -h * .95, w * 1.12, h * 1.1); cx.globalAlpha = 1; cx.drawImage(im, -w / 2, -h, w, h); cx.restore();
+  cx.save(); cx.translate(x + dx, (sd ? L.cy + h * (1 - L.cut) : L.gt + h) + hop); cx.scale(1, 1 + Math.sin(a) * .004); if (g.shake > 0) cx.rotate(Math.sin(g.shake * 34) * .02); cx.globalAlpha = .4; cx.drawImage(GL.dark, -w * .56, -h * .95, w * 1.12, h * 1.1); cx.globalAlpha = 1; if (sd) sdDraw(sd, im, -h / 2, -h, h); else cx.drawImage(im, -w / 2, -h, w, h); cx.restore();
   const sw = L.gx[1] - L.gx[0]; hits.push({ id: 'g' + i, x: x - sw / 2, y: L.by - L.br - 8, w: sw, h: L.cy + L.ch * .5 - L.by + L.br, f: () => A.pressGuest(i) });
   if (keyOn && cur === i) { cx.strokeStyle = '#ffe08a'; cx.lineWidth = 5; rr(x - sw / 2 + 6, L.by - L.br - 4, sw - 12, L.cy - L.by + L.br, 16); cx.stroke(); }
 }
+const sdDraw = (id, im, x, y, s) => { const b = SD[id].b, k = s / 512; cx.drawImage(im, x + b[0] * k, y + b[1] * k, b[2] * k, b[3] * k); };   // 原画の512角の箱に合わせて描く
 function bubble(i) {
   const g = S.guests[i], od = g.order; if (!od) return; const f = clamp(od.left / od.max, 0, 1), age = T - (faceT[i] ?? -9), sel = S.sel && S.sel.oid === od.id, m = S.hold && !S.deliver && A.match(od), hot = f < .3;
   let r = L.br * back(clamp(age / .25, 0, 1)), x = L.gx[i], y = L.by; if (sel || HOV === 'g' + i) r *= 1.08; if (m) { y += Math.sin(T * 8) * 5 * U(); r *= 1.08; } if (hot) { x += Math.sin(T * 30) * 1.8 * U(); r *= 1 + Math.sin(T * 9) * .025; }
@@ -412,7 +418,7 @@ function dlg(id) { paused = true; document.querySelectorAll('.dlg').forEach(d =>
 function closeDlg() { if (ended) return; document.querySelectorAll('.dlg').forEach(d => d.hidden = true); paused = false; last = performance.now(); sndInit(); document.activeElement && document.activeElement.blur(); }
 function start() {
   const P = innerWidth < innerHeight * .92, sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  S = null; layout(); cast = sh(CAST.slice(0, L.n)); SET.now = { shelf: CFG.shelf };
+  S = null; cast = []; layout(); cast = sh(CAST.slice(0, L.n)); gozSad = 0; SET.now = { shelf: CFG.shelf };
   A = mkGame({ guests: L.n, pos: POS, tutorial: CFG.tut, tutG: P ? 1 : 2, wait: CFG.wait, shelf: CFG.shelf, many: CFG.many, fav: cast.map(c => c.fav) }); S = A.S; layout(); S.x = POS.k; tick.r = 0; last = performance.now(); window.__G = { A, S, hits: () => hits, L: () => L, rec: () => REC };
 }
 // ───────── 本編とのやりとり。お金・体力・経験値・まかないは、全部本編が動かす ─────────
@@ -456,15 +462,25 @@ const TBL_PXU = n => { try { const P = parent.__PX; if (P && P[n]) return P[n]; 
 const up = u => /^(data|blob):/.test(u) ? u : '../' + u;
 let done = 0, tot = 1; const bar = () => { const b = $('#load i'); if (b) b.style.width = Math.round(done / tot * 100) + '%'; };
 const pic = (k, u, must, crop) => new Promise((ok, ng) => { let n = 0; const i = new Image(); i.onload = () => { let o = i; if (crop) { o = document.createElement('canvas'); o.width = 448; o.height = 560; o.getContext('2d').drawImage(i, 0, 0, i.width, i.width * 1.25, 0, 0, 448, 560); } IMG[k] = o; done++; bar(); ok(); }; i.onerror = () => { if (n++ < 1) { i.src = u + (/^data|^blob/.test(u) ? '' : '?r'); return; } done++; bar(); must ? ng(new Error(k)) : ok(); }; i.src = u; });
+// デフォルメの1枚(上=ふだん・下=笑う/困る/驚く の顔)から、4つの表情の絵を作る。読めなければ false
+const sdLoad = (k, id) => new Promise(ok => {
+  const { f, b, c } = SD[id], i = new Image(); let n = 0; const end = v => { done++; bar(); ok(v); };
+  i.onload = () => { ['normal', 'smile', 'trouble', 'surprise'].forEach((e, m) => { const o = document.createElement('canvas'); o.width = b[2]; o.height = b[3]; const x = o.getContext('2d'); x.drawImage(i, 0, 0, b[2], b[3], 0, 0, b[2], b[3]); if (m) { x.clearRect(c[0], c[1], c[2], c[3]); x.drawImage(i, (m - 1) * (c[2] + 2), b[3] + 2, c[2], c[3], c[0], c[1], c[2], c[3]); } IMG[k + e] = o; }); end(true); };
+  i.onerror = () => { if (n++ < 1 && !/^data/.test(f)) i.src = f + '?r'; else end(false); }; i.src = f;
+});
+// 遊び方の窓の絵: 頭から胸まで
+function sdBust(id, im) { const b = SD[id].b, h = Math.round(Math.min(b[3], 330 - b[1])), o = document.createElement('canvas'); o.width = b[2]; o.height = h; const x = o.getContext('2d'); x.drawImage(im, 0, 0, b[2], h, 0, 0, b[2], h); return o; }
 async function open(c) {
   CFG = c; coreSet(c); sndLoad(); layout();
   // PC で直に開いた時は、親の絵を読めないので px.js を自分で読む
   if (!(() => { try { return !!parent.__PX; } catch (e) { return false; } })()) await new Promise(ok => { const s = document.createElement('script'); s.src = '../px.js'; s.onload = s.onerror = ok; document.head.appendChild(s); });
   CAST = c.cast.concat(c.mobs.map(m => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map(x => x[1])).slice(0, L.n);
   const J = []; for (const k in ASSET) J.push([k, ASSET[k], 1]); for (const id in c.px) J.push([/^[pd]_/.test(id) ? id : 'i_' + id, TBL_PXU(c.px[id]), 1]);
-  for (const g of CAST) for (const e in g.img) J.push([`c_${g.k}_${e}`, up(g.img[e]), e === 'normal', 1]); for (const e of ['normal', 'smile']) if (c.goz[e]) J.push(['z_' + e, up(c.goz[e]), e === 'normal', 1]);
-  tot = J.length; try { await Promise.all(J.map(a => pic(...a))); } catch (e) { send({ type: 'fail', why: String(e) }); return; }
-  document.querySelectorAll('[data-img]').forEach(i => { const k = i.dataset.img, o = IMG[k]; i.src = k === 'cust' ? up(CAST[0].img.smile || CAST[0].img.normal) : k === 'z_smile' ? up(c.goz.smile || c.goz.normal) : o ? o.src : ''; }); for (const k of ['worktop', 'ticket', 'button', 'crate']) document.documentElement.style.setProperty('--' + k, `url(${ASSET[k]})`);
+  // 客とゴズ: 先にデフォルメ。読めない人だけ、本編の立ち絵
+  const face = async (k, id, img, set) => { if (id && SD[id] && await sdLoad(k, id)) { set(id); return; } set(null); await Promise.all(['normal', 'smile', 'trouble', 'surprise'].filter(e => img[e]).map(e => pic(k + e, up(img[e]), e === 'normal', 1))); };
+  const F = CAST.map(g => () => face(`c_${g.k}_`, g.sd, g.img, v => g.sd = v)).concat(() => face('z_', c.gsd, c.goz, v => GZ = v));
+  tot = J.length + F.length; try { await Promise.all(J.map(a => pic(...a)).concat(F.map(f => f()))); } catch (e) { send({ type: 'fail', why: String(e) }); return; }
+  document.querySelectorAll('[data-img]').forEach(i => { const k = i.dataset.img, o = IMG[k]; const g = k === 'cust' ? CAST[0] : k === 'z_smile' ? { k: null, sd: GZ, img: c.goz } : null; if (g && g.sd) i.replaceWith(sdBust(g.sd, IMG[(g.k ? `c_${g.k}_` : 'z_') + 'smile'])); else i.src = g ? up(g.img.smile || g.img.normal) : o ? o.src : ''; }); for (const k of ['worktop', 'ticket', 'button', 'crate']) document.documentElement.style.setProperty('--' + k, `url(${ASSET[k]})`);
   start(); draw(); $('#load').remove(); $('#bar').hidden = false; try { sndInit(); } catch (e) { } send({ type: 'ready' }); requestAnimationFrame(loop);
 }
 addEventListener('message', e => { if (e.source !== parent || !e.data || !e.data.nt) return; const d = e.data; if (d.nt === 'cfg' && !CFG) open(d.cfg).catch(er => send({ type: 'fail', why: String(er) })); else if (d.nt === 'res' && !RES) resShow(d.res, d.bank); else if (d.nt === 'bank') learned(d.id, d.bank); });
