@@ -4543,6 +4543,10 @@ button.ecd-c:focus-visible,.ecd-pile:focus-visible,.ecd-wish:focus-visible,#ecdw
 /* No.635: 昼の店の窓。町の風景の上に重ねて、営業中の店先の間だけ見せる */
 .stage #shopwin{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;image-rendering:auto;opacity:0;transition:opacity .2s;pointer-events:none}
 #scenebig>canvas{grid-area:1/1}#scenebig #shopwin{image-rendering:auto;opacity:0;pointer-events:none}.stage #shopwin.on,#scenebig #shopwin.on{opacity:1}
+/* No.644 施設の窓 */
+.stage #placewin{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;image-rendering:auto;opacity:0;transition:opacity .2s;pointer-events:none}
+#scenebig #placewin{grid-area:1/1;image-rendering:auto;opacity:0;pointer-events:none}.stage #placewin.on,#scenebig #placewin.on{opacity:1}
+#divewin .dw-view canvas.gwin{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;image-rendering:auto;filter:none;opacity:0;transition:opacity .2s;pointer-events:none}#divewin .dw-view canvas.gwin.on{opacity:1}
 
 </style>
 <div id="app">
@@ -15810,7 +15814,7 @@ function sceneInit(cv) {
     if (document.hidden) return;
     if (ts - SCENE.last < 90) return;
     SCENE.last = ts; SCENE.t++;
-    swPoll(); if (swCovers()) return;   // No.635: 昼の店の窓
+    swPoll(); pwPoll(); if (swCovers() || pwCovers()) return;   // No.635: 昼の店の窓 / No.644: 施設の窓
     sceneDraw();
   };
   SCENE.raf = requestAnimationFrame(loop);
@@ -17017,6 +17021,45 @@ const SD_SHEETS = (T => Object.fromEntries(Object.entries(T).map(([k, a]) => [k,
   clara: [112, 206, 192, 205.5, 14, 37, 38, 46, 32],
   gozu: [106, 236, 201, 235.5, 35, 25, 38, 57, 45]
 });
+// No.644: 店の窓と施設の窓(placewin.js)で使い回す絵の部品。読み込み・夕夜の色・影・人1人・品1つ
+function SdKit(g, opt, onbg){
+  const SH = opt.sheets, clamp = (v,a,b)=>v<a?a:v>b?b:v;
+  const imgs = opt.imgs || new Map();
+  function img(kind,id){
+    const k=kind+':'+id; let o=imgs.get(k);
+    if(!o){ const src=opt.url(kind,id); if(!src) return null; o=new Image(); o.decoding='async'; o.onload=()=>{o.ok=true; if(kind==='bg')onbg();}; o.onerror=()=>{o.bad=true;}; imgs.set(k,o); o.src=src; }
+    return o.ok?o:null;
+  }
+  const bad=(kind,id)=>{ const o=imgs.get(kind+':'+id); return !!(o&&o.bad); };
+
+  // 夜は少し暗く・わずかに橙へ、夕方はその半分。1枚ずつ1回だけ塗って、しまっておく
+  const TINT=opt.tint||{evening:'rgb(232,212,190)',night:'rgb(208,172,140)'}, tints=new Map(); let tintT='';
+  function pic(kind,id,time){
+    const i=img(kind,id), c=TINT[time]; if(!i||!c) return i;
+    if(tintT!==time){ tints.clear(); tintT=time; }
+    const k=kind+':'+id; let t=tints.get(k); if(t){ tints.delete(k); tints.set(k,t); return t; }
+    t=document.createElement('canvas'); t.width=i.naturalWidth; t.height=i.naturalHeight; const q=t.getContext('2d');
+    q.drawImage(i,0,0); q.globalCompositeOperation='multiply'; q.fillStyle=c; q.fillRect(0,0,t.width,t.height); q.globalCompositeOperation='destination-in'; q.drawImage(i,0,0);
+    tints.set(k,t); if(tints.size>14) tints.delete(tints.keys().next().value);
+    return t;
+  }
+  function light(x,y,r,c,a){ if(a<=0) return; const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2); }
+  function shadow(x,y,w,a){ g.save();g.translate(x,y);g.scale(1,.24);light(0,0,w,'30,14,4',a);g.restore(); }
+  function icon(id,p,a){ const i=img('item',id); if(!i||a<=0) return; g.globalAlpha=clamp(a,0,1); g.drawImage(i,p[0]-p[2]/2,p[1]-p[2]/2,p[2],p[2]); g.globalAlpha=1; }
+  // 1人。x,y=足もと k=大きさ by=息で伸びる量(画素) face=正面の時の顔
+  function person(id,f,fr,x,y,k,by,face,time){
+    if(!SH[id]||bad('sd',id)) id=opt.fallback; const m=SH[id], i=pic('sd',id,time); if(!i||!m) return;
+    const col={front:0,right:1,left:1,back:2}[f]*m.w;
+    shadow(x,y-1,m.w*k*.46,.42);
+    g.save(); g.translate(x,y); g.scale(f==='left'?-k:k,k*(1+(by?by/(m.h*k):0)));
+    if(!fr){ g.drawImage(i,col,0,m.w,m.h,-m.w/2,-m.foot,m.w,m.h);
+      if(face&&m.fc){ const [a,b,w,h]=m.fc; g.drawImage(i,face==='trouble'?w+2:0,m.h+2+8*(m.sh+2),w,h,a-m.w/2,b-m.foot,w,h); } }
+    else { g.drawImage(i,col,0,m.w,m.cut,-m.w/2,-m.foot,m.w,m.cut+.25);
+           g.drawImage(i,col,m.h+2+(fr-1)*(m.sh+2),m.w,m.sh,-m.w/2,m.cut-m.foot,m.w,m.sh); }
+    g.restore();
+  }
+  return { img, bad, pic, light, shadow, icon, person };
+}
 /* 今の姿: {time:'day|evening|night', open, dai:台があるか, special:品id|null, cur:{key,id,kind:'sell'|'buy'|'com'|'ecd',icon,done}|null, next:[{key,id},{key,id}]}
    setState(姿)=すぐその並びで描く / sync(姿)=歩いてその並びになる / result(種類,{icon,nextSpecial})=今の客の取り引きの動き / part(品)=続けて買う客が1つ受け取る。どれも待たなくてよい */
 function ShopWindow(cv, opt){
@@ -17024,26 +17067,8 @@ function ShopWindow(cv, opt){
   const g = cv.getContext('2d'), SH = opt.sheets, BW = 1536;
   const clamp = (v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
 
-  /* ---- 絵 ---- */
-  const imgs = new Map();
-  function img(kind,id){
-    const k=kind+':'+id; let o=imgs.get(k);
-    if(!o){ const src=opt.url(kind,id); if(!src) return null; o=new Image(); o.decoding='async'; o.onload=()=>{o.ok=true; if(kind==='bg')bgKey='';}; o.onerror=()=>{o.bad=true;}; imgs.set(k,o); o.src=src; }
-    return o.ok?o:null;
-  }
-  const bad=(kind,id)=>{ const o=imgs.get(kind+':'+id); return !!(o&&o.bad); };
-
-  // 夜は少し暗く・わずかに橙へ、夕方はその半分。1枚ずつ1回だけ塗って、しまっておく
-  const TINT={evening:'rgb(232,212,190)',night:'rgb(208,172,140)'}, tints=new Map(); let tintT='';
-  function pic(kind,id){
-    const i=img(kind,id), c=TINT[st.time]; if(!i||!c) return i;
-    if(tintT!==st.time){ tints.clear(); tintT=st.time; }
-    const k=kind+':'+id; let t=tints.get(k); if(t){ tints.delete(k); tints.set(k,t); return t; }
-    t=document.createElement('canvas'); t.width=i.naturalWidth; t.height=i.naturalHeight; const q=t.getContext('2d');
-    q.drawImage(i,0,0); q.globalCompositeOperation='multiply'; q.fillStyle=c; q.fillRect(0,0,t.width,t.height); q.globalCompositeOperation='destination-in'; q.drawImage(i,0,0);
-    tints.set(k,t); if(tints.size>14) tints.delete(tints.keys().next().value);
-    return t;
-  }
+  const kit=SdKit(g,opt,()=>{bgKey='';}), {img,bad,light,shadow,icon}=kit, pic=(k,i)=>kit.pic(k,i,st.time);
+  const person=(id,f,fr,u,v,br,face)=>kit.person(id,f,fr,X(u),Y(v),K(v)*L.ph/230,br?Math.sin(clock*1.9+br)*.5*Math.max(1,W/600*1.1):0,face,st.time);
 
   /* ---- 置く所。u=横(0〜1)、v=奥行き(0=戸口 1=手前 負=戸口の外) ---- */
   const P = { owner:[.22,.81], counter:[.3175,.88], cust:[.423,.81], wait:[.56,1], door:[.667,0], dai:[.925,.9], ecd:[.84,1.02] };
@@ -17218,20 +17243,6 @@ function ShopWindow(cv, opt){
   }
 
   /* ---- 描く ---- */
-  function light(x,y,r,c,a){ if(a<=0) return; const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2); }
-  function shadow(x,y,w,a){ g.save();g.translate(x,y);g.scale(1,.24);light(0,0,w,'30,14,4',a);g.restore(); }
-  function icon(id,p,a){ const i=img('item',id); if(!i||a<=0) return; g.globalAlpha=clamp(a,0,1); g.drawImage(i,p[0]-p[2]/2,p[1]-p[2]/2,p[2],p[2]); g.globalAlpha=1; }
-  function person(id,f,fr,u,v,br,face){
-    if(!SH[id]||bad('sd',id)) id=opt.fallback; const m=SH[id], i=pic('sd',id); if(!i||!m) return;
-    const k=K(v)*L.ph/230, x=X(u), y=Y(v), col={front:0,right:1,left:1,back:2}[f]*m.w;
-    shadow(x,y-1,m.w*k*.46,.42);
-    g.save(); g.translate(x,y); g.scale(f==='left'?-k:k,k*(1+(br?Math.sin(clock*1.9+br)*.5*Math.max(1,W/600*1.1)/(m.h*k):0)));
-    if(!fr){ g.drawImage(i,col,0,m.w,m.h,-m.w/2,-m.foot,m.w,m.h);
-      if(face&&m.fc){ const [a,b,w,h]=m.fc; g.drawImage(i,face==='trouble'?w+2:0,m.h+2+8*(m.sh+2),w,h,a-m.w/2,b-m.foot,w,h); } }
-    else { g.drawImage(i,col,0,m.w,m.cut,-m.w/2,-m.foot,m.w,m.cut+.25);
-           g.drawImage(i,col,m.h+2+(fr-1)*(m.sh+2),m.w,m.sh,-m.w/2,m.cut-m.foot,m.w,m.sh); }
-    g.restore();
-  }
   function draw(){
     if(!L) return;
     const key=st.time+cv.width, b=img('bg',st.time);
@@ -17351,6 +17362,292 @@ function swPoll() {
   } catch (e) { swDie(e); }
 }
 const swCovers = () => SW.on && performance.now() - SW.at > 260;   // 店の中で隠れている間は、町の方を描かない
+
+// ---- placewin.js ----
+// ===== No.644 施設の窓: ギルド(左下の探索の窓の待機中)・鍛冶屋・診療所(そのページを開いている間の左上の窓) =====
+// 上半分 PlaceWindow = 絵と動き(ゲームの中身を知らない。人1人・影・夕夜の色は shopwin.js の SdKit)。下半分 pw… = 本編とのつなぎ(見るだけ。お金・品・セーブ・乱数に触らない)
+/* 施設の表。数字は背景の絵(1536×1024)の上の場所。施設を増やす時は、ここに1つ足す
+   by=窓に映す上の端 zoom=小さい窓での寄り方 [倍率,左の端,上の端] host=施設の人 {id,x,y,k:大きさ,f:向き,face,cut:[この高さから下は,左,右 の背景を手前に重ねる]}
+   in=入って来る所 out=帰って行く所 gate=出入りの時に必ず通る所 fade=[この高さから,ここまでで] 消える door=[戸口の左の端,右の端, この高さから,ここまでで] 戸口の奥へ抜ける(柱や戸の後ろに隠れて、少し小さくなる) front=背景の手前の物 [x,y,幅,高さ] spots={名前:[x,y,向き]}(1か所に1人)
+   plans=[重み,[[場所,何秒から,何秒まで,する事],…]]。する事: talk=施設の人と話す give=品を1つ受け取って持って帰る
+   cap=施設の人のほかに何人まで start=開いた時にいる人数 gap=次の人が来るまでの秒 sick=具合の悪い人が待つ場所 */
+const PLACES = {
+  guild: { bg: 'bg_guild', by: 62, zoom: [1.5, 330, 285],
+    host: { id: 'guild', x: 666, y: 566, k: .84, f: 'front', face: 'smile', turn: 'right', cut: [494, 590, 745] },
+    in: [-100, 872], out: [-100, 884], front: null,
+    spots: { boardR: [985, 682, 'back'], boardL: [478, 686, 'back'], emma: [822, 704, 'left'], hallL: [352, 772, 'right'], hallR: [1188, 768, 'left'], hallM: [1010, 812, 'left'] },
+    plans: [[4, [['boardR', 5, 8], ['emma', 4, 6, 'talk']]], [3, [['boardL', 5, 8], ['emma', 4, 6, 'talk']]], [2, [['emma', 4, 6, 'talk']]], [2, [['hallL', 9, 16]]], [2, [['hallR', 9, 16]]], [1, [['hallM', 7, 12], ['boardL', 4, 7]]]],
+    cap: 3, start: 2, gap: [3, 8] },
+  smithy: { bg: 'bg_smithy', by: 134,
+    host: { id: 'bard', x: 636, y: 650, k: .93, f: 'right', turn: 'left' },
+    in: [84, 588], out: [82, 588], gate: [172, 656], fade: [612, 592], door: [41, 120, 648, 618], front: null,
+    spots: { bard: [452, 730, 'right'], tools: [1160, 738, 'left'], bench: [262, 684, 'back'] },
+    plans: [[4, [['bard', 4.2, 5.5, 'give']]], [2, [['tools', 5, 8], ['bard', 4.2, 5.5, 'give']]], [2, [['bench', 4, 7], ['bard', 4.2, 5.5, 'give']]]],
+    cap: 2, start: 1, gap: [3.5, 8],
+    anvil: [812, 438], fire: [1038, 392, 210], ember: [1000, 690, 300] },
+  clinic: { bg: 'bg_clinic', by: 164,
+    host: { id: 'irma', x: 525, y: 742, k: .98, f: 'front', turn: 'right', look: 'left' },
+    in: [1292, 1110], out: [1272, 1110], gate: [1250, 820], fade: [880, 1080], front: null,
+    spots: { irma: [742, 778, 'left'], wait: [1232, 792, 'left'], bed1: [1030, 704, 'front'], bed2: [862, 716, 'front'] },
+    plans: [[3, [['irma', 5, 8, 'talk']]], [2, [['wait', 5, 9], ['irma', 5, 8, 'talk']]]],
+    cap: 3, start: 1, gap: [5, 11], sick: ['bed1', 'bed2'], room: 1,
+    steam: [142, 648] }
+};
+/* opt: {sheets, fallback, url(kind,id), people()→{vip:[{key,id}] 先に出す人, mob:[id] ほかの人, sick:[{key,id}]}, gifts(id)→持って帰る品, fail, imgs} */
+function PlaceWindow(cv, opt){
+  'use strict';
+  const g = cv.getContext('2d'), SH = opt.sheets, BW = 1536, BH = 1024, WALK = 235;
+  const clamp = (v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
+  const kit=SdKit(g,{tint:{evening:'rgb(255,224,192)',night:'rgb(250,206,160)'},...opt},()=>{bgKey='';}), {img,bad,icon}=kit;
+  let seed=(Date.now()^0x5bd1e995)>>>0;                // ゲームの乱数は使わない
+  const rnd=()=>{ seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; }, rng=(a,b)=>a+rnd()*(b-a);
+
+  let P=null, time='day', shown='day', L=null, W=600, H=262, top=0, dpr=1, bgKey='', bgCv=document.createElement('canvas');
+  let actors=[], fx=[], sparks=[], flash=0, queue=[], recent=[], next=0, clock=0, cast=null, out=false;
+  let host={f:'front',t:0,talk:null,hit:0,hits:0,rest:3,dip:0};
+
+  /* ---- 大きさ ---- */
+  function resize(w,h,t){
+    W=w;H=h;top=t||0; dpr=Math.min(clamp(window.devicePixelRatio||1,1,2),Math.max(1,1400/w)); if(!P) return;
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    const z=w<220&&P.zoom?P.zoom:null, s=w/BW*(z?z[0]:1), k0=s*1.28*(z?1:Math.min(1,(h-16-top)/(270*w/1200)));
+    let by=z?z[2]:P.by;
+    if(top) { const y0=Math.min(P.host.y,...Object.values(P.spots).map(p=>p[1])); by=Math.min(by,y0-(top+5+236*K(y0)*k0)/s); }   // 頭が、日付や体力の段にかからない所まで下げる
+    L={s,k0,bx:z?z[1]:0,by:clamp(by,0,Math.max(0,BH-h/s))}; bgKey=''; draw();
+  }
+  const X=x=>(x-L.bx)*L.s, Y=y=>Math.min((Math.min(y,P.y1)-L.by)*L.s,H-3)+Math.max(0,y-P.y1)*L.s, K=y=>clamp(.93+(y-660)*.00095,.84,1.06);
+
+  /* ---- 人 ---- */
+  const pid=id=>!SH[id]||bad('sd',id)?opt.fallback:id;
+  const mk=(c,x,y,f)=>({key:c.key||null,id:pid(c.id),x,y,f,legs:null,plan:[],spot:null,wait:0,doing:null,t:0,ph:rnd()*8,br:rnd()*6.28,a:1,leaving:false,sick:!!c.sick,face:null,turn:0,carry:null,ct:1});
+  const here=id=>actors.some(a=>a.id===pid(id)), free=s=>!actors.some(a=>a.spot===s&&!a.leaving);
+  function go(a,p,speed,f){ const d=Math.hypot(p[0]-a.x,(p[1]-a.y)*1.6)||1; a.legs=p; a.v=speed||WALK*(a.br>3?1:.92); a.f=Math.abs(p[0]-a.x)>Math.abs(p[1]-a.y)*1.3?(p[0]>a.x?'right':'left'):p[1]<a.y?'back':'front'; if(f) a.f=f; return d; }
+  function toSpot(a,step){ a.spot=step[0]; a.doing=step[3]||null; a.wait=rng(step[1],step[2]); a.t=0; go(a,P.spots[step[0]]); }
+  function leave(a,face,hurry){ if(a.leaving) return; a.leaving=true; a.then=null; a.spot=null; a.doing=null; if(host.talk===a) host.talk=null; if(face){ a.turn=1.15; a.f='front'; a.face=face; } else a.face=null; const sp=hurry?WALK*1.3:0; a.exit=()=>{ if(P.gate){ go(a,P.gate,sp); a.then=()=>go(a,P.out,P.door?WALK*.75:sp,P.door?'back':null); } else go(a,P.out,sp); }; if(!a.turn) a.exit(); }
+  function pickPlan(){ const ok=P.plans.filter(p=>free(p[1][0][0])); let n=rnd()*ok.reduce((t,p)=>t+p[0],0); for(const p of ok) if((n-=p[0])<=0) return p[1]; return null; }
+  function pickWho(pp){                   // 名簿の人を先に。足りない分はほかの冒険者・客
+    const late=recent.slice(-Math.min(4,(pp.vip.length+pp.mob.length)>>1)), v=pp.vip.filter(c=>!here(c.id)), m=pp.mob.filter(id=>!here(id)&&!late.includes(id)).map(id=>({id}));
+    const vv=v.filter(c=>!late.includes(c.key)), from=vv.length&&(rnd()<.8||!m.length)?vv:m.length?m:v; return from.length?from[Math.floor(rnd()*from.length)]:null;
+  }
+  const loaded=id=>!!img('sd',pid(id))||bad('sd',pid(id));
+  function note(c){ recent.push(c.key||c.id); if(recent.length>4) recent.shift(); }
+  const normal=()=>actors.filter(a=>!a.sick).length;
+  const roomFor=()=>actors.length<P.cap&&(!P.room||normal()<P.room);
+
+  /* ---- 始める ---- */
+  function casting(){                     // 開いた時にいる人を決めて、絵を読み始める
+    const pp=opt.people(), c=[], used=new Set(queue.map(q=>pid(q.id)));
+    if(P.sick) for(const s of pp.sick) if(c.length<P.sick.length&&!used.has(pid(s.id))){ used.add(pid(s.id)); c.push({...s,sick:true}); }
+    let n=queue.length?Math.max(0,P.start-queue.length):P.start;
+    while(n-->0&&c.length<P.cap){ const pool={vip:pp.vip.filter(x=>!used.has(pid(x.id))),mob:pp.mob.filter(x=>!used.has(pid(x)))}, w=pickWho(pool); if(!w) break; used.add(pid(w.id)); c.push(w); }
+    return c;
+  }
+  function open(name,t,arrive){ P=PLACES[name]; P.y1=Math.max(...Object.values(P.spots).map(p=>p[1]),P.gate?P.gate[1]:0); time=t; queue=(arrive||[]).slice(); actors=[]; recent=[]; cast=null; L=null; out=false; }
+  function ready(){
+    if(!P) return false; if(!actors.length&&!cast) cast=casting();
+    const a=img('bg',P.bg+(time==='day'?'':'_'+time)), b=img('sd',P.host.id); return !!(a&&b)&&cast.every(c=>loaded(c.id));
+  }
+  function begin(){                       // 途中から開いた: 何人かは、もう用事の最中
+    shown=time; fx=[]; sparks=[]; flash=0; next=queue.length?.5:rng(1.5,P.gap[0]+1); host={f:P.host.f,t:rng(2,5),talk:null,hit:0,hits:0,rest:rng(.6,1.6),dip:0};
+    for(const c of cast||[]){
+      if(here(c.id)) continue;
+      if(c.sick){ const s=P.sick.find(free); if(!s) continue; const p=P.spots[s], a=mk(c,p[0],p[1],p[2]); a.spot=s; a.face='trouble'; a.wait=1e9; actors.push(a); continue; }
+      const pl=pickPlan(); if(!pl||!roomFor()) continue; const s=pl[0], p=P.spots[s[0]], a=mk(c,p[0],p[1],p[2]); a.spot=s[0]; a.doing=s[3]||null; a.wait=rng(s[1],s[2])*.75; a.plan=pl.slice(1); note(c); actors.push(a);
+    }
+    cast=null; draw();
+  }
+  function sync(t){                       // 1秒に2回くらい、ゲームの今と合わせる
+    time=t; if(out) return; const pp=opt.people();
+    if(P.sick){
+      const want=[]; for(const s of pp.sick) if(want.length<P.sick.length&&!want.some(w=>pid(w.id)===pid(s.id))) want.push(s);
+      for(const a of actors) if(a.sick&&!a.leaving&&!want.some(w=>w.key===a.key)) leave(a,'smile');   // 治った: 笑顔で正面を向いてから帰る
+      for(const w of want) if(!actors.some(a=>a.key===w.key)&&!queue.some(q=>q.key===w.key)) queue.unshift({...w,sick:true});
+      queue=queue.filter(q=>!q.sick||want.some(w=>w.key===q.key));
+    }
+    const ok=new Set(pp.vip.map(v=>v.key)); for(const a of actors) if(a.key&&!a.sick&&!a.leaving&&!ok.has(a.key)) leave(a);   // 出かけた・休む事になった人は帰る
+  }
+  function depart(list){                  // 探索に出る人が、戸口へ歩いて出る(1.2秒くらい)
+    out=true; fx=[]; host.talk=null; const at=[[300,800],[430,740],[250,872],[520,820]];
+    list.forEach((c,i)=>{ let a=actors.find(b=>b.id===pid(c.id)); if(!a){ if(!loaded(c.id)) return; a=mk(c,at[i%4][0],at[i%4][1],'left'); a.a=0; actors.push(a); } a.leaving=true; a.turn=0; a.face=null; a.spot=null; const d=go(a,P.out); a.v=Math.max(WALK*1.2,d/(1+i*.08)); });
+  }
+
+  /* ---- 進める ---- */
+  function strike(big){ sparks=sparks.filter(s=>s.t<s.d*.6); flash=big?1.6:1; host.dip=1; const n=big?84:40, q=W/600;
+    for(let i=0;i<n;i++){ const a=rng(-Math.PI*.97,-Math.PI*.03), v=rng(70,big?340:240); sparks.push({x:0,y:0,vx:Math.cos(a)*v*q,vy:Math.sin(a)*v*q*.95,t:0,d:rng(.28,big?.9:.6),c:i%3,w:rng(1,big?2.8:2.3)*Math.max(.8,q)}); } }
+  function step(dt){
+    clock+=dt;
+    for(const a of actors){
+      if(a.a<1) a.a=Math.min(1,a.a+dt/.18);
+      if(a.ct<1) a.ct=Math.min(1,a.ct+dt/.5);
+      if(a.turn>0){ a.turn-=dt; if(a.turn<=0){ a.face=null; a.exit(); } continue; }
+      if(a.legs){
+        const dx=a.legs[0]-a.x, dy=a.legs[1]-a.y, d=Math.hypot(dx,dy*1.6), r=a.v*dt; a.ph=(a.ph+dt*clamp(11*Math.sqrt(a.v/WALK),10.5,19))%8;
+        if(d<=r){ a.x=a.legs[0];a.y=a.legs[1];a.legs=null; if(a.then){ const f=a.then; a.then=null; f(); continue; } if(a.leaving){ a.gone=true; continue; } a.f=P.spots[a.spot][2]; a.t=0; if(a.sick) a.face='trouble'; }
+        else { a.x+=dx*r/d; a.y+=dy*r/d; }
+        continue;
+      }
+      a.t+=dt;
+      if(a.doing){ if(!host.talk) host.talk=a; if(a.doing==='give'&&!a.carry&&a.t>1.5&&a.wait>1.2){ const id=opt.gifts(a.id); a.carry=id; a.ct=0; } }
+      a.wait-=dt;
+      if(a.wait<=0){
+        if(host.talk===a) host.talk=null;
+        if(!a.plan.length) leave(a); else if(free(a.plan[0][0])) toSpot(a,a.plan.shift()); else a.wait=.6;
+      }
+    }
+    actors=actors.filter(a=>!a.gone);
+    if(host.talk&&(host.talk.leaving||!actors.includes(host.talk))) host.talk=null;
+    // 施設の人の向き
+    const h=P.host; if(host.talk) { host.f=h.turn; host.t=rng(1,2); } else if((host.t-=dt)<=0){ if(h.look){ host.f=host.f===h.look?h.f:h.look; host.t=host.f===h.look?rng(3,5):rng(4,7); } else { host.f=h.f; host.t=1e9; } }
+    if(host.dip>0) host.dip=Math.max(0,host.dip-dt/.22);
+    // 次の人
+    if(!out&&(next-=dt)<=0){
+      let c=null, pl=null; next=.7;
+      const q=queue.find(c=>!here(c.id)&&(c.sick?P.sick.some(free)&&actors.length<P.cap:roomFor()));
+      if(q){ if(q.sick) pl=[[P.sick.find(free),1e9,1e9]]; else pl=pickPlan(); if(pl&&loaded(q.id)){ c=q; queue.splice(queue.indexOf(q),1); } }
+      else if(!queue.length&&roomFor()){ c=want&&!here(want.id)?want:pickWho(opt.people()); want=c; pl=pickPlan(); if(c&&!loaded(c.id)) c=null; else want=null; }
+      if(c&&pl){ const a=mk(c,P.in[0],P.in[1],'left'); a.plan=pl.slice(1); toSpot(a,pl[0]); if(P.gate){ go(a,P.gate,P.door?WALK*.75:0,P.door?'front':null); a.then=()=>go(a,P.spots[a.spot]); } actors.push(a); note(c); next=queue.length?1.1:rng(P.gap[0],P.gap[1]); }
+    }
+    // 金床: 3回打って、ひと休み。客と話している間は打たない
+    if(P.anvil){
+      if(!host.talk&&!out){ if((host.rest-=dt)<=0){ strike(false); host.hits++; host.rest=host.hits%3?.72:rng(4,7); } } else if(host.hits%3) host.hits+=3-host.hits%3; else host.rest=Math.max(host.rest,1.1);
+      for(const s of sparks){ s.t+=dt; s.vy+=520*W/600*dt; s.x+=s.vx*dt; s.y+=s.vy*dt; } sparks=sparks.filter(s=>s.t<s.d); if(flash>0) flash=Math.max(0,flash-dt/.3);
+    }
+  }
+  let want=null;
+
+  /* ---- 描く ---- */
+  const dot=(c,a)=>{ const v=document.createElement('canvas'); v.width=v.height=64; const q=v.getContext('2d'), r=q.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,`rgba(${c},${a})`); r.addColorStop(.45,`rgba(${c},${a*.42})`); r.addColorStop(1,`rgba(${c},0)`); q.fillStyle=r; q.fillRect(0,0,64,64); return v; };
+  const GLOW=dot('255,128,36',.9), HOT=dot('255,232,160',1), PUFF=dot('255,253,246',.9);
+  const blob=(i,x,y,r,a,ry)=>{ if(a<=0) return; g.globalAlpha=Math.min(1,a); g.drawImage(i,x-r,y-(ry||r),r*2,(ry||r)*2); g.globalAlpha=1; };
+  function drawOne(id,f,fr,x,y,k,br,face,dip){ const amp=(br?Math.sin(clock*1.7+br)*.5*Math.max(1,W/600*1.1):0)-(dip?Math.sin(Math.PI*dip)*5*L.k0:0); kit.person(id,f,fr,X(x),Y(y),k*L.k0,amp,face,shown); }
+  function draw(){
+    if(!L||!P) return;
+    let b=img('bg',P.bg+(time==='day'?'':'_'+time)); if(b) shown=time; else b=img('bg',P.bg+(shown==='day'?'':'_'+shown));
+    const key=P.bg+shown+cv.width+'x'+cv.height+'|'+L.by;
+    if(b&&bgKey!==key){ bgCv.width=cv.width;bgCv.height=cv.height;const q=bgCv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(b,L.bx,L.by,W/L.s,H/L.s,0,0,cv.width,cv.height);bgKey=key; }
+    g.setTransform(1,0,0,1,0,0); if(bgKey) g.drawImage(bgCv,0,0);
+    g.setTransform(dpr,0,0,dpr,0,0); g.imageSmoothingQuality='high';
+    const over=(x,y,w,h)=>{ const X0=Math.max(0,Math.round(X(x)*dpr)), Y0=Math.max(0,Math.round((y-L.by)*L.s*dpr)), X1=Math.min(cv.width,Math.round(X(x+w)*dpr)), Y1=Math.min(cv.height,Math.round((y+h-L.by)*L.s*dpr)); if(X1>X0&&Y1>Y0) g.drawImage(bgCv,X0,Y0,X1-X0,Y1-Y0,X0/dpr,Y0/dpr,(X1-X0)/dpr,(Y1-Y0)/dpr); };   // 背景の手前の物を、人の上にもう1度
+    if(P.fire){ const f=.5+.2*Math.sin(clock*7.3)+.14*Math.sin(clock*12.1+1)+.12*Math.sin(clock*3.1), q=(shown==='day'?.42:.5)*f; g.globalCompositeOperation='lighter'; blob(GLOW,X(P.fire[0]),(P.fire[1]-L.by)*L.s,P.fire[2]*L.s*(1+.06*f),q); blob(GLOW,X(P.ember[0]),(P.ember[1]-L.by)*L.s,P.ember[2]*L.s,q*.6,P.ember[2]*L.s*.3); g.globalCompositeOperation='source-over'; }
+    const h=P.host, hx=()=>drawOne(h.id,host.f,0,h.x,h.y,h.k,1.3,host.f==='front'?h.face||null:null,host.dip), list=[];
+    if(h.cut){ hx(); over(h.cut[1],h.cut[0],h.cut[2]-h.cut[1],130); } else list.push([h.y,hx]);
+    for(const a of actors) list.push([a.y+(a.turn>0?.5:0),()=>{
+      const mv=!!a.legs&&!(a.turn>0), D=P.door, dt=D?clamp((D[2]-a.y)/(D[2]-D[3]),0,1):0, k=K(a.y)*(1-.16*dt); const al=a.a*(P.fade?clamp(1-(a.y-P.fade[0])/(P.fade[1]-P.fade[0]),0,1):1); const body=al=>{ g.globalAlpha=al;
+      drawOne(a.id,a.f,mv?1+(a.ph|0):0,a.x,a.y,k,mv?0:a.br,mv||a.f!=='front'?null:a.face); g.globalAlpha=1;
+      if(a.carry){ const z=Math.max(15,46*L.k0*1.2), q=k*L.k0*225, e=ease(a.ct), side=a.f==='left'?-1:1, tx=X(a.x)+side*q*.2, ty=Y(a.y)-q*.34, sx=X(h.x)-h.k*L.k0*40, sy=Y(h.y)-h.k*L.k0*80; icon(a.carry,[lerp(sx,tx,e),lerp(sy,ty,e)-Math.sin(Math.PI*e)*q*.12,z],Math.min(1,a.ct*5)*al); } };
+      if(!dt){ body(al); return; }
+      const q=new Path2D(); q.rect(X(D[0]),0,(D[1]-D[0])*L.s,H); g.save(); g.clip(q); body(al); g.restore();   // 戸口の中に見える分
+      if(dt<1){ const o=new Path2D(); o.rect(0,0,W,H); o.addPath(q); g.save(); g.clip(o,'evenodd'); body(al*(1-dt)); g.restore(); }   // 柱や戸にかかる分は、だんだん後ろへ隠れる
+    }]);
+    list.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
+    if(P.anvil&&(sparks.length||flash>0)){
+      const ax=X(P.anvil[0]), ay=(P.anvil[1]-L.by)*L.s, q=W/600; g.globalCompositeOperation='lighter';
+      blob(GLOW,ax,ay,62*q*(.7+.5*Math.min(1.6,flash)),flash*.9); blob(HOT,ax,ay,24*q*(.6+.5*Math.min(1.6,flash)),flash);
+      if(shown==='day') g.globalCompositeOperation='source-over'; g.lineCap='round'; for(const s of sparks){ const a=1-s.t/s.d; g.globalAlpha=Math.min(1,a*1.6); g.strokeStyle=['#fff0b0','#ffbe2e','#ff8a14'][s.c]; g.lineWidth=s.w; g.beginPath(); g.moveTo(ax+s.x,ay+s.y); g.lineTo(ax+s.x-s.vx*.05,ay+s.y-s.vy*.05); g.stroke(); }
+      g.globalAlpha=1; g.globalCompositeOperation='source-over';
+    }
+    if(P.steam){ const sx=X(P.steam[0]), sy=(P.steam[1]-L.by)*L.s, q=L.s/.39; for(let i=0;i<16;i++){ const t=(clock*.17+i/16)%1, r=(7+15*t)*q, x=sx+Math.sin(t*5.2+i*2.4+clock*.35)*(2+10*t)*q; blob(PUFF,x,sy-t*80*q,r,Math.min(1,t*7)*Math.pow(1-t,.9)*(shown==='day'?1:.6)); } }
+    if(P.front) over(...P.front);
+  }
+
+  /* ---- 回す ---- */
+  let raf=0,last=0; const pace=opt.pace||[30,80];   // 動いている時・だれも動いていない時の、コマの間(ミリ秒)
+  const busy=()=>sparks.length>0||flash>0||host.dip>0||actors.some(a=>a.legs||a.a<1||a.ct<1);
+  function loop(t){ raf=requestAnimationFrame(loop); const ms=t-last; if(ms<(busy()?pace[0]:pace[1])) return; last=t;
+    try { let dt=Math.min(ms/1000,.4); while(dt>0){ step(Math.min(dt,.05)); dt-=.05; } draw(); } catch(e){ stop(); if(opt.fail) opt.fail(e); } }
+  function stop(){ cancelAnimationFrame(raf); raf=0; }
+  return { resize, open, ready, begin, sync, depart, stop, paint:draw, step,
+    big(){ if(P&&P.anvil) strike(true); }, time(t){ time=t; },
+    broken:()=>!!P&&(bad('bg',P.bg+(time==='day'?'':'_'+time))||bad('sd',P.host.id)),
+    start(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } }, running:()=>!!raf, busy,
+    debug:()=>({actors:actors.map(a=>({key:a.key,id:a.id,spot:a.spot,x:Math.round(a.x),y:Math.round(a.y),f:a.f,walk:!!a.legs,leaving:a.leaving,sick:a.sick,face:a.face,carry:a.carry,top:Math.round(Y(a.y)-SH[a.id].foot*K(a.y)*(P.door?1-.16*clamp((P.door[2]-a.y)/(P.door[2]-P.door[3]),0,1):1)*L.k0),in:a.x>0&&a.x<BW})),host:host.f,hostTop:Math.round(Y(P.host.y)-SH[P.host.id].foot*P.host.k*L.k0),top,L,shown,queue:queue.length,sparks:sparks.length}) };
+}
+
+/* ---------- 本編とのつなぎ ---------- */
+const PW_IMGS = new Map();   // 2つの窓で、読んだ絵を分け合う
+const PW = { win: null, cv: null, on: false, dead: false, name: null, req: null, G: null, at: 0, off: 0, syn: 0, bad: new Set() };   // 左上(鍛冶屋・診療所)
+const GW = { win: null, cv: null, on: false, dead: false, idle: false, vis: false, out: 0, req: false, G: null, syn: 0, seen: null, dive: null };   // 左下(ギルド)
+const pwTime = () => G.act === 'work' || G.phase === 'night' ? 'night' : G.phase === 'evening' ? 'evening' : 'day';
+const pwId = m => swId({ cls: m.cls, sex: m.sex, name: m.n, reg: m.reg });
+const PW_MOB = { smithy: ['warrior', 'knight', 'dwarf', 'hunter'], clinic: ['villager', 'peddler'] };
+const pwSick = m => !advOut(m) && (advHurt(m) > 0 || !!(m.ail && AIL[m.ail] && AIL[m.ail].fac.includes('clinic')));
+function pwPeople(name) {   // だれを出してよいか(名簿を読むだけ)
+  const ros = G.roster || [], who = m => ({ key: m.id, id: pwId(m) }), off = new Set(ros.filter(m => !advReady(m)).concat(G.bench || []).map(pwId));
+  const cls = name === 'guild' ? [...new Set(RK_CLS.slice(0, rankMax() + 1).flat().map(k => MOB_OF[k]))] : PW_MOB[name] || PW_MOB.clinic;
+  const all = cls.flatMap(c => ['mob_' + c + '_m', 'mob_' + c + '_f']).filter(id => SD_SHEETS[id]), mob = all.filter(id => !off.has(id));   // 探索中や療養中の人と同じ絵の人は、できるだけ出さない
+  return { vip: name === 'guild' ? ros.filter(advReady).map(who) : [], mob: mob.length > 2 ? mob : all, sick: name === 'clinic' ? ros.filter(pwSick).map(who) : [] };
+}
+const PW_GIFT = { warrior: ['greatsword_', 'axe_', 'hammer_'], knight: ['sword_', 'shield_', 'helmet_'], dwarf: ['hammer_', 'axe_'], hunter: ['bow_'] };
+function pwGift(id) {   // 鍛冶屋の客が持って帰る武具(絵だけ)
+  const k = PW_GIFT[id.split('_')[1]] || PW_GIFT.knight, t = k[pwGift.n = ((pwGift.n || 0) + 1) % k.length];
+  return t === 'bow_' ? 'bow_' + Math.min(2, G.stage) : t + ['iron', 'copper', 'silver', 'gold', 'mithril'][Math.min(4, G.stage)];
+}
+function pwNew(cv, name, fail, pace) {   // 2つの窓が同時に動く事があるので、店の窓よりコマを少し落とす
+  return PlaceWindow(cv, { pace, sheets: SD_SHEETS, fallback: 'mob_villager_m', imgs: PW_IMGS, fail, people: () => pwPeople(name()), gifts: pwGift,
+    url: (k, id) => k === 'bg' ? imgU(id) : k === 'sd' ? swSdU(imgU('sd_' + id)) : (u => u === ICON_BLANK ? '' : u)(itemIconURL(id, false)) });
+}
+function pwDie(W, e) { W.dead = true; W.on = false; try { console.info('施設の窓を止めました', e); if (W.win) W.win.stop(); if (W.cv) W.cv.remove(); } catch (_) { } }   // 今までの絵に戻って、ゲームは続く
+const pwHide = () => !!(UI.gauge || UI.story);   // ミニゲーム・物語の間は止める
+const pwWant = () => G && UI.tab === 'fac' && UI.facId !== 'guild' && PLACES[UI.facId] && !PW.bad.has(UI.facId) && facOpen(UI.facId) && !(innerWidth <= 560 && !G.sceneOpen) ? UI.facId : null;
+function pwSize() { const w = PW.cv.clientWidth, h = PW.cv.clientHeight; if (w >= 40 && h >= 20) PW.win.resize(w, h, PW.cv.parentNode && PW.cv.parentNode.id === 'scenebig' ? 0 : w >= 520 ? 85 : w > 400 ? 84 : 78); }
+function pwPoll1(now) {
+  const name = pwWant(), t = pwTime();
+  if (PW.on && (name !== PW.name || PW.G !== G)) { PW.on = false; PW.req = null; PW.off = now; PW.cv.classList.remove('on'); }
+  if (PW.off) { if (now - PW.off < 260) return; PW.off = 0; PW.win.stop(); }
+  if (!name) { PW.req = null; return; }
+  if (!PW.win) {
+    const cv = document.createElement('canvas'); cv.id = 'placewin'; cv.setAttribute('aria-hidden', 'true'); ($('#shopwin') || $('#scene')).after(cv); PW.cv = cv;
+    PW.win = pwNew(cv, () => PW.req, e => pwDie(PW, e), [38, 90]);
+    if (window.ResizeObserver) new ResizeObserver(() => { try { if (PW.on) pwSize(); } catch (e) { pwDie(PW, e); } }).observe(cv);
+  }
+  if (PW.on) { if (pwHide()) PW.win.stop(); else PW.win.start(); if (now - PW.syn > 450) { PW.syn = now; PW.win.sync(t); } return; }
+  if (PW.req !== name || PW.G !== G) { PW.req = name; PW.G = G; PW.win.open(name, t); }
+  PW.win.time(t); if (PW.win.broken()) { PW.bad.add(name); return; }
+  if (!PW.win.ready()) return;   // 読めるまでは町の風景のまま
+  PW.name = name; pwSize(); PW.win.begin(); PW.on = true; PW.at = PW.syn = now; PW.win.start(); PW.cv.classList.add('on');
+}
+function pwPoll2(now) {
+  if (!GW.cv) return;
+  if (GW.out) { if (now - GW.out > 1150) GW.cv.classList.remove('on'); if (now - GW.out > 1400) { GW.out = 0; GW.on = GW.req = false; GW.win.stop(); GW.cv.remove(); } return; }
+  if (!GW.idle) { if (GW.req) { GW.on = GW.req = false; GW.win.stop(); GW.cv.classList.remove('on'); } return; }
+  const t = pwTime();
+  if (GW.req && GW.G !== G) { GW.on = GW.req = false; GW.cv.classList.remove('on'); }
+  if (!GW.vis || pwHide()) { GW.win.stop(); return; }
+  if (GW.on) { GW.win.start(); if (now - GW.syn > 450) { GW.syn = now; GW.win.sync(t); } return; }
+  if (!GW.req) {
+    const L = G.diveLast, back = L && L !== GW.seen && G.day - L.day <= 1 ? (L.party || []).map(p => advById(p.id)).filter(m => m && advReady(m)).map(m => ({ key: m.id, id: pwId(m) })) : [];
+    GW.seen = L; GW.req = true; GW.G = G; GW.win.open('guild', t, back);   // 帰って来た人は、歩いて入って来る
+  }
+  GW.win.time(t); if (GW.win.broken()) return pwDie(GW, '絵が読めない');
+  if (!GW.win.ready()) return;
+  GW.win.resize(GW.cv.clientWidth, GW.cv.clientHeight, 0); GW.win.begin(); GW.on = true; GW.syn = now; GW.win.start(); GW.cv.classList.add('on');
+}
+function pwPoll() {   // 町の風景の見回り(scene.js・1秒に11回)から呼ばれる
+  const now = performance.now();
+  if (!PW.dead) try { pwPoll1(now); } catch (e) { pwDie(PW, e); }
+  if (!GW.dead) try { pwPoll2(now); } catch (e) { pwDie(GW, e); }
+}
+const pwCovers = () => PW.on && performance.now() - PW.at > 260;
+// 探索の窓を描き直した時(diveui.js の renderDive)。描き直しの前に外し、後でまた重ねる
+function gwTake() { if (GW.cv && GW.cv.parentNode) GW.cv.remove(); }
+function gwPut(el, d) {
+  if (GW.dead) return;
+  try {
+    const v = el.querySelector('.dw-view'), idle = !!(v && v.classList.contains('dw-idle'));
+    if (idle) {
+      if (!GW.win) {
+        const cv = document.createElement('canvas'); cv.className = 'gwin'; cv.setAttribute('aria-hidden', 'true'); GW.cv = cv; GW.win = pwNew(cv, () => 'guild', e => pwDie(GW, e), [48, 110]);
+        if (window.ResizeObserver) new ResizeObserver(() => { try { if (GW.on && cv.clientWidth > 40) GW.win.resize(cv.clientWidth, cv.clientHeight, 0); } catch (e) { pwDie(GW, e); } }).observe(cv);
+        if (window.IntersectionObserver) new IntersectionObserver(L => { GW.vis = L[L.length - 1].isIntersecting; }).observe(cv); else GW.vis = true;
+      }
+      if (GW.out) { GW.out = 0; GW.on = GW.req = false; GW.cv.classList.remove('on'); }
+    } else if (d && GW.idle && GW.on && GW.vis && !GW.out && d.i === 0 && !d.done) {   // 送り出した: 選んだ人が戸口へ歩いて出てから、探索の景色に溶ける(探索は待たせない)
+      GW.out = performance.now(); GW.win.depart(d.party.map(p => ({ key: p.id, id: pwId(p) }))); GW.win.start();
+    }
+    GW.idle = idle; if (v && (idle || GW.out)) v.appendChild(GW.cv);
+  } catch (e) { pwDie(GW, e); }
+}
+const pwBig = fid => { if (fid === 'smithy' && PW.on && PW.name === 'smithy') try { PW.win.big(); } catch (e) { pwDie(PW, e); } };   // 鍛冶屋で直した・売った時の大きな火花
 
 // ---- fx.js ----
 // ===== Juice: transitions, coins, confetti, bursts =====
@@ -18822,8 +19119,8 @@ if (window.ResizeObserver) new ResizeObserver(scheduleCounterFit).observe($('#pa
 function sceneBig(on) {
   const cv = $('#scene'), st = $('#stage'); if (!cv || !st) return;
   let ov = $('#scenebig');
-  if (on) { if (ov) return; st.style.height = st.offsetHeight + 'px'; ov = document.createElement('div'); ov.id = 'scenebig'; ov.title = '押すと戻る'; ov.appendChild(cv); const sw = $('#shopwin'); if (sw) ov.appendChild(sw); document.body.appendChild(ov); }
-  else if (ov) { st.insertBefore(cv, st.firstChild); const sw = $('#shopwin'); if (sw) cv.after(sw); st.style.height = ''; ov.remove(); }
+  if (on) { if (ov) return; st.style.height = st.offsetHeight + 'px'; ov = document.createElement('div'); ov.id = 'scenebig'; ov.title = '押すと戻る'; ov.appendChild(cv); const sw = $('#shopwin'); if (sw) ov.appendChild(sw); const pw = $('#placewin'); if (pw) ov.appendChild(pw); document.body.appendChild(ov); }
+  else if (ov) { st.insertBefore(cv, st.firstChild); const sw = $('#shopwin'), pw = $('#placewin'); if (pw) cv.after(pw); if (sw) cv.after(sw); st.style.height = ''; ov.remove(); }
 }
 document.addEventListener('click', e => { const t = e.target; if (!t) return; if (t.id === 'scenebig' || (t.id === 'scene' && $('#scenebig'))) sceneBig(false); else if (t.id === 'scene' && isWide()) sceneBig(true); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scenebig')) sceneBig(false); });
@@ -20779,7 +21076,7 @@ function act0(a, d) {
     case 'focraft': foStart(d.v); return;
     case 'fodone': foDeliver(d.v); return;
     case 'polish': polStart(d.v); return;
-    case 'facsell': { const r = d.q === 'w' ? fcWantSell(d.v, +d.n || 1) : facSell(d.v, d.id, +d.q, +d.n || 1); if (r) { sfx('coin'); { const f = FAC[d.v]; const eyeNow = r.eye && FC[d.v] && (G.fcEye || {})[d.v] !== G.day; if (eyeNow) { G.fcEye = G.fcEye || {}; G.fcEye[d.v] = G.day; } toast(`<div>${IT[d.id].name}${r.sold > 1 ? ' ×' + r.sold : ''} を売った +${fmt(r.got)}G<div class="sub">${r.eye ? f.who + 'の目の色が変わった!' : f.who + '「' + f.ty[Math.floor(Math.random() * f.ty.length)] + '」'}</div></div>`); save(); if (eyeNow) { render(); fcScene(d.v, FC[d.v].eye); return; } } } if (UI.tab !== 'fac') facSheet(d.v, 'sell', true); else UI.soft = true; render(); return; }
+    case 'facsell': { const r = d.q === 'w' ? fcWantSell(d.v, +d.n || 1) : facSell(d.v, d.id, +d.q, +d.n || 1); if (r) { sfx('coin'); pwBig(d.v); { const f = FAC[d.v]; const eyeNow = r.eye && FC[d.v] && (G.fcEye || {})[d.v] !== G.day; if (eyeNow) { G.fcEye = G.fcEye || {}; G.fcEye[d.v] = G.day; } toast(`<div>${IT[d.id].name}${r.sold > 1 ? ' ×' + r.sold : ''} を売った +${fmt(r.got)}G<div class="sub">${r.eye ? f.who + 'の目の色が変わった!' : f.who + '「' + f.ty[Math.floor(Math.random() * f.ty.length)] + '」'}</div></div>`); save(); if (eyeNow) { render(); fcScene(d.v, FC[d.v].eye); return; } } } if (UI.tab !== 'fac') facSheet(d.v, 'sell', true); else UI.soft = true; render(); return; }
     case 'pzsel': UI.pzSel = UI.pzSel === d.v ? null : d.v; sfx('tap'); render(); return;   // No.456: スマホの地図の顔
     case 'marketpick': UI.marketPick = d.v; sfx('tap'); break;
     case 'merch': UI.marketPick = null; UI.merch = d.v; if (innerWidth <= 560) UI.scrollFit = true; sfx('tap'); break;
@@ -26746,19 +27043,20 @@ function renderDive() {
   // v54b: 出していない時は、ギルドの中で休んでいる絵(ひと目で「探索していない」と分かる)
   if (!d && !showLast) {
     if (!(typeof guildOpen === 'function' && guildOpen())) { el.hidden = true; return; }
-    el.hidden = false; el.classList.remove('wait', 'back');
+    el.hidden = false; el.classList.remove('wait', 'back'); gwTake();
     const g = guildBg();
     // No.233 (作者): 「依頼を出す」は別窓ではなく、ギルドのページへ(入り口を1つに)
     el.innerHTML = `<button class="dw-view dw-idle" data-act="tab" data-v="adv" aria-label="冒険者ギルドへ" style="background-image:url('${IMG_BASE}${g}.webp')"></button><div class="dw-info" data-act="tab" data-v="adv" role="button" tabindex="0"><div class="dw-h"><b>冒険者ギルド</b><span class="dw-st">待機中</span></div><div class="dw-last"><span class="lg">冒険者はギルドで休んでいる。依頼を出せる。</span></div><div class="dw-haul ins"><button class="btn sm gold" data-act="tab" data-v="adv">ギルドへ行く</button></div></div>`;
-    return;
+    gwPut(el, null); return;   // No.644: 広間に人がいる
   }
   el.hidden = false;
   el.classList.toggle('wait', wait);
-  el.classList.toggle('back', !d);
+  el.classList.toggle('back', !d); gwTake();
   if (!el.querySelector('canvas')) {
     el.innerHTML = `<button class="dw-view" data-act="dvview" aria-label="探索を大きく見る"><canvas width="288" height="162"></canvas><span class="dw-zoom" aria-hidden="true">⤢</span></button><div class="dw-info" data-act="dvview" role="button" tabindex="0" aria-label="探索の様子を見る"></div>`;
     dvAttach(el.querySelector('canvas'));
   } else dvAttach(el.querySelector('canvas'));
+  gwPut(el, d);
   const info = el.querySelector('.dw-info');
   const inl = wait && typeof isWide === 'function' && isWide();   // 2026-10-21 ユーザー: 3列では、判断の選択肢を窓の下にそのまま出す(浮かび上がらせない)
   const phn = innerWidth <= 560;   // phone: a tap on the strip goes to the 冒険 page (a waiting decision still opens at once)
@@ -34591,7 +34889,7 @@ function rfDo(src, tid) {
     if (invCount(src.id, src.q) < 1) return false;
     invTake(ing, n); invTake(src.id, 1, src.q); G.gold -= fee; invAdd(tid, src.q, 1);
   }
-  sfx(tl ? 'craft_scribe' : 'craft_smith'); setTimeout(() => sfx('good'), 300);
+  sfx(tl ? 'craft_scribe' : 'craft_smith'); if (!tl) pwBig('smithy'); setTimeout(() => sfx('good'), 300);
   rfSay(tl ? `はい、${IT[src.id].name}が${IT[tid].name}になったよ。${src.who ? src.who + 'の寸法は、そのままにしといた' : '袖の長さは、そのままにしといた'}` : `${IT[src.id].name}が、${IT[tid].name}に生まれ変わった。${src.who ? src.who + 'も喜ぶだろう' : 'まだまだ使える'}`);
   UI.rfPick = null; save(); render(); return true;
 }
@@ -34623,7 +34921,7 @@ function upDo(src) {
     if (invCount(src.id, src.q) < 1) return false;
     invTake(ing, n); invTake(src.id, 1, src.q); G.gold -= fee; invAdd(src.id, src.q + 1, 1);
   }
-  sfx(tl ? 'craft_scribe' : 'craft_smith'); setTimeout(() => sfx('great'), 300);
+  sfx(tl ? 'craft_scribe' : 'craft_smith'); if (!tl) pwBig('smithy'); setTimeout(() => sfx('great'), 300);
   const nm = IT[src.id].name, qn = QN[src.q + 1];
   rfSay(tl ? `縫い目を詰めて、形を整えた。${nm}、${qn}になったよ。……着てみて、違いが分かるから` : `焼きを入れ直した。${nm}、${qn}だ。${src.who ? src.who + 'に持たせてやれ' : '刃の通りが違うぞ'}`);
   save(); render(); return true;
@@ -43213,7 +43511,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.10.1';
+const GAME_VER = '5.11.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
@@ -43739,7 +44037,7 @@ function boot(local, fresh) {
     makeComCust, comMake, comPay, comFee, comN, buyerChain, buyerStop, counterCraftWhy, dayCraftMin, custCount, makeBuyer, CLASSES, clockText,
     skMigrate6, skMigrate3, retryLeft, casSt, skSheet, workOk, isSnack, snackOf, bagUseB, fishPrice, arCap, casTableGrace, casXchg, casPrizeCost, onAfterglow, focusN, boldPump, skBoard, skList, SKM,
     get G() { return G; },
-    jobResolve, fishRiverReady, SYNC, syncAll, syncOne, act, render, sceneDraw, sceneWalkers, SCENE, SW, IT, RC, RC_BY_OUT, RECIPES, ITEMS, BUILDINGS, STAGES, METALS, SHOP_LV, FX, UI,
+    jobResolve, fishRiverReady, SYNC, syncAll, syncOne, act, render, sceneDraw, sceneWalkers, SCENE, SW, PW, GW, PLACES, IT, RC, RC_BY_OUT, RECIPES, ITEMS, BUILDINGS, STAGES, METALS, SHOP_LV, FX, UI,
     doCraft, batchCraft, makeVignette, hasInputs, maxCraftable, recUnlocked, curCust, deliverToBuilding, deliverOrder, neededRaws, invCount, orderHave,
     recCenter, zones, startGauge, centerTag, recWidth, buyStall, buyBook, autoNeeds, paperCheck, paperState, grantPaper, paperRandom, papersOwned, PAPERS, PAPER, paperSrcMet, paperSrcSt, isWeapon, isArmor, isRing, SKN, SKM, SK_TOTAL, pk, shelfSize, skLearn, skWhy, skReset, skResetCost, skSync, skMigrate, skAutoLearn, spSources, spTotal, spFree, spSpent, graceUse, graceLeft, diveCap, skHas, sellTo, buyFrom, acceptOrder, convertToOrder, openShop, closeShop, sleep, nextCust, upgradeShop, learnSkill, craftTime, completion, xpNeed, autoQuality,
     hotNow, pickHot, ateToday, FACS, FAC, facGoods, facSell, facPrice, facOpen, WORK_BASE, eatGain, EAT_MULT, askCall, diveNotify, closeSheet, failCraft, rollQuality, qualOdds, gaugeHit, orderPick, orderQualMult, orderReward, returnQuests, AREAS, AR, rankMax, guildOpen, questFee, questOdds, expectQty, areaOpen, areaBonus, beginAct, endAct, workMax, custCount, sellBold, boldOdds, haggle, sellHot, hotOdds, hotPrice, HOT_MAX, buyAt, buyOdds, buyPrice, BUY_MIN, BUY_MAX, sellBase, sellQty, sellPrice, fairPrice, mktMult, eat, edibles, staminaOf, dine, buyTonya, tonyaList, shopBand, shopClosed, CLOSE_AT,
