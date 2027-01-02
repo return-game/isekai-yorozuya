@@ -21546,6 +21546,7 @@ const TBL_GAMES = [
   { k: 'billiards', n: '撞球', d: '魔球の夜・住人と勝負・ひとりで突く', pic: 'games/a/card_billiards.webp' },
   // No.492: 港(荷積み)・王立図書館(一人で並べる台)。at=遊ぶ場所
   { k: 'cargo', at: 'port', n: '荷積み', d: '落ちる荷を船倉に積む・航海・嵐・住人と船くらべ', pic: 'games/a/card_cargo.webp' },
+  { k: 'sabaki', at: 'port', n: '荷さばき', d: '荷を押して、印の上へ運ぶ・船出を見送る', pic: 'games/a/card_sabaki.webp' },   // No.637: 台は tools/sabaki/。初めて運び終えた面ごとに謎の箱1つ(sbkDone)
   { k: 'solitaire', at: 'library', n: 'ソリティア', d: '札を並べて片付ける', pic: 'games/a/card_solitaire.webp' },
   { k: 'shanghai', at: 'library', n: '上海', d: '同じ牌を二つずつ崩す', pic: 'games/a/card_shanghai.webp' },
   { k: 'picross', at: 'library', n: 'ピクロス', d: '升目を塗って、品の絵を写す', pic: 'games/a/card_picross.webp' },
@@ -21607,7 +21608,7 @@ function tblStart(k, practice) {
   TBL_CUR = g.at;
   G.tbl = G.tbl || { r: {} }; const first = !G.tbl.first && k === 'mahjong' ? ['chief', 'johan', 'gozu'] : null;
   if (first) G.tbl.first = G.day;
-  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first, place: g.at, practice: practice === true || undefined }));
+  const arg = encodeURIComponent(JSON.stringify({ game: k, met: tblMet(), first, place: g.at, practice: practice === true || undefined, done: k === 'sabaki' ? [0, 1, 2].filter(sbkHas) : undefined }));
   const v = document.createElement('div'); v.id = 'tblv'; v.innerHTML = `<iframe ${loc ? '' : `src="games/${g.file || k}.html#${arg}" `}title="${g.n}" allow="autoplay; fullscreen"></iframe>`;
   if (loc) v.querySelector('iframe').srcdoc = window.krFrame.replace('<head>', () => `<head><base href="games/"><script>window.krArgs=${JSON.stringify(arg)}<\/script>`);
   document.body.appendChild(v); TBL_V = v;
@@ -21682,10 +21683,19 @@ function vTblPage(at) {
   const scene = `<div class="cbox market pubc facc"><div class="ss pgss solo n1"><div class="ss-back fac" style="background:#1c130c url(${imgOf(tblBgNow(A.pbg || A.bg))}) 50% 60% / cover no-repeat"></div><div class="pg-row n1"><div class="pg-p goz fc-p" style="cursor:default"><img src="${pic}" alt="${A.who}"></div></div><div class="pg-win"><div class="msgwin"><div class="nameplate"><b>${A.who}</b><span>${A.n}</span></div><p class="say">「${A.say}」</p></div></div></div></div>`;
   return `<div class="stack pubpage facpage tblpage"><div class="phead"><div><h1>${A.n}</h1><p class="sub" style="margin:0">${A.who}</p></div><div class="fac-hr"><button class="btn fac-back" data-act="gotab" data-v="town"><b>${UI.townView === 'fac' ? '施設へ戻る' : '地図へ戻る'}</b></button></div></div><div class="sec pubdesk" data-sec="カウンター">` + scene + `<div class="pub-body">${vTblBody(at)}</div></div></div>`;
 }
+// No.637: 荷さばき。済みの面 G.tbl.sbk.c = {0:1,1:1,2:1}。初めて運び終えた面だけ、印と謎の箱1つを一緒に入れる
+const sbkHas = n => !!(G && G.tbl && G.tbl.sbk && G.tbl.sbk.c && G.tbl.sbk.c[n]);
+function sbkDone(lv) {
+  if (!Number.isInteger(lv) || lv < 0 || lv > 2 || sbkHas(lv)) return;
+  G.tbl = G.tbl || { r: {} }; const S = G.tbl.sbk = G.tbl.sbk || {}; (S.c = S.c || {})[lv] = 1; invAdd('q_box', 0, 1);
+  try { if (typeof save === 'function') save(); } catch (e) { }
+}
+const sbkWord = () => { const n = [0, 1, 2].filter(sbkHas).length; return n === 3 ? '3つとも運んだ' : n ? `3つの荷のうち ${n}つ運んだ` : 'はじめて'; };
 window.addEventListener('message', e => {
   if (!TBL_V || !e.data || !e.data.tbl) return; const f = TBL_V.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
   if (TBL_CUR === 'yoru') { if (G && e.data.tbl === 'yoru') ntMsg(e.data, o => f.contentWindow.postMessage(o, location.origin === 'null' || location.protocol === 'file:' ? '*' : location.origin)); return; }   // No.623
   if (e.data.type === 'close') return tblEnd();
+  if (e.data.type === 'result' && G && e.data.tbl === 'sabaki') return sbkDone((e.data.r || {}).lv);   // No.637
   if (e.data.type === 'result' && G) {
     const r = e.data.r || {}, k = e.data.tbl; G.tbl = G.tbl || { r: {} }; const R = G.tbl.r[k] = G.tbl.r[k] || { n: 0, w: 0 };
     if (k === 'crane' && r.mode === 'bridge') acsAdd(r.box, r.n);   // No.609: PC で直に開いた時(file://)は台から親が見えないので、結果の知らせで残す
@@ -21735,8 +21745,8 @@ window.TBL_DIGEND = ids => {
 function vTblBody(at = 'pub') {
   const met = tblMet();
   return `<div class="tbl-list">${TBL_GAMES.filter(g => g.at === at).map(g => { const R = (G.tbl && G.tbl.r && G.tbl.r[g.k]) || null;
-    return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
-    `<p class="note" style="font-size:12px">${at === 'library' ? '並べても' : at === 'port' ? '積んでも' : at === 'knights' ? '斬っても' : at === 'tailor' ? 'そろえても' : at === 'treasury' ? '目利きしても' : at === 'academy' ? '遊んでも' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' || at === 'knights' || at === 'tailor' || at === 'treasury' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`;
+    return `<button class="tbl-card" data-act="tblgo" data-v="${g.k}"><span class="tbl-pic" style="background-image:url(${g.pic})"></span><span class="tbl-b"><b>${g.n}</b><span class="tbl-d">${g.d}</span><span class="tbl-n">${g.k === 'sabaki' ? sbkWord() : R && R.n ? `これまで ${R.n}回・勝ち ${R.w}回` : 'はじめて'}</span></span></button>`; }).join('')}</div>` +
+    `<p class="note" style="font-size:12px">${at === 'port' ? `遊んでも、お金・体力・時間は動かない。荷積みの相手は、これまでに会った住人(${met.length}人)。荷さばきは、荷を初めて運び終えるたびに、謎の箱が1つもらえる。</p>` : `${at === 'library' ? '並べても' : at === 'knights' ? '斬っても' : at === 'tailor' ? 'そろえても' : at === 'treasury' ? '目利きしても' : at === 'academy' ? '遊んでも' : '卓で遊んでも'}、お金・体力・時間は動かない。${at === 'library' || at === 'knights' || at === 'tailor' || at === 'treasury' ? '' : `相手は、これまでに会った住人(${met.length}人)。`}</p>`}`;
 }
 
 // ---- acs.js ----
@@ -43161,7 +43171,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.8.0';
+const GAME_VER = '5.9.0';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
