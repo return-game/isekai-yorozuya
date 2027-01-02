@@ -17091,16 +17091,19 @@ function ShopWindow(cv, opt){
     const out=actors.filter(b=>b.leaving); if(out.length>3) out[0].fade=Math.min(out[0].fade,.15);   // たまりすぎたら古い人から消す
   }
   const mk=(c,u,v,f)=>({key:c.key,id:c.id,u,v,f,role:'',legs:[],speed:BASE,ph:(c.key*2.7)%8,br:(c.key*1.7)%6.28,hold:0,fade:9,leaving:false,cur:false,carry:null,face:null,turn:0});
-  function roles(s){
+  const pid=id=>!SH[id]||bad('sd',id)?opt.fallback:id;   // 窓に出る絵の名前
+  function rolesAll(s){
     const m=[]; if(!s.open) return m;
     if(s.cur&&!s.cur.done) m.push([s.cur,s.cur.kind==='ecd'?'machine':'counter']);
     (s.next||[]).slice(0,2).forEach((c,i)=>c&&m.push([c,i?'door':'wait']));
     return m;
   }
+  // No.639: 絵は職と男女で1枚なので、別の客が同じ絵になる事がある。同じ絵の人は窓の中に1人だけ。今の客を先にし、重なる人は並ばせない(番が来たら入って来る)
+  const roles=s=>{ const seen=new Set(); return rolesAll(s).filter(([c])=>{const k=pid(c.id); return !seen.has(k)&&seen.add(k);}); };
   const copy=s=>({time:s.time||'day',open:s.open!==false,dai:!!s.dai,special:s.special||null,cur:s.cur?{...s.cur}:null,next:(s.next||[]).map(c=>c&&({...c}))});
 
   function setState(s){                  // 途中から開いた時: 動きは捨てて今の並びに
-    st=copy(s); fx=[]; glow=0; sp={icon:st.special,a:1};
+    st=copy(s); fx=[]; glow=0; pend=false; late.clear(); sp={icon:st.special,a:1};
     actors=roles(st).map(([c,r])=>{const a=mk(c,SPOT[r][0],SPOT[r][1],r==='machine'?'back':'left');a.role=r;a.cur=c===st.cur;return a;});
     ci=null; if(st.open&&st.cur&&!st.cur.done&&st.cur.icon&&st.cur.kind!=='ecd') ci={icon:st.cur.icon,a:1,key:st.cur.key};
     pace=1.5; const a=curA(); if(a&&a.role==='machine') arrive(a); draw(0);
@@ -17111,23 +17114,40 @@ function ShopWindow(cv, opt){
     st=n;
     if(sp.icon!==st.special&&!fx.some(f=>f.newSp!==undefined)) sp={icon:st.special,a:0};
     const want=roles(st), keys=new Map(want.map(([c,r])=>[c.key,[c,r]]));
+    for(const [c,r] of want) if(!alive().some(a=>a.key===c.key)){   // 並んでいる人と同じ絵の客が前に入った時は、その人がそのまま進み出る
+      const b=alive().find(a=>!keys.has(a.key)&&!a.cur&&!a.doneAt&&(a.role==='wait'||a.role==='door')&&pid(a.id)===pid(c.id)); if(b) b.key=c.key;
+    }
     for(const a of alive()) if(!keys.has(a.key)){
       // カードを引く客は、次の客が来ても引き終えてから帰る(台は空いていないといけない時と、押して飛ばす時は帰る)
       if(a.role==='machine'&&!(st.cur&&st.cur.kind==='ecd')&&pace>.6&&(!a.doneAt||a.hold>0)&&st.open){ a.cur=false; continue; }
       leave(a);
     }
-    let spawn=0;
-    for(const [c,r] of want){
-      let a=alive().find(b=>b.key===c.key);
-      if(!a&&(a=actors.find(b=>b.key===c.key&&b.leaving&&b.v>=-.1))) Object.assign(a,{leaving:false,doneAt:false,hold:0,turn:0,face:null,fade:9,role:''});   // 帰りかけて「これも1回」と戻る客
-      const fresh=!a;
-      if(fresh){ a=mk(c,IN0[0]+spawn*.085,IN0[1],'left'); spawn++; actors.push(a); }
-      a.cur=c===st.cur;
-      if(a.role!==r) go(a,r,fresh?1.25+spawn*.2:1);
-    }
+    fill();
     if(ci&&(!st.cur||ci.key!==st.cur.key)) dropItem();
     const a=curA(), c=st.cur;            // 同じ客のまま品が替わった(続けて買う・作ってもらった)
     if(a&&c&&!c.done&&a.role==='counter'&&!a.legs.length&&c.icon!==(ci&&ci.icon)){ if(ci) dropItem(); if(c.icon) ci={icon:c.icon,a:0,key:c.key}; }
+  }
+  const late=new Set(); let pend=false;                        // 同じ絵の人が出て行くのを待っている客がいる
+  function fill(){                       // 並びに足りない人を入れる。同じ絵の人がまだ中にいる間(帰る途中も)は入れず、step から見直す
+    let spawn=0; pend=false;
+    for(const [c,r] of roles(st)){
+      let a=alive().find(b=>b.key===c.key);
+      if(!a&&(a=actors.find(b=>b.key===c.key&&b.leaving&&b.v>=-.1))) Object.assign(a,{leaving:false,doneAt:false,hold:0,turn:0,face:null,fade:9,role:'',rush:0});   // 帰りかけて「これも1回」と戻る客
+      const fresh=!a;
+      if(fresh){
+        const o=actors.find(b=>pid(b.id)===pid(c.id));
+        if(o){ pend=true; late.add(c.key); hurry(o,c===st.cur); continue; }
+        a=mk(c,IN0[0]+spawn*.085,IN0[1],'left'); spawn++; actors.push(a);
+      }
+      a.cur=c===st.cur;
+      if(a.role!==r) go(a,r,fresh?(late.delete(c.key)?.8:1.25+spawn*.2):1);   // 待っていた客は、まっすぐ入って来る
+    }
+    if(!pend) late.clear();
+  }
+  function hurry(a,now){                 // 同じ絵の客が待っている: 前の人は足早に帰る。now=今の客が待っている(カウンターの前が空いている)
+    if(now&&a.doneAt) a.hold=Math.min(a.hold,.25);
+    const lv=now?2:1; if(!a.leaving||a.rush>=lv) return; a.rush=lv; if(now) a.turn=Math.min(a.turn,.15);
+    let d=0,p=[a.u,a.v]; for(const l of a.legs){d+=legLen(p,l);p=l;} a.speed=Math.max(a.speed,Math.min(1.6,d/(now?.75:1.3)));
   }
   function dropItem(){ if(ci){ fx.push({icon:ci.icon,t:0,d:.2,at:()=>itemAt(),a:t=>1-t}); ci=null; } }
 
@@ -17181,6 +17201,7 @@ function ShopWindow(cv, opt){
       if(was&&!a.legs.length&&!a.leaving){ a.f=a.role==='machine'?'back':'left'; if(a.cur||a.role==='machine') arrive(a); }
     }
     actors=actors.filter(a=>!(a.leaving&&!a.legs.length)&&a.fade>0);
+    if(pend) fill();
     for(const f of fx) f.t+=dt;
     const fin=fx.filter(f=>f.t>=f.d); fx=fx.filter(f=>f.t<f.d); fin.forEach(f=>f.end&&f.end());
     if(ci&&ci.a<1&&!ci.wait) ci.a=Math.min(1,ci.a+dt/.18);
@@ -17249,7 +17270,7 @@ function ShopWindow(cv, opt){
     load:ids=>ids.forEach(i=>img('sd',i)),
     start(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop);} },
     stop(){ cancelAnimationFrame(raf); raf=0; },
-    busy, debug:()=>({actors:actors.map(a=>({key:a.key,id:a.id,role:a.role,u:a.u,v:a.v,leaving:a.leaving,legs:a.legs.length,f:a.f,cur:a.cur,turn:a.turn,face:a.face})),fx:fx.length,ci:ci&&ci.icon,sp:sp.icon,pace,L,Ytop:actors.filter(a=>a.v>=0).map(a=>Y(a.v)-SH[a.id].foot*K(a.v)*L.ph/230)}) };
+    busy, debug:()=>({all:rolesAll(st).map(([c,r])=>[r,pid(c.id)]),actors:actors.map(a=>({key:a.key,id:a.id,role:a.role,u:a.u,v:a.v,leaving:a.leaving,legs:a.legs.length,f:a.f,cur:a.cur,turn:a.turn,face:a.face})),fx:fx.length,ci:ci&&ci.icon,sp:sp.icon,pace,L,Ytop:actors.filter(a=>a.v>=0).map(a=>Y(a.v)-SH[a.id].foot*K(a.v)*L.ph/230)}) };
 }
 
 /* ---------- 本編とのつなぎ ---------- */
@@ -43171,7 +43192,7 @@ const TITLE_ART={"background": "data:image/webp;base64,UklGRkD3CQBXRUJQVlA4IDT3C
 
 // ---- title.js ----
 // No.408: 版の番号はここ1か所。細かい直し=2.1.1・2.1.2…/システムの大きな直し=2.2・2.3。書き戻すたびに上げる
-const GAME_VER = '5.9.0';
+const GAME_VER = '5.9.1';
 // ===== Title screen (2026-10-23) =====
 // 上に街の窓(セーブの街の段階・季節・時間帯)、下に はじめから / つづきから / 設定。
 // ベース版。見た目・ロゴ・背景の仕上げは Work と詰める。ゲーム名は TITLE_NAME の1か所で差し替える。
